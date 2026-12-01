@@ -5,6 +5,7 @@ import { Button, Field, Glyph, Icon, IconButton, IconPicker, Segmented, Sheet, c
 import { del, get, patch, post } from '../api';
 import { navigate } from '../router';
 import { formatMoney, parseMoney } from '../lib/device';
+import { GuestLinks } from './GuestLinks';
 
 export const THEMES = ['weide', 'moos', 'hafer', 'beere', 'see', 'kohle', 'paprika', 'lavendel'] as const;
 const THEME_LABEL: Record<string, [string, string]> = {
@@ -145,6 +146,7 @@ export function ListSettings({ open, detail, lists, onClose }: { open: boolean; 
               )}
             </div>
           )}
+          {isOwner && open && <GuestLinks listId={list.id} listName={list.name} />}
         </section>
 
         <section class="row-actions wrap">
@@ -233,7 +235,7 @@ export function ActivitySheet({ open, listId, onClose }: { open: boolean; listId
         <ul class="activity">
           {rows.map((r) => (
             <li key={r.id}>
-              <strong>{r.userName ?? '–'}</strong> {ACT[r.type]?.[en ? 1 : 0] ?? r.type}
+              <strong>{r.userName ?? (r.payload?.guest ? (r.payload.guest === true ? t('guest.someone') : `${r.payload.guest} (${t('guest.word')})`) : '–')}</strong> {ACT[r.type]?.[en ? 1 : 0] ?? r.type}
               {r.payload?.names && <> <span class="muted">{r.payload.names.join(', ')}</span></>}
               {r.payload?.name && r.type.startsWith('item') && <> <span class="muted">{r.payload.name}</span></>}
               {r.payload?.message && <>: „{r.payload.message}“</>}

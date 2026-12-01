@@ -6,6 +6,7 @@ import { audit, getSettings, rateLimit, requireListRole } from '../db';
 import { HttpError, baseUrl, now, randomId } from '../util';
 import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, setItemStatus, type ItemRow } from '../lists';
 import { parseBody } from '../validate';
+import { GUEST_EXPIRY, createGuestLink, guestUrl, serializeGuestLink, type GuestLinkRow } from '../guest';
 import { sendMail } from '../email';
 
 export const listRoutes = new Hono<AppEnv>();
@@ -267,6 +268,38 @@ listRoutes.delete('/:id/members/:userId', async (c) => {
   await c.env.DB.prepare("DELETE FROM list_members WHERE list_id = ? AND user_id = ? AND (role != 'owner' OR (SELECT COUNT(*) FROM list_members WHERE list_id = ? AND role = 'owner') > 1)").bind(listId, target, listId).run();
   await logActivity(c.env, listId, a.user.id, 'member_removed', { userId: target });
   await broadcastChange(c.env, listId, actorFrom(c, a));
+  return c.json({ ok: true });
+});
+
+// ---------- Gast-Links (nur Besitzer) ----------
+listRoutes.get('/:id/guest-links', async (c) => {
+  const a = requireScope(c, 'read');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'owner');
+  const { results } = await c.env.DB.prepare('SELECT * FROM guest_links WHERE list_id = ? AND revoked = 0 ORDER BY created_at DESC').bind(listId).all<GuestLinkRow>();
+  return c.json({ links: results.map((r) => serializeGuestLink(r)).filter((l) => l.active) });
+});
+
+listRoutes.post('/:id/guest-links', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'owner');
+  const b = await parseBody(c, z.object({
+    permission: z.enum(['read', 'check', 'edit']).default('check'),
+    expiry: z.enum(Object.keys(GUEST_EXPIRY) as [keyof typeof GUEST_EXPIRY, ...Array<keyof typeof GUEST_EXPIRY>]).default('7d'),
+    label: z.string().trim().max(40).optional(),
+  }));
+  const r = await createGuestLink(c.env, listId, a.user.id, b);
+  await audit(c.env, a.user.id, 'guest_link_created', listId, { permission: b.permission, expiry: b.expiry });
+  return c.json({ id: r.id, url: guestUrl(c.req.raw, c.env, r.token), expiresAt: r.expiresAt, permission: b.permission, label: b.label ?? '' }, 201);
+});
+
+listRoutes.delete('/:id/guest-links/:linkId', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'owner');
+  await c.env.DB.prepare('UPDATE guest_links SET revoked = 1 WHERE id = ? AND list_id = ?').bind(c.req.param('linkId'), listId).run();
+  await audit(c.env, a.user.id, 'guest_link_revoked', listId);
   return c.json({ ok: true });
 });
 

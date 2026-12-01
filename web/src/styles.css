@@ -429,3 +429,15 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .tile.is-highlight .tile-hit { animation: nudge 900ms var(--ease) 2; box-shadow: 0 0 0 3px var(--wicker), 0 0 0 6px color-mix(in oklab, var(--wicker) 35%, transparent); }
 @keyframes nudge { 30% { transform: scale(1.06); } 60% { transform: scale(0.98); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .tile.is-highlight .tile-hit { animation: none; } }
+
+/* Gast-Links */
+.guest-links { display: grid; gap: var(--s3); }
+.guest-fresh { display: flex; gap: var(--s4); align-items: flex-start; flex-wrap: wrap; padding: var(--s3); border: 1px dashed var(--line); border-radius: var(--r-md); background: var(--sunk); }
+.guest-fresh .grow { display: grid; gap: var(--s2); min-width: 220px; flex: 1; }
+.guest-qr { width: 148px; flex: none; background: #fff; padding: 8px; border-radius: var(--r-sm); }
+.guest-qr svg { width: 100%; height: auto; display: block; }
+.guest-page { max-width: 980px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s6); }
+.guest-name { margin: var(--s4) 0; color: var(--ink-2); }
+.guest-name summary { cursor: pointer; font-size: var(--fs-sm); }
+.guest-name .input { margin-top: var(--s2); max-width: 320px; }
+.guest-foot { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: space-between; border-top: 1px solid var(--line); padding-top: var(--s3); color: var(--ink-3); font-size: var(--fs-sm); }

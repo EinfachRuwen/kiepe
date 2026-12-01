@@ -85,6 +85,17 @@ const de = {
   'admin.expires': 'gültig bis', 'admin.revoke': 'Widerrufen', 'admin.catalogSearch': 'Artikel suchen oder neuen anlegen', 'admin.newItem': 'Neuer Artikel',
   'admin.synonyms': 'Synonyme (Komma-getrennt)', 'admin.hidden': 'Ausblenden', 'admin.resetItem': 'Auf Standard zurücksetzen', 'admin.categories': 'Bereiche',
   'admin.never': 'nie', 'admin.lastLogin': 'Zuletzt da',
+  'guest.title': 'Gast-Link (ohne Konto)', 'guest.hint': 'Wer den Link hat, kann die Liste ohne Konto öffnen – z. B. für einen einmaligen Einkauf. Du kannst ihn jederzeit widerrufen.',
+  'guest.permission': 'Was darf der Gast?', 'guest.perm.read': 'Nur ansehen', 'guest.perm.check': 'Abhaken', 'guest.perm.edit': 'Abhaken & hinzufügen',
+  'guest.badge.read': 'Nur ansehen', 'guest.badge.check': 'Abhaken erlaubt', 'guest.badge.edit': 'Abhaken & hinzufügen erlaubt',
+  'guest.expires': 'Gültig für', 'guest.exp.24h': '24 Stunden', 'guest.exp.7d': '7 Tage', 'guest.exp.30d': '30 Tage', 'guest.exp.never': 'Unbegrenzt (bis zum Widerruf)',
+  'guest.label': 'Für wen? (optional)', 'guest.create': 'Gast-Link erstellen', 'guest.ready': 'Fertig! Der Link wird nur jetzt angezeigt.',
+  'guest.active': 'Aktive Gast-Links', 'guest.none': 'Keine aktiven Gast-Links.', 'guest.revoke': 'Widerrufen', 'guest.until': 'gültig bis {date}', 'guest.forever': 'ohne Ablauf',
+  'guest.lastUsed': 'zuletzt geöffnet {when}', 'guest.unused': 'noch nicht geöffnet', 'guest.shareText': 'Einkaufsliste „{list}“ – einfach öffnen und abhaken, ohne Konto:',
+  'guest.expired': 'Dieser Link ist abgelaufen oder wurde widerrufen.', 'guest.askOwner': 'Bitte die Person, die dir den Link geschickt hat, um einen neuen.',
+  'guest.allDone': 'Alles erledigt. Danke fürs Einkaufen!', 'guest.inBasket': 'Schon im Korb (antippen zum Zurücklegen)', 'guest.via': 'Geteilt über {instance}',
+  'guest.setName': 'Deinen Namen angeben (optional)', 'guest.youAre': 'Du kaufst ein als {name}', 'guest.nameHint': 'So sehen die anderen, wer was erledigt hat. Bleibt nur auf diesem Gerät gespeichert.',
+  'guest.someone': 'Ein Gast', 'guest.word': 'Gast',
 } as const;
 
 type Key = keyof typeof de;
@@ -174,6 +185,17 @@ const en: Record<Key, string> = {
   'admin.expires': 'valid until', 'admin.revoke': 'Revoke', 'admin.catalogSearch': 'Search items or create a new one', 'admin.newItem': 'New item',
   'admin.synonyms': 'Synonyms (comma-separated)', 'admin.hidden': 'Hide', 'admin.resetItem': 'Reset to default', 'admin.categories': 'Sections',
   'admin.never': 'never', 'admin.lastLogin': 'Last seen',
+  'guest.title': 'Guest link (no account)', 'guest.hint': 'Anyone with the link can open the list without an account – e.g. for a one-off shopping trip. You can revoke it at any time.',
+  'guest.permission': 'What may the guest do?', 'guest.perm.read': 'View only', 'guest.perm.check': 'Tick off', 'guest.perm.edit': 'Tick off & add',
+  'guest.badge.read': 'View only', 'guest.badge.check': 'Ticking off allowed', 'guest.badge.edit': 'Ticking off & adding allowed',
+  'guest.expires': 'Valid for', 'guest.exp.24h': '24 hours', 'guest.exp.7d': '7 days', 'guest.exp.30d': '30 days', 'guest.exp.never': 'Unlimited (until revoked)',
+  'guest.label': 'Who is it for? (optional)', 'guest.create': 'Create guest link', 'guest.ready': 'Done! The link is only shown now.',
+  'guest.active': 'Active guest links', 'guest.none': 'No active guest links.', 'guest.revoke': 'Revoke', 'guest.until': 'valid until {date}', 'guest.forever': 'no expiry',
+  'guest.lastUsed': 'last opened {when}', 'guest.unused': 'not opened yet', 'guest.shareText': 'Shopping list “{list}” – just open it and tick things off, no account needed:',
+  'guest.expired': 'This link has expired or was revoked.', 'guest.askOwner': 'Ask the person who sent it to you for a new one.',
+  'guest.allDone': 'All done. Thanks for shopping!', 'guest.inBasket': 'Already in the basket (tap to put back)', 'guest.via': 'Shared via {instance}',
+  'guest.setName': 'Add your name (optional)', 'guest.youAre': 'You’re shopping as {name}', 'guest.nameHint': 'So the others can see who did what. Only stored on this device.',
+  'guest.someone': 'A guest', 'guest.word': 'guest',
 };
 
 let lang: Lang = 'de';

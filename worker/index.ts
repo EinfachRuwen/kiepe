@@ -8,6 +8,7 @@ import { meRoutes } from './routes/me';
 import { listRoutes } from './routes/lists';
 import { adminRoutes } from './routes/admin';
 import { mcpHandler } from './mcp';
+import { guestRoutes } from './guest';
 import { openApiSpec } from './openapi';
 import { sendMail } from './email';
 
@@ -34,6 +35,8 @@ app.get('/api/health', (c) => c.json({ ok: true }));
 app.get('/api/openapi.json', (c) => c.json(openApiSpec(baseUrl(c.req.raw, c.env))));
 app.all('/mcp', mcpHandler);
 
+// Gast-Links: eigene Authentifizierung per Token-Header, daher vor der Sitzungs-/CSRF-Prüfung
+app.route('/api/guest', guestRoutes);
 app.use('/api/*', authenticate);
 app.route('/api', publicRoutes);
 app.route('/api', meRoutes);
@@ -50,6 +53,7 @@ async function daily(env: Env) {
     env.DB.prepare('DELETE FROM rate_limits WHERE reset_at < ?').bind(t),
     env.DB.prepare('DELETE FROM email_tokens WHERE expires_at < ?').bind(t),
     env.DB.prepare('DELETE FROM idempotency_keys WHERE created_at < ?').bind(t - 7 * 864e5),
+    env.DB.prepare('DELETE FROM guest_links WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
     env.DB.prepare('DELETE FROM activity WHERE created_at < ?').bind(t - 90 * 864e5),
     env.DB.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(t - 365 * 864e5),
     env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL)').bind(t - 7 * 864e5),
@@ -71,7 +75,8 @@ async function daily(env: Env) {
         : r.type === 'notify_done' ? 'hat den Einkauf erledigt'
         : r.type === 'member_joined' ? 'ist der Liste beigetreten'
         : 'hat die Liste geändert';
-      return { left: `${r.user_name ?? 'Jemand'} ${what}`, right: r.list_name };
+      const who = r.user_name ?? (p.guest ? (p.guest === true ? 'Ein Gast' : `${p.guest} (Gast)`) : 'Jemand');
+      return { left: `${who} ${what}`, right: r.list_name };
     });
     await sendMail(env, {
       to: u.email,

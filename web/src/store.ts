@@ -8,7 +8,7 @@ import { Matcher } from '../../shared/matcher';
 import { normalize } from '../../shared/normalize';
 import type { Catalog, CatalogItem, Lang } from '../../shared/types';
 import { parseEntry, type ParsedEntry } from '../../shared/parser';
-import { setLang, t } from './i18n';
+import { getLang, setLang, t } from './i18n';
 import iconData from '../../shared/icons.json';
 
 // ---------- Typen ----------
@@ -65,12 +65,12 @@ export const allIcons: string[] = [...iconData.main, ...iconData.extra];
 export function catalogItem(id: string | null | undefined): CatalogItem | undefined { return id ? matcher.get(id) : undefined; }
 export function itemLabel(it: { catalogId: string | null; name: string }): string {
   const c = catalogItem(it.catalogId);
-  return c && state.me?.lang === 'en' && normalize(c.de) === normalize(it.name) ? c.en : it.name;
+  return c && getLang() === 'en' && normalize(c.de) === normalize(it.name) ? c.en : it.name;
 }
 export function categoryName(id: string | null | undefined): string {
   const c = state.catalog.categories.find((x) => x.id === id);
-  if (!c) return state.me?.lang === 'en' ? 'Other' : 'Sonstiges';
-  return state.me?.lang === 'en' ? c.en : c.de;
+  if (!c) return getLang() === 'en' ? 'Other' : 'Sonstiges';
+  return getLang() === 'en' ? c.en : c.de;
 }
 
 async function loadCatalog() {
