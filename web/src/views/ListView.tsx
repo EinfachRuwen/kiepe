@@ -308,7 +308,8 @@ export function Tile({ item, state, onTap, onEdit, disabled, extra, highlight }:
 function sectionOrder(detail: ListDetail, categories: { id: string }[]): string[] {
   const own = detail.list.store?.sectionOrder?.length ? detail.list.store.sectionOrder : detail.list.sectionOrder;
   const rest = categories.map((c) => c.id).filter((c) => !own.includes(c));
-  return [...own, ...rest, 'other'];
+  // 'other' steckt meist schon in den Katalog-Kategorien: ohne Set kam „Sonstiges“ doppelt
+  return [...new Set([...own, ...rest, 'other'])];
 }
 
 function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: Item) => void; canEdit: boolean }) {
