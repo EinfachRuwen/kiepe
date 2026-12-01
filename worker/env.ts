@@ -1,0 +1,41 @@
+export interface Env {
+  DB: D1Database;
+  ASSETS: Fetcher;
+  LIST_HUB: DurableObjectNamespace;
+  /** optional: R2-Bucket für Fotos */
+  PHOTOS?: R2Bucket;
+  /** optional: Cloudflare Email Routing "send_email"-Binding */
+  EMAIL?: { send(message: unknown): Promise<void> };
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+  VAPID_SUBJECT?: string;
+  /** öffentliche URL der Instanz, falls hinter einem Proxy */
+  PUBLIC_URL?: string;
+}
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'user';
+  lang: string;
+  theme: string;
+  email_verified: number;
+  notify_push: number;
+  notify_digest: number;
+  default_list_id: string | null;
+  created_at: number;
+}
+
+export interface AuthInfo {
+  user: SessionUser;
+  via: 'session' | 'token';
+  csrf?: string;
+  sessionId?: string;
+  scopes: string[];
+  tokenId?: string;
+}
+
+export type AppEnv = { Bindings: Env; Variables: { auth?: AuthInfo } };

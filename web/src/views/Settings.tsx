@@ -1,0 +1,243 @@
+import { useEffect, useState } from 'preact/hooks';
+import { applyUser, categoryName, errorToast, getState, logout, setState, toast, useStore } from '../store';
+import { t, getLang } from '../i18n';
+import { Button, Field, IconButton, Icon, Segmented, Switch, copyText, confirmDialog, relTime } from '../ui';
+import { del, get, patch, post } from '../api';
+import { disablePush, enablePush, pushState } from '../lib/device';
+import { navigate } from '../router';
+
+export function Settings() {
+  const me = useStore((s) => s.me)!;
+  const instance = useStore((s) => s.instance);
+  const save = async (changes: Record<string, unknown>, local: Record<string, unknown>) => {
+    try {
+      await patch('/api/me', changes);
+      const u = { ...getState().me!, ...local } as any;
+      applyUser(u);
+      setState({ me: u });
+      localStorage.setItem('kiepe.me', JSON.stringify(u));
+    } catch (e) { errorToast(e); }
+  };
+  return (
+    <div class="page settings">
+      <header class="page-head"><h1>{t('settings.title')}</h1></header>
+      <section>
+        <h2>{t('settings.profile')}</h2>
+        <Field label={t('auth.name')}><input class="input" defaultValue={me.name} onBlur={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (v && v !== me.name) void save({ name: v }, { name: v }); }} /></Field>
+        <p class="muted">{me.email}</p>
+        <Field label={t('settings.language')}>
+          <Segmented label={t('settings.language')} value={me.lang} options={[{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }]} onChange={(v) => save({ lang: v }, { lang: v })} />
+        </Field>
+        <Field label={t('settings.theme')}>
+          <Segmented label={t('settings.theme')} value={me.theme} options={[{ value: 'system', label: t('theme.system') }, { value: 'light', label: t('theme.light') }, { value: 'dark', label: t('theme.dark') }]} onChange={(v) => save({ theme: v }, { theme: v })} />
+        </Field>
+      </section>
+      <Notifications vapid={instance?.vapidPublicKey ?? ''} digest={!!me.notify_digest} onDigest={(v) => save({ notifyDigest: v }, { notify_digest: +v })} emailEnabled={!!instance?.emailEnabled} />
+      <Stores />
+      <ApiTokens />
+      <Learned />
+      <Shortcuts />
+      <Account />
+    </div>
+  );
+}
+
+function Notifications({ vapid, digest, onDigest, emailEnabled }: { vapid: string; digest: boolean; onDigest: (v: boolean) => void; emailEnabled: boolean }) {
+  const [state, setPush] = useState<string>('…');
+  useEffect(() => { void pushState().then(setPush); }, []);
+  return (
+    <section>
+      <h2>{t('settings.notifications')}</h2>
+      {state === 'unsupported' ? <p class="hint">{t('settings.pushUnsupported')}</p> : (
+        <div class="switch-row">
+          <span><span class="switch-label">{t('settings.push')}</span></span>
+          {state === 'on' ? (
+            <span class="row-actions">
+              <Button variant="quiet" onClick={() => post('/api/push/test').then((r) => toast(r.sent ? '✓' : t('common.error')))}>{t('settings.pushTest')}</Button>
+              <Button onClick={async () => { await disablePush(); setPush('off'); }}>{getLang() === 'en' ? 'Turn off' : 'Ausschalten'}</Button>
+            </span>
+          ) : (
+            <Button variant="primary" disabled={state === 'denied'} onClick={async () => { try { if (await enablePush(vapid)) setPush('on'); } catch (e) { errorToast(e); } }}>{t('settings.pushEnable')}</Button>
+          )}
+        </div>
+      )}
+      {emailEnabled && <Switch label={t('settings.digest')} checked={digest} onChange={onDigest} />}
+    </section>
+  );
+}
+
+function Stores() {
+  const categories = useStore((s) => s.catalog.categories);
+  const [stores, setStores] = useState<Array<{ id: string; name: string; sectionOrder: string[] }>>([]);
+  const [name, setName] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const load = () => get('/api/stores').then((r) => setStores(r.stores)).catch(() => undefined);
+  useEffect(() => { void load(); }, []);
+  const orderOf = (s: { sectionOrder: string[] }) => [...s.sectionOrder.filter((c) => categories.some((x) => x.id === c)), ...categories.map((c) => c.id).filter((c) => !s.sectionOrder.includes(c))];
+  const move = async (s: { id: string; sectionOrder: string[] }, i: number, d: number) => {
+    const o = orderOf(s);
+    if (i + d < 0 || i + d >= o.length) return;
+    [o[i], o[i + d]] = [o[i + d], o[i]];
+    setStores(stores.map((x) => (x.id === s.id ? { ...x, sectionOrder: o } : x)));
+    await patch(`/api/stores/${s.id}`, { sectionOrder: o }).catch(errorToast);
+  };
+  return (
+    <section>
+      <h2>{t('settings.stores')}</h2>
+      <p class="hint">{t('settings.storesHint')}</p>
+      <ul class="plain-list">
+        {stores.map((s) => (
+          <li key={s.id}>
+            <div class="row-actions">
+              <button type="button" class="link grow" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>{s.name}</button>
+              <IconButton icon="trash" label={t('common.delete')} onClick={async () => { await del(`/api/stores/${s.id}`); void load(); }} />
+            </div>
+            {open === s.id && (
+              <ol class="order-list">
+                {orderOf(s).map((c, i, arr) => (
+                  <li key={c}>
+                    <Icon name={categories.find((x) => x.id === c)?.icon} size={24} /><span>{categoryName(c)}</span>
+                    <IconButton icon="up" label={t('common.up')} disabled={i === 0} onClick={() => move(s, i, -1)} />
+                    <IconButton icon="down" label={t('common.down')} disabled={i === arr.length - 1} onClick={() => move(s, i, 1)} />
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form class="row-actions" onSubmit={async (e) => { e.preventDefault(); if (!name.trim()) return; await post('/api/stores', { name: name.trim() }).catch(errorToast); setName(''); void load(); }}>
+        <input class="input grow" placeholder={t('settings.newStore')} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+        <Button type="submit" icon="plus">{t('common.add')}</Button>
+      </form>
+    </section>
+  );
+}
+
+function ApiTokens() {
+  const [tokens, setTokens] = useState<any[]>([]);
+  const [name, setName] = useState('');
+  const [write, setWrite] = useState(true);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const load = () => get('/api/tokens').then((r) => setTokens(r.tokens)).catch(() => undefined);
+  useEffect(() => { void load(); }, []);
+  const origin = location.origin;
+  const cfg = JSON.stringify({ mcpServers: { kiepe: { command: 'npx', args: ['-y', 'mcp-remote', `${origin}/mcp`, '--header', 'Authorization:${KIEPE_TOKEN}'], env: { KIEPE_TOKEN: `Bearer ${fresh ?? 'kp_…'}` } } } }, null, 2);
+  return (
+    <section>
+      <h2>{t('settings.api')}</h2>
+      <p class="hint">{t('settings.apiHint')}</p>
+      <form class="row-actions wrap" onSubmit={async (e) => {
+        e.preventDefault();
+        try { const r = await post<{ token: string }>('/api/tokens', { name: name || 'Token', scopes: write ? ['read', 'write'] : ['read'] }); setFresh(r.token); setName(''); void load(); } catch (err) { errorToast(err); }
+      }}>
+        <input class="input grow" placeholder={t('settings.tokenName')} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+        <label class="check"><input type="checkbox" checked={write} onChange={(e) => setWrite((e.target as HTMLInputElement).checked)} /> {getLang() === 'en' ? 'may change lists' : 'darf Listen ändern'}</label>
+        <Button type="submit" variant="primary">{t('settings.tokenCreate')}</Button>
+      </form>
+      {fresh && (
+        <div class="token-fresh">
+          <p>{t('settings.tokenOnce')}</p>
+          <code class="copyable" onClick={() => copyText(fresh).then(() => toast(t('list.copied')))}>{fresh}</code>
+        </div>
+      )}
+      <ul class="plain-list">
+        {tokens.map((tk) => (
+          <li key={tk.id} class={tk.revoked ? 'is-revoked' : ''}>
+            <span class="grow"><strong>{tk.name}</strong> <code>{tk.prefix}…</code> <small>{tk.scopes} · {tk.last_used_at ? relTime(tk.last_used_at, getLang()) : t('admin.never')}</small></span>
+            {!tk.revoked && <Button variant="quiet" onClick={async () => { await del(`/api/tokens/${tk.id}`); void load(); }}>{t('settings.tokenRevoke')}</Button>}
+          </li>
+        ))}
+      </ul>
+      <details class="mcp-help">
+        <summary>{getLang() === 'en' ? 'Connect Claude Desktop or another MCP client' : 'Claude Desktop oder anderen MCP-Client verbinden'}</summary>
+        <p>{getLang() === 'en' ? 'MCP endpoint (Streamable HTTP):' : 'MCP-Endpunkt (Streamable HTTP):'} <code>{origin}/mcp</code></p>
+        <p>{getLang() === 'en' ? 'Clients with remote MCP support: enter the URL and the header' : 'Clients mit Remote-MCP: URL eintragen und Header'} <code>Authorization: Bearer kp_…</code>. {getLang() === 'en' ? 'For Claude Desktop (claude_desktop_config.json):' : 'Für Claude Desktop (claude_desktop_config.json):'}</p>
+        <pre>{cfg}</pre>
+        <p>REST: <a href="/api/openapi.json" target="_blank">OpenAPI</a> · <code>curl -H "Authorization: Bearer kp_…" {origin}/api/lists</code></p>
+      </details>
+    </section>
+  );
+}
+
+function Learned() {
+  const [terms, setTerms] = useState<any[]>([]);
+  const load = () => get('/api/learned').then((r) => setTerms(r.terms)).catch(() => undefined);
+  useEffect(() => { void load(); }, []);
+  if (!terms.length) return null;
+  return (
+    <section>
+      <h2>{t('settings.learned')}</h2>
+      <p class="hint">{t('settings.learnedHint')}</p>
+      <ul class="plain-list">
+        {terms.slice(0, 50).map((x) => (
+          <li key={x.term}>
+            <span class="grow">„{x.term}“ → {x.catalog_id ?? x.name ?? '–'}</span>
+            <IconButton icon="close" label={t('common.remove')} onClick={async () => { await del(`/api/learned/${encodeURIComponent(x.term)}`); void load(); }} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Shortcuts() {
+  return (
+    <section class="desktop-only">
+      <h2>{t('settings.shortcuts')}</h2>
+      <dl class="shortcuts">
+        <dt><kbd>/</kbd></dt><dd>{t('shortcuts.focus')}</dd>
+        <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>{t('shortcuts.next')}</dd>
+        <dt><kbd>n</kbd></dt><dd>{t('shortcuts.new')}</dd>
+        <dt><kbd>?</kbd></dt><dd>{t('shortcuts.help')}</dd>
+        <dt><kbd>Esc</kbd></dt><dd>{t('shortcuts.close')}</dd>
+      </dl>
+    </section>
+  );
+}
+
+function Account() {
+  const [pw, setPw] = useState({ current: '', next: '' });
+  const [delPw, setDelPw] = useState('');
+  const importFile = async (f: File) => {
+    try {
+      const data = JSON.parse(await f.text());
+      const r = await post<{ lists: number; recipes: number; cards: number }>('/api/me/import', data);
+      toast(`${r.lists} · ${r.recipes} · ${r.cards}`);
+    } catch (e) { errorToast(e); }
+  };
+  return (
+    <>
+      <section>
+        <h2>{t('settings.data')}</h2>
+        <div class="row-actions wrap">
+          <a class="btn btn-plain" href="/api/me/export" download><span>{t('settings.export')}</span></a>
+          <label class="btn btn-plain file-btn"><span>{t('settings.import')}</span><input type="file" accept="application/json" onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void importFile(f); }} /></label>
+        </div>
+      </section>
+      <section>
+        <h2>{t('settings.password')}</h2>
+        <form class="form" onSubmit={async (e) => { e.preventDefault(); try { await post('/api/me/password', pw); setPw({ current: '', next: '' }); toast(t('common.saved')); } catch (err) { errorToast(err); } }}>
+          <Field label={t('settings.currentPw')}><input class="input" type="password" autocomplete="current-password" value={pw.current} onInput={(e) => setPw({ ...pw, current: (e.target as HTMLInputElement).value })} /></Field>
+          <Field label={t('auth.newPassword')} hint={t('auth.pwHint')}><input class="input" type="password" minLength={10} autocomplete="new-password" value={pw.next} onInput={(e) => setPw({ ...pw, next: (e.target as HTMLInputElement).value })} /></Field>
+          <Button type="submit">{t('common.save')}</Button>
+        </form>
+        <div class="row-actions wrap">
+          <Button variant="quiet" onClick={() => post('/api/me/logout-others').then(() => toast('✓'))}>{t('settings.logoutOthers')}</Button>
+          <Button onClick={async () => { await logout(); navigate('/login'); }}>{t('auth.logout')}</Button>
+        </div>
+      </section>
+      <section class="danger-zone">
+        <h2>{t('settings.deleteAccount')}</h2>
+        <p class="hint">{t('settings.deleteHint')}</p>
+        <div class="row-actions">
+          <input class="input grow" type="password" placeholder={t('auth.password')} value={delPw} onInput={(e) => setDelPw((e.target as HTMLInputElement).value)} />
+          <Button variant="danger" disabled={!delPw} onClick={async () => {
+            if (!confirmDialog(t('settings.deleteAccount') + '?')) return;
+            try { await post('/api/me/delete', { password: delPw }); await logout(); navigate('/login'); } catch (e) { errorToast(e); }
+          }}>{t('settings.deleteAccount')}</Button>
+        </div>
+      </section>
+    </>
+  );
+}

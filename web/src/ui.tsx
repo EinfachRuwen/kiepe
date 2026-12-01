@@ -1,0 +1,193 @@
+import type { ComponentChildren } from 'preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { extraIcons, allIcons, useStore, setState } from './store';
+import { t } from './i18n';
+import { normalize } from '../../shared/normalize';
+
+/** Icon aus dem Sprite. Zusatz-Icons liegen in einem zweiten, nachgeladenen Sprite. */
+export function Icon({ name, size = 40, label }: { name: string | null | undefined; size?: number; label?: string }) {
+  const key = name || 'basket';
+  const file = extraIcons.has(key) ? '/icons-extra.svg' : '/icons.svg';
+  return (
+    <svg class="icon" width={size} height={size} aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label}>
+      <use href={`${file}#${key}`} />
+    </svg>
+  );
+}
+
+/** Einfache Strich-Symbole für die Oberfläche (eigene, 24px, currentColor). */
+const GLYPHS: Record<string, string> = {
+  plus: 'M12 5v14M5 12h14',
+  close: 'M6 6l12 12M18 6 6 18',
+  mic: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+  scan: 'M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16.5 8v8',
+  paste: 'M9 4h6v3H9zM7 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1M9 12h6M9 16h4',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0',
+  share: 'M16 8a3 3 0 1 0-2.8-4M8 12l8-4M8 12l8 4M5 12a3 3 0 1 0 .01 0M16 16a3 3 0 1 0 0 .01',
+  gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1A2 2 0 1 1 7 4.3l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1A2 2 0 1 1 19.7 7l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  up: 'M12 19V5M6 11l6-6 6 6',
+  down: 'M12 5v14M6 13l6 6 6-6',
+  back: 'M15 6l-6 6 6 6',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13',
+  calendar: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4',
+  card: 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M7 15h4',
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z',
+  camera: 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  copy: 'M8 8h11v11H8zM5 16V5h11',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  upload: 'M12 20V9M7 14l5-5 5 5M5 4h14',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',
+};
+export function Glyph({ name, size = 20 }: { name: keyof typeof GLYPHS | string; size?: number }) {
+  return (
+    <svg class="glyph" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d={GLYPHS[name] ?? ''} />
+    </svg>
+  );
+}
+
+export function Button({ variant = 'plain', icon, children, ...rest }: { variant?: 'primary' | 'plain' | 'quiet' | 'danger'; icon?: string; type?: string; disabled?: boolean; onClick?: (e: MouseEvent) => void; class?: string; children?: ComponentChildren; title?: string }) {
+  return (
+    <button type="button" {...(rest as any)} class={`btn btn-${variant} ${rest.class ?? ''}`}>
+      {icon && <Glyph name={icon} />}
+      {children && <span>{children}</span>}
+    </button>
+  );
+}
+
+export function IconButton({ icon, label, onClick, active, ...rest }: { icon: string; label: string; onClick?: (e: MouseEvent) => void; active?: boolean; class?: string; disabled?: boolean }) {
+  return (
+    <button type="button" class={`icon-btn ${active ? 'is-active' : ''} ${rest.class ?? ''}`} aria-label={label} title={label} onClick={onClick} disabled={rest.disabled}>
+      <Glyph name={icon} />
+    </button>
+  );
+}
+
+/** Modaler Dialog: auf dem Handy als Blatt von unten, am Desktop zentriert. */
+export function Sheet({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ComponentChildren; wide?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} class={`sheet ${wide ? 'sheet-wide' : ''}`} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }} aria-label={title}>
+      {open && (
+        <div class="sheet-inner">
+          <header class="sheet-head">
+            <h2>{title}</h2>
+            <IconButton icon="close" label={t('common.close')} onClick={onClose} />
+          </header>
+          <div class="sheet-body">{children}</div>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+export function Field({ label, hint, children }: { label: string; hint?: string; children: ComponentChildren }) {
+  return (
+    <label class="field">
+      <span class="field-label">{label}</span>
+      {children}
+      {hint && <span class="field-hint">{hint}</span>}
+    </label>
+  );
+}
+
+export function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+  return (
+    <label class="switch-row">
+      <span>
+        <span class="switch-label">{label}</span>
+        {hint && <span class="field-hint">{hint}</span>}
+      </span>
+      <input type="checkbox" role="switch" class="switch" checked={checked} onChange={(e) => onChange((e.target as HTMLInputElement).checked)} />
+    </label>
+  );
+}
+
+export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; label: string }) {
+  return (
+    <div class="segmented" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button type="button" role="radio" aria-checked={o.value === value} class={o.value === value ? 'is-on' : ''} onClick={() => onChange(o.value)}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+export function Empty({ icon, title, children }: { icon: string; title: string; children?: ComponentChildren }) {
+  return (
+    <div class="empty">
+      <Icon name={icon} size={64} />
+      <h3>{title}</h3>
+      {children && <div class="empty-body">{children}</div>}
+    </div>
+  );
+}
+
+export function Toasts() {
+  const toasts = useStore((s) => s.toasts);
+  return (
+    <div class="toasts" role="status" aria-live="polite">
+      {toasts.map((x) => (
+        <div class="toast" key={x.id}>
+          <span>{x.text}</span>
+          {x.action && <button type="button" onClick={() => { x.action!.run(); setState({ toasts: [] }); }}>{x.action.label}</button>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function IconPicker({ value, onPick, query: initial = '' }: { value: string | null; onPick: (k: string) => void; query?: string }) {
+  const [q, setQ] = useState(initial);
+  const list = useMemo(() => {
+    const n = normalize(q).replace(/ /g, '-');
+    const hits = n ? allIcons.filter((k) => k.includes(n)) : allIcons;
+    return hits.slice(0, 240);
+  }, [q]);
+  return (
+    <div class="icon-picker">
+      <input class="input" type="search" placeholder={t('item.searchIcon')} value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+      <div class="icon-grid" role="listbox">
+        {list.map((k) => (
+          <button type="button" role="option" aria-selected={k === value} class={k === value ? 'is-on' : ''} title={k} onClick={() => onPick(k)}>
+            <Icon name={k} size={32} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Spinner() {
+  return <span class="spinner" role="progressbar" aria-label={t('common.loading')} />;
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+
+export function confirmDialog(text: string): boolean {
+  return window.confirm(text);
+}
+
+export function relTime(ts: number, lang: string): string {
+  const diff = (Date.now() - ts) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+  if (diff < 60) return rtf.format(-Math.round(diff), 'second');
+  if (diff < 3600) return rtf.format(-Math.round(diff / 60), 'minute');
+  if (diff < 86400) return rtf.format(-Math.round(diff / 3600), 'hour');
+  return rtf.format(-Math.round(diff / 86400), 'day');
+}

@@ -1,0 +1,68 @@
+{
+  "name": "kiepe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kiepe – selbst hostbare, geteilte Einkaufslisten auf Cloudflare Workers",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "test": "vitest run",
+    "catalog:build": "node scripts/build-catalog.mjs",
+    "icons:build": "node scripts/build-icons.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy && (wrangler d1 migrations apply DB --remote || echo 'Migration übersprungen: Kiepe legt das Schema beim ersten Aufruf selbst an')",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "hono": "^4.13.23",
+    "preact": "^11.2.0",
+    "qrcode-generator": "^2.0.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.0",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
+    "@iconify-json/noto": "^1.2.10",
+    "@iconify-json/openmoji": "^1.2.34",
+    "@preact/preset-vite": "^2.10.6",
+    "@resvg/resvg-js": "^2.6.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EinfachRuwen/kiepe"
+  },
+  "cloudflare": {
+    "label": "Kiepe",
+    "products": [
+      "Workers",
+      "D1",
+      "Durable Objects"
+    ],
+    "categories": [
+      "storage"
+    ],
+    "bindings": {
+      "RESEND_API_KEY": {
+        "description": "Optional: API-Schlüssel von resend.com für E-Mails (Einladungen, Passwort-Links). Wenn du keine E-Mails verschicken willst, „none“ eintragen – Einladungslinks werden dann in der App angezeigt."
+      },
+      "EMAIL_FROM": {
+        "description": "Absender für E-Mails, z. B. „Kiepe <kiepe@deine-domain.de>“ (Domain muss bei Resend verifiziert sein). Kann auch später im Admin-Bereich gesetzt werden."
+      },
+      "DB": {
+        "description": "D1-Datenbank für alle Listen, Konten und Einstellungen."
+      },
+      "LIST_HUB": {
+        "description": "Durable Object für die Echtzeit-Synchronisierung der Listen."
+      }
+    }
+  }
+}

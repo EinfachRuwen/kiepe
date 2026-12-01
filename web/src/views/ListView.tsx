@@ -1,0 +1,462 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { addItems, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, toast, updateItem, useStore, type Item, type ListDetail } from '../store';
+import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
+import type { CatalogItem } from '../../../shared/types';
+import { normalize } from '../../../shared/normalize';
+import { t, getLang } from '../i18n';
+import { Button, Empty, Glyph, Icon, IconButton, Sheet, Spinner } from '../ui';
+import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
+import { ItemSheet } from './ItemSheet';
+import { ListSettings, NotifySheet, ActivitySheet } from './ListSettings';
+import { post } from '../api';
+
+// Vorrat: Tippen zählt den Bestand herunter (voll -> genug -> wenig -> leer -> voll)
+const nextStock = (s: number | null) => (s === null ? 2 : s === 0 ? 3 : s - 1);
+
+export function ListView({ id }: { id: string }) {
+  const detail = useStore((s) => s.details[id]);
+  const lists = useStore((s) => s.lists);
+  const online = useStore((s) => s.online);
+  const queue = useStore((s) => s.queue);
+  const presence = useStore((s) => s.presence[id] ?? []);
+  const me = useStore((s) => s.me);
+  const [editing, setEditing] = useState<Item | null>(null);
+  const [sheet, setSheet] = useState<'' | 'settings' | 'notify' | 'activity'>('');
+  const [filter, setFilter] = useState('');
+
+  useEffect(() => {
+    void refreshList(id);
+    connectLive(id);
+  }, [id]);
+
+  if (!detail) {
+    return <div class="center-pad"><Spinner /></div>;
+  }
+  const { list } = detail;
+  const canEdit = list.role !== 'viewer';
+  const others = presence.filter((u) => u !== me?.id);
+
+  return (
+    <div class={`listview theme-${list.theme}`}>
+      <header class="list-head">
+        <div class="list-title">
+          <Icon name={list.icon} size={36} />
+          <div>
+            <h1>{list.name}</h1>
+            <p class="meta">
+              {t(`kind.${list.kind}` as any)}
+              {detail.members.length > 1 && <> · {detail.members.map((m) => m.name.split(' ')[0]).join(', ')}</>}
+              {others.length > 0 && <span class="live-dot" title={detail.members.filter((m) => others.includes(m.id)).map((m) => m.name).join(', ')}> · {others.length} {getLang() === 'en' ? 'here now' : 'gerade dabei'}</span>}
+            </p>
+          </div>
+        </div>
+        <div class="list-actions">
+          {list.kind === 'shopping' && <IconButton icon="bell" label={t('list.notify')} onClick={() => setSheet('notify')} />}
+          <IconButton icon="history" label={t('list.activity')} onClick={() => setSheet('activity')} />
+          <IconButton icon="gear" label={t('list.settings')} onClick={() => setSheet('settings')} />
+        </div>
+      </header>
+      <div class="weave" aria-hidden="true" />
+      {(!online || queue > 0) && <p class="banner">{!online ? t('list.offline') : t('list.queued', { n: queue })}</p>}
+      {canEdit && <AddBar listId={id} filter={filter} setFilter={setFilter} />}
+      <div class="list-columns">
+        <section class="list-main" aria-label={t('list.onList')}>
+          <OnList detail={detail} onEdit={setEditing} canEdit={canEdit} />
+          {list.kind === 'shopping' && <Recent detail={detail} onEdit={setEditing} canEdit={canEdit} />}
+        </section>
+        <aside class="list-aside" aria-label={t('list.catalog')}>
+          {canEdit && <CatalogBrowser listId={id} detail={detail} filter={filter} />}
+        </aside>
+      </div>
+      {editing && <ItemSheet listId={id} item={editing} kind={list.kind} onClose={() => setEditing(null)} />}
+      <ListSettings open={sheet === 'settings'} detail={detail} lists={lists} onClose={() => setSheet('')} />
+      <NotifySheet open={sheet === 'notify'} listId={id} onClose={() => setSheet('')} />
+      <ActivitySheet open={sheet === 'activity'} listId={id} onClose={() => setSheet('')} />
+    </div>
+  );
+}
+
+// ---------- Eingabe ----------
+function AddBar({ listId, filter, setFilter }: { listId: string; filter: string; setFilter: (s: string) => void }) {
+  const [text, setText] = useState('');
+  const [active, setActive] = useState(0);
+  const [listening, setListening] = useState(false);
+  const [paste, setPaste] = useState(false);
+  const [scan, setScan] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const matcher = getMatcher();
+
+  const parts = splitInput(text);
+  const multi = parts.length > 1;
+  const last = parts[parts.length - 1] ?? '';
+  const lastParsed = last ? parseEntry(last) : null; // ohne Matcher: Menge abtrennen
+  const query = lastParsed ? lastParsed.name : '';
+  const suggestions = useMemo(() => (query.length >= 1 && !multi ? matcher.search(query, 8) : []), [query, multi]);
+
+  useEffect(() => { setFilter(multi ? '' : query); setActive(0); }, [query, multi]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '/' && !(e.target as HTMLElement).closest('input,textarea,select')) { e.preventDefault(); inputRef.current?.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const submitAll = async (raw = text) => {
+    const entries = parseInput(raw, matcher);
+    if (!entries.length) return;
+    setText('');
+    await addItems(listId, entries.map(entryToInput)).catch(errorToast);
+  };
+
+  const customName = query ? query.charAt(0).toUpperCase() + query.slice(1) : '';
+  /** Eigener Artikel genau so, wie er getippt wurde (ohne Korrektur) */
+  const addCustom = async () => {
+    if (!customName) return;
+    const hint = matcher.best(customName, 0.5);
+    setText('');
+    await addItems(listId, [{ name: customName, catalogId: null, icon: hint?.item.i ?? 'basket', category: hint?.item.c ?? 'other', spec: lastParsed?.spec ?? '' }]).catch(errorToast);
+    void learn(customName, { name: customName, icon: hint?.item.i ?? 'basket', category: hint?.item.c ?? 'other' });
+  };
+
+  const pick = async (item: CatalogItem) => {
+    const spec = lastParsed?.spec ?? '';
+    // Korrektur lernen, wenn nicht der erste Vorschlag gewählt wurde
+    if (query && suggestions[0] && suggestions[0].item.id !== item.id) void learn(query, { catalogId: item.id });
+    setText('');
+    await addItems(listId, [{ name: item.de, catalogId: item.id, icon: item.i, category: item.c, spec }]).catch(errorToast);
+    inputRef.current?.focus();
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, suggestions.length)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+    else if (e.key === 'Escape') { setText(''); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!multi && active === suggestions.length && suggestions.length) void addCustom();
+      else if (!multi && suggestions.length && active > 0) void pick(suggestions[active].item);
+      else void submitAll();
+    }
+  };
+
+  const startVoice = () => {
+    if (listening) return;
+    setListening(true);
+    let finalText = '';
+    listen(getLang(), (tx, fin) => { setText(tx); if (fin) finalText = tx; }, () => {
+      setListening(false);
+      if (finalText) void submitAll(finalText);
+    });
+  };
+
+  return (
+    <div class="addbar">
+      <div class="addbar-row">
+        <Glyph name="plus" />
+        <input
+          ref={inputRef}
+          class="addbar-input"
+          value={text}
+          placeholder={listening ? t('add.listening') : t('add.placeholder')}
+          aria-label={t('add.placeholder')}
+          enterkeyhint="done"
+          autocomplete="off"
+          onInput={(e) => setText((e.target as HTMLInputElement).value)}
+          onKeyDown={onKey}
+        />
+        {speechSupported() && <IconButton icon="mic" label={t('add.voice')} active={listening} onClick={startVoice} />}
+        {scannerSupported() && <IconButton icon="scan" label={t('add.scan')} onClick={() => setScan(true)} />}
+        <IconButton icon="paste" label={t('add.paste')} onClick={() => setPaste(true)} />
+      </div>
+      {text && (
+        <div class="suggest" role="listbox">
+          {multi ? (
+            <div class="suggest-preview">
+              {parseInput(text, matcher).map((p) => (
+                <span class="chip"><Icon name={p.item?.i ?? p.hint?.i ?? matcher.guessIcon(p.name)} size={22} />{p.name}{p.spec && <em>{p.spec}</em>}</span>
+              ))}
+              <span class="suggest-hint">{t('add.enterHint')}</span>
+            </div>
+          ) : (
+            <>
+              {suggestions.map((s, i) => (
+                <button type="button" role="option" aria-selected={i === active} class={`suggest-item ${i === active ? 'is-active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(s.item)}>
+                  <Icon name={s.item.i} size={28} />
+                  <span>{getLang() === 'en' ? s.item.en : s.item.de}</span>
+                  {lastParsed?.spec && <em>{lastParsed.spec}</em>}
+                  <small>{categoryName(s.item.c)}</small>
+                </button>
+              ))}
+              <button type="button" class={`suggest-item ${active === suggestions.length ? 'is-active' : ''}`} onClick={addCustom}>
+                <Icon name={getMatcher().guessIcon(query)} size={28} />
+                <span>{t('add.custom', { name: customName })}</span>
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      <PasteSheet open={paste} onClose={() => setPaste(false)} onSubmit={(s) => { setPaste(false); void submitAll(s); }} />
+      {scan && <ScanSheet onClose={() => setScan(false)} onCode={async (code) => {
+        setScan(false);
+        const name = await lookupProduct(code);
+        if (name) await submitAll(name);
+        else toast(getLang() === 'en' ? `Product ${code} not found` : `Produkt ${code} nicht gefunden`);
+      }} />}
+    </div>
+  );
+}
+
+function PasteSheet({ open, onClose, onSubmit }: { open: boolean; onClose: () => void; onSubmit: (s: string) => void }) {
+  const [v, setV] = useState('');
+  const n = splitInput(v).length;
+  return (
+    <Sheet open={open} onClose={onClose} title={t('add.paste')}>
+      <textarea class="input" rows={8} value={v} placeholder={'Milch\n2 kg Kartoffeln\n- Brot\n…'} onInput={(e) => setV((e.target as HTMLTextAreaElement).value)} />
+      <div class="sheet-actions">
+        <Button variant="primary" disabled={!n} onClick={() => { onSubmit(v); setV(''); }}>{getLang() === 'en' ? `Add ${n} items` : `${n} Artikel hinzufügen`}</Button>
+      </div>
+    </Sheet>
+  );
+}
+
+export function ScanSheet({ onClose, onCode }: { onClose: () => void; onCode: (code: string, format: string) => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    const ctrl = new AbortController();
+    scanBarcode(video.current!, ctrl.signal).then((r) => { if (r) onCode(r.value, r.format); }).catch((e) => setErr(String(e?.message ?? e)));
+    return () => ctrl.abort();
+  }, []);
+  return (
+    <Sheet open onClose={onClose} title={t('add.scan')}>
+      <video ref={video} class="scan-video" muted playsInline />
+      {err && <p class="error">{err}</p>}
+    </Sheet>
+  );
+}
+
+// ---------- Kacheln ----------
+function useLongPress(onLong: () => void) {
+  const timer = useRef<number | undefined>(undefined);
+  const fired = useRef(false);
+  return {
+    onPointerDown: () => { fired.current = false; timer.current = window.setTimeout(() => { fired.current = true; onLong(); }, 480); },
+    onPointerUp: () => clearTimeout(timer.current),
+    onPointerLeave: () => clearTimeout(timer.current),
+    onContextMenu: (e: Event) => { e.preventDefault(); clearTimeout(timer.current); fired.current = true; onLong(); },
+    wasLong: () => fired.current,
+  };
+}
+
+function Tile({ item, state, onTap, onEdit, disabled, extra }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; disabled?: boolean; extra?: preact.ComponentChildren }) {
+  const lp = useLongPress(() => onEdit?.());
+  const [pop, setPop] = useState(false);
+  return (
+    <div class={`tile tile-${state} ${pop ? 'is-pop' : ''}`}>
+      <button
+        type="button"
+        class="tile-hit"
+        disabled={disabled}
+        onPointerDown={lp.onPointerDown}
+        onPointerUp={lp.onPointerUp}
+        onPointerLeave={lp.onPointerLeave}
+        onContextMenu={lp.onContextMenu}
+        onClick={() => { if (lp.wasLong()) return; setPop(true); setTimeout(() => setPop(false), 260); onTap(); }}
+      >
+        <Icon name={item.icon} size={52} />
+        <span class="tile-name">{itemLabel({ catalogId: item.catalogId, name: item.name })}</span>
+        {item.spec && <span class="tile-spec">{item.spec}</span>}
+        {item.photoId && <span class="tile-photo-dot" aria-hidden="true" />}
+        {extra}
+      </button>
+      {onEdit && !disabled && (
+        <button type="button" class="tile-more" aria-label={`${t('item.details')}: ${item.name}`} onClick={onEdit}><Glyph name="more" size={16} /></button>
+      )}
+    </div>
+  );
+}
+
+function sectionOrder(detail: ListDetail, categories: { id: string }[]): string[] {
+  const own = detail.list.store?.sectionOrder?.length ? detail.list.store.sectionOrder : detail.list.sectionOrder;
+  const rest = categories.map((c) => c.id).filter((c) => !own.includes(c));
+  return [...own, ...rest, 'other'];
+}
+
+function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: Item) => void; canEdit: boolean }) {
+  const categories = useStore((s) => s.catalog.categories);
+  const lists = useStore((s) => s.lists);
+  const { list } = detail;
+  const today = new Date().toISOString().slice(0, 10);
+  const open = detail.items.filter((i) => i.status === 'open' && (!i.dueDate || i.dueDate <= today));
+  const planned = detail.items.filter((i) => i.status === 'open' && i.dueDate && i.dueDate > today);
+
+  const tap = (i: Item) => {
+    if (!canEdit) return;
+    if (list.kind === 'pantry') {
+      const s = nextStock(i.stock);
+      void updateItem(list.id, i.id, { stock: s }).catch(errorToast);
+      return;
+    }
+    void setStatus(list.id, i, 'done').catch(errorToast);
+    toast(`${i.name} ✓`, { label: getLang() === 'en' ? 'Undo' : 'Rückgängig', run: () => void setStatus(list.id, { ...i, status: 'done' }, 'open') });
+  };
+
+  const groups = useMemo(() => {
+    let sorted = [...open];
+    if (list.sortMode === 'alpha') sorted.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    else if (list.sortMode === 'added') sorted.sort((a, b) => b.updatedAt - a.updatedAt);
+    else if (list.sortMode === 'manual') sorted.sort((a, b) => a.position - b.position);
+    if (list.sortMode !== 'section') return [{ id: '', items: sorted }];
+    const order = sectionOrder(detail, categories);
+    const by = new Map<string, Item[]>();
+    for (const i of sorted) {
+      const c = order.includes(i.category ?? '') ? i.category! : 'other';
+      by.set(c, [...(by.get(c) ?? []), i]);
+    }
+    return order.filter((c) => by.has(c)).map((c) => ({ id: c, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) }));
+  }, [detail, categories]);
+
+  const total = open.reduce((s, i) => s + (i.priceCents ?? 0), 0);
+  const shoppingLists = lists.filter((l) => l.kind === 'shopping');
+
+  return (
+    <div class="onlist">
+      {list.kind === 'pantry' && <p class="hint">{t('list.pantry.hint')}</p>}
+      {list.kind === 'template' && <TemplateBar detail={detail} />}
+      {!open.length ? (
+        <Empty icon="basket" title={t('list.empty.title')}>{t('list.empty.body')}</Empty>
+      ) : (
+        groups.map((g) => (
+          <div class="section" key={g.id}>
+            {g.id && <h2 class="section-title">{categoryName(g.id)}</h2>}
+            <div class="tiles">
+              {g.items.map((i) => (
+                <Tile key={i.id} item={i} state={list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}
+                  extra={list.kind === 'pantry' ? <span class={`stock stock-${i.stock ?? 2}`}><span>{t(`stock.${i.stock ?? 2}` as any)}</span></span> : undefined} />
+              ))}
+            </div>
+          </div>
+        ))
+      )}
+      {list.kind === 'pantry' && open.some((i) => i.stock === 0 || i.stock === 1) && shoppingLists.length > 0 && (
+        <div class="row-actions">
+          <Button variant="primary" icon="plus" onClick={async () => {
+            const target = shoppingLists[0];
+            const low = open.filter((i) => i.stock === 0 || i.stock === 1);
+            await addItems(target.id, low.map((i) => ({ name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec })));
+            toast(`${low.length} → ${target.name}`);
+          }}>{t('list.toShopping')} ({open.filter((i) => i.stock === 0 || i.stock === 1).length})</Button>
+        </div>
+      )}
+      {planned.length > 0 && (
+        <div class="section">
+          <h2 class="section-title">{t('list.planned')}</h2>
+          <div class="tiles">
+            {planned.map((i) => (
+              <Tile key={i.id} item={{ ...i, spec: new Date(i.dueDate!).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' }) }} state="off" disabled={!canEdit} onTap={() => updateItem(list.id, i.id, { dueDate: null })} onEdit={() => onEdit(i)} />
+            ))}
+          </div>
+        </div>
+      )}
+      {list.kind === 'shopping' && open.length > 0 && canEdit && (
+        <div class="list-footer">
+          {(total > 0 || list.budgetCents) && (
+            <p class="budget">
+              {total > 0 && <span>≈ {formatMoney(total, list.currency, getLang())}</span>}
+              {list.budgetCents ? <span> · {t('list.budget')} {formatMoney(list.budgetCents, list.currency, getLang())}</span> : null}
+            </p>
+          )}
+          <Button variant="quiet" icon="check" onClick={async () => {
+            await post(`/api/lists/${list.id}/bulk`, { action: 'complete_all' }).catch(errorToast);
+            await refreshList(list.id);
+            if (detail.members.length > 1) await post(`/api/lists/${list.id}/notify`, { type: 'done' }).catch(() => undefined);
+          }}>{t('list.done')}</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TemplateBar({ detail }: { detail: ListDetail }) {
+  const lists = useStore((s) => s.lists.filter((l) => l.kind === 'shopping'));
+  const [target, setTarget] = useState(lists[0]?.id ?? '');
+  return (
+    <div class="template-bar">
+      <p class="hint">{t('list.template.hint')}</p>
+      <div class="row-actions">
+        <select class="input" value={target} onChange={(e) => setTarget((e.target as HTMLSelectElement).value)} aria-label={t('nav.lists')}>
+          {lists.map((l) => <option value={l.id}>{l.name}</option>)}
+        </select>
+        <Button variant="primary" disabled={!target} onClick={async () => {
+          const r = await post<{ added: number }>(`/api/lists/${target}/apply`, { sourceListId: detail.list.id, onlyOpen: true }).catch(errorToast);
+          if (r) toast(`${r.added} → ${lists.find((l) => l.id === target)?.name}`);
+        }}>{t('list.useTemplate')}</Button>
+      </div>
+    </div>
+  );
+}
+
+function Recent({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: Item) => void; canEdit: boolean }) {
+  const done = detail.items.filter((i) => i.status === 'done').sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)).slice(0, 36);
+  if (!done.length) return null;
+  return (
+    <div class="section recent">
+      <h2 class="section-title">{t('list.recent')}</h2>
+      <div class="tiles">
+        {done.map((i) => (
+          <Tile key={i.id} item={i} state="off" disabled={!canEdit} onTap={() => setStatus(detail.list.id, i, 'open').catch(errorToast)} onEdit={() => onEdit(i)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CatalogBrowser({ listId, detail, filter }: { listId: string; detail: ListDetail; filter: string }) {
+  const catalog = useStore((s) => s.catalog);
+  const [openCat, setOpenCat] = useState<string | null>(null);
+  const onList = new Set(detail.items.filter((i) => i.status === 'open').map((i) => normalize(i.name)));
+  const results = useMemo(() => (filter ? getMatcher().search(filter, 30).map((r) => r.item) : null), [filter, catalog]);
+  const add = (it: CatalogItem) => {
+    if (onList.has(normalize(it.de))) {
+      const ex = detail.items.find((i) => normalize(i.name) === normalize(it.de) && i.status === 'open');
+      if (ex) void setStatus(listId, ex, 'done');
+      return;
+    }
+    void addItems(listId, [{ name: it.de, catalogId: it.id, icon: it.i, category: it.c, spec: '' }]).catch(errorToast);
+  };
+  const tile = (it: CatalogItem) => (
+    <Tile key={it.id} item={{ icon: it.i, name: it.de, catalogId: it.id }} state={onList.has(normalize(it.de)) ? 'on' : 'off'} onTap={() => add(it)} />
+  );
+  if (results) {
+    return (
+      <div class="catalog">
+        <h2 class="section-title">{t('list.catalog')}</h2>
+        {results.length ? <div class="tiles">{results.map(tile)}</div> : <p class="hint">{t('list.noResults', { q: filter })}</p>}
+      </div>
+    );
+  }
+  const visible = catalog.items.filter((i) => !i.hidden);
+  return (
+    <div class="catalog">
+      <h2 class="section-title">{t('list.catalog')}</h2>
+      {catalog.categories.map((c) => {
+        const items = visible.filter((i) => i.c === c.id);
+        if (!items.length) return null;
+        const isOpen = openCat === c.id;
+        return (
+          <div class={`cat ${isOpen ? 'is-open' : ''}`} key={c.id}>
+            <button type="button" class="cat-head" aria-expanded={isOpen} onClick={() => setOpenCat(isOpen ? null : c.id)}>
+              <Icon name={c.icon} size={28} />
+              <span>{getLang() === 'en' ? c.en : c.de}</span>
+              <small>{items.length}</small>
+            </button>
+            {isOpen && <div class="tiles">{items.slice(0, 400).map(tile)}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export { catalogItem };

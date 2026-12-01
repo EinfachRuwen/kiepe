@@ -1,0 +1,212 @@
+import { render } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import './styles.css';
+import { boot, createList, errorToast, useStore, getState } from './store';
+import { t } from './i18n';
+import { match, navigate, onLink, usePath } from './router';
+import { Button, Field, Glyph, Icon, Segmented, Sheet, Spinner, Toasts } from './ui';
+import { ListView } from './views/ListView';
+import { Login, Register, Reset, Setup } from './views/Auth';
+import { Recipes, RecipeDetail, MealPlan } from './views/Recipes';
+import { Cards, Stats } from './views/Cards';
+import { Settings } from './views/Settings';
+import { Admin } from './views/Admin';
+import { post } from './api';
+
+function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [name, setName] = useState('');
+  const [kind, setKind] = useState<'shopping' | 'pantry' | 'template'>('shopping');
+  return (
+    <Sheet open={open} onClose={onClose} title={t('nav.newList')}>
+      <form class="form" onSubmit={async (e) => {
+        e.preventDefault();
+        try { const id = await createList(name.trim(), kind); setName(''); onClose(); navigate(`/lists/${id}`); } catch (err) { errorToast(err); }
+      }}>
+        <Field label={t('settings.list.name')}><input class="input" required maxLength={60} value={name} placeholder={kind === 'pantry' ? 'Vorratsschrank' : kind === 'template' ? 'Wocheneinkauf' : 'Drogerie'} onInput={(e) => setName((e.target as HTMLInputElement).value)} /></Field>
+        <Field label={t('settings.list.kind')}>
+          <Segmented label={t('settings.list.kind')} value={kind} onChange={setKind} options={[{ value: 'shopping', label: t('kind.shopping') }, { value: 'pantry', label: t('kind.pantry') }, { value: 'template', label: t('kind.template') }]} />
+        </Field>
+        <div class="sheet-actions"><Button variant="primary" type="submit">{t('common.create')}</Button></div>
+      </form>
+    </Sheet>
+  );
+}
+
+function Sidebar({ path, onNew }: { path: string; onNew: () => void }) {
+  const lists = useStore((s) => s.lists);
+  const me = useStore((s) => s.me);
+  const instance = useStore((s) => s.instance);
+  const nav: Array<[string, string, string]> = [['/recipes', 'book', t('nav.recipes')], ['/plan', 'calendar', t('nav.plan')], ['/cards', 'card', t('nav.cards')], ['/stats', 'chart', t('nav.stats')], ['/settings', 'gear', t('nav.settings')]];
+  if (me?.role === 'admin') nav.push(['/admin', 'shield', t('nav.admin')]);
+  return (
+    <nav class="sidebar" aria-label={t('nav.lists')}>
+      <a class="brand" href="/"><img src="/logo.svg" alt="" width="32" height="32" /><span>{instance?.name ?? 'Kiepe'}</span></a>
+      <h2 class="side-h">{t('nav.lists')}</h2>
+      <ul class="side-lists">
+        {lists.map((l) => (
+          <li key={l.id}>
+            <a href={`/lists/${l.id}`} class={`side-link theme-${l.theme} ${path === `/lists/${l.id}` ? 'is-on' : ''}`} aria-current={path === `/lists/${l.id}` ? 'page' : undefined}>
+              <Icon name={l.icon} size={24} />
+              <span class="grow">{l.name}</span>
+              {!!l.openCount && <span class="count">{l.openCount}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button type="button" class="side-link side-new" onClick={onNew}><Glyph name="plus" /><span>{t('nav.newList')}</span></button>
+      <ul class="side-nav">
+        {nav.map(([href, icon, label]) => (
+          <li key={href}><a href={href} class={`side-link ${path.startsWith(href) ? 'is-on' : ''}`}><Glyph name={icon} /><span>{label}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function BottomNav({ path }: { path: string }) {
+  const me = useStore((s) => s.me);
+  const [more, setMore] = useState(false);
+  const items: Array<[string, string, string]> = [['/', 'list', t('nav.lists')], ['/recipes', 'book', t('nav.recipes')], ['/cards', 'card', t('nav.cards')]];
+  const isList = path === '/' || path.startsWith('/lists');
+  return (
+    <>
+      <nav class="bottomnav" aria-label="Navigation">
+        {items.map(([href, icon, label]) => (
+          <a href={href} class={(href === '/' ? isList : path.startsWith(href)) ? 'is-on' : ''}><Glyph name={icon} size={22} /><span>{label}</span></a>
+        ))}
+        <button type="button" class={['/plan', '/stats', '/settings', '/admin'].some((p) => path.startsWith(p)) ? 'is-on' : ''} onClick={() => setMore(true)}><Glyph name="more" size={22} /><span>{t('nav.more')}</span></button>
+      </nav>
+      <Sheet open={more} onClose={() => setMore(false)} title={t('nav.more')}>
+        <ul class="more-list" onClick={() => setMore(false)}>
+          <li><a href="/plan"><Glyph name="calendar" />{t('nav.plan')}</a></li>
+          <li><a href="/stats"><Glyph name="chart" />{t('nav.stats')}</a></li>
+          <li><a href="/settings"><Glyph name="gear" />{t('nav.settings')}</a></li>
+          {me?.role === 'admin' && <li><a href="/admin"><Glyph name="shield" />{t('nav.admin')}</a></li>}
+        </ul>
+      </Sheet>
+    </>
+  );
+}
+
+function ListSwitcher({ current }: { current: string }) {
+  const lists = useStore((s) => s.lists);
+  if (lists.length < 2) return null;
+  return (
+    <nav class="list-switcher" aria-label={t('nav.lists')}>
+      {lists.map((l) => (
+        <a key={l.id} href={`/lists/${l.id}`} class={`pill theme-${l.theme} ${l.id === current ? 'is-on' : ''}`} aria-current={l.id === current ? 'page' : undefined}>
+          {l.name}{!!l.openCount && <span class="count">{l.openCount}</span>}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function VerifyBanner() {
+  const me = useStore((s) => s.me);
+  const instance = useStore((s) => s.instance);
+  const [sent, setSent] = useState(false);
+  const ok = new URLSearchParams(location.search).get('verified') === '1';
+  if (ok) return <p class="banner">{t('verify.ok')}</p>;
+  if (!me || me.email_verified || !instance?.emailEnabled) return null;
+  return <p class="banner">{t('verify.banner')} {!sent && <button type="button" class="link" onClick={() => post('/api/me/resend-verification').then(() => setSent(true))}>{t('verify.resend')}</button>}</p>;
+}
+
+function Shortcuts({ onNew }: { onNew: () => void }) {
+  const [help, setHelp] = useState(false);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input,textarea,select,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      const lists = getState().lists;
+      const cur = match('/lists/:id', location.pathname)?.id;
+      const idx = lists.findIndex((l) => l.id === cur);
+      if (e.key === 'j' || e.key === 'k') {
+        if (!lists.length) return;
+        const n = (idx + (e.key === 'j' ? 1 : -1) + lists.length) % lists.length;
+        navigate(`/lists/${lists[n].id}`);
+      } else if (e.key === 'n') { e.preventDefault(); onNew(); }
+      else if (e.key === '?') setHelp(true);
+    };
+    window.addEventListener('keydown', f);
+    return () => window.removeEventListener('keydown', f);
+  }, []);
+  return (
+    <Sheet open={help} onClose={() => setHelp(false)} title={t('settings.shortcuts')}>
+      <dl class="shortcuts">
+        <dt><kbd>/</kbd></dt><dd>{t('shortcuts.focus')}</dd>
+        <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>{t('shortcuts.next')}</dd>
+        <dt><kbd>n</kbd></dt><dd>{t('shortcuts.new')}</dd>
+        <dt><kbd>?</kbd></dt><dd>{t('shortcuts.help')}</dd>
+        <dt><kbd>Esc</kbd></dt><dd>{t('shortcuts.close')}</dd>
+      </dl>
+    </Sheet>
+  );
+}
+
+function App() {
+  const ready = useStore((s) => s.ready);
+  const me = useStore((s) => s.me);
+  const instance = useStore((s) => s.instance);
+  const lists = useStore((s) => s.lists);
+  const path = usePath();
+  const [newList, setNewList] = useState(false);
+
+  if (!ready) return <div class="center-pad"><Spinner /></div>;
+
+  // öffentliche Seiten
+  const inv = match('/invite/:code', path);
+  if (inv) return <Register invite={inv.code} />;
+  if (path === '/reset') return <Reset />;
+  if (instance?.setupRequired) return <Setup />;
+  if (!me) {
+    if (path === '/register') return <Register />;
+    if (path !== '/login') { navigate(`/login${path !== '/' ? `?next=${encodeURIComponent(path)}` : ''}`, true); return null; }
+    return <Login />;
+  }
+  if (path === '/login' || path === '/register') { navigate('/', true); return null; }
+
+  let view: preact.ComponentChildren = null;
+  let listId: string | null = null;
+  const lm = match('/lists/:id', path);
+  const rm = match('/recipes/:id', path);
+  if (path === '/') {
+    const target = lists.find((l) => l.id === me.default_list_id) ?? lists[0];
+    if (target) { navigate(`/lists/${target.id}`, true); return null; }
+    view = (
+      <div class="page"><div class="empty"><Icon name="basket" size={64} /><h3>{t('list.empty.title')}</h3><Button variant="primary" icon="plus" onClick={() => setNewList(true)}>{t('nav.newList')}</Button></div></div>
+    );
+  } else if (lm) { listId = lm.id; view = <ListView id={lm.id} key={lm.id} />; }
+  else if (path === '/recipes') view = <Recipes />;
+  else if (rm) view = <RecipeDetail id={rm.id} />;
+  else if (path === '/plan') view = <MealPlan />;
+  else if (path === '/cards') view = <Cards />;
+  else if (path === '/stats') view = <Stats />;
+  else if (path === '/settings') view = <Settings />;
+  else if (path === '/admin' && me.role === 'admin') view = <Admin />;
+  else { navigate('/', true); return null; }
+
+  return (
+    <div class="app">
+      <Sidebar path={path} onNew={() => setNewList(true)} />
+      <main class="content" id="main">
+        <VerifyBanner />
+        {listId && <ListSwitcher current={listId} />}
+        {view}
+      </main>
+      <BottomNav path={path} />
+      <NewListSheet open={newList} onClose={() => setNewList(false)} />
+      <Shortcuts onNew={() => setNewList(true)} />
+    </div>
+  );
+}
+
+function Root() {
+  return (<div onClick={onLink as any}><App /><Toasts /></div>);
+}
+
+void boot();
+render(<Root />, document.getElementById('app')!);
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js'); });
+}

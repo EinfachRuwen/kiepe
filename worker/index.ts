@@ -1,0 +1,92 @@
+import { Hono } from 'hono';
+import type { AppEnv, Env } from './env';
+import { ensureSchema, getSettings } from './db';
+import { authenticate } from './auth';
+import { HttpError, baseUrl } from './util';
+import { publicRoutes } from './routes/public';
+import { meRoutes } from './routes/me';
+import { listRoutes } from './routes/lists';
+import { adminRoutes } from './routes/admin';
+import { mcpHandler } from './mcp';
+import { openApiSpec } from './openapi';
+import { sendMail } from './email';
+
+export { ListHub } from './hub';
+
+const app = new Hono<AppEnv>();
+
+app.onError((err, c) => {
+  if (err instanceof HttpError) return c.json({ error: err.code, message: err.message }, err.status as 400);
+  console.error(err);
+  return c.json({ error: 'internal', message: 'Da ist etwas schiefgelaufen. Bitte versuch es gleich noch einmal.' }, 500);
+});
+
+app.use('*', async (c, next) => {
+  await ensureSchema(c.env);
+  await next();
+  c.header('x-content-type-options', 'nosniff');
+  c.header('referrer-policy', 'strict-origin-when-cross-origin');
+  c.header('x-frame-options', 'DENY');
+  if (!c.res.headers.has('cache-control')) c.header('cache-control', 'no-store');
+});
+
+app.get('/api/health', (c) => c.json({ ok: true }));
+app.get('/api/openapi.json', (c) => c.json(openApiSpec(baseUrl(c.req.raw, c.env))));
+app.all('/mcp', mcpHandler);
+
+app.use('/api/*', authenticate);
+app.route('/api', publicRoutes);
+app.route('/api', meRoutes);
+app.route('/api/lists', listRoutes);
+app.route('/api/admin', adminRoutes);
+app.all('/api/*', (c) => c.json({ error: 'not_found', message: 'Unbekannter Endpunkt' }, 404));
+
+/** Tägliche Aufgaben: Aufräumen und E-Mail-Tagesüberblick für Mitglieder, die ihn aktiviert haben. */
+async function daily(env: Env) {
+  await ensureSchema(env);
+  const t = Date.now();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(t),
+    env.DB.prepare('DELETE FROM rate_limits WHERE reset_at < ?').bind(t),
+    env.DB.prepare('DELETE FROM email_tokens WHERE expires_at < ?').bind(t),
+    env.DB.prepare('DELETE FROM activity WHERE created_at < ?').bind(t - 90 * 864e5),
+    env.DB.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(t - 365 * 864e5),
+    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL)').bind(t - 7 * 864e5),
+  ]);
+  const settings = await getSettings(env);
+  const url = env.PUBLIC_URL ?? '';
+  const { results: users } = await env.DB.prepare('SELECT id, email, name FROM users WHERE notify_digest = 1 AND disabled = 0').all<{ id: string; email: string; name: string }>();
+  for (const u of users) {
+    const { results } = await env.DB.prepare(
+      `SELECT a.type, a.payload, l.name AS list_name, us.name AS user_name FROM activity a JOIN lists l ON l.id = a.list_id JOIN list_members m ON m.list_id = a.list_id AND m.user_id = ?
+       LEFT JOIN users us ON us.id = a.user_id WHERE a.created_at > ? AND (a.user_id IS NULL OR a.user_id != ?) ORDER BY a.created_at DESC LIMIT 30`,
+    ).bind(u.id, t - 864e5, u.id).all<{ type: string; payload: string; list_name: string; user_name: string | null }>();
+    if (!results.length) continue;
+    const rows = results.map((r) => {
+      const p = JSON.parse(r.payload);
+      const what = r.type === 'items_added' ? `hat ${(p.names ?? []).slice(0, 4).join(', ')} hinzugefügt`
+        : r.type === 'item_done' ? `hat ${p.name} gekauft`
+        : r.type === 'notify_going' ? 'ging einkaufen'
+        : r.type === 'notify_done' ? 'hat den Einkauf erledigt'
+        : r.type === 'member_joined' ? 'ist der Liste beigetreten'
+        : 'hat die Liste geändert';
+      return { left: `${r.user_name ?? 'Jemand'} ${what}`, right: r.list_name };
+    });
+    await sendMail(env, {
+      to: u.email,
+      subject: `Was sich gestern auf deinen Listen getan hat`,
+      heading: `Dein Tagesüberblick, ${u.name}`,
+      paragraphs: ['Das haben die anderen in den letzten 24 Stunden auf euren gemeinsamen Listen gemacht.'],
+      rows,
+      action: url ? { label: 'Listen öffnen', url } : undefined,
+      footnote: `Den Tagesüberblick kannst du in ${settings.instance_name} unter Einstellungen → Benachrichtigungen abbestellen.`,
+    }).catch(() => undefined);
+  }
+}
+
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(daily(env));
+  },
+} satisfies ExportedHandler<Env>;

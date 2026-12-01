@@ -1,0 +1,109 @@
+import { useMemo, useState } from 'preact/hooks';
+import { categoryName, errorToast, getMatcher, learn, removeItem, updateItem, useStore, type Item } from '../store';
+import { t, getLang } from '../i18n';
+import { Button, Field, Icon, IconPicker, Sheet } from '../ui';
+import { formatMoney, parseMoney, shrinkImage } from '../lib/device';
+import { api } from '../api';
+
+export function ItemSheet({ listId, item, kind, onClose }: { listId: string; item: Item; kind: string; onClose: () => void }) {
+  const categories = useStore((s) => s.catalog.categories);
+  const [name, setName] = useState(item.name);
+  const [spec, setSpec] = useState(item.spec);
+  const [icon, setIcon] = useState(item.icon ?? 'basket');
+  const [category, setCategory] = useState(item.category ?? 'other');
+  const [price, setPrice] = useState(item.priceCents ? formatMoney(item.priceCents, 'EUR', getLang()).replace(/[^\d,.]/g, '') : '');
+  const [due, setDue] = useState(item.dueDate ?? '');
+  const [recur, setRecur] = useState(item.recurDays ? String(item.recurDays) : '');
+  const [stock, setStock] = useState(item.stock ?? 2);
+  const [photoId, setPhotoId] = useState(item.photoId);
+  const [catalogId, setCatalogId] = useState(item.catalogId);
+  const [pickIcon, setPickIcon] = useState(false);
+  const [rematch, setRematch] = useState('');
+  const [busy, setBusy] = useState(false);
+  const matches = useMemo(() => (rematch ? getMatcher().search(rematch, 8) : []), [rematch]);
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      const changes: Partial<Item> = {
+        name: name.trim() || item.name, spec, icon, category, priceCents: price ? parseMoney(price) : null,
+        dueDate: due || null, recurDays: recur ? Math.max(1, parseInt(recur, 10)) : null, photoId, catalogId,
+        ...(kind === 'pantry' ? { stock } : {}),
+      };
+      await updateItem(listId, item.id, changes);
+      // eigene Zuordnung merken: Icon/Bereich für freie Artikel oder neue Katalogzuordnung
+      if (catalogId && catalogId !== item.catalogId) await learn(item.name, { catalogId });
+      else if (!catalogId && (icon !== item.icon || category !== item.category || name !== item.name)) await learn(item.name, { name: changes.name, icon, category });
+      onClose();
+    } catch (e) { errorToast(e); } finally { setBusy(false); }
+  };
+
+  const upload = async (file: File) => {
+    try {
+      const blob = await shrinkImage(file);
+      const r = await api<{ id: string }>('POST', '/api/photos', blob, { headers: { 'content-type': blob.type } });
+      setPhotoId(r.id);
+    } catch (e) { errorToast(e); }
+  };
+
+  return (
+    <Sheet open onClose={onClose} title={item.name}>
+      <div class="item-sheet">
+        <div class="item-sheet-top">
+          <button type="button" class="icon-choose" onClick={() => setPickIcon(!pickIcon)} aria-label={t('item.icon')}><Icon name={icon} size={56} /></button>
+          <div class="grow">
+            <Field label={t('item.name')}><input class="input" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} /></Field>
+            <Field label={t('item.spec')} hint={t('item.specHint')}><input class="input" value={spec} placeholder={t('item.specHint')} onInput={(e) => setSpec((e.target as HTMLInputElement).value)} /></Field>
+          </div>
+        </div>
+        {pickIcon && <IconPicker value={icon} query={name} onPick={(k) => { setIcon(k); setPickIcon(false); }} />}
+        {kind === 'pantry' && (
+          <Field label={t('item.stock')}>
+            <div class="segmented">
+              {[0, 1, 2, 3].map((s) => <button type="button" aria-pressed={stock === s} class={stock === s ? 'is-on' : ''} onClick={() => setStock(s)}>{t(`stock.${s}` as any)}</button>)}
+            </div>
+          </Field>
+        )}
+        <div class="grid-2">
+          <Field label={t('item.category')}>
+            <select class="input" value={category} onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}>
+              {categories.map((c) => <option value={c.id}>{categoryName(c.id)}</option>)}
+            </select>
+          </Field>
+          <Field label={t('item.price')}><input class="input" inputMode="decimal" value={price} placeholder="0,00" onInput={(e) => setPrice((e.target as HTMLInputElement).value)} /></Field>
+          <Field label={t('item.due')}><input class="input" type="date" value={due} onInput={(e) => setDue((e.target as HTMLInputElement).value)} /></Field>
+          <Field label={t('item.recur')}><input class="input" inputMode="numeric" value={recur} placeholder="7" onInput={(e) => setRecur((e.target as HTMLInputElement).value.replace(/\D/g, ''))} /></Field>
+        </div>
+        <Field label={t('item.photo')}>
+          {photoId ? (
+            <div class="photo-row">
+              <img class="item-photo" src={`/api/photos/${photoId}`} alt={item.name} loading="lazy" />
+              <Button variant="quiet" icon="trash" onClick={() => setPhotoId(null)}>{t('item.removePhoto')}</Button>
+            </div>
+          ) : (
+            <label class="btn btn-plain file-btn">
+              <span>{t('item.addPhoto')}</span>
+              <input type="file" accept="image/*" capture="environment" onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void upload(f); }} />
+            </label>
+          )}
+        </Field>
+        <details class="rematch">
+          <summary>{t('item.recognize')}{catalogId && <> · {t('item.matchedAs')} <strong>{getMatcher().get(catalogId)?.de ?? catalogId}</strong></>}</summary>
+          <input class="input" type="search" placeholder={t('common.search')} value={rematch} onInput={(e) => setRematch((e.target as HTMLInputElement).value)} />
+          <div class="rematch-list">
+            {matches.map((m) => (
+              <button type="button" class={`suggest-item ${m.item.id === catalogId ? 'is-active' : ''}`} onClick={() => { setCatalogId(m.item.id); setIcon(m.item.i); setCategory(m.item.c); }}>
+                <Icon name={m.item.i} size={28} /><span>{m.item.de}</span><small>{categoryName(m.item.c)}</small>
+              </button>
+            ))}
+          </div>
+          <p class="field-hint">{t('item.learn')}</p>
+        </details>
+        <div class="sheet-actions split">
+          <Button variant="danger" icon="trash" onClick={async () => { await removeItem(listId, item.id).catch(errorToast); onClose(); }}>{t('item.delete')}</Button>
+          <Button variant="primary" disabled={busy} onClick={save}>{t('item.save')}</Button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}

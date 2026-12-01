@@ -1,0 +1,67 @@
+# Zusätzliche (US-)englische Synonyme: deutscher Name|Synonym;Synonym
+Getreideriegel|Cereal bar;Granola bar
+Gartenwerkzeug|Garden tool
+Toast|Sliced bread
+Hackfleisch|Ground meat;Ground beef
+Lippenpflege|Lip balm;Lib balm;Chapstick
+Putzmittel|Cleaning supplies
+Kuchen|Pie
+Pancake-Mix|Pancakes mix
+Garnelen|Shrimp
+Frankfurter|Hot Dog;Hot dogs;Wieners
+Pflaumen|Prunes;Plum
+Backpapier|Parchment paper
+Gelee|Jello;Jelly
+Limetten|Lime
+Aubergine|Eggplant
+Brot|Cornbread Stuffing;Loaf
+Frühlingszwiebeln|Scallions;Green onions
+Sonnencreme|Sunblock;Sunscreen lotion
+Muffins|Scones
+Rote Bete|Beets
+Fischstäbchen|Fish sticks
+Pflaster|Bandaids;Band-aids
+Fertiggerichte|TV dinner
+Rasierschaum|Shaving cream
+Pfirsiche|Peach
+Pinsel|Brush
+Salat|Salad
+Vanilleschote|Vanilla
+Windeln|Diapers
+Aprikosen|Apricot
+Brötchen|Rolls;Dinner Rolls;Buns
+Kürbis|Squash;Pumpkin Pie
+Nektarinen|Nectarine
+Nudeln|Noodles
+Alufolie|Aluminum foil
+Zahnbürsten|Toothbrush
+Geschirrtabs|Dishwasher tabs;Dishwasher detergent
+Mineralwasser|Bottled water;Sparkling water
+Nougatcreme|Nougat cream;Hazelnut spread
+Müllsäcke|Garbage bags;Trash bags
+Dünger|Fertilizer
+Rucola|Arugula
+Tomatenmark|Tomato purée;Tomato paste
+Joghurt|Yogurt
+Schnaps|Spirits;Liquor
+Schrauben|Bolts
+Zitronen|Lemon
+Chili|Chillies;Chilies
+Weißkohl|Cabbage
+Spülmittel|Dishwashing liquid;Dish soap
+Cola Light|Diet soda
+Schmerzmittel|Pain reliever
+Propangas|Propane
+Frischhaltefolie|Plastic wrap
+Wattestäbchen|Cotton swabs;Q-tips
+Küchenrolle|Paper towels
+Wurst|Sausages
+Süßigkeiten|Candy
+Bananen|Banana
+Karotten|Carrot
+Kartoffeln|Potato
+Zwiebeln|Onion
+Tomaten|Tomato
+Eier|Egg
+Taschentücher|Kleenex
+Toilettenpapier|Toilet tissue

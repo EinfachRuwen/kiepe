@@ -1,0 +1,1617 @@
+# Format: de|en|icon|synonyms (Semikolon-getrennt). Kopfzeile: @id|Deutsch|English|Standard-Icon
+@fruit_veg|Obst & Gemüse|Fruit & vegetables|green-salad
+Äpfel|Apples|red-apple|Apfel;Äpfeln
+Grüne Äpfel|Green apples|green-apple|Granny Smith
+Bananen|Bananas|banana|Banane
+Birnen|Pears|pear|Birne
+Orangen|Oranges|tangerine|Orange;Apfelsine;Apfelsinen
+Mandarinen|Mandarins|tangerine|Mandarine;Clementinen;Clementine;Klementinen
+Zitronen|Lemons|lemon|Zitrone
+Limetten|Limes|lime|Limette
+Grapefruit|Grapefruit|tangerine|Pampelmuse
+Blutorangen|Blood oranges|tangerine|Blutorange
+Trauben|Grapes|grapes|Weintrauben;Weintraube
+Kiwi|Kiwi|kiwi-fruit|Kiwis
+Ananas|Pineapple|pineapple|
+Mango|Mango|mango|Mangos
+Papaya|Papaya|mango|
+Passionsfrucht|Passion fruit|mango|Maracuja
+Avocado|Avocado|avocado|Avocados
+Erdbeeren|Strawberries|strawberry|Erdbeere;Erdbeer
+Himbeeren|Raspberries|strawberry|Himbeere
+Heidelbeeren|Blueberries|blueberries|Blaubeeren;Heidelbeere;Blaubeere
+Brombeeren|Blackberries|blueberries|Brombeere
+Johannisbeeren|Currants|blueberries|Ribisel;Johannisbeere
+Stachelbeeren|Gooseberries|grapes|
+Beeren|Berries|strawberry|Beerenmischung
+Cranberrys|Cranberries|cherries|Cranberries
+Kirschen|Cherries|cherries|Kirsche
+Pfirsiche|Peaches|peach|Pfirsich
+Nektarinen|Nectarines|peach|Nektarine
+Aprikosen|Apricots|peach|Aprikose;Marillen;Marille
+Pflaumen|Plums|grapes|Pflaume;Zwetschgen;Zwetschken;Zwetschge
+Mirabellen|Mirabelle plums|lemon|
+Feigen|Figs|grapes|Feige
+Datteln|Dates|chestnut|Dattel
+Kaki|Persimmon|tangerine|Kakis;Sharonfrucht
+Granatapfel|Pomegranate|red-apple|Granatäpfel
+Melone|Melon|melon|Honigmelone;Zuckermelone;Cantaloupe
+Wassermelone|Watermelon|watermelon|
+Kokosnuss|Coconut|coconut|Kokos
+Rhabarber|Rhubarb|leafy-green|
+Physalis|Physalis|tangerine|Kapstachelbeere
+Litschis|Lychees|cherries|Litschi
+Drachenfrucht|Dragon fruit|mango|Pitaya
+Quitten|Quinces|pear|Quitte
+Obst|Fruit|red-apple|Früchte;Frucht
+Obstsalat|Fruit salad|bowl-with-spoon|
+Tomaten|Tomatoes|tomato|Tomate;Paradeiser;Paradeisern
+Cherrytomaten|Cherry tomatoes|tomato|Kirschtomaten;Cocktailtomaten;Datteltomaten
+Rispentomaten|Vine tomatoes|tomato|Strauchtomaten
+Gurke|Cucumber|cucumber|Gurken;Salatgurke;Schlangengurke
+Minigurken|Mini cucumbers|cucumber|Snackgurken
+Paprika|Bell pepper|bell-pepper|Peperoni;Paprikaschote;Spitzpaprika
+Chili|Chili|hot-pepper|Chilis;Chilischoten;Peperoncini
+Jalapeños|Jalapeños|hot-pepper|Jalapenos
+Zucchini|Courgette|cucumber|Zucchetti;Zucchinis
+Aubergine|Aubergine|eggplant|Auberginen;Melanzani
+Karotten|Carrots|carrot|Möhren;Karotte;Möhre;Rüebli;Mohrrüben;Gelbe Rüben
+Kartoffeln|Potatoes|potato|Kartoffel;Erdäpfel;Grumbeere;Erdapfel
+Frühkartoffeln|New potatoes|potato|Drillinge
+Süßkartoffeln|Sweet potatoes|roasted-sweet-potato|Süsskartoffel;Süßkartoffel
+Zwiebeln|Onions|onion|Zwiebel;Zwiebeln gelb
+Rote Zwiebeln|Red onions|onion|
+Frühlingszwiebeln|Spring onions|onion|Lauchzwiebeln;Frühlingszwiebel
+Schalotten|Shallots|onion|Schalotte
+Silberzwiebeln|Pearl onions|onion|Perlzwiebeln
+Knoblauch|Garlic|garlic|Knofi;Knoblauchzehen
+Ingwer|Ginger|ginger-root|
+Kurkumawurzel|Turmeric root|ginger-root|
+Lauch|Leek|leafy-green|Porree
+Sellerie|Celery|leafy-green|Knollensellerie;Stangensellerie;Staudensellerie
+Fenchel|Fennel|onion|
+Brokkoli|Broccoli|broccoli|Broccoli
+Blumenkohl|Cauliflower|broccoli|Karfiol
+Romanesco|Romanesco|broccoli|
+Weißkohl|White cabbage|leafy-green|Weißkraut;Kraut;Kohl
+Rotkohl|Red cabbage|leafy-green|Blaukraut;Rotkraut
+Wirsing|Savoy cabbage|leafy-green|Wirsingkohl
+Spitzkohl|Pointed cabbage|leafy-green|
+Grünkohl|Kale|leafy-green|Kale;Krauskohl
+Rosenkohl|Brussels sprouts|leafy-green|Kohlsprossen
+Chinakohl|Chinese cabbage|leafy-green|
+Pak Choi|Pak choi|leafy-green|Bok Choy
+Kohlrabi|Kohlrabi|green-apple|
+Spinat|Spinach|leafy-green|Blattspinat;Babyspinat
+Mangold|Chard|leafy-green|
+Salat|Lettuce|green-salad|Kopfsalat;Blattsalat
+Eisbergsalat|Iceberg lettuce|green-salad|Eisberg
+Lattich|Romaine lettuce|green-salad|Römersalat;Romana
+Feldsalat|Lamb's lettuce|green-salad|Rapunzel;Nüsslisalat;Vogerlsalat
+Rucola|Rocket|green-salad|Rauke;Rukola
+Radicchio|Radicchio|green-salad|
+Chicorée|Chicory|green-salad|Chicoree
+Endiviensalat|Endive|green-salad|Endivie
+Salatmischung|Mixed salad|green-salad|Salatmix
+Kresse|Cress|herb|Gartenkresse
+Radieschen|Radishes|tomato|
+Rettich|Radish|carrot|
+Rote Bete|Beetroot|onion|Rote Beete;Randen;Rote Rüben
+Pastinaken|Parsnips|carrot|Pastinake
+Petersilienwurzel|Parsley root|carrot|
+Schwarzwurzeln|Salsify|carrot|
+Topinambur|Jerusalem artichoke|potato|
+Steckrüben|Swede|potato|
+Kürbis|Pumpkin|jack-o-lantern|Hokkaido;Butternut;Kürbisse
+Spargel|Asparagus|herb|Spargeln
+Grüner Spargel|Green asparagus|herb|
+Artischocken|Artichokes|leafy-green|Artischocke
+Mais|Sweetcorn|ear-of-corn|Maiskolben;Zuckermais
+Erbsen|Peas|pea-pod|Erbse
+Zuckerschoten|Snow peas|pea-pod|Zuckererbsen
+Grüne Bohnen|Green beans|pea-pod|Brechbohnen;Fisolen;Prinzessbohnen
+Edamame|Edamame|pea-pod|
+Champignons|Mushrooms|brown-mushroom|Champions;Egerlinge
+Pilze|Mushrooms|brown-mushroom|Schwammerl
+Pfifferlinge|Chanterelles|brown-mushroom|Eierschwammerl
+Steinpilze|Porcini|brown-mushroom|
+Kräuterseitlinge|King oyster mushrooms|brown-mushroom|
+Shiitake|Shiitake|brown-mushroom|
+Okra|Okra|hot-pepper|
+Sprossen|Sprouts|seedling|Keimlinge;Sojasprossen
+Oliven|Olives|olive|Olive
+Gemüse|Vegetables|carrot|
+Suppengrün|Soup vegetables|carrot|Suppengemüse;Wurzelwerk
+Basilikum|Basil|herb|
+Petersilie|Parsley|herb|Peterli;Petersil
+Schnittlauch|Chives|herb|
+Koriander|Coriander|herb|Cilantro;Koriandergrün
+Dill|Dill|herb|
+Minze|Mint|herb|Pfefferminze;Pfefferminz
+Rosmarin|Rosemary|herb|
+Thymian|Thyme|herb|
+Salbei|Sage|herb|
+Oregano|Oregano|herb|Dost
+Estragon|Tarragon|herb|
+Zitronengras|Lemongrass|herb|
+Bärlauch|Wild garlic|herb|
+Kräuter|Herbs|herb|Frische Kräuter;Kräutermix
+Topfkräuter|Potted herbs|potted-plant|
+@bread|Brot & Gebäck|Bread & bakery|bread
+Brot|Bread|bread|Laib;Brotlaib
+Vollkornbrot|Wholemeal bread|bread|
+Roggenbrot|Rye bread|bread|
+Mischbrot|Mixed wheat-rye bread|bread|
+Sauerteigbrot|Sourdough bread|bread|Sauerteig
+Dinkelbrot|Spelt bread|bread|
+Weißbrot|White bread|bread|
+Toast|Toast bread|bread|Toastbrot;Sandwichbrot
+Vollkorntoast|Wholemeal toast|bread|
+Brötchen|Bread rolls|bread|Semmel;Semmeln;Schrippe;Schrippen;Weckle;Weck;Wecken;Weggli;Rundstück;Brötli;Laugenweckerl
+Vollkornbrötchen|Wholemeal rolls|bread|Körnerbrötchen;Kornspitz
+Laugenbrötchen|Pretzel rolls|pretzel|Laugenstangen;Laugenstange
+Brezeln|Pretzels|pretzel|Brezel;Breze;Brezn;Bretzel
+Baguette|Baguette|baguette-bread|Stangenbrot;Pariser
+Ciabatta|Ciabatta|baguette-bread|
+Croissant|Croissant|croissant|Croissants;Gipfeli;Kipferl;Hörnchen
+Bagels|Bagels|bagel|Bagel
+Knäckebrot|Crispbread|rice-cracker|
+Zwieback|Rusks|bread|
+Pumpernickel|Pumpernickel|bread|
+Fladenbrot|Flatbread|flatbread|Pita;Pide
+Naan|Naan|flatbread|Naanbrot
+Tortillas|Tortillas|flatbread|Wraps;Tortilla Wraps
+Burgerbrötchen|Burger buns|hamburger|Burger Buns;Brioche Buns
+Hot-Dog-Brötchen|Hot dog buns|hot-dog|
+Aufbackbrötchen|Part-baked rolls|bread|Aufbackbrot
+Brioche|Brioche|bread|Hefezopf;Zopf
+Milchbrötchen|Milk rolls|bread|
+Rosinenbrötchen|Raisin buns|bread|Rosinenschnecke
+Kuchen|Cake|shortcake|
+Torte|Gateau|birthday-cake|Sahnetorte
+Käsekuchen|Cheesecake|shortcake|
+Muffins|Muffins|cupcake|Muffin;Cupcakes
+Donuts|Doughnuts|doughnut|Krapfen;Berliner;Pfannkuchen (Berliner)
+Plunder|Danish pastry|croissant|Plundergebäck;Teilchen
+Zimtschnecken|Cinnamon rolls|croissant|
+Apfeltasche|Apple turnover|croissant|
+Waffeln|Waffles|waffle|Waffel
+Lebkuchen|Gingerbread|cookie|Lebküchlein;Pfefferkuchen;Lebkuchenherzen
+Stollen|Christmas stollen|bread|Christstollen
+Panettone|Panettone|bread|
+Blätterteig|Puff pastry|croissant|
+Pizzateig|Pizza dough|pizza|
+Hefeteig|Yeast dough|bread|
+Mürbeteig|Shortcrust pastry|pie|
+Strudelteig|Strudel pastry|pie|Filoteig;Yufka
+Semmelbrösel|Breadcrumbs|bread|Paniermehl;Semmelbrösmel;Paniermehl
+Croutons|Croutons|bread|
+Grissini|Breadsticks|baguette-bread|
+Pinsa|Pinsa|pizza|
+Butterbrezel|Butter pretzel|pretzel|
+@dairy|Milch, Käse & Eier|Dairy & eggs|glass-of-milk
+Milch|Milk|glass-of-milk|Vollmilch;Kuhmilch
+Fettarme Milch|Low-fat milk|glass-of-milk|Milch fettarm;Halbfettmilch
+H-Milch|UHT milk|glass-of-milk|Haltbare Milch;Haltbarmilch
+Laktosefreie Milch|Lactose-free milk|glass-of-milk|Laktosefrei Milch
+Buttermilch|Buttermilk|glass-of-milk|
+Kakaomilch|Chocolate milk|glass-of-milk|Schokomilch
+Sojamilch|Soy milk|glass-of-milk|Sojadrink
+Hafermilch|Oat milk|glass-of-milk|Haferdrink
+Mandelmilch|Almond milk|glass-of-milk|Mandeldrink
+Reismilch|Rice milk|glass-of-milk|Reisdrink
+Kokosdrink|Coconut drink|glass-of-milk|
+Butter|Butter|butter|Süßrahmbutter;Sauerrahmbutter
+Kräuterbutter|Herb butter|butter|
+Margarine|Margarine|butter|
+Butterschmalz|Clarified butter|butter|Ghee
+Sahne|Cream|glass-of-milk|Schlagsahne;Rahm;Schlagobers;Obers;Schlagrahm
+Kochsahne|Cooking cream|glass-of-milk|Cuisine;Kochcreme
+Saure Sahne|Sour cream|jar|Sauerrahm;Sauerrahm
+Schmand|Schmand|jar|
+Creme fraiche|Crème fraîche|jar|Crème fraîche;Creme fraîche
+Joghurt|Yoghurt|jar|Jogurt;Yoghurt;Naturjoghurt
+Griechischer Joghurt|Greek yoghurt|jar|
+Fruchtjoghurt|Fruit yoghurt|jar|
+Skyr|Skyr|jar|
+Kefir|Kefir|glass-of-milk|
+Ayran|Ayran|glass-of-milk|
+Quark|Quark|jar|Topfen;Speisequark;Magerquark
+Hüttenkäse|Cottage cheese|jar|Körniger Frischkäse;Cottage Cheese
+Frischkäse|Cream cheese|jar|Philadelphia
+Pudding|Pudding|custard|Puddings;Schokopudding
+Milchreis|Rice pudding|custard|
+Grießpudding|Semolina pudding|custard|
+Käse|Cheese|cheese-wedge|Käseaufschnitt
+Gouda|Gouda|cheese-wedge|
+Emmentaler|Emmental|cheese-wedge|Emmentaler Käse
+Bergkäse|Mountain cheese|cheese-wedge|Alpkäse
+Appenzeller|Appenzeller|cheese-wedge|
+Gruyère|Gruyère|cheese-wedge|Greyerzer
+Tilsiter|Tilsiter|cheese-wedge|
+Edamer|Edam|cheese-wedge|
+Butterkäse|Butter cheese|cheese-wedge|
+Cheddar|Cheddar|cheese-wedge|
+Camembert|Camembert|cheese-wedge|
+Brie|Brie|cheese-wedge|
+Blauschimmelkäse|Blue cheese|cheese-wedge|Roquefort
+Gorgonzola|Gorgonzola|cheese-wedge|
+Feta|Feta|cheese-wedge|Schafskäse;Hirtenkäse
+Halloumi|Halloumi|cheese-wedge|Grillkäse
+Mozzarella|Mozzarella|cheese-wedge|Büffelmozzarella
+Burrata|Burrata|cheese-wedge|
+Parmesan|Parmesan|cheese-wedge|Parmigiano;Grana Padano
+Pecorino|Pecorino|cheese-wedge|
+Ricotta|Ricotta|jar|
+Mascarpone|Mascarpone|jar|
+Ziegenkäse|Goat's cheese|cheese-wedge|
+Reibkäse|Grated cheese|cheese-wedge|Geriebener Käse;Streukäse;Pizzakäse
+Käsescheiben|Cheese slices|cheese-wedge|Scheibenkäse;Toastkäse;Schmelzkäse
+Raclettekäse|Raclette cheese|cheese-wedge|Raclette
+Fonduekäse|Fondue cheese|fondue|Fondue
+Harzer Käse|Harz cheese|cheese-wedge|Harzer;Quargel
+Obazda|Obazda|cheese-wedge|
+Eier|Eggs|egg|Ei;Hühnereier;Freilandeier;Bio-Eier
+Wachteleier|Quail eggs|egg|
+Veganer Käse|Vegan cheese|cheese-wedge|
+Sojajoghurt|Soy yoghurt|jar|
+@meat_fish|Fleisch, Wurst & Fisch|Meat, cold cuts & fish|cut-of-meat
+Fleisch|Meat|cut-of-meat|
+Hackfleisch|Minced meat|cut-of-meat|Hack;Gehacktes;Faschiertes;Gehackte;Hackepeter
+Rinderhack|Minced beef|cut-of-meat|Rinderhackfleisch
+Rindfleisch|Beef|cut-of-meat|Rind
+Rindergeschnetzeltes|Sliced beef|cut-of-meat|Geschnetzeltes
+Rinderbraten|Beef roast|cut-of-meat|Tafelspitz
+Rinderfilet|Beef tenderloin|cut-of-meat|Filet
+Rouladen|Beef olives|cut-of-meat|Rinderrouladen
+Gulasch|Goulash meat|cut-of-meat|Gulaschfleisch
+Suppenfleisch|Stewing beef|cut-of-meat|
+Steak|Steak|cut-of-meat|Steaks;Rumpsteak;Entrecote;Hüftsteak
+Schweinefleisch|Pork|cut-of-meat|Schwein
+Schweinebraten|Pork roast|cut-of-meat|
+Schweinefilet|Pork tenderloin|cut-of-meat|Schweinelende
+Kotelett|Pork chop|cut-of-meat|Koteletts;Karree
+Schnitzel|Schnitzel|cut-of-meat|Schnitzerl
+Kassler|Smoked pork chop|cut-of-meat|Kasseler
+Spareribs|Spare ribs|meat-on-bone|Rippchen;Ribs
+Schweinebauch|Pork belly|bacon|
+Kalbfleisch|Veal|cut-of-meat|Kalb
+Lamm|Lamb|meat-on-bone|Lammfleisch;Lammkoteletts
+Wild|Game meat|meat-on-bone|Reh;Hirsch;Wildschwein
+Hähnchen|Chicken|poultry-leg|Hühnchen;Huhn;Poulet;Hendl;Brathähnchen
+Hähnchenbrust|Chicken breast|poultry-leg|Hühnerbrust;Pouletbrust;Hähnchenbrustfilet
+Hähnchenschenkel|Chicken legs|poultry-leg|Hähnchenkeulen;Chicken Legs
+Chicken Wings|Chicken wings|poultry-leg|Hähnchenflügel;Chickenwings
+Chicken Nuggets|Chicken nuggets|poultry-leg|Nuggets
+Pute|Turkey|turkey|Truthahn;Putenfleisch
+Putenbrust|Turkey breast|turkey|
+Ente|Duck|poultry-leg|Entenbrust
+Gans|Goose|poultry-leg|Martinsgans
+Wurst|Sausage|hot-dog|Würste
+Bratwurst|Bratwurst|hot-dog|Bratwürste;Rostbratwurst;Grillwurst
+Frankfurter|Frankfurters|hot-dog|Wiener;Wienerle;Würstchen;Wiener Würstchen;Saitenwürstchen
+Weißwurst|White sausage|hot-dog|Weißwürste
+Currywurst|Currywurst|hot-dog|
+Cabanossi|Kabanos|hot-dog|Kabanossi
+Leberkäse|Meat loaf|bacon|Fleischkäse;Leberkas
+Aufschnitt|Cold cuts|bacon|Wurstaufschnitt
+Schinken|Ham|bacon|Kochschinken;Hinterschinken
+Rohschinken|Cured ham|bacon|Rohschinken;Parmaschinken;Serrano;Prosciutto;Schwarzwälder Schinken
+Salami|Salami|bacon|
+Mortadella|Mortadella|bacon|
+Lyoner|Bologna sausage|bacon|Fleischwurst;Extrawurst
+Leberwurst|Liver sausage|bacon|
+Teewurst|Teewurst|bacon|
+Mett|Minced pork|cut-of-meat|Zwiebelmett
+Mett für Igel|Mett hedgehog|hedgehog|Mettigel
+Speck|Bacon|bacon|Bacon;Frühstücksspeck
+Speckwürfel|Diced bacon|bacon|Schinkenwürfel;Pancetta
+Chorizo|Chorizo|hot-dog|
+Fisch|Fish|fish|Fischfilet
+Lachs|Salmon|fish|Lachsfilet
+Räucherlachs|Smoked salmon|fish|
+Forelle|Trout|fish|Forellen
+Kabeljau|Cod|fish|Dorsch
+Seelachs|Pollock|fish|
+Thunfisch|Tuna|fish|Thunfischdose
+Sardellen|Anchovies|fish|Anchovis
+Sardinen|Sardines|fish|Ölsardinen
+Hering|Herring|fish|Matjes;Bismarckhering;Rollmops
+Makrele|Mackerel|fish|Makrelen
+Pangasius|Pangasius|fish|
+Dorade|Sea bream|tropical-fish|
+Garnelen|Prawns|shrimp|Shrimps;Crevetten;Scampi;Krabben;Gambas
+Muscheln|Mussels|oyster|Miesmuscheln;Venusmuscheln
+Tintenfisch|Squid|squid|Calamari;Oktopus
+Fischstäbchen|Fish fingers|fried-shrimp|Fischstäbli
+Surimi|Surimi|fish-cake-with-swirl|Krebsfleisch
+Tofu|Tofu|cheese-wedge|Räuchertofu
+Tempeh|Tempeh|cheese-wedge|
+Seitan|Seitan|cut-of-meat|
+Veggie-Burger|Veggie burger|hamburger|Gemüseburger;Vegane Patties
+Vegane Wurst|Vegan sausage|hot-dog|Veggie Wurst
+Veganes Hack|Vegan mince|cut-of-meat|Sojahack
+Falafel|Falafel|falafel|
+Burger Patties|Burger patties|hamburger|Patties;Burger
+Döner|Doner meat|stuffed-flatbread|Dönerfleisch;Gyros
+Kebab|Kebab|stuffed-flatbread|
+@frozen|Tiefkühl & Fertiggerichte|Frozen & ready meals|ice
+Pizza|Pizza|pizza|Tiefkühlpizza;TK-Pizza
+Pommes Frites|French fries|french-fries|Pommes;Fritten;Pommes frites
+Kroketten|Croquettes|french-fries|
+Rösti|Hash browns|french-fries|Kartoffelrösti;Reibekuchen;Kartoffelpuffer
+Kartoffelpüree|Mashed potatoes|bowl-with-spoon|Püree;Kartoffelbrei;Stampf
+Gemüse gefroren|Frozen vegetables|snowflake|TK-Gemüse;Tiefkühlgemüse;Rahmspinat
+Erbsen gefroren|Frozen peas|pea-pod|TK-Erbsen
+Beeren gefroren|Frozen berries|blueberries|TK-Beeren;Tiefkühlbeeren
+Kräuter gefroren|Frozen herbs|herb|TK-Kräuter
+Eis|Ice cream|ice-cream|Speiseeis;Glace;Eiscreme
+Eis am Stiel|Ice lollies|ice-cream|Magnum;Stieleis
+Eiswürfel|Ice cubes|ice|
+Lasagne|Lasagne|shallow-pan-of-food|Lasagna
+Fertiggerichte|Ready meals|takeout-box|Fertiggericht
+Tiefkühlgerichte|Frozen meals|takeout-box|TK-Gericht
+Suppe|Soup|pot-of-food|Suppen;Dosensuppe;Tütensuppe
+Eintopf|Stew|pot-of-food|
+Ravioli|Ravioli|dumpling|Dosenravioli
+Tortellini|Tortellini|dumpling|
+Gnocchi|Gnocchi|potato|
+Knödel|Dumplings|dumpling|Klöße;Kloß;Semmelknödel;Kartoffelknödel;Serviettenknödel
+Spätzle|Spaetzle|spaghetti|Knöpfle;Käsespätzle
+Maultaschen|Swabian ravioli|dumpling|
+Schupfnudeln|Potato noodles|spaghetti|
+Pierogi|Pierogi|dumpling|Piroggen
+Frühlingsrollen|Spring rolls|burrito|
+Dumplings|Dumplings|dumpling|Gyoza;Dim Sum
+Flammkuchen|Tarte flambée|pizza|
+Quiche|Quiche|pie|
+Baguettebrötchen TK|Frozen baguette rolls|baguette-bread|
+Chinesisches Essen|Chinese food|takeout-box|Chinesisch
+Indisches Essen|Indian food|curry-rice|Indisch;Curry
+Italienisches Essen|Italian food|spaghetti|Italienisch
+Thai Essen|Thai food|steaming-bowl|Thai;Thailändisch
+Mexikanisches Essen|Mexican food|taco|Mexikanisch
+Sushi|Sushi|sushi|
+Ramen|Ramen|steaming-bowl|Instantnudeln;Instant-Nudeln;Mie-Nudeln
+Tacos|Tacos|taco|Taco Shells
+Burritos|Burritos|burrito|
+Nachos|Nachos|taco|
+Apfelstrudel|Apple strudel|pie|Strudel
+Kaiserschmarrn|Kaiserschmarrn|pancakes|
+Pfannkuchen|Pancakes|pancakes|Pancakes;Crêpes;Eierkuchen;Palatschinken
+@staples|Nudeln, Reis & Konserven|Pasta, rice & cans|canned-food
+Nudeln|Pasta|spaghetti|Pasta;Teigwaren
+Spaghetti|Spaghetti|spaghetti|
+Penne|Penne|spaghetti|
+Fusilli|Fusilli|spaghetti|Spirelli
+Farfalle|Farfalle|spaghetti|
+Tagliatelle|Tagliatelle|spaghetti|Bandnudeln
+Makkaroni|Macaroni|spaghetti|Maccheroni
+Rigatoni|Rigatoni|spaghetti|
+Lasagneplatten|Lasagne sheets|spaghetti|
+Vollkornnudeln|Wholewheat pasta|spaghetti|
+Glutenfreie Nudeln|Gluten-free pasta|spaghetti|
+Eiernudeln|Egg noodles|spaghetti|
+Reisnudeln|Rice noodles|spaghetti|Glasnudeln
+Reis|Rice|cooked-rice|
+Basmatireis|Basmati rice|cooked-rice|Basmati
+Jasminreis|Jasmine rice|cooked-rice|Duftreis
+Risottoreis|Risotto rice|cooked-rice|Arborio;Carnaroli
+Vollkornreis|Brown rice|cooked-rice|Naturreis
+Sushireis|Sushi rice|rice-ball|
+Rundkornreis|Pudding rice|cooked-rice|Milchreis-Reis
+Couscous|Couscous|bowl-with-spoon|
+Bulgur|Bulgur|bowl-with-spoon|
+Quinoa|Quinoa|bowl-with-spoon|
+Hirse|Millet|sheaf-of-rice|
+Polenta|Polenta|bowl-with-spoon|Maisgrieß
+Grieß|Semolina|bowl-with-spoon|Griess;Hartweizengrieß
+Linsen|Lentils|beans|Rote Linsen;Belugalinsen
+Kichererbsen|Chickpeas|beans|
+Bohnen|Beans|beans|Weiße Bohnen;Kidneybohnen;Kidney Bohnen
+Schwarze Bohnen|Black beans|beans|
+Baked Beans|Baked beans|canned-food|
+Dosentomaten|Canned tomatoes|canned-food|Tomaten Dose;Gehackte Tomaten;Pizzatomaten;Geschälte Tomaten
+Passierte Tomaten|Passata|canned-food|Passata;Tomatenpassata
+Tomatenmark|Tomato paste|canned-food|Tomatenpüree
+Getrocknete Tomaten|Sun-dried tomatoes|tomato|getrocknete Tomaten
+Mais Dose|Canned sweetcorn|canned-food|Dosenmais
+Kokosmilch|Coconut milk|canned-food|Kokosnussmilch
+Thunfisch Dose|Canned tuna|canned-food|
+Konserven|Canned food|canned-food|Dosen;Dosenfutter
+Essiggurken|Pickles|cucumber|Gewürzgurken;Cornichons;Saure Gurken
+Sauerkraut|Sauerkraut|jar|
+Rotkohl Glas|Jarred red cabbage|jar|Apfelrotkohl
+Kapern|Capers|olive|
+Artischockenherzen|Artichoke hearts|jar|
+Pesto|Pesto|jar|Pesto Genovese;Pesto Rosso
+Pasta Sauce|Pasta sauce|jar|Pastasauce;Nudelsauce;Arrabbiata
+Tomatensauce|Tomato sauce|jar|Tomatensoße;Tomatensosse
+Bolognese|Bolognese sauce|jar|Bolognesesauce
+Brühe|Stock|pot-of-food|Gemüsebrühe;Hühnerbrühe;Bouillon;Rinderbrühe;Brühwürfel;Suppenwürze
+Fond|Stock (fond)|pot-of-food|Kalbsfond;Fischfond
+Bratensauce|Gravy|pot-of-food|Bratensoße;Bratenjus;Sauce Hollandaise
+Instant-Kartoffelpüree|Instant mash|bowl-with-spoon|Püreeflocken
+Paniermehl Panko|Panko|bread|Panko
+Glasnudeln|Glass noodles|spaghetti|
+@baking_spices|Backen, Gewürze & Saucen|Baking, spices & sauces|salt
+Mehl|Flour|bread|Weizenmehl;Weissmehl;Type 405;Type 550
+Dinkelmehl|Spelt flour|bread|
+Vollkornmehl|Wholemeal flour|bread|
+Roggenmehl|Rye flour|bread|
+Speisestärke|Cornflour|bowl-with-spoon|Maisstärke;Mondamin;Stärke
+Zucker|Sugar|candy|Kristallzucker;Haushaltszucker
+Brauner Zucker|Brown sugar|candy|Rohrzucker
+Puderzucker|Icing sugar|candy|Staubzucker
+Vanillezucker|Vanilla sugar|candy|Vanillinzucker
+Vanilleschote|Vanilla pod|herb|Vanilleschoten;Vanilleextrakt
+Gelierzucker|Jam sugar|candy|
+Süßstoff|Sweetener|candy|Stevia;Xylit;Erythrit
+Backpulver|Baking powder|bowl-with-spoon|
+Natron|Baking soda|bowl-with-spoon|Speisenatron
+Hefe|Yeast|bread|Trockenhefe;Frischhefe;Germ
+Gelatine|Gelatine|bowl-with-spoon|Agar-Agar
+Kakaopulver|Cocoa powder|chocolate-bar|Backkakao
+Kuvertüre|Couverture chocolate|chocolate-bar|Schokotropfen;Blockschokolade
+Streusel|Sprinkles|candy|Zuckerstreusel;Schokostreusel
+Marzipan|Marzipan|candy|Marzipanrohmasse
+Backmischung|Baking mix|birthday-cake|Kuchenmischung
+Tortenguss|Cake glaze|birthday-cake|
+Puddingpulver|Custard powder|custard|
+Vanille Sauce|Vanilla sauce|custard|Vanillesoße;Vanillesauce
+Mandeln|Almonds|peanuts|Mandel;Gemahlene Mandeln;Mandelblättchen
+Haselnüsse|Hazelnuts|chestnut|Haselnuss;Gemahlene Haselnüsse
+Walnüsse|Walnuts|chestnut|Walnuss;Baumnüsse
+Nüsse|Nuts|peanuts|Nussmischung;Studentenfutter
+Erdnüsse|Peanuts|peanuts|Erdnuss
+Cashews|Cashews|peanuts|Cashewkerne
+Pistazien|Pistachios|peanuts|
+Pinienkerne|Pine nuts|peanuts|
+Sonnenblumenkerne|Sunflower seeds|sunflower|
+Kürbiskerne|Pumpkin seeds|peanuts|
+Leinsamen|Linseed|peanuts|Chiasamen;Chia
+Sesam|Sesame|peanuts|Sesamsamen
+Rosinen|Raisins|grapes|Sultaninen;Weinbeeren
+Dörrobst|Dried fruit|grapes|Trockenobst;Trockenfrüchte;Getrocknete Aprikosen
+Kokosraspeln|Desiccated coconut|coconut|Kokosflocken
+Salz|Salt|salt|Speisesalz;Meersalz;Jodsalz
+Pfeffer|Pepper|salt|Pfeffer gemahlen;Schwarzer Pfeffer
+Pfefferkörner|Peppercorns|salt|
+Paprikapulver|Paprika powder|hot-pepper|Paprika edelsüß;Paprika rosenscharf;Paprika geräuchert
+Chilipulver|Chilli powder|hot-pepper|Chiliflocken;Cayennepfeffer
+Curry|Curry powder|curry-rice|Currypulver
+Kurkuma|Turmeric|ginger-root|Gelbwurz
+Kreuzkümmel|Cumin|salt|Cumin
+Kümmel|Caraway|salt|
+Zimt|Cinnamon|wood|Zimtstangen
+Muskatnuss|Nutmeg|chestnut|Muskat
+Nelken|Cloves|salt|Gewürznelken
+Lorbeerblätter|Bay leaves|leaf-fluttering-in-wind|Lorbeer
+Knoblauchpulver|Garlic powder|garlic|Knoblauchgranulat
+Gewürze|Spices|salt|Gewürz;Gewürzmischung
+Italienische Kräuter|Italian herbs|herb|Kräuter der Provence;Getrocknete Kräuter
+Brühpulver|Stock powder|salt|Gemüsebrühe Pulver
+Öl|Oil|olive|Speiseöl;Pflanzenöl
+Olivenöl|Olive oil|olive|Olivenoel
+Sonnenblumenöl|Sunflower oil|sunflower|
+Rapsöl|Rapeseed oil|olive|
+Sesamöl|Sesame oil|olive|
+Kokosöl|Coconut oil|coconut|Kokosfett
+Essig|Vinegar|jar|Weißweinessig;Apfelessig;Branntweinessig
+Balsamico|Balsamic vinegar|jar|Aceto Balsamico;Balsamessig;Balsamico Creme
+Senf|Mustard|jar|Mittelscharfer Senf;Dijonsenf;Süßer Senf
+Ketchup|Ketchup|jar|Tomatenketchup;Curryketchup
+Mayonnaise|Mayonnaise|jar|Mayo;Remoulade
+Salatsauce|Salad dressing|jar|Dressing;Salatdressing;Vinaigrette
+BBQ Sauce|BBQ sauce|jar|Barbecuesauce;Grillsauce
+Sojasauce|Soy sauce|jar|Sojasoße;Shoyu
+Teriyakisauce|Teriyaki sauce|jar|
+Sweet-Chili-Sauce|Sweet chilli sauce|jar|
+Tabasco|Hot sauce|hot-pepper|Sriracha;Scharfe Sauce
+Worcestersauce|Worcestershire sauce|jar|Worcester
+Fischsauce|Fish sauce|jar|
+Currypaste|Curry paste|jar|Rote Currypaste
+Tahini|Tahini|jar|Sesammus
+Hummus|Hummus|jar|Humus
+Dip|Dip|jar|Dips;Tzatziki;Guacamole;Salsa
+Aioli|Aioli|jar|
+Meerrettich|Horseradish|jar|Kren
+Preiselbeer Sauce|Cranberry sauce|jar|Preiselbeeren
+Apfelmus|Apple sauce|jar|Apfelmark
+Ahornsirup|Maple syrup|honey-pot|
+Agavendicksaft|Agave syrup|honey-pot|
+Sirup|Syrup|honey-pot|Sirupe;Holunderblütensirup
+@breakfast|Frühstück & Aufstriche|Breakfast & spreads|bowl-with-spoon
+Müsli|Muesli|bowl-with-spoon|Müesli;Musli;Knuspermüsli
+Haferflocken|Oats|bowl-with-spoon|Haferflocken zart;Porridge;Oatmeal
+Corn Flakes|Cornflakes|bowl-with-spoon|Cornflakes;Frühstücksflocken
+Cerealien|Cereal|bowl-with-spoon|Frühstückscerealien;Cerealien
+Granola|Granola|bowl-with-spoon|
+Getreideprodukte|Cereal products|sheaf-of-rice|Getreide
+Marmelade|Jam|jar|Konfitüre;Erdbeermarmelade;Aprikosenmarmelade
+Gelee|Jelly|jar|
+Honig|Honey|honey-pot|Blütenhonig;Waldhonig
+Nougatcreme|Chocolate spread|jar|Nutella;Nusscreme;Schokocreme
+Erdnussbutter|Peanut butter|jar|Erdnusscreme
+Mandelmus|Almond butter|jar|Nussmus
+Brotaufstrich|Sandwich spread|jar|Aufstrich;Vegane Aufstriche
+Leberpastete|Liver pâté|jar|Pastete
+Fruchtaufstrich|Fruit spread|jar|
+Rübensirup|Sugar beet syrup|honey-pot|Zuckerrübensirup
+Toastaufstrich Käse|Cheese spread|jar|Streichkäse
+Pancake-Mix|Pancake mix|pancakes|
+@sweets|Süßes & Snacks|Sweets & snacks|candy
+Schokolade|Chocolate|chocolate-bar|Schoki;Tafelschokolade
+Zartbitterschokolade|Dark chocolate|chocolate-bar|Bitterschokolade
+Pralinen|Pralines|chocolate-bar|Konfekt
+Schokoriegel|Chocolate bars|chocolate-bar|Riegel;Mars;Snickers
+Getreideriegel|Cereal bars|chocolate-bar|Müsliriegel;Proteinriegel
+Kekse|Biscuits|cookie|Keks;Butterkekse;Cookies;Guetzli
+Plätzchen|Christmas cookies|cookie|Weihnachtsplätzchen;Weihnachtsgebäck;Vanillekipferl
+Spekulatius|Speculoos|cookie|
+Gummibärchen|Gummy bears|candy|Gummibären;Fruchtgummi;Weingummi
+Lakritz|Liquorice|candy|Lakritze;Salmiak
+Bonbons|Sweets|candy|Bonbon;Zuckerl;Drops
+Süßigkeiten|Sweets|lollipop|Süssigkeiten;Naschzeug;Süsswaren;Süßwaren
+Lutscher|Lollipops|lollipop|Lollies;Lolli
+Kaugummi|Chewing gum|candy|Kaugummis
+Chips|Crisps|potato|Kartoffelchips;Paprikachips
+Tortilla Chips|Tortilla chips|taco|Nachochips
+Salzstangen|Pretzel sticks|pretzel|Salzstängchen;Salzbrezeln
+Erdnussflips|Peanut puffs|peanuts|Flips
+Pop Corn|Popcorn|popcorn|Popcorn;Puffmais
+Cracker|Crackers|rice-cracker|Kräcker;Reiswaffeln
+Snacks|Snacks|popcorn|Knabbereien;Knabberzeug
+Dessert|Dessert|custard|Nachtisch;Nachspeise
+Mousse au Chocolat|Chocolate mousse|custard|
+Tiramisu|Tiramisu|shortcake|
+Zuckerwatte|Candy floss|candy|
+Schokoküsse|Chocolate marshmallows|chocolate-bar|Schaumküsse;Mohrenköpfe
+Marshmallows|Marshmallows|candy|
+Ostereier|Easter eggs|egg|Schokoeier;Schokohasen;Osterhase
+Adventskalender|Advent calendar|spiral-calendar|
+Nussecken|Nut corners|cookie|
+@beverages|Getränke|Drinks|cup-with-straw
+Wasser|Water|potable-water|Trinkwasser
+Mineralwasser|Mineral water|plastic-bottle|Sprudel;Sprudelwasser;Mineral;Selters
+Stilles Wasser|Still water|plastic-bottle|Wasser still;Wasser ohne Kohlensäure
+Medium Wasser|Lightly sparkling water|plastic-bottle|
+Apfelsaft|Apple juice|beverage-box|Apfelsaftschorle;Apfelschorle;Süssmost
+Orangensaft|Orange juice|beverage-box|O-Saft;Organgensaft
+Fruchtsaft|Fruit juice|beverage-box|Saft;Säfte;Multivitaminsaft
+Traubensaft|Grape juice|beverage-box|
+Tomatensaft|Tomato juice|beverage-box|
+Gemüsesaft|Vegetable juice|beverage-box|Karottensaft
+Smoothie|Smoothie|cup-with-straw|Smoothies
+Cola|Cola|cup-with-straw|Coca-Cola;Pepsi;Coke
+Cola Light|Diet cola|cup-with-straw|Cola Zero;Coke Zero;Light Cola
+Limonade|Lemonade|cup-with-straw|Limo;Fanta;Orangenlimonade;Zitronenlimonade
+Light Limonade|Diet lemonade|cup-with-straw|Zero Limo
+Spezi|Cola-orange mix|cup-with-straw|Mezzo Mix
+Eistee|Iced tea|cup-with-straw|Ice Tea;Icetea
+Energy Drink|Energy drink|high-voltage|Red Bull;Energydrink
+Sportgetränk|Sports drink|cup-with-straw|Isotonisches Getränk;Iso
+Tonic Water|Tonic water|plastic-bottle|Tonic
+Ginger Ale|Ginger ale|plastic-bottle|Ginger Beer
+Bitter Lemon|Bitter lemon|plastic-bottle|
+Malzbier|Malt beer|beer-mug|Malztrunk
+Schorle|Spritzer|cup-with-straw|Saftschorle
+Getränke|Drinks|cup-with-straw|Getränk
+Kaffee|Coffee|hot-beverage|Kaffeebohnen;Gemahlener Kaffee;Bohnenkaffee
+Espresso|Espresso|hot-beverage|Espressobohnen
+Kaffeekapseln|Coffee capsules|hot-beverage|Kapseln;Nespresso;Kaffeepads;Pads
+Instantkaffee|Instant coffee|hot-beverage|Löslicher Kaffee;Nescafé
+Entkoffeinierter Kaffee|Decaf coffee|hot-beverage|Decaf
+Kaffeesahne|Coffee creamer|glass-of-milk|Kondensmilch;Kaffeeweißer
+Kaffeefilter|Coffee filters|hot-beverage|Filtertüten
+Tee|Tea|teapot|Teebeutel
+Schwarztee|Black tea|teapot|Schwarzer Tee
+Grüner Tee|Green tea|teapot|Grüntee;Matcha
+Kräutertee|Herbal tea|teapot|Pfefferminztee;Kamillentee;Fencheltee
+Früchtetee|Fruit tea|teapot|
+Chai|Chai|teapot|Chai Latte
+Kakao|Hot chocolate|hot-beverage|Trinkschokolade;Kakaogetränk;Ovomaltine
+Bubble Tea|Bubble tea|bubble-tea|
+Kombucha|Kombucha|plastic-bottle|
+@alcohol|Bier, Wein & Spirituosen|Beer, wine & spirits|wine-glass
+Bier|Beer|beer-mug|Pils;Helles;Kasten Bier;Bierkasten
+Weißbier|Wheat beer|beer-mug|Weizen;Weizenbier;Hefeweizen
+Alkoholfreies Bier|Alcohol-free beer|beer-mug|Bier alkoholfrei;Alkoholfrei Bier
+Radler|Shandy|beer-mug|Alsterwasser;Panaché
+Craft Beer|Craft beer|beer-mug|IPA
+Cider|Cider|beer-mug|Apfelwein;Most;Ebbelwoi
+Wein|Wine|wine-glass|
+Rotwein|Red wine|wine-glass|Rot
+Weißwein|White wine|wine-glass|Weisswein
+Roséwein|Rosé|wine-glass|Rosé
+Glühwein|Mulled wine|wine-glass|Punsch
+Sekt|Sparkling wine|bottle-with-popping-cork|Prosecco;Schaumwein;Cava
+Champagner|Champagne|bottle-with-popping-cork|
+Aperol|Aperol|tropical-drink|Aperitif;Spritz
+Martini|Vermouth|cocktail-glass|Wermut
+Likör|Liqueur|tumbler-glass|Eierlikör;Amaretto;Baileys
+Schnaps|Schnapps|tumbler-glass|Obstler;Kirschwasser;Korn;Klarer
+Wodka|Vodka|tumbler-glass|Vodka
+Gin|Gin|cocktail-glass|
+Rum|Rum|tumbler-glass|
+Whisky|Whisky|tumbler-glass|Whiskey;Bourbon;Scotch
+Tequila|Tequila|tumbler-glass|Mezcal
+Ouzo|Ouzo|tumbler-glass|Raki;Pastis
+Kräuterlikör|Herbal liqueur|tumbler-glass|Jägermeister;Magenbitter
+Sake|Sake|sake|
+Cocktails|Cocktails|cocktail-glass|Cocktail
+Zigaretten|Cigarettes|cigarette|Kippen;Tabak;Zigis
+Zigarettenpapier|Rolling papers|cigarette|Blättchen;Filter
+E-Zigarette Liquids|Vape liquids|cigarette|Liquid
+Feuerzeug|Lighter|fire|Feuerzeuge
+@drugstore|Drogerie & Körperpflege|Toiletries & personal care|lotion-bottle
+Shampoo|Shampoo|lotion-bottle|Haarshampoo
+Spülung|Conditioner|lotion-bottle|Haarspülung;Conditioner;Pflegespülung
+Haarkur|Hair mask|lotion-bottle|Haarmaske
+Haaröl|Hair oil|lotion-bottle|
+Haargel|Hair gel|lotion-bottle|Gel;Wachs;Haarwachs
+Haarspray|Hairspray|spray|
+Haarschaum|Mousse|spray|
+Trockenshampoo|Dry shampoo|spray|
+Haarfarbe|Hair dye|lotion-bottle|Haartönung;Coloration
+Haargummis|Hair ties|ribbon|Haargummi;Zopfgummis
+Haarspangen|Hair clips|ribbon|Haarklammern;Haarnadeln
+Haarbürste|Hairbrush|hair-pick|Kamm
+Duschgel|Shower gel|lotion-bottle|Duschbad;Duschmittel
+Badezusatz|Bath additive|bubbles|Schaumbad;Badesalz;Badekugeln
+Seife|Soap|soap|Handseife;Flüssigseife;Seifenstück
+Festes Shampoo|Shampoo bar|soap|
+Bodylotion|Body lotion|lotion-bottle|Körperlotion;Body Lotion;Körpermilch
+Handcreme|Hand cream|tube|
+Gesichtscreme|Face cream|jar|Tagescreme;Nachtcreme;Feuchtigkeitscreme
+Gesichtsreinigung|Face wash|lotion-bottle|Waschgel;Reinigungsschaum
+Gesichtswasser|Toner|lotion-bottle|Tonic
+Mizellenwasser|Micellar water|lotion-bottle|
+Makeup Entferner|Makeup remover|lotion-bottle|Abschminktücher;Make-up-Entferner
+Serum|Serum|lotion-bottle|Gesichtsserum
+Gesichtsmaske|Face mask|lotion-bottle|Tuchmaske
+Peeling|Scrub|tube|
+Fußcreme|Foot cream|tube|Hornhautentferner
+Sonnencreme|Sunscreen|lotion-bottle|Sonnenmilch;Sonnenschutz;Sonnenspray
+After Sun|After sun|lotion-bottle|After-Sun
+Selbstbräuner|Self-tanner|lotion-bottle|
+Lippenpflege|Lip balm|lipstick|Lippenpomade;Labello;Lippenbalsam
+Lippenstift|Lipstick|lipstick|Lipgloss
+Make-up|Foundation|lipstick|Makeup;Foundation;Concealer
+Puder|Powder|lipstick|Rouge;Bronzer
+Mascara|Mascara|lipstick|Wimperntusche
+Kajal|Eyeliner|pencil|Eyeliner;Augenbrauenstift
+Lidschatten|Eyeshadow|lipstick|
+Nagellack|Nail polish|nail-polish|
+Nagellackentferner|Nail polish remover|lotion-bottle|
+Nagelfeile|Nail file|nail-polish|Feile
+Nagelschere|Nail scissors|scissors|Nagelknipser
+Pinzette|Tweezers|scissors|
+Parfüm|Perfume|lotion-bottle|Parfum;Eau de Toilette;Duft
+Deo|Deodorant|spray|Deodorant;Deoroller;Deospray;Antitranspirant
+Rasierer|Razor|razor|Nassrasierer
+Rasierklingen|Razor blades|razor|Klingen;Ersatzklingen
+Rasierschaum|Shaving foam|spray|Rasiergel
+Aftershave|Aftershave|lotion-bottle|
+Bartöl|Beard oil|lotion-bottle|
+Enthaarungscreme|Hair removal cream|tube|Wachsstreifen
+Zahnpasta|Toothpaste|tube|Zahncreme;Zahnpaste
+Zahnbürsten|Toothbrushes|toothbrush|Zahnbürste
+Aufsteckbürsten|Brush heads|toothbrush|Ersatzbürsten;Bürstenköpfe
+Zahnseide|Dental floss|thread|Interdentalbürsten
+Zahnstocher|Toothpicks|wood|
+Mundspülung|Mouthwash|lotion-bottle|Mundwasser
+Haftcreme|Denture adhesive|tube|Gebissreiniger
+Wattestäbchen|Cotton buds|thread|Q-Tips;Ohrenstäbchen
+Wattepads|Cotton pads|white-flower|Abschminkpads
+Watte|Cotton wool|white-flower|
+Taschentücher|Tissues|roll-of-paper|Tempos;Tempo;Papiertaschentücher;Nastücher
+Kosmetiktücher|Facial tissues|roll-of-paper|Kleenex
+Toilettenpapier|Toilet paper|roll-of-paper|Klopapier;WC-Papier;Klorolle;Toi-Papier
+Feuchtes Toilettenpapier|Moist toilet paper|roll-of-paper|Feuchttoilettenpapier
+Feuchttücher|Wet wipes|roll-of-paper|Feuchtigkeitstücher
+Binden|Sanitary pads|roll-of-paper|Damenbinden;Slipeinlagen
+Tampons|Tampons|roll-of-paper|o.b.
+Menstruationstasse|Menstrual cup|cup-with-straw|Periodenunterwäsche
+Kondome|Condoms|package|Kondom;Präservative
+Gleitgel|Lubricant|tube|
+Schwangerschaftstest|Pregnancy test|test-tube|
+Linsenmittel|Contact lens solution|lotion-bottle|Kontaktlinsenflüssigkeit;Kombilösung
+Kontaktlinsen|Contact lenses|eye|Linsen (Kontaktlinsen);Tageslinsen
+Brillenputztücher|Lens cleaning wipes|glasses|
+Ohrstöpsel|Earplugs|ear|Oropax
+Handdesinfektion|Hand sanitiser|spray|Desinfektionsmittel;Desinfektionsgel
+Insektenschutzmittel|Insect repellent|spray|Mückenspray;Autan;Mückenschutz
+Duftkerzen|Scented candles|candle|
+@pharmacy|Apotheke & Gesundheit|Pharmacy & health|pill
+Schmerzmittel|Painkillers|pill|Schmerztabletten;Kopfschmerztabletten;Ibuprofen;Paracetamol;Aspirin
+Erkältungsmittel|Cold medicine|pill|Grippemittel;Erkältungstee
+Hustensaft|Cough syrup|lotion-bottle|Hustenbonbons;Hustenlöser
+Halstabletten|Throat lozenges|pill|Lutschtabletten
+Nasenspray|Nasal spray|spray|Nasentropfen
+Augentropfen|Eye drops|droplet|
+Ohrentropfen|Ear drops|droplet|
+Vitamine|Vitamins|pill|Vitamin;Multivitamin;Vitamintabletten
+Vitamin D|Vitamin D|pill|Vitamin D3
+Vitamin C|Vitamin C|pill|
+Magnesium|Magnesium|pill|
+Zink|Zinc|pill|
+Eisentabletten|Iron supplements|pill|Eisen
+Omega-3|Omega-3|pill|Fischöl;Fischölkapseln
+Nahrungsergänzung|Supplements|pill|Nahrungsergänzungsmittel
+Proteinpulver|Protein powder|jar|Eiweißpulver;Whey
+Elektrolyte|Electrolytes|droplet|Elektrolytpulver
+Pflaster|Plasters|adhesive-bandage|Heftpflaster;Hansaplast;Wundpflaster
+Blasenpflaster|Blister plasters|adhesive-bandage|
+Verbandszeug|Bandages|adhesive-bandage|Mullbinden;Verband;Kompressen;Elastische Binde
+Wunddesinfektion|Wound antiseptic|spray|Jod;Octenisept
+Wundsalbe|Healing ointment|tube|Bepanthen;Brandsalbe
+Salbe|Ointment|tube|Creme (Apotheke)
+Fieberthermometer|Thermometer|thermometer|Thermometer
+Kühlpads|Cold packs|ice|Kühlakku;Coolpack
+Wärmepflaster|Heat patches|adhesive-bandage|Wärmflasche
+Allergietabletten|Antihistamines|pill|Antihistaminikum;Heuschnupfen
+Magentabletten|Antacids|pill|Sodbrennen;Magenmittel
+Durchfallmittel|Anti-diarrhoea medicine|pill|Imodium
+Abführmittel|Laxative|pill|
+Schlaftabletten|Sleeping aid|pill|Baldrian;Melatonin
+Reisetabletten|Travel sickness tablets|pill|
+Lutschtabletten Zink|Zinc lozenges|pill|
+Kopfschmerzgel|Pain relief gel|tube|Schmerzgel;Voltaren
+Mückenstichgel|Insect bite gel|tube|Fenistil
+Lippenherpes Creme|Cold sore cream|tube|
+Blutdruckmessgerät|Blood pressure monitor|stethoscope|
+FFP2-Masken|FFP2 masks|safety-vest|Masken;Mundschutz;Maske
+Schnelltests|Rapid tests|test-tube|Corona-Test;Antigentest
+Erste-Hilfe-Set|First aid kit|first-aid-bag|Verbandskasten;Erste Hilfe
+Rezept einlösen|Fill prescription|page-facing-up|Rezept;Medikamente;Tabletten
+Pille|Contraceptive pill|pill|Antibabypille
+Zeckenkarte|Tick remover|scissors|Zeckenzange
+Inkontinenzeinlagen|Incontinence pads|roll-of-paper|
+@household|Haushalt & Reinigung|Household & cleaning|spray
+Putzmittel|Cleaning products|spray|Reinigungsmittel;Allzweckreiniger;Universalreiniger
+Glasreiniger|Glass cleaner|spray|Fensterreiniger
+Badreiniger|Bathroom cleaner|spray|Kalkreiniger;Badezimmerreiniger
+Toilettenreiniger|Toilet cleaner|spray|WC-Reiniger;WC-Ente;Klostein;WC-Steine;WC-Tabs
+Küchenreiniger|Kitchen cleaner|spray|Fettlöser
+Backofenreiniger|Oven cleaner|spray|
+Bodenreiniger|Floor cleaner|spray|Wischpflege
+Essigreiniger|Vinegar cleaner|spray|Essigessenz
+Zitronensäure|Citric acid|lemon|
+Rohrreiniger|Drain cleaner|spray|Abflussreiniger;Abflussfrei
+Entkalker|Descaler|spray|Kaffeemaschinen-Entkalker
+Möbelpolitur|Furniture polish|spray|
+Edelstahlreiniger|Stainless steel cleaner|spray|
+Desinfektionsreiniger|Disinfectant cleaner|spray|Hygienereiniger
+Schimmelentferner|Mould remover|spray|
+Spülmittel|Washing-up liquid|lotion-bottle|Geschirrspülmittel;Pril;Abwaschmittel
+Geschirrtabs|Dishwasher tablets|package|Spülmaschinentabs;Tabs;Geschirrspültabs;Spülmaschinentabletten
+Geschirrsalz|Dishwasher salt|salt|Regeneriersalz;Spülmaschinensalz
+Klarspüler|Rinse aid|lotion-bottle|Glanzspüler
+Maschinenreiniger|Machine cleaner|package|Spülmaschinenreiniger
+Waschmittel|Laundry detergent|package|Waschpulver;Flüssigwaschmittel;Vollwaschmittel;Persil;Ariel
+Colorwaschmittel|Colour detergent|package|Color Waschmittel
+Feinwaschmittel|Delicates detergent|package|Wollwaschmittel
+Waschmittelpods|Laundry pods|package|Caps;Waschcaps
+Weichspüler|Fabric softener|lotion-bottle|Lenor
+Fleckentferner|Stain remover|spray|Vanish;Gallseife
+Hygienespüler|Laundry sanitiser|lotion-bottle|
+Entkalker Waschmaschine|Washing machine descaler|package|Calgon
+Farbfangtücher|Colour catcher sheets|package|
+Wäschestärke|Starch spray|spray|Bügelhilfe
+Bügelwasser|Ironing water|droplet|Destilliertes Wasser
+Schwamm|Sponge|sponge|Schwämme;Spülschwamm;Topfschwamm
+Spültücher|Dishcloths|sponge|Spüllappen
+Putzlappen|Cleaning cloths|sponge|Lappen;Wischtücher
+Mikrofasertücher|Microfibre cloths|sponge|Microfasertuch
+Geschirrtücher|Tea towels|scarf|Geschirrtuch;Küchentuch
+Spülbürste|Dish brush|toothbrush|
+Gummihandschuhe|Rubber gloves|gloves|Putzhandschuhe;Haushaltshandschuhe
+Wischmopp|Mop|broom|Mopp;Wischbezug
+Besen|Broom|broom|Handfeger;Kehrschaufel;Kehrblech
+Eimer|Bucket|bucket|Putzeimer
+Staubsaugerbeutel|Vacuum bags|package|Staubsauger Beutel
+Staubwedel|Duster|feather|
+Küchenrolle|Kitchen roll|roll-of-paper|Küchenpapier;Haushaltsrolle;Zewa
+Servietten|Napkins|roll-of-paper|Papierservietten
+Müllsäcke|Bin bags|wastebasket|Müllbeutel;Mülltüten;Abfallsäcke;Gelbe Säcke;Gelber Sack
+Biomüllbeutel|Compost bags|wastebasket|Biobeutel
+Alufolie|Aluminium foil|roll-of-paper|Alu-Folie;Aluminiumfolie;Silberfolie
+Frischhaltefolie|Cling film|roll-of-paper|Klarsichtfolie;Frischhaltebeutel
+Backpapier|Baking paper|roll-of-paper|Backtrennpapier
+Gefrierbeutel|Freezer bags|package|Zipperbeutel;Frischhaltebeutel
+Butterbrotpapier|Sandwich paper|page-facing-up|Brotpapier;Brottüten
+Bienenwachstücher|Beeswax wraps|page-facing-up|
+Tragetaschen|Carrier bags|shopping-bags|Einkaufstüten;Tüten;Tasche
+Streichhölzer|Matches|fire|Zündhölzer;Streichholz
+Kerzen|Candles|candle|Kerze;Teelichter;Teelicht
+Glühbirne|Light bulb|light-bulb|Glühbirnen;Leuchtmittel;LED-Lampe;Birne (Lampe)
+Batterien|Batteries|battery|Batterie;AA;AAA;Knopfzellen;Akkus
+Duftspray|Air freshener|spray|Raumspray;Lufterfrischer;Raumduft;Duftstecker
+Mottenschutz|Moth repellent|spray|Mottenpapier
+Fliegenfänger|Fly trap|fly|Fliegenklatsche
+Mausefalle|Mouse trap|mouse-trap|Mausefallen;Köder
+Ameisenköder|Ant bait|ant|Ameisenmittel
+Schuhcreme|Shoe polish|mans-shoe|Schuhpflege;Imprägnierspray
+Nähzeug|Sewing kit|sewing-needle|Nadel und Faden;Nähgarn
+Wäscheklammern|Clothes pegs|clothes-peg|Klammern
+Wäschenetz|Laundry bag|package|
+Kleiderbügel|Clothes hangers|clothes-peg|Bügel
+Fusselrolle|Lint roller|roll-of-paper|
+Kaminanzünder|Firelighters|fire|Anzünder;Grillanzünder
+Brennholz|Firewood|wood|Kaminholz;Holz
+Briketts|Briquettes|wood|Kohlen
+Streusalz|Grit salt|salt|Auftausalz
+Entkalkungstabletten|Descaling tablets|pill|
+Spülmaschinenpflege|Dishwasher care|package|
+Wasserfilter|Water filter|droplet|Filterkartuschen;Brita
+@kitchen_home|Küche & Wohnen|Kitchen & home|fork-and-knife
+Töpfe|Pots|shallow-pan-of-food|Topf;Kochtopf
+Pfanne|Frying pan|shallow-pan-of-food|Bratpfanne;Pfannen
+Messer|Knife|kitchen-knife|Küchenmesser;Messerset
+Schneidebrett|Chopping board|wood|Brettchen
+Besteck|Cutlery|fork-and-knife|Gabeln;Löffel;Teelöffel
+Teller|Plates|fork-and-knife-with-plate|
+Gläser|Glasses|tumbler-glass|Trinkgläser;Weingläser
+Tassen|Mugs|hot-beverage|Tasse;Becher
+Schüsseln|Bowls|bowl-with-spoon|Schüssel;Müslischalen
+Frischhaltedosen|Food containers|takeout-box|Tupperdosen;Brotdose;Lunchbox
+Vorratsgläser|Storage jars|jar|Einmachgläser;Weckgläser
+Trinkflasche|Water bottle|plastic-bottle|Thermosflasche;Isolierflasche
+Thermobecher|Travel mug|hot-beverage|Coffee to go Becher
+Kochlöffel|Wooden spoon|spoon|Pfannenwender;Schöpfkelle;Küchenhelfer
+Schneebesen|Whisk|spoon|Rührbesen
+Sieb|Sieve|bowl-with-spoon|Nudelsieb
+Reibe|Grater|cheese-wedge|Käsereibe
+Sparschäler|Peeler|kitchen-knife|Schäler
+Dosenöffner|Can opener|canned-food|Flaschenöffner;Korkenzieher
+Backform|Baking tin|birthday-cake|Springform;Muffinform;Kastenform
+Backblech|Baking tray|shallow-pan-of-food|
+Topflappen|Oven gloves|gloves|Ofenhandschuhe
+Küchenwaage|Kitchen scales|balance-scale|Waage
+Messbecher|Measuring jug|cup-with-straw|
+Eiswürfelform|Ice cube tray|ice|
+Wasserkocher|Kettle|teapot|
+Toaster|Toaster|bread|
+Kaffeemaschine|Coffee machine|hot-beverage|Kaffeevollautomat;Espressokocher
+Mixer|Blender|cup-with-straw|Stabmixer;Pürierstab;Standmixer
+Handrührgerät|Hand mixer|spoon|Rührgerät
+Tischdecke|Tablecloth|scarf|Tischläufer;Platzsets
+Handtücher|Towels|scarf|Handtuch;Badetuch;Duschtuch
+Bettwäsche|Bed linen|bed|Bettbezug;Kissenbezug;Spannbettlaken
+Kissen|Pillow|bed|Kopfkissen;Dekokissen
+Bettdecke|Duvet|bed|Decke;Kuscheldecke
+Duschvorhang|Shower curtain|shower|
+Badematte|Bath mat|shower|Badvorleger
+Klobürste|Toilet brush|toilet|WC-Bürste
+Mülleimer|Bin|wastebasket|Abfalleimer;Treteimer
+Wäschekorb|Laundry basket|basket|
+Aufbewahrungsboxen|Storage boxes|package|Kisten;Boxen
+Bilderrahmen|Picture frames|framed-picture|
+Vase|Vase|amphora|
+Teppich|Rug|scarf|Fußmatte
+Spiegel|Mirror|mirror|
+Wecker|Alarm clock|watch|
+Lampe|Lamp|light-bulb|Leuchte;Nachttischlampe
+Lichterkette|Fairy lights|sparkles|
+Rauchmelder|Smoke detector|fire-extinguisher|Rauchmelderbatterie
+Regenschirm|Umbrella|closed-umbrella|Schirm
+Kühlschrankmagnete|Fridge magnets|magnet|
+@baby|Baby & Kind|Baby & kids|baby-bottle
+Windeln|Nappies|baby|Windel;Pampers;Babywindeln
+Feuchttücher Baby|Baby wipes|roll-of-paper|Babyfeuchttücher;Feuchttücher für Babys
+Pants|Pull-up nappies|baby|Windelhöschen;Trainerpants
+Schwimmwindeln|Swim nappies|baby|
+Wundschutzcreme|Nappy cream|tube|Zinksalbe;Wundcreme
+Babyöl|Baby oil|lotion-bottle|
+Babyshampoo|Baby shampoo|lotion-bottle|Kindershampoo
+Babybad|Baby bath|bubbles|Babybadezusatz
+Babycreme|Baby cream|jar|Babylotion
+Babynahrung|Baby food|jar|Babybrei;Gläschen;Babygläschen;Breigläschen
+Säuglingsmilch|Infant formula|baby-bottle|Pre-Nahrung;Folgemilch;Milchpulver;Anfangsmilch
+Babybrei|Baby cereal|bowl-with-spoon|Getreidebrei;Milchbrei
+Quetschies|Fruit pouches|beverage-box|Quetschbeutel;Fruchtmus Beutel
+Kinderkekse|Baby biscuits|cookie|Reiswaffeln Baby
+Fläschchen|Baby bottles|baby-bottle|Babyflasche;Trinkflasche Baby
+Sauger|Teats|baby-bottle|Flaschensauger
+Schnuller|Dummy|baby-bottle|Nuckel;Schnuller-Kette;Nuggi
+Lätzchen|Bibs|scarf|Lätzli
+Spucktücher|Muslin cloths|scarf|Mulltücher
+Stilleinlagen|Nursing pads|white-flower|
+Wickelunterlagen|Changing mats|bed|Wickelauflage
+Windeleimerbeutel|Nappy bin refills|wastebasket|
+Babykleidung|Baby clothes|t-shirt|Bodys;Strampler;Babybody
+Fieberzäpfchen|Fever suppositories|pill|Zäpfchen
+Zahnungshilfe|Teething aid|baby-bottle|Beißring;Zahnungsgel
+Babyzahnbürste|Baby toothbrush|toothbrush|Kinderzahnbürste
+Kinderzahnpasta|Kids' toothpaste|tube|
+Spielzeug|Toys|teddy-bear|Spielsachen;Kuscheltier
+Bauklötze|Building blocks|puzzle-piece|Lego;Duplo;Bausteine
+Puzzle|Jigsaw puzzle|puzzle-piece|
+Malbuch|Colouring book|crayon|Malbücher;Ausmalbilder
+Knete|Play dough|crayon|Knetmasse;Play-Doh
+Seifenblasen|Bubble mix|bubbles|
+Kinderbuch|Children's book|open-book|Bilderbuch;Kinderbücher
+Kindersonnencreme|Kids' sunscreen|lotion-bottle|
+Kinderpflaster|Kids' plasters|adhesive-bandage|
+Badespielzeug|Bath toys|duck|Quietscheente
+Sandspielzeug|Sand toys|bucket|Sandeimer;Schaufel
+Kindersitz|Child car seat|seat|Autositz
+@pets|Tierbedarf|Pet supplies|paw-prints
+Tierbedarf|Pet supplies|paw-prints|Haustierbedarf
+Hundefutter|Dog food|dog|Hundenassfutter;Hundetrockenfutter;Trockenfutter Hund
+Hundesnack|Dog treats|bone|Hundeleckerli;Leckerli;Kauknochen;Kaustangen
+Hundekotbeutel|Dog poo bags|wastebasket|Gassibeutel;Kotbeutel
+Hundeleine|Dog lead|link|Leine;Halsband;Geschirr
+Hundespielzeug|Dog toys|tennis|Ball;Quietschie
+Hundeshampoo|Dog shampoo|lotion-bottle|
+Katzenfutter|Cat food|cat|Katzennassfutter;Katzentrockenfutter;Trockenfutter Katze
+Katzensnack|Cat treats|cat|Katzenleckerli;Katzenmilch;Katzengras
+Katzenstreu|Cat litter|bucket|Streu;Katzensand
+Katzenspielzeug|Cat toys|yarn|Kratzbaum
+Floh- und Zeckenschutz|Flea & tick treatment|bug|Flohmittel;Zeckenhalsband;Spot-on
+Wurmkur|Wormer|pill|Entwurmung
+Vogelfutter|Bird food|bird|Vogelsand;Meisenknödel;Wildvogelfutter;Körnerfutter
+Fischfutter|Fish food|tropical-fish|Flockenfutter;Aquarium
+Kleintierfutter|Small animal food|rabbit|Kaninchenfutter;Meerschweinchenfutter;Hamsterfutter
+Heu|Hay|sheaf-of-rice|Stroh
+Einstreu|Bedding|sheaf-of-rice|Kleintierstreu;Hobelspäne
+Pferdefutter|Horse feed|horse|Pferdeleckerli
+Schildkrötenfutter|Turtle food|turtle|Reptilienfutter
+Futternapf|Food bowl|bowl-with-spoon|Napf;Wassernapf
+Tierarzt|Vet|stethoscope|Tierarzttermin
+Igelfutter|Hedgehog food|hedgehog|
+@diy|Baumarkt & Werkzeug|DIY & hardware|hammer-and-wrench
+Baumarkt|Hardware store|toolbox|Baumarktartikel
+Schrauben|Screws|nut-and-bolt|Schraube;Holzschrauben;Spax
+Nägel|Nails|pushpin|Nagel;Stahlnägel
+Dübel|Wall plugs|nut-and-bolt|Dübel 6mm
+Muttern|Nuts (hardware)|nut-and-bolt|Unterlegscheiben;Mutter
+Haken|Hooks|hook|Wandhaken;Klebehaken;Bilderhaken
+Hammer|Hammer|hammer|
+Schraubenzieher|Screwdriver|screwdriver|Schraubendreher;Bit-Set;Bits
+Akkuschrauber|Cordless drill|screwdriver|Bohrmaschine;Bohrhammer
+Bohrer|Drill bits|screwdriver|Holzbohrer;Steinbohrer
+Zange|Pliers|wrench|Kombizange;Seitenschneider
+Schraubenschlüssel|Spanner|wrench|Maulschlüssel;Inbus;Inbusschlüssel
+Säge|Saw|carpentry-saw|Handsäge;Stichsäge
+Werkzeugkasten|Toolbox|toolbox|Werkzeug
+Zollstock|Folding rule|straight-ruler|Maßband;Meterstab
+Wasserwaage|Spirit level|level-slider|
+Cuttermesser|Utility knife|kitchen-knife|Teppichmesser;Ersatzklingen Cutter
+Schleifpapier|Sandpaper|page-facing-up|Schmirgelpapier
+Pinsel|Paintbrush|paintbrush|Malerpinsel;Lackpinsel
+Farbroller|Paint roller|paintbrush|Rolle;Farbwanne
+Wandfarbe|Wall paint|bucket|Farbe;Dispersionsfarbe;Weiße Farbe
+Lack|Varnish|bucket|Holzlack;Lasur;Holzschutz
+Grundierung|Primer|bucket|Tiefengrund
+Spachtelmasse|Filler|bucket|Spachtel;Moltofill
+Silikon|Silicone sealant|tube|Acryl;Fugenmasse;Kartuschenpresse
+Malerkrepp|Masking tape|roll-of-paper|Kreppband;Abklebeband
+Abdeckfolie|Dust sheet|roll-of-paper|Malerfolie;Abdeckvlies
+Klebeband|Tape|roll-of-paper|Paketband;Gewebeband;Panzertape;Duct Tape;Tesa
+Doppelseitiges Klebeband|Double-sided tape|roll-of-paper|
+Kleber|Glue|tube|Kleber;Alleskleber;Sekundenkleber;Holzleim;Leim;Pattex
+Montagekleber|Construction adhesive|tube|
+WD-40|Penetrating oil|oil-drum|Kriechöl;Schmiermittel
+Kabelbinder|Cable ties|link|
+Verlängerungskabel|Extension cable|electric-plug|Mehrfachsteckdose;Steckdosenleiste;Verlängerung
+Kabel|Cable|electric-plug|Stromkabel
+Lüsterklemmen|Terminal blocks|electric-plug|Wago-Klemmen
+Schalter|Switch|electric-plug|Lichtschalter;Steckdose
+Taschenlampe|Torch|flashlight|Stirnlampe
+Arbeitshandschuhe|Work gloves|gloves|
+Schutzbrille|Safety goggles|goggles|
+Gehörschutz|Ear defenders|headphone|
+Staubmaske|Dust mask|safety-vest|
+Leiter|Ladder|ladder|Trittleiter;Stehleiter
+Dichtungen|Seals|nut-and-bolt|Dichtungsband;O-Ringe
+Duschkopf|Shower head|shower|Brause;Duschschlauch
+Wasserhahn|Tap|droplet|Perlator
+Rohr|Pipe|plunger|Rohre;Abflussrohr
+Pümpel|Plunger|plunger|Saugglocke
+Holz|Timber|wood|Holzlatten;Bretter;Leisten;Kantholz
+Spanplatte|Chipboard|wood|Sperrholz;MDF
+Fliesen|Tiles|brick|Fliesenkleber;Fugenmörtel
+Zement|Cement|bricks|Mörtel;Beton;Gips
+Ziegel|Bricks|brick|Steine
+Tapete|Wallpaper|page-with-curl|Tapetenkleister;Kleister
+Laminat|Laminate flooring|wood|Parkett;Trittschalldämmung
+Schloss|Lock|locked|Vorhängeschloss;Türschloss;Fahrradschloss
+Schlüssel nachmachen|Key copy|key|Schlüssel;Schlüsseldienst
+Türstopper|Door stop|door|Türpuffer
+Möbelgleiter|Furniture pads|chair|Filzgleiter
+Scharniere|Hinges|nut-and-bolt|Beschläge
+Ketten|Chains|chains|Kette (Baumarkt)
+Seil|Rope|knot|Schnur;Paketschnur;Wäscheleine
+Draht|Wire|link|Blumendraht
+Bewegungsmelder|Motion sensor|light-bulb|
+Heizkörperentlüfter|Radiator key|key|Entlüftungsschlüssel
+Thermostat|Thermostat|thermometer|Heizkörperthermostat
+Feuerlöscher|Fire extinguisher|fire-extinguisher|
+Propangas|Propane gas|oil-drum|Gasflasche;Gaskartusche;Butangas
+Heizöl|Heating oil|oil-drum|Pellets
+@garden|Garten & Balkon|Garden & balcony|potted-plant
+Blumen|Flowers|bouquet|Blumenstrauß;Strauß;Schnittblumen
+Rosen|Roses|rose|Rose
+Tulpen|Tulips|tulip|Tulpe
+Sonnenblumen|Sunflowers|sunflower|Sonnenblume
+Pflanzen|Plants|potted-plant|Pflanze;Zimmerpflanze;Zimmerpflanzen
+Balkonpflanzen|Balcony plants|potted-plant|Geranien;Petunien
+Kräuterpflanzen|Herb plants|herb|
+Gemüsepflanzen|Vegetable seedlings|seedling|Tomatenpflanzen;Jungpflanzen;Setzlinge
+Kakteen|Cacti|cactus|Kaktus;Sukkulenten
+Orchidee|Orchid|hibiscus|Orchideen
+Blumenzwiebeln|Flower bulbs|onion|Tulpenzwiebeln;Krokusse
+Sämereien|Seeds|seedling|Samen;Saatgut;Blumensamen;Grassamen;Rasensamen
+Blumenerde|Potting soil|seedling|Erde;Pflanzerde;Anzuchterde;Kräutererde;Kübelpflanzenerde
+Rindenmulch|Bark mulch|wood|Mulch
+Kompost|Compost|seedling|Humus
+Dünger|Fertiliser|seedling|Blumendünger;Rasendünger;Flüssigdünger;Volldünger
+Blumentopf|Flower pot|potted-plant|Blumentöpfe;Übertopf;Pflanzkübel;Balkonkasten
+Untersetzer|Saucers|potted-plant|Topfuntersetzer
+Giesskanne|Watering can|droplet|Gießkanne;Giesskanne
+Gartenschlauch|Garden hose|droplet|Schlauch;Schlauchanschluss;Rasensprenger
+Gartenwerkzeug|Garden tools|hammer-and-pick|Schaufel;Spaten;Harke;Rechen;Gartenschere;Rosenschere
+Gartenhandschuhe|Gardening gloves|gloves|
+Schubkarre|Wheelbarrow|hammer-and-pick|
+Rasenmäher|Lawn mower|hammer-and-pick|Rasentrimmer;Mähroboter
+Laubsäcke|Garden waste bags|wastebasket|Gartenabfallsack
+Unkrautvernichter|Weed killer|spray|Unkrautex;Fugenkratzer
+Schneckenkorn|Slug pellets|snail|Schneckenschutz
+Pflanzenschutz|Plant protection|spray|Blattlausspray
+Vogelhaus|Bird house|house|Nistkasten;Futterhaus
+Insektenhotel|Insect hotel|honeybee|
+Grill|Barbecue|fire|Gasgrill;Holzkohlegrill;Grillrost
+Holzkohle|Charcoal|wood|Grillkohle;Grillbriketts
+Grillzubehör|Barbecue tools|fork-and-knife|Grillzange;Grillschale;Grillschalen
+Sonnenschirm|Parasol|umbrella-on-ground|Schirmständer
+Gartenmöbel|Garden furniture|chair|Gartenstuhl;Liegestuhl;Gartentisch
+Sitzkissen|Seat cushions|chair|Auflagen
+Planschbecken|Paddling pool|water-wave|Pool;Poolchemie;Chlortabletten
+Zeltheringe|Tent pegs|tent|
+Solarleuchten|Solar lights|sun|Gartenleuchten;Solarlampen
+Weihnachtsbaum|Christmas tree|christmas-tree|Tannenbaum;Christbaum
+Adventskranz|Advent wreath|candle|Tannenzweige
+Christbaumschmuck|Christmas decorations|pine-decoration|Weihnachtsdeko;Christbaumkugeln;Lametta
+Osterdeko|Easter decorations|egg|Ostereierfarbe;Eierfarben
+Kürbis Deko|Halloween decorations|jack-o-lantern|Halloween Deko
+@office|Büro & Schule|Office & school|pencil
+Kugelschreiber|Ballpoint pens|pen|Kuli;Kulis;Kugelschreiber blau;Stift;Stifte
+Bleistifte|Pencils|pencil|Bleistift
+Buntstifte|Coloured pencils|crayon|Farbstifte
+Filzstifte|Felt-tip pens|crayon|Filzer;Fasermaler
+Wachsmalstifte|Wax crayons|crayon|
+Textmarker|Highlighters|crayon|Leuchtstift
+Edding|Permanent marker|black-nib|Permanentmarker;Marker
+Füller|Fountain pen|fountain-pen|Füllfederhalter;Patronen;Tintenpatronen
+Tintenkiller|Ink eraser|black-nib|
+Radiergummi|Eraser|pencil|Radierer
+Anspitzer|Pencil sharpener|pencil|Spitzer
+Lineal|Ruler|straight-ruler|Geodreieck
+Zirkel|Compass|triangular-ruler|
+Taschenrechner|Calculator|abacus|
+Schere|Scissors|scissors|Bastelschere
+Klebestift|Glue stick|tube|Uhu;Prittstift
+Tesafilm|Sticky tape|roll-of-paper|Klebefilm;Tesa Film
+Heft|Exercise book|notebook|Hefte;Schulhefte;Vokabelheft
+Collegeblock|Writing pad|spiral-notepad|Schreibblock;Block;Notizblock
+Notizbuch|Notebook|notebook-with-decorative-cover|Kalender;Planer
+Haftnotizen|Sticky notes|memo|Post-its;Klebezettel
+Karteikarten|Index cards|card-index|
+Druckerpapier|Printer paper|page-facing-up|Kopierpapier;Papier;A4 Papier
+Druckerpatronen|Printer ink|printer|Tinte;Toner;Druckertinte
+Briefumschläge|Envelopes|envelope|Umschläge;Kuverts
+Briefmarken|Stamps|envelope|Briefmarke;Porto
+Ordner|Ring binders|file-cabinet|Aktenordner
+Schnellhefter|Folders|file-cabinet|Mappe;Sammelmappe
+Klarsichthüllen|Plastic sleeves|page-facing-up|Prospekthüllen;Sichthüllen
+Trennblätter|Dividers|card-index-dividers|Register
+Heftumschläge|Book covers|blue-book|Schutzumschlag
+Hefter|Stapler|paperclip|Tacker;Heftklammern
+Locher|Hole punch|paperclip|
+Büroklammern|Paper clips|paperclip|Klammern Büro
+Reißzwecken|Drawing pins|pushpin|Pinnnadeln
+Gummibänder|Rubber bands|knot|Gummiringe
+Etiketten|Labels|label|Aufkleber;Sticker
+Schulranzen|School bag|backpack|Rucksack;Schultasche
+Federmäppchen|Pencil case|clutch-bag|Mäppchen;Etui
+Wasserfarben|Watercolours|paintbrush|Farbkasten;Deckfarben
+Bastelpapier|Craft paper|page-facing-up|Tonpapier;Fotokarton;Origamipapier
+Zeichenblock|Sketch pad|framed-picture|Malblock
+Bastelbedarf|Craft supplies|scissors|Basteln
+Tafelkreide|Chalk|crayon|Kreide;Straßenkreide
+Whiteboardmarker|Whiteboard markers|black-nib|
+Laminierfolien|Laminating pouches|page-facing-up|
+Kalender|Calendar|spiral-calendar|Wandkalender;Terminkalender
+Bücher|Books|books|Buch;Roman
+Zeitung|Newspaper|newspaper|Zeitschrift;Magazin;Illustrierte
+Grußkarten|Greeting cards|envelope|Geburtstagskarte;Karte;Postkarten;Glückwunschkarte
+Briefpapier|Letter paper|page-with-curl|
+Paket|Parcel|package|Pakete;Paket abholen;Päckchen
+Versandkartons|Shipping boxes|package|Kartons;Umzugskartons;Luftpolsterfolie
+Kopien|Copies|printer|Ausdrucke;Fotos drucken
+@electronics|Elektronik & Technik|Electronics|electric-plug
+Ladekabel|Charging cable|electric-plug|USB-Kabel;USB-C Kabel;Lightning Kabel
+Ladegerät|Charger|electric-plug|Netzteil;USB-Ladegerät
+Powerbank|Power bank|battery|
+Kopfhörer|Headphones|headphone|Ohrhörer;Earbuds;In-Ears
+Lautsprecher|Speaker|speaker-high-volume|Bluetooth-Box
+Maus|Computer mouse|computer-mouse|Computermaus
+Tastatur|Keyboard|keyboard|
+USB-Stick|USB stick|floppy-disk|Stick;Speicherstick
+Speicherkarte|Memory card|floppy-disk|SD-Karte;microSD
+Festplatte|Hard drive|computer-disk|SSD;Externe Festplatte
+HDMI-Kabel|HDMI cable|television|Adapter;HDMI Adapter
+Netzwerkkabel|Network cable|electric-plug|LAN-Kabel;Ethernet
+Handyhülle|Phone case|mobile-phone|Handyhülle;Schutzhülle;Panzerglas;Displayschutz
+Smartphone|Smartphone|mobile-phone|Handy;Telefon
+Laptop|Laptop|laptop|Notebook (Laptop)
+Tablet|Tablet|mobile-phone|iPad
+Fernbedienung|Remote control|control-knobs|
+Glühbirnen smart|Smart bulbs|light-bulb|Smart Home
+Steckdosenadapter|Plug adapter|electric-plug|Reiseadapter
+Uhrenbatterie|Watch battery|watch|Knopfbatterie;CR2032
+Akkus|Rechargeable batteries|battery|Akku;Ladegerät Akkus
+Webcam|Webcam|video-camera|
+Mikrofon|Microphone|microphone|
+Kamera|Camera|camera|Fotoapparat
+Spielkonsole|Games console|video-game|Controller;Konsole
+Videospiel|Video game|video-game|Spiel (Konsole)
+Fernseher|TV|television|TV;Fernsehgerät
+Router|Router|antenna-bars|WLAN-Router;Repeater
+Drucker|Printer|printer|
+Rasierer elektrisch|Electric shaver|razor|Bartschneider;Haarschneider
+Föhn|Hairdryer|dashing-away|Fön;Haartrockner;Glätteisen;Lockenstab
+Elektrische Zahnbürste|Electric toothbrush|toothbrush|
+Ventilator|Fan|dashing-away|
+Heizlüfter|Fan heater|fire|Heizstrahler
+Bügeleisen|Iron|clothes-peg|Dampfbügeleisen
+Staubsauger|Vacuum cleaner|broom|Saugroboter
+@clothing|Kleidung & Textilien|Clothing & textiles|t-shirt
+Socken|Socks|socks|Strümpfe
+Strumpfhosen|Tights|socks|Strumpfhose;Leggings
+Unterhosen|Underpants|briefs|Unterwäsche;Boxershorts;Slips
+BH|Bra|bikini|BHs;Sport-BH
+Unterhemd|Vest|t-shirt|Unterhemden
+T-Shirt|T-shirt|t-shirt|T-Shirts;Shirt
+Pullover|Jumper|coat|Pulli;Hoodie;Sweatshirt;Strickjacke
+Hemd|Shirt|necktie|Hemden;Bluse
+Hose|Trousers|jeans|Hosen;Jeans
+Shorts|Shorts|shorts|Kurze Hose
+Rock|Skirt|dress|Kleid
+Jacke|Jacket|coat|Mantel;Regenjacke;Winterjacke
+Schlafanzug|Pyjamas|t-shirt|Pyjama;Nachthemd
+Bademantel|Bathrobe|kimono|
+Badehose|Swim shorts|shorts|Badeanzug;Bikini
+Schuhe|Shoes|mans-shoe|Sneaker;Turnschuhe;Halbschuhe
+Hausschuhe|Slippers|flat-shoe|Pantoffeln;Puschen;Finken
+Gummistiefel|Rain boots|hiking-boot|Stiefel;Winterstiefel
+Flip-Flops|Flip-flops|thong-sandal|Sandalen;Badelatschen
+Einlegesohlen|Insoles|mans-shoe|Sohlen
+Schnürsenkel|Shoelaces|knot|
+Mütze|Beanie|billed-cap|Mützen;Kappe;Cap;Hut
+Schal|Scarf|scarf|Halstuch;Loop
+Handschuhe|Gloves|gloves|Fäustlinge
+Gürtel|Belt|necktie|
+Krawatte|Tie|necktie|Fliege
+Sonnenbrille|Sunglasses|sunglasses|
+Brille|Glasses|glasses|Lesebrille;Brillenetui
+Regencape|Rain poncho|umbrella|Regenponcho
+Uhr|Watch|watch|Armbanduhr
+Schmuck|Jewellery|ring|Kette;Ohrringe;Armband
+Handtasche|Handbag|handbag|Tasche (Kleidung);Clutch;Geldbörse;Portemonnaie
+Koffer|Suitcase|luggage|Reisetasche;Trolley
+Wolle|Yarn|yarn|Strickwolle;Stricknadeln
+Stoff|Fabric|thread|Stoffe;Knöpfe;Reißverschluss
+Kleidung|Clothes|t-shirt|Klamotten;Anziehsachen
+Reinigung abholen|Collect dry cleaning|kimono|Reinigung;Wäscherei
+Schuhreparatur|Shoe repair|hammer|Schuster
+@party|Party & Geschenke|Party & gifts|party-popper
+Geschenk|Gift|wrapped-gift|Geschenke;Präsent
+Geschenkpapier|Wrapping paper|wrapped-gift|Geschenkband;Schleifen
+Geschenktüten|Gift bags|shopping-bags|Geschenktüte
+Gutschein|Gift voucher|ticket|Gutscheine;Geschenkkarte
+Luftballons|Balloons|balloon|Ballons;Luftballon;Heliumballons
+Konfetti|Confetti|confetti-ball|Luftschlangen
+Partydeko|Party decorations|party-popper|Deko;Dekoration;Girlande;Wimpelkette
+Geburtstagskerzen|Birthday candles|birthday-cake|Zahlenkerzen
+Partyhüte|Party hats|party-popper|
+Pappteller|Paper plates|fork-and-knife-with-plate|Einwegteller;Einweggeschirr
+Pappbecher|Paper cups|cup-with-straw|Plastikbecher;Partybecher;Einwegbecher
+Plastikbesteck|Disposable cutlery|fork-and-knife|Holzbesteck;Einwegbesteck
+Strohhalme|Straws|cup-with-straw|Trinkhalme;Röhrli
+Tischfeuerwerk|Table fireworks|firecracker|Feuerwerk;Raketen;Böller;Wunderkerzen
+Kostüm|Costume|performing-arts|Fasching;Karneval;Verkleidung;Schminke
+Spielkarten|Playing cards|joker|Kartenspiel;Brettspiel;Spiele
+Grillfleisch|BBQ meat|meat-on-bone|Grillgut;Grillteller
+Eiswürfel Beutel|Bag of ice|ice|Crushed Ice
+Party-Snacks|Party snacks|popcorn|Fingerfood;Häppchen
+Blumenstrauß|Bouquet|bouquet|Strauß Blumen
+Kinogutschein|Cinema voucher|admission-tickets|Tickets;Eintrittskarten
+@car_bike|Auto & Fahrrad|Car & bike|automobile
+Tanken|Fuel|fuel-pump|Benzin;Diesel;Sprit;Volltanken
+Scheibenwischwasser|Screen wash|droplet|Scheibenreiniger;Wischwasser;Frostschutz Scheibe
+Motoröl|Engine oil|oil-drum|Öl (Auto);Öl nachfüllen
+AdBlue|AdBlue|oil-drum|
+Eiskratzer|Ice scraper|snowflake|Enteiserspray;Enteiser
+Autowäsche|Car wash|automobile|Waschanlage;Autoshampoo
+Reifendruck prüfen|Check tyre pressure|wheel|Reifen;Reifenwechsel
+Warnweste|Hi-vis vest|safety-vest|Warndreieck
+Vignette|Vignette|label|Autobahnvignette;Pickerl
+Parkscheibe|Parking disc|label|
+Fahrradschlauch|Bike inner tube|bicycle|Schlauch Fahrrad;Flickzeug
+Fahrradlicht|Bike lights|flashlight|Fahrradlampe;Rücklicht
+Fahrradhelm|Bike helmet|billed-cap|Helm
+Kettenöl|Chain oil|oil-drum|Fahrradöl
+Luftpumpe|Bike pump|bicycle|Fahrradpumpe
+Fahrkarte|Ticket|ticket|Monatskarte;Deutschlandticket;Bahnticket;Fahrschein
+@sport_travel|Sport, Freizeit & Reise|Sport, leisure & travel|backpack
+Sporttasche|Sports bag|backpack|
+Trinkflasche Sport|Sports bottle|plastic-bottle|
+Yogamatte|Yoga mat|chair|Fitnessmatte
+Hanteln|Dumbbells|flexed-biceps|Gewichte;Kettlebell
+Fitnessband|Resistance band|knot|Theraband
+Tennisbälle|Tennis balls|tennis|Tennisball
+Fußball|Football|soccer-ball|Ball (Fußball)
+Badminton|Badminton set|badminton|Federbälle
+Schwimmbrille|Swimming goggles|goggles|Taucherbrille;Schnorchel
+Handtuch Strand|Beach towel|beach-with-umbrella|Strandtuch;Strandmatte
+Luftmatratze|Air mattress|bed|Isomatte;Schlafsack
+Zelt|Tent|tent|Camping
+Gaskartusche Camping|Camping gas|oil-drum|
+Wanderschuhe|Hiking boots|hiking-boot|
+Rucksack Wandern|Hiking backpack|backpack|Tagesrucksack
+Reiseapotheke|Travel first aid|first-aid-bag|
+Reisegröße Kosmetik|Travel-size toiletries|lotion-bottle|Kulturbeutel;Reiseflaschen
+Kofferanhänger|Luggage tags|label|
+Nackenkissen|Neck pillow|bed|Reisekissen
+Reiseführer|Travel guide|world-map|Stadtplan;Landkarte
+Kühltasche|Cool bag|ice|Kühlbox
+Picknickdecke|Picnic blanket|basket|Picknickkorb
+Angelzubehör|Fishing tackle|fishing-pole|Köder;Angelschnur
+Ski-Wachs|Ski wax|skis|Skiwachs
+Schlitten|Sled|sled|Rodel
+Fahrradtasche|Bike pannier|bicycle|Satteltasche
+@services|Erledigungen|Errands|memo
+Post|Post office|post-office|Post erledigen;Brief einwerfen
+Bank|Bank|bank|Geld abheben;Bargeld;Bankautomat
+Apotheke|Pharmacy|hospital|Apotheke abholen
+Arzttermin|Doctor's appointment|stethoscope|Arzt;Zahnarzt
+Friseur|Hairdresser|barber-pole|Friseurtermin;Haare schneiden
+Pfandflaschen|Bottle deposit|recycling|Pfand;Leergut;Pfand zurückgeben
+Altglas|Glass recycling|recycling|Altglas entsorgen;Glascontainer
+Altpapier|Paper recycling|recycling|
+Sperrmüll|Bulky waste|wastebasket|Wertstoffhof
+Rücksendung|Return parcel|package|Retoure;Paket zurückschicken
+Bücherei|Library|books|Bibliothek;Bücher zurückgeben
+Schuhe zum Schuster|Cobbler drop-off|hammer|
+Handyvertrag|Phone contract|mobile-phone|Guthaben;Prepaid aufladen
+Fotos entwickeln|Print photos|camera|Passfotos;Passbilder
+Termin vereinbaren|Make appointment|spiral-calendar|Termin
+Vielen Dank|Thank you|thumbs-up|Danke;Merci
+@fruit_veg|Obst & Gemüse|Fruit & vegetables|green-salad
+Clementinen|Clementines|tangerine|
+Kumquats|Kumquats|tangerine|
+Pomelo|Pomelo|tangerine|
+Sternfrucht|Star fruit|lemon|Karambole
+Guave|Guava|mango|Guaven
+Kaktusfeige|Prickly pear|cactus|
+Holunderbeeren|Elderberries|blueberries|
+Preiselbeeren frisch|Lingonberries|cherries|
+Maulbeeren|Mulberries|blueberries|
+Esskastanien|Chestnuts|chestnut|Maronen;Maroni;Kastanien
+Plattpfirsiche|Flat peaches|peach|Weinbergpfirsiche
+Babykarotten|Baby carrots|carrot|
+Bundmöhren|Bunched carrots|carrot|
+Rote Paprika|Red peppers|bell-pepper|
+Gelbe Paprika|Yellow peppers|bell-pepper|
+Grüne Paprika|Green peppers|bell-pepper|
+Spitzpaprika|Pointed peppers|bell-pepper|
+Peperoni mild|Mild peppers|hot-pepper|Pfefferoni
+Ofenkartoffeln|Baking potatoes|potato|
+Festkochende Kartoffeln|Waxy potatoes|potato|
+Mehligkochende Kartoffeln|Floury potatoes|potato|
+Butternutkürbis|Butternut squash|jack-o-lantern|
+Hokkaidokürbis|Hokkaido pumpkin|jack-o-lantern|
+Weißer Spargel|White asparagus|herb|
+Bohnenkraut|Savory|herb|
+Liebstöckel|Lovage|herb|Maggikraut
+Majoran|Marjoram|herb|
+Kerbel|Chervil|herb|
+Thai-Basilikum|Thai basil|herb|
+Champignons braun|Brown mushrooms|brown-mushroom|
+Austernpilze|Oyster mushrooms|brown-mushroom|
+Enoki|Enoki mushrooms|brown-mushroom|
+Wasabi|Wasabi|leafy-green|
+Gemüsemix Wok|Stir-fry vegetables|leafy-green|Wokgemüse
+Geschnittener Salat|Prepared salad|green-salad|Salatschale
+Obstschale|Fruit cup|bowl-with-spoon|
+Kohlrabiblätter|Kohlrabi greens|leafy-green|
+Rote Johannisbeeren|Redcurrants|cherries|
+@bread|Brot & Gebäck|Bread & bakery|bread
+Bauernbrot|Farmhouse bread|bread|
+Kürbiskernbrot|Pumpkin seed bread|bread|
+Glutenfreies Brot|Gluten-free bread|bread|
+Eiweißbrot|Protein bread|bread|
+Toastbrötchen|Toast rolls|bread|
+Brotbackmischung|Bread mix|bread|
+Mohnschnecke|Poppy seed swirl|croissant|
+Nusszopf|Nut braid|bread|Nussschnecke
+Bienenstich|Bee sting cake|shortcake|
+Streuselkuchen|Crumble cake|shortcake|
+Donauwelle|Danube wave cake|shortcake|
+Schwarzwälder Kirschtorte|Black Forest gateau|birthday-cake|
+Obstkuchen|Fruit tart|pie|Obsttorte;Tortenboden
+Pizzaboden|Pizza base|pizza|
+Tortillas Mais|Corn tortillas|flatbread|
+Pita|Pita bread|flatbread|Pitabrot
+Simit|Simit|bagel|
+Fastenbrezel|Lent pretzel|pretzel|
+Franzbrötchen|Franzbrötchen|croissant|
+Pain au Chocolat|Pain au chocolat|croissant|Schokocroissant
+@dairy|Milch, Käse & Eier|Dairy & eggs|glass-of-milk
+Ziegenmilch|Goat's milk|glass-of-milk|
+Eiskaffee|Iced coffee|cup-with-straw|Kaffeedrink;Latte to go
+Milchmischgetränk|Milk drink|glass-of-milk|Bananenmilch;Erdbeermilch
+Sprühsahne|Squirty cream|spray|
+Schlagcreme|Whipping cream (vegan)|glass-of-milk|Pflanzensahne
+Hafersahne|Oat cream|glass-of-milk|Sojasahne;Hafer Cuisine
+Joghurtdrink|Yoghurt drink|glass-of-milk|Actimel;Trinkjoghurt
+Pudding vegan|Vegan pudding|custard|
+Milchschnitte|Milk slice|chocolate-bar|
+Kräuterquark|Herb quark|jar|
+Cheddar Scheiben|Cheddar slices|cheese-wedge|
+Mozzarella Sticks|Mozzarella sticks|cheese-wedge|
+Babybel|Mini cheeses|cheese-wedge|Minikäse
+Raclette Scheiben|Raclette slices|cheese-wedge|
+Grana Padano|Grana Padano|cheese-wedge|
+Manchego|Manchego|cheese-wedge|
+Comté|Comté|cheese-wedge|
+Limburger|Limburger|cheese-wedge|Romadur;Weißlacker
+Frischkäse Kräuter|Herb cream cheese|jar|Kräuterfrischkäse
+Eiersalat|Egg salad|egg|
+Gekochte Eier|Boiled eggs|egg|Frühstückseier
+@meat_fish|Fleisch, Wurst & Fisch|Meat, cold cuts & fish|cut-of-meat
+Hähnchenbrustaufschnitt|Sliced chicken breast|bacon|Geflügelwurst;Putenaufschnitt
+Bierschinken|Beer ham|bacon|
+Pastrami|Pastrami|bacon|
+Roastbeef|Roast beef|cut-of-meat|
+Corned Beef|Corned beef|canned-food|
+Bündnerfleisch|Air-dried beef|bacon|Bresaola
+Landjäger|Landjäger|hot-dog|Kaminwurz
+Blutwurst|Black pudding|hot-dog|Blunzen
+Nürnberger|Nuremberg sausages|hot-dog|Nürnberger Rostbratwürstchen
+Thüringer|Thuringian sausage|hot-dog|Thüringer Rostbratwurst
+Merguez|Merguez|hot-dog|
+Grillspieße|Skewers|oden|Schaschlik;Spieße;Souvlaki
+Cevapcici|Cevapcici|hot-dog|
+Frikadellen|Meatballs|cut-of-meat|Buletten;Fleischpflanzerl;Hackbällchen;Köttbullar
+Cordon bleu|Cordon bleu|cut-of-meat|
+Leber|Liver|cut-of-meat|
+Lammhack|Minced lamb|cut-of-meat|
+Kaninchen|Rabbit|rabbit|Hase
+Fischfilet paniert|Breaded fish|fried-shrimp|Schlemmerfilet
+Zander|Pike-perch|fish|
+Saibling|Char|fish|
+Rotbarsch|Redfish|fish|
+Heilbutt|Halibut|fish|
+Scholle|Plaice|fish|
+Wolfsbarsch|Sea bass|fish|Loup de mer
+Räucherfisch|Smoked fish|fish|Bückling;Räuchermakrele
+Hummer|Lobster|lobster|
+Krebse|Crab|crab|Taschenkrebs
+Austern|Oysters|oyster|
+Kaviar|Caviar|fish|Lachskaviar
+Fischsalat|Fish salad|fish|Heringssalat;Krabbensalat
+@frozen|Tiefkühl & Fertiggerichte|Frozen & ready meals|ice
+Ofengemüse|Roasted vegetables|leafy-green|
+Pfannengericht|Pan meal|shallow-pan-of-food|
+Gemüsepfanne|Vegetable stir-fry|shallow-pan-of-food|
+Fischstäbchen vegan|Vegan fish fingers|fried-shrimp|
+Kartoffelecken|Potato wedges|french-fries|Wedges
+Süßkartoffelpommes|Sweet potato fries|french-fries|
+Zwiebelringe|Onion rings|onion|
+Mini-Frühlingsrollen|Mini spring rolls|burrito|
+Eiscreme vegan|Vegan ice cream|ice-cream|
+Sorbet|Sorbet|shaved-ice|
+Wassereis|Ice pops|shaved-ice|
+Eistorte|Ice cream cake|birthday-cake|
+TK-Spinat|Frozen spinach|leafy-green|Spinat gefroren
+TK-Brötchen|Frozen rolls|bread|
+Nudelsalat|Pasta salad|green-salad|
+Kartoffelsalat|Potato salad|green-salad|
+Krautsalat|Coleslaw|green-salad|Coleslaw
+Wurstsalat|Sausage salad|green-salad|
+Sandwiches|Sandwiches|sandwich|Sandwich;Belegte Brötchen
+Wraps fertig|Ready-made wraps|burrito|
+Salatbowl|Salad bowl|green-salad|Bowl;Poke Bowl
+Hummus Wrap|Hummus wrap|burrito|
+@staples|Nudeln, Reis & Konserven|Pasta, rice & cans|canned-food
+Orzo|Orzo|cooked-rice|Kritharaki;Reisnudeln (Orzo)
+Soba-Nudeln|Soba noodles|steaming-bowl|
+Udon|Udon noodles|steaming-bowl|
+Wildreis|Wild rice|cooked-rice|
+Parboiled Reis|Parboiled rice|cooked-rice|Langkornreis
+Kochbeutelreis|Boil-in-the-bag rice|cooked-rice|Reis im Kochbeutel
+Grünkern|Green spelt|sheaf-of-rice|
+Amaranth|Amaranth|sheaf-of-rice|
+Buchweizen|Buckwheat|sheaf-of-rice|
+Graupen|Pearl barley|sheaf-of-rice|Rollgerste
+Couscous Vollkorn|Wholewheat couscous|bowl-with-spoon|
+Erbsensuppe|Pea soup|pot-of-food|
+Linsensuppe|Lentil soup|pot-of-food|
+Ravioli Dose|Canned ravioli|canned-food|
+Würstchen im Glas|Jarred sausages|jar|
+Pfirsiche Dose|Canned peaches|canned-food|Obstkonserve;Mandarinen Dose;Ananas Dose
+Champignons Dose|Canned mushrooms|canned-food|
+Rote Bete Glas|Jarred beetroot|jar|
+Mixed Pickles|Mixed pickles|jar|
+Peperoni Glas|Jarred peppers|jar|
+Getrocknete Pilze|Dried mushrooms|brown-mushroom|
+Kokosmilch light|Light coconut milk|canned-food|
+Kichererbsen Dose|Canned chickpeas|canned-food|
+Kidneybohnen Dose|Canned kidney beans|canned-food|
+Tortilla-Wraps Vollkorn|Wholewheat wraps|flatbread|
+Reispapier|Rice paper|page-facing-up|
+Noriblätter|Nori sheets|rice-ball|Nori;Algen
+Miso|Miso paste|jar|Misopaste
+Kimchi|Kimchi|jar|
+Ajvar|Ajvar|jar|
+Harissa|Harissa|jar|
+Chutney|Chutney|jar|Mango-Chutney
+Erdnusssauce|Satay sauce|jar|Satay
+Hoisinsauce|Hoisin sauce|jar|
+Austernsauce|Oyster sauce|jar|
+Mirin|Mirin|jar|Reisessig
+Kokosblütenzucker|Coconut sugar|candy|
+Panko|Panko breadcrumbs|bread|
+@baking_spices|Backen, Gewürze & Saucen|Baking, spices & sauces|salt
+Kardamom|Cardamom|salt|
+Sternanis|Star anise|salt|Anis
+Fenchelsamen|Fennel seeds|salt|
+Senfkörner|Mustard seeds|salt|
+Wacholderbeeren|Juniper berries|blueberries|
+Piment|Allspice|salt|
+Safran|Saffron|salt|
+Garam Masala|Garam masala|curry-rice|
+Ras el Hanout|Ras el hanout|salt|
+Za'atar|Za'atar|herb|
+Sumach|Sumac|salt|
+Chiliflocken|Chilli flakes|hot-pepper|
+Rauchsalz|Smoked salt|salt|
+Kräutersalz|Herb salt|salt|
+Fleur de Sel|Fleur de sel|salt|
+Gewürzmühle|Spice grinder|salt|Pfeffermühle;Salzmühle
+Hefeflocken|Nutritional yeast|bowl-with-spoon|
+Johannisbrotkernmehl|Carob gum|bowl-with-spoon|
+Sahnesteif|Cream stabiliser|bowl-with-spoon|
+Backoblaten|Wafer papers|cookie|Oblaten
+Lebensmittelfarbe|Food colouring|droplet|
+Zuckerguss|Icing|candy|Fondant;Glasur
+Schokoglasur|Chocolate glaze|chocolate-bar|
+Mandelblättchen|Flaked almonds|peanuts|
+Orangeat|Candied orange peel|tangerine|Zitronat
+Rum-Aroma|Rum flavouring|droplet|Backaroma;Bittermandelaroma
+Kondensmilch gezuckert|Sweetened condensed milk|canned-food|
+Melasse|Molasses|honey-pot|
+Rosenwasser|Rose water|rose|
+Leinöl|Linseed oil|olive|
+Walnussöl|Walnut oil|olive|
+Trüffelöl|Truffle oil|olive|
+Kürbiskernöl|Pumpkin seed oil|olive|
+Bratöl|Frying oil|olive|Frittieröl;Frittierfett
+Kokosmus|Coconut butter|jar|
+Senf scharf|Hot mustard|jar|
+Ranch Dressing|Ranch dressing|jar|
+Cocktailsauce|Cocktail sauce|jar|
+Sauce Hollandaise|Hollandaise sauce|jar|Hollandaise
+Mayonnaise vegan|Vegan mayonnaise|jar|
+Gurkenrelish|Relish|jar|
+@breakfast|Frühstück & Aufstriche|Breakfast & spreads|bowl-with-spoon
+Porridge|Porridge|bowl-with-spoon|
+Overnight Oats|Overnight oats|bowl-with-spoon|
+Schoko-Müsli|Chocolate muesli|bowl-with-spoon|Schokomüsli
+Cornflakes ungezuckert|Unsweetened cornflakes|bowl-with-spoon|
+Puffreis|Puffed rice|bowl-with-spoon|
+Haferkleie|Oat bran|bowl-with-spoon|
+Frühstücksbrei|Breakfast porridge|bowl-with-spoon|
+Kirschmarmelade|Cherry jam|jar|
+Orangenmarmelade|Marmalade|jar|
+Pflaumenmus|Plum butter|jar|Powidl
+Kräuterbrotaufstrich|Herb spread|jar|
+Lachsaufstrich|Salmon spread|jar|
+Schokoaufstrich vegan|Vegan chocolate spread|jar|
+Kakaonibs|Cacao nibs|chocolate-bar|
+@sweets|Süßes & Snacks|Sweets & snacks|candy
+Milchschokolade|Milk chocolate|chocolate-bar|Vollmilchschokolade
+Weiße Schokolade|White chocolate|chocolate-bar|
+Nussschokolade|Nut chocolate|chocolate-bar|
+Schokoladen-Weihnachtsmann|Chocolate Santa|chocolate-bar|Schokonikolaus
+Dominosteine|Domino cakes|chocolate-bar|
+Printen|Printen|cookie|
+Pfeffernüsse|Pfeffernüsse|cookie|
+Zimtsterne|Cinnamon stars|cookie|
+Löffelbiskuits|Ladyfingers|cookie|Biskotten
+Amarettini|Amaretti|cookie|
+Waffelröllchen|Wafer rolls|cookie|
+Schokokekse|Chocolate biscuits|cookie|Oreos;Prinzenrolle
+Gemüsechips|Vegetable crisps|potato|
+Linsenchips|Lentil crisps|potato|
+Reiscracker|Rice crackers|rice-cracker|
+Brezelsnack|Pretzel snack|pretzel|
+Trockenfleisch|Jerky|meat-on-bone|Beef Jerky
+Nussriegel|Nut bars|chocolate-bar|
+Proteinriegel|Protein bars|chocolate-bar|
+Schokobons|Chocolate sweets|chocolate-bar|Schokolinsen;M&Ms;Smarties
+Kaubonbons|Chewy sweets|candy|Maoam
+Pfefferminzbonbons|Mints|candy|Minzbonbons;Tic Tac
+Brausepulver|Sherbet powder|candy|
+Halva|Halva|candy|Halwa
+Baklava|Baklava|pie|
+Türkischer Honig|Turkish delight|candy|Lokum
+Kandierte Früchte|Candied fruit|cherries|
+@beverages|Getränke|Drinks|cup-with-straw
+Holunderschorle|Elderflower spritzer|cup-with-straw|
+Rhabarberschorle|Rhubarb spritzer|cup-with-straw|
+Ingwershot|Ginger shot|ginger-root|Shots
+Kokoswasser|Coconut water|coconut|
+Mate|Mate|mate|Club-Mate;Mate-Tee
+Kaltgetränk Kaffee|Cold brew|cup-with-straw|Cold Brew
+Wasser mit Geschmack|Flavoured water|plastic-bottle|Aquaminze
+Sodawasser|Soda water|plastic-bottle|Soda
+Wassersprudler-Zylinder|Soda maker cylinder|plastic-bottle|CO2-Zylinder;Sodastream
+Proteinshake|Protein shake|cup-with-straw|
+Hagebuttentee|Rosehip tea|teapot|
+Rooibos|Rooibos tea|teapot|Rotbuschtee
+Lose Tee|Loose leaf tea|teapot|Teeblätter
+Teefilter|Tea filters|teapot|
+Getreidekaffee|Grain coffee|hot-beverage|Malzkaffee;Caro
+Kaffeebohnen|Coffee beans|hot-beverage|Bohnen (Kaffee)
+Sirup Kaffee|Coffee syrup|honey-pot|Karamellsirup
+@alcohol|Bier, Wein & Spirituosen|Beer, wine & spirits|wine-glass
+Dunkles Bier|Dark beer|beer-mug|Schwarzbier;Bock
+Kölsch|Kölsch|beer-mug|
+Altbier|Altbier|beer-mug|Alt
+Biermischgetränk|Beer mix|beer-mug|
+Hugo|Hugo spritz|tropical-drink|
+Lillet|Lillet|wine-glass|
+Portwein|Port|wine-glass|Sherry
+Federweißer|New wine|wine-glass|Sturm
+Weinschorle|Wine spritzer|wine-glass|G'spritzter
+Cognac|Cognac|tumbler-glass|Weinbrand;Brandy
+Grappa|Grappa|tumbler-glass|
+Absinth|Absinthe|tumbler-glass|
+Limoncello|Limoncello|tumbler-glass|
+Sangria|Sangria|wine-glass|
+Alkoholfreier Wein|Alcohol-free wine|wine-glass|
+Alkoholfreier Gin|Alcohol-free gin|cocktail-glass|
+Prosecco|Prosecco|bottle-with-popping-cork|
+Crémant|Crémant|bottle-with-popping-cork|
+@household|Haushalt & Reinigung|Household & cleaning|spray
+Schmutzradierer|Magic eraser|sponge|Radierschwamm
+Scheuermilch|Cream cleaner|lotion-bottle|Scheuerpulver
+Grillreiniger|Grill cleaner|spray|
+Teppichreiniger|Carpet cleaner|spray|
+Lederpflege|Leather care|lotion-bottle|
+Holzpflege|Wood care|lotion-bottle|
+Silberputzmittel|Silver polish|lotion-bottle|
+Sanitärreiniger|Sanitary cleaner|spray|
+Duftsäckchen|Scented sachets|white-flower|Lavendelsäckchen
+Waschnüsse|Soap nuts|chestnut|
+Kernseife|Curd soap|soap|
+Wäscheduft|Laundry scent|lotion-bottle|Wäscheparfüm
+Trocknertücher|Dryer sheets|page-facing-up|
+Bodentücher|Floor cloths|sponge|
+Fensterleder|Chamois leather|sponge|Fensterwischer;Abzieher
+Teelichter|Tea lights|candle|
+Stabkerzen|Taper candles|candle|
+Grablichter|Grave candles|candle|
+Zündkerzen Feuerzeug|Lighter refill|fire|Feuerzeuggas
+Insektenspray|Insect spray|spray|
+Wespenfalle|Wasp trap|honeybee|
+Kalktabletten|Limescale tablets|pill|
+Klammerbeutel|Peg bag|package|
+Bügelbrettbezug|Ironing board cover|scarf|
+Wäscheständer|Clothes airer|clothes-peg|
+Schuhregal|Shoe rack|mans-shoe|

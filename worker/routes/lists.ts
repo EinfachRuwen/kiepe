@@ -1,0 +1,290 @@
+import { Hono } from 'hono';
+import { z } from 'zod';
+import type { AppEnv } from '../env';
+import { requireScope } from '../auth';
+import { audit, getSettings, requireListRole } from '../db';
+import { HttpError, baseUrl, now, randomId } from '../util';
+import { addItems, createList, deleteItem, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, setItemStatus, type ItemRow } from '../lists';
+import { broadcast } from '../hub';
+import { parseBody } from '../validate';
+import { sendMail } from '../email';
+
+export const listRoutes = new Hono<AppEnv>();
+
+const THEMES = ['weide', 'moos', 'hafer', 'beere', 'see', 'kohle', 'paprika', 'lavendel'] as const;
+const listPatch = z.object({
+  name: z.string().trim().min(1).max(60).optional(),
+  theme: z.enum(THEMES).optional(),
+  icon: z.string().max(60).optional(),
+  sortMode: z.enum(['section', 'alpha', 'added', 'manual']).optional(),
+  sectionOrder: z.array(z.string().max(40)).max(100).optional(),
+  storeId: z.string().max(40).nullable().optional(),
+  budgetCents: z.number().int().min(0).max(100_000_000).nullable().optional(),
+  currency: z.string().length(3).optional(),
+  archived: z.boolean().optional(),
+});
+const itemSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  catalogId: z.string().max(80).nullable().optional(),
+  icon: z.string().max(60).nullable().optional(),
+  category: z.string().max(40).nullable().optional(),
+  spec: z.string().max(200).optional(),
+  priceCents: z.number().int().min(0).max(10_000_000).nullable().optional(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  recurDays: z.number().int().min(1).max(365).nullable().optional(),
+  photoId: z.string().max(40).nullable().optional(),
+  stock: z.number().int().min(0).max(3).nullable().optional(),
+});
+
+listRoutes.get('/', async (c) => {
+  const a = requireScope(c, 'read');
+  return c.json({ lists: await listsForUser(c.env, a.user.id) });
+});
+
+listRoutes.post('/', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ name: z.string().trim().min(1).max(60), kind: z.enum(['shopping', 'pantry', 'template']).optional(), theme: z.enum(THEMES).optional(), icon: z.string().max(60).optional() }));
+  const id = await createList(c.env, a.user, b);
+  return c.json(await listDetail(c.env, a.user.id, id), 201);
+});
+
+listRoutes.post('/reorder', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ ids: z.array(z.string().max(40)).max(200) }));
+  await c.env.DB.batch(b.ids.map((id, i) => c.env.DB.prepare('UPDATE list_members SET position = ? WHERE list_id = ? AND user_id = ?').bind(i, id, a.user.id)));
+  return c.json({ ok: true });
+});
+
+listRoutes.get('/:id', async (c) => {
+  const a = requireScope(c, 'read');
+  return c.json(await listDetail(c.env, a.user.id, c.req.param('id')));
+});
+
+listRoutes.patch('/:id', async (c) => {
+  const a = requireScope(c, 'write');
+  const id = c.req.param('id');
+  await requireListRole(c.env, a.user.id, id, 'editor');
+  const b = await parseBody(c, listPatch);
+  if (b.storeId) {
+    const s = await c.env.DB.prepare('SELECT id FROM stores WHERE id = ? AND user_id = ?').bind(b.storeId, a.user.id).first();
+    if (!s) throw new HttpError(404, 'store_not_found', 'Geschäft nicht gefunden');
+  }
+  const map: Record<string, unknown> = {
+    name: b.name, theme: b.theme, icon: b.icon, sort_mode: b.sortMode, section_order: b.sectionOrder ? JSON.stringify(b.sectionOrder) : undefined,
+    store_id: b.storeId, budget_cents: b.budgetCents, currency: b.currency, archived: b.archived === undefined ? undefined : b.archived ? 1 : 0,
+  };
+  const keys = Object.keys(map).filter((k) => map[k] !== undefined);
+  if (keys.length) {
+    await c.env.DB.prepare(`UPDATE lists SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).bind(...keys.map((k) => map[k]), now(), id).run();
+    await broadcast(c.env, id, { type: 'changed', by: a.user.id });
+  }
+  return c.json(await listDetail(c.env, a.user.id, id));
+});
+
+listRoutes.delete('/:id', async (c) => {
+  const a = requireScope(c, 'write');
+  const id = c.req.param('id');
+  const role = await requireListRole(c.env, a.user.id, id, 'viewer');
+  if (role === 'owner') {
+    await c.env.DB.prepare('DELETE FROM lists WHERE id = ?').bind(id).run();
+    await audit(c.env, a.user.id, 'list_deleted', id);
+  } else {
+    // Nicht-Besitzer verlassen die Liste
+    await c.env.DB.prepare('DELETE FROM list_members WHERE list_id = ? AND user_id = ?').bind(id, a.user.id).run();
+    await logActivity(c.env, id, a.user.id, 'member_left');
+  }
+  await c.env.DB.prepare('UPDATE users SET default_list_id = NULL WHERE id = ? AND default_list_id = ?').bind(a.user.id, id).run();
+  await broadcast(c.env, id, { type: 'changed', by: a.user.id });
+  return c.json({ ok: true });
+});
+
+// ---------- Artikel ----------
+listRoutes.post('/:id/items', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ items: z.array(itemSchema).min(1).max(200) }));
+  return c.json({ items: await addItems(c.env, a.user, c.req.param('id'), b.items, a.via === 'token' ? 'api' : 'app') });
+});
+
+listRoutes.patch('/:id/items/:itemId', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  const itemId = c.req.param('itemId');
+  await requireListRole(c.env, a.user.id, listId, 'editor');
+  const b = await parseBody(c, itemSchema.partial().extend({ status: z.enum(['open', 'done']).optional(), position: z.number().int().optional() }));
+  if (b.status) await setItemStatus(c.env, a.user, listId, itemId, b.status);
+  const map: Record<string, unknown> = {
+    name: b.name, catalog_id: b.catalogId, icon: b.icon, category: b.category, spec: b.spec, price_cents: b.priceCents,
+    due_date: b.dueDate, recur_days: b.recurDays, photo_id: b.photoId, stock: b.stock, position: b.position,
+  };
+  const keys = Object.keys(map).filter((k) => map[k] !== undefined);
+  if (keys.length) {
+    const r = await c.env.DB.prepare(`UPDATE list_items SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ? AND list_id = ?`)
+      .bind(...keys.map((k) => map[k]), now(), itemId, listId).run();
+    if (!r.meta.changes) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
+    await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+  }
+  const item = await c.env.DB.prepare('SELECT * FROM list_items WHERE id = ?').bind(itemId).first<ItemRow>();
+  return c.json({ item: item ? serializeItem(item) : null });
+});
+
+listRoutes.post('/:id/items/:itemId/toggle', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  const itemId = c.req.param('itemId');
+  const item = await c.env.DB.prepare('SELECT status FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).first<{ status: string }>();
+  if (!item) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
+  await setItemStatus(c.env, a.user, listId, itemId, item.status === 'open' ? 'done' : 'open');
+  return c.json({ ok: true, status: item.status === 'open' ? 'done' : 'open' });
+});
+
+listRoutes.delete('/:id/items/:itemId', async (c) => {
+  const a = requireScope(c, 'write');
+  await deleteItem(c.env, a.user, c.req.param('id'), c.req.param('itemId'));
+  return c.json({ ok: true });
+});
+
+/** Alle offenen Artikel als gekauft markieren ("Einkauf erledigt") oder Verlauf leeren. */
+listRoutes.post('/:id/bulk', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'editor');
+  const b = await parseBody(c, z.object({ action: z.enum(['complete_all', 'clear_recent', 'reopen_ids', 'complete_ids', 'delete_ids']), ids: z.array(z.string()).max(500).optional() }));
+  const t = now();
+  if (b.action === 'clear_recent') {
+    await c.env.DB.prepare("DELETE FROM list_items WHERE list_id = ? AND status = 'done'").bind(listId).run();
+  } else if (b.action === 'delete_ids' && b.ids?.length) {
+    await c.env.DB.batch(b.ids.map((id) => c.env.DB.prepare('DELETE FROM list_items WHERE id = ? AND list_id = ?').bind(id, listId)));
+  } else {
+    const ids = b.action === 'complete_all'
+      ? (await c.env.DB.prepare("SELECT id FROM list_items WHERE list_id = ? AND status = 'open' AND (due_date IS NULL OR due_date <= date('now'))").bind(listId).all<{ id: string }>()).results.map((r) => r.id)
+      : b.ids ?? [];
+    for (const id of ids) await setItemStatus(c.env, a.user, listId, id, b.action === 'reopen_ids' ? 'open' : 'done');
+  }
+  await c.env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ?').bind(t, listId).run();
+  await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+  return c.json(await listDetail(c.env, a.user.id, listId));
+});
+
+/** Vorlage oder andere Liste übernehmen */
+listRoutes.post('/:id/apply', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ sourceListId: z.string().max(40), onlyOpen: z.boolean().optional() }));
+  await requireListRole(c.env, a.user.id, b.sourceListId, 'viewer');
+  const { results } = await c.env.DB.prepare(`SELECT * FROM list_items WHERE list_id = ? ${b.onlyOpen ? "AND status = 'open'" : ''}`).bind(b.sourceListId).all<ItemRow>();
+  const items = await addItems(c.env, a.user, c.req.param('id'), results.map((r) => ({ name: r.name, catalogId: r.catalog_id, icon: r.icon, category: r.category, spec: r.spec })), 'template');
+  return c.json({ added: items.length });
+});
+
+// ---------- Mitglieder & Teilen ----------
+listRoutes.post('/:id/invite', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'owner');
+  const b = await parseBody(c, z.object({ email: z.email().optional(), role: z.enum(['editor', 'viewer']).default('editor'), maxUses: z.number().int().min(1).max(50).default(5), days: z.number().int().min(1).max(60).default(14) }));
+  const list = await c.env.DB.prepare('SELECT name FROM lists WHERE id = ?').bind(listId).first<{ name: string }>();
+  const email = b.email?.toLowerCase();
+  // bestehender Nutzer? Dann direkt hinzufügen
+  if (email) {
+    const u = await c.env.DB.prepare('SELECT id, name FROM users WHERE email = ? AND disabled = 0').bind(email).first<{ id: string; name: string }>();
+    if (u) {
+      await c.env.DB.prepare('INSERT OR IGNORE INTO list_members (list_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)').bind(listId, u.id, b.role, now()).run();
+      await logActivity(c.env, listId, a.user.id, 'member_added', { name: u.name });
+      await sendMail(c.env, {
+        to: email,
+        subject: `${a.user.name} teilt „${list?.name}“ mit dir`,
+        heading: `„${list?.name}“ ist jetzt auch deine Liste`,
+        paragraphs: [`${a.user.name} hat dich zur Einkaufsliste „${list?.name}“ hinzugefügt. Ihr seht ab sofort beide, was fehlt und was schon im Korb liegt.`],
+        action: { label: 'Liste öffnen', url: `${baseUrl(c.req.raw, c.env)}/lists/${listId}` },
+      }).catch(() => undefined);
+      await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+      return c.json({ added: true, userId: u.id });
+    }
+  }
+  const code = randomId(20);
+  const expires = now() + b.days * 864e5;
+  await c.env.DB.prepare('INSERT INTO invites (id, code, email, created_by, role, list_id, list_role, max_uses, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(randomId(), code, email ?? null, a.user.id, 'user', listId, b.role, email ? 1 : b.maxUses, expires, now()).run();
+  const url = `${baseUrl(c.req.raw, c.env)}/invite/${code}`;
+  let mailed: boolean | string = false;
+  if (email) {
+    const r = await sendMail(c.env, {
+      to: email,
+      subject: `${a.user.name} lädt dich zu „${list?.name}“ ein`,
+      heading: `Gemeinsam einkaufen: „${list?.name}“`,
+      paragraphs: [
+        `${a.user.name} möchte die Einkaufsliste „${list?.name}“ mit dir teilen.`,
+        'Mit der Einladung legst du ein Konto an und siehst die Liste sofort. Änderungen erscheinen bei allen in Echtzeit.',
+      ],
+      action: { label: 'Einladung annehmen', url },
+      footnote: `Die Einladung gilt bis ${new Date(expires).toLocaleDateString('de-DE')}.`,
+    });
+    mailed = r.sent ? true : r.reason;
+  }
+  await audit(c.env, a.user.id, 'list_invite_created', listId, { email: email ?? null });
+  return c.json({ url, code, expiresAt: expires, mailed });
+});
+
+listRoutes.patch('/:id/members/:userId', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'owner');
+  const b = await parseBody(c, z.object({ role: z.enum(['owner', 'editor', 'viewer']) }));
+  const target = c.req.param('userId');
+  if (target === a.user.id && b.role !== 'owner') {
+    const owners = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM list_members WHERE list_id = ? AND role = 'owner'").bind(listId).first<{ n: number }>();
+    if ((owners?.n ?? 0) < 2) throw new HttpError(400, 'last_owner', 'Eine Liste braucht mindestens eine Besitzerin oder einen Besitzer');
+  }
+  await c.env.DB.prepare('UPDATE list_members SET role = ? WHERE list_id = ? AND user_id = ?').bind(b.role, listId, target).run();
+  await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+  return c.json({ ok: true });
+});
+
+listRoutes.delete('/:id/members/:userId', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  const target = c.req.param('userId');
+  if (target !== a.user.id) await requireListRole(c.env, a.user.id, listId, 'owner');
+  await c.env.DB.prepare("DELETE FROM list_members WHERE list_id = ? AND user_id = ? AND (role != 'owner' OR (SELECT COUNT(*) FROM list_members WHERE list_id = ? AND role = 'owner') > 1)").bind(listId, target, listId).run();
+  await logActivity(c.env, listId, a.user.id, 'member_removed', { userId: target });
+  await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+  return c.json({ ok: true });
+});
+
+listRoutes.post('/:id/notify', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ type: z.enum(['going', 'done', 'add_request', 'changed', 'message']), message: z.string().trim().max(200).optional() }));
+  return c.json(await notifyMembers(c.env, a.user, c.req.param('id'), b.type, b.message));
+});
+
+listRoutes.get('/:id/activity', async (c) => {
+  const a = requireScope(c, 'read');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'viewer');
+  const { results } = await c.env.DB.prepare(
+    'SELECT a.id, a.type, a.payload, a.created_at, a.user_id, u.name AS user_name FROM activity a LEFT JOIN users u ON u.id = a.user_id WHERE a.list_id = ? ORDER BY a.created_at DESC LIMIT 80',
+  ).bind(listId).all<{ id: string; type: string; payload: string; created_at: number; user_id: string; user_name: string }>();
+  return c.json({ activity: results.map((r) => ({ id: r.id, type: r.type, payload: JSON.parse(r.payload), createdAt: r.created_at, userId: r.user_id, userName: r.user_name })) });
+});
+
+listRoutes.get('/:id/history', async (c) => {
+  const a = requireScope(c, 'read');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'viewer');
+  const { results } = await c.env.DB.prepare('SELECT p.*, u.name AS user_name FROM purchases p LEFT JOIN users u ON u.id = p.user_id WHERE p.list_id = ? ORDER BY purchased_at DESC LIMIT 300').bind(listId).all<any>();
+  return c.json({ purchases: results.map((p) => ({ id: p.id, name: p.name, spec: p.spec, category: p.category, priceCents: p.price_cents, purchasedAt: p.purchased_at, userName: p.user_name })) });
+});
+
+/** Echtzeit: WebSocket zum Durable Object der Liste */
+listRoutes.get('/:id/live', async (c) => {
+  const a = requireScope(c, 'read');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'viewer');
+  if (c.req.header('upgrade')?.toLowerCase() !== 'websocket') throw new HttpError(426, 'upgrade_required', 'WebSocket erwartet');
+  const stub = c.env.LIST_HUB.get(c.env.LIST_HUB.idFromName(listId));
+  const url = new URL(c.req.url);
+  url.pathname = '/connect';
+  url.search = `?user=${encodeURIComponent(a.user.id)}`;
+  return stub.fetch(new Request(url.toString(), c.req.raw));
+});
+
+export { getSettings };
