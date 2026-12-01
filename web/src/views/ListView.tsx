@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
@@ -10,7 +10,7 @@ import { Button, Empty, Glyph, Icon, IconButton, Sheet, Spinner } from '../ui';
 import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
 import { ItemSheet } from './ItemSheet';
 import { ListSettings, NotifySheet, ActivitySheet } from './ListSettings';
-import { post } from '../api';
+import { get, post } from '../api';
 
 // Vorrat: Tippen zählt den Bestand herunter (voll -> genug -> wenig -> leer -> voll)
 const nextStock = (s: number | null) => (s === null ? 2 : s === 0 ? 3 : s - 1);
@@ -65,6 +65,7 @@ export function ListView({ id }: { id: string }) {
           </div>
         </div>
         <div class="list-actions">
+          {list.kind === 'shopping' && canEdit && <StorePicker detail={detail} />}
           {canEditFor(detail) && <IconButton icon="undo" label={undoSteps ? t('undo.count', { n: undoSteps }) : t('undo.empty')} disabled={!undoSteps} onClick={() => void undoAndTell(id)} />}
           <IconButton icon="share" label={t('list.shareText')} onClick={() => void shareListText(detail).catch(errorToast)} />
           {list.kind === 'shopping' && <IconButton icon="bell" label={t('list.notify')} onClick={() => setSheet('notify')} />}
@@ -89,6 +90,25 @@ export function ListView({ id }: { id: string }) {
       <NotifySheet open={sheet === 'notify'} listId={id} onClose={() => setSheet('')} />
       <ActivitySheet open={sheet === 'activity'} listId={id} onClose={() => setSheet('')} />
     </div>
+  );
+}
+
+/**
+ * Geschäft für diesen Einkauf: bestimmt die Bereichs-Reihenfolge. Kiepe lernt sie aus der Reihenfolge, in der
+ * im gewählten Geschäft abgehakt wird (Einstellungen → Geschäfte).
+ */
+function StorePicker({ detail }: { detail: ListDetail }) {
+  const [stores, setStores] = useState<Array<{ id: string; name: string }> | null>(null);
+  useEffect(() => { get<{ stores: Array<{ id: string; name: string }> }>('/api/stores').then((r) => setStores(r.stores)).catch(() => setStores([])); }, [detail.list.id]);
+  const cur = detail.list.store;
+  const options = [...(stores ?? []), ...(cur && !stores?.some((s) => s.id === cur.id) ? [{ id: cur.id, name: cur.name }] : [])];
+  if (!options.length) return null;
+  return (
+    <select class="input store-pick" aria-label={t('store.pick')} title={t('store.pick')} value={cur?.id ?? ''}
+      onChange={(e) => void updateList(detail.list.id, { storeId: (e.target as HTMLSelectElement).value || null }).catch(errorToast)}>
+      <option value="">{t('store.none')}</option>
+      {options.map((s) => <option value={s.id}>{s.name}</option>)}
+    </select>
   );
 }
 

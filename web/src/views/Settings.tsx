@@ -72,17 +72,21 @@ function Notifications({ vapid, digest, onDigest, emailEnabled }: { vapid: strin
 
 function Stores() {
   const categories = useStore((s) => s.catalog.categories);
-  const [stores, setStores] = useState<Array<{ id: string; name: string; sectionOrder: string[] }>>([]);
+  const [stores, setStores] = useState<Array<{ id: string; name: string; sectionOrder: string[]; learnedOrder?: string[]; learn?: boolean; observations?: number }>>([]);
   const [name, setName] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const load = () => get('/api/stores').then((r) => setStores(r.stores)).catch(() => undefined);
   useEffect(() => { void load(); }, []);
-  const orderOf = (s: { sectionOrder: string[] }) => [...s.sectionOrder.filter((c) => categories.some((x) => x.id === c)), ...categories.map((c) => c.id).filter((c) => !s.sectionOrder.includes(c))];
+  // angezeigt wird, was gilt: die gelernte Reihenfolge, falls Lernen an ist und schon etwas gelernt wurde
+  const orderOf = (s: { sectionOrder: string[]; learnedOrder?: string[]; learn?: boolean; observations?: number }) => {
+    const own = s.learn && s.observations && s.learnedOrder?.length ? s.learnedOrder : s.sectionOrder;
+    return [...new Set([...own.filter((c) => categories.some((x) => x.id === c)), ...categories.map((c) => c.id)])];
+  };
   const move = async (s: { id: string; sectionOrder: string[] }, i: number, d: number) => {
     const o = orderOf(s);
     if (i + d < 0 || i + d >= o.length) return;
     [o[i], o[i + d]] = [o[i + d], o[i]];
-    setStores(stores.map((x) => (x.id === s.id ? { ...x, sectionOrder: o } : x)));
+    setStores(stores.map((x) => (x.id === s.id ? { ...x, sectionOrder: o, learnedOrder: o, observations: 0 } : x)));
     await patch(`/api/stores/${s.id}`, { sectionOrder: o }).catch(errorToast);
   };
   return (
@@ -96,6 +100,13 @@ function Stores() {
               <button type="button" class="link grow" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>{s.name}</button>
               <IconButton icon="trash" label={t('common.delete')} onClick={async () => { await del(`/api/stores/${s.id}`); void load(); }} />
             </div>
+            {open === s.id && (
+              <Switch label={t('store.learn')} hint={`${t('store.learnHint')} ${s.observations ? t('store.observations', { n: s.observations }) : t('store.notYet')}`} checked={s.learn !== false}
+                onChange={async (v) => { setStores(stores.map((x) => (x.id === s.id ? { ...x, learn: v } : x))); await patch(`/api/stores/${s.id}`, { learn: v }).catch(errorToast); void load(); }} />
+            )}
+            {open === s.id && !!s.observations && (
+              <div class="row-actions"><Button variant="quiet" onClick={async () => { await del(`/api/stores/${s.id}/learned`).catch(errorToast); void load(); }}>{t('store.reset')}</Button></div>
+            )}
             {open === s.id && (
               <ol class="order-list">
                 {orderOf(s).map((c, i, arr) => (

@@ -64,6 +64,7 @@ const ops: Op[] = [
   ['post', '/api/cards', 'Kundenkarte anlegen', 'write', S({ name: s, code: s, format: { type: 'string', enum: ['ean13', 'code128', 'qr'] }, color: s, note: s }, ['name', 'code', 'format'])],
   ['delete', '/api/cards/{id}', 'Kundenkarte löschen', 'write'],
   ['get', '/api/stores', 'Geschäfte mit Gang-Reihenfolge', 'read'],
+  ['delete', '/api/stores/{id}/learned', 'Gelernte Bereichs-Reihenfolge eines Geschäfts vergessen', 'write'],
   ['post', '/api/stores', 'Geschäft anlegen', 'write', S({ name: s, sectionOrder: { type: 'array', items: s } }, ['name'])],
   ['get', '/api/stats', 'Statistik (Top-Artikel, Monate, Ausgaben)', 'read'],
   ['get', '/api/learned', 'Gelernte Begriffe', 'read'],

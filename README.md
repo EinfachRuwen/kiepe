@@ -20,7 +20,8 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 - **Schlaue Erkennung**: „2 kg Äpfel, 3x Milch fettarm und zwei Packungen Nudeln“ wird zu drei Artikeln mit Mengen; Tippfehler (Damerau-Levenshtein + Trigramme), Singular/Plural, Komposita („Dinkelvollkornbrot“ → Brot-Icon), lernt aus Korrekturen pro Konto
 - **Mengen-Stepper** direkt auf der Kachel (+/−), **mehrstufiges Rückgängig** (bis zu 20 Schritte pro Liste, Strg/⌘+Z)
 - Artikel-Details: Menge/Angabe, Foto, Preis, Fälligkeit, Wiederholung (z. B. alle 14 Tage), eigenes Icon und eigener Bereich
-- **Bereichs-Reihenfolge** pro Liste oder pro Geschäft (Gang-Reihenfolge deines Ladens)
+- **Bereichs-Reihenfolge** pro Liste oder pro Geschäft (Gang-Reihenfolge deines Ladens); Kiepe **lernt sie pro Geschäft** aus der Reihenfolge, in der ihr abhakt (Geschäft oben in der Liste wählen, abschaltbar unter Einstellungen → Geschäfte)
+- **Drag & Drop**: bei „Eigene Reihenfolge“ Artikel am Griff ziehen (Maus, Touch oder Pfeiltasten), für alle live synchronisiert
 - **Benachrichtigungen**: „Ich gehe einkaufen“, „Einkauf erledigt“, „Fehlt noch was?“, eigene Nachricht – per Web Push und im Verlauf; optional täglicher E-Mail-Überblick
 - **Rezepte**: Import per Link (schema.org/Recipe), Portionen skalieren, Zutaten auf die Liste; **Essensplan** für die Woche
 - **Vorrat** (Bestand: voll/genug/wenig/leer, Leeres mit einem Tipp auf die Einkaufsliste) und **Vorlagen** (z. B. Wocheneinkauf)
@@ -126,7 +127,7 @@ Highlights: realtime shared lists, big icon tiles, 1578-item catalog (German/Eng
 
 New: guest links without an account (view / tick off / add, with expiry, QR code and revocation), one-tap share as text, legal notice & privacy policy pages (link or Markdown), automatic updates for deploy-button copies via GitHub Actions, version and update hint in the admin area, and a Home Assistant custom integration (`custom_components/kiepe`, HACS custom repository `https://github.com/EinfachRuwen/kiepe`, type Integration) with one to-do entity and one “open items” sensor per list plus a `kiepe.notify` action.
 
-Siri & Shortcuts: open `https://YOUR-HOST/add?list=Groceries&item=Milk` (signed in) or, in the background, `POST /api/add?format=text` with `Authorization: Bearer kp_…` and JSON `{"list":"Groceries","text":"2 kg apples, milk"}` – Siri can speak the plain-text reply. Settings → Siri & Shortcuts has copyable links and step-by-step instructions. Also new: a +/− quantity stepper on each tile and multi-step undo (up to 20 steps per list, Ctrl/⌘+Z).
+Siri & Shortcuts: open `https://YOUR-HOST/add?list=Groceries&item=Milk` (signed in) or, in the background, `POST /api/add?format=text` with `Authorization: Bearer kp_…` and JSON `{"list":"Groceries","text":"2 kg apples, milk"}` – Siri can speak the plain-text reply. Settings → Siri & Shortcuts has copyable links and step-by-step instructions. Also new: a +/− quantity stepper on each tile, multi-step undo (up to 20 steps per list, Ctrl/⌘+Z), drag & drop sorting (sort mode “Custom order”) and a per-store section order that Kiepe learns from the order you tick items off (pick the store at the top of the list).
 
 Development: `npm install && npm run db:migrate:local && npm run build && npx wrangler dev`. Tests: `npm test`. Deployment and update guide (German): [DEPLOY.md](DEPLOY.md).
 

@@ -220,6 +220,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .list-title { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
 .list-title h1 { font-size: var(--fs-xl); }
 .meta { color: var(--ink-3); font-size: var(--fs-sm); }
+.store-pick { width: auto; max-width: 10rem; padding-block: 6px; font-size: var(--fs-sm); }
 .live-dot { color: var(--accent); }
 .list-actions { display: flex; gap: 2px; }
 /* Das Geflechtband: Weidenruten im Wechsel, in der Listenfarbe gesäumt */

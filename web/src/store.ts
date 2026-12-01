@@ -20,7 +20,7 @@ export interface User { id: string; email: string; name: string; role: 'admin' |
 export interface ListSummary { id: string; name: string; kind: 'shopping' | 'pantry' | 'template'; theme: string; icon: string; sortMode: string; sectionOrder: string[]; storeId: string | null; budgetCents: number | null; currency: string; role: 'owner' | 'editor' | 'viewer'; openCount?: number; memberCount?: number; ownerId: string }
 export interface Item { id: string; name: string; catalogId: string | null; icon: string | null; category: string | null; spec: string; photoId: string | null; status: 'open' | 'done'; priceCents: number | null; stock: number | null; dueDate: string | null; recurDays: number | null; position: number; addedBy: string | null; doneBy: string | null; createdAt: number; updatedAt: number; doneAt: number | null }
 export interface Member { id: string; name: string; email: string; role: string }
-export interface ListDetail { list: ListSummary & { store: { id: string; name: string; sectionOrder: string[] } | null }; items: Item[]; members: Member[] }
+export interface ListDetail { list: ListSummary & { store: { id: string; name: string; sectionOrder: string[]; learn?: boolean; observations?: number } | null }; items: Item[]; members: Member[] }
 export interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
 
 interface State {

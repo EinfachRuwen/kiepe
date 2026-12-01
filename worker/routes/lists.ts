@@ -191,7 +191,7 @@ listRoutes.post('/:id/bulk', async (c) => {
       ? (await c.env.DB.prepare("SELECT id FROM list_items WHERE list_id = ? AND status = 'open' AND (due_date IS NULL OR due_date <= date('now'))").bind(listId).all<{ id: string }>()).results.map((r) => r.id)
       : b.ids ?? [];
     for (const id of ids) {
-      await setItemStatus(c.env, actorFrom(c, a), listId, id, b.action === 'reopen_ids' ? 'open' : 'done', { preauthorized: true, quiet: true }).catch((e) => {
+      await setItemStatus(c.env, actorFrom(c, a), listId, id, b.action === 'reopen_ids' ? 'open' : 'done', { preauthorized: true, quiet: true, learn: false }).catch((e) => {
         if (!(e instanceof HttpError && e.status === 404)) throw e; // schon gelöscht: überspringen
       });
     }
