@@ -274,6 +274,17 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .tile-on .tile-more { color: #fff; }
 .tile:hover .tile-more, .tile-more:focus-visible { opacity: 0.8; }
 @media (hover: none) { .tile-more { opacity: 0.55; } }
+/* Drag & Drop: Griff oben links, nur bei „Eigene Reihenfolge“ */
+.tile-grip {
+  position: absolute; top: 2px; left: 2px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; opacity: 0.6; cursor: grab; touch-action: none;
+}
+.tile-on .tile-grip { color: #fff; }
+.tile-grip:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: -2px; }
+.tile.has-grip .tile-photo-dot { left: 32px; }
+.tile.is-dragging { z-index: 2; }
+.tile.is-dragging .tile-hit { transform: scale(1.06); box-shadow: 0 10px 24px rgb(0 0 0 / 0.22); opacity: 0.92; }
+.tile.is-dragging .tile-grip { cursor: grabbing; }
 /* Mengen-Stepper: kleine Knöpfe unten in den Ecken der Kachel */
 .tile.has-stepper .tile-spec { padding-inline: 22px; }
 .tile-step {

@@ -30,6 +30,7 @@ const ops: Op[] = [
   ['post', '/api/lists/{id}/items', 'Artikel hinzufügen (mehrere). Optionaler Header Idempotency-Key verhindert Doppel bei Wiederholungen', 'write', S({ items: { type: 'array', items: itemBody } }, ['items'])],
   ['patch', '/api/lists/{id}/items/{itemId}', 'Artikel ändern / abhaken (status)', 'write', S({ ...itemBody.properties, status: { type: 'string', enum: ['open', 'done'] } })],
   ['post', '/api/add', 'Schnell hinzufügen (Siri/Kurzbefehle): Freitext, Liste per ID oder Name, ohne Liste die Standardliste. ?format=text liefert nur den Satz zum Vorlesen', 'write', S({ list: s, text: s, items: { type: 'array', items: s } })],
+  ['post', '/api/lists/{id}/items/reorder', 'Eigene Reihenfolge (Sortierung „manual“): Artikel-IDs in der neuen Reihenfolge', 'write', S({ ids: { type: 'array', items: s } }, ['ids'])],
   ['post', '/api/lists/{id}/items/{itemId}/quantity', 'Menge um delta Schritte ändern (+1/−1, relativ). Optionaler Header Idempotency-Key', 'write', S({ delta: n }, ['delta'])],
   ['post', '/api/lists/{id}/items/{itemId}/toggle', 'Artikel abhaken bzw. zurückholen', 'write'],
   ['delete', '/api/lists/{id}/items/{itemId}', 'Artikel löschen', 'write'],

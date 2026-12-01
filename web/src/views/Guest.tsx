@@ -114,7 +114,7 @@ export function GuestView({ token }: { token: string }) {
       const sorted = [...open].sort((a, b) => (data.list.sortMode === 'alpha' ? a.name.localeCompare(b.name, 'de') : b.updatedAt - a.updatedAt));
       return [{ id: '', items: sorted }];
     }
-    const order = [...data.list.sectionOrder, ...categories.map((c) => c.id).filter((c) => !data.list.sectionOrder.includes(c)), 'other'];
+    const order = [...new Set([...data.list.sectionOrder, ...categories.map((c) => c.id), 'other'])];
     const by = new Map<string, Item[]>();
     for (const i of open) { const c = order.includes(i.category ?? '') ? i.category! : 'other'; by.set(c, [...(by.get(c) ?? []), i]); }
     return order.filter((c) => by.has(c)).map((c) => ({ id: c, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) }));

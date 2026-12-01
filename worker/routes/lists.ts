@@ -4,7 +4,7 @@ import type { AppEnv } from '../env';
 import { actorFrom, idempotencyKey, requireScope } from '../auth';
 import { audit, getSettings, rateLimit, requireListRole } from '../db';
 import { HttpError, baseUrl, now, randomId } from '../util';
-import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, setItemStatus, stepItemQuantity, type ItemRow } from '../lists';
+import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, reorderItems, setItemStatus, stepItemQuantity, type ItemRow } from '../lists';
 import { parseBody } from '../validate';
 import { GUEST_EXPIRY, createGuestLink, guestUrl, serializeGuestLink, type GuestLinkRow } from '../guest';
 import { sendMail } from '../email';
@@ -111,6 +111,14 @@ listRoutes.post('/:id/items', async (c) => {
   await requireListRole(c.env, a.user.id, listId, 'editor');
   for (const it of b.items) if (it.photoId) await requireOwnPhoto(c.env, a.user.id, it.photoId, listId);
   return c.json({ items: await addItems(c.env, actorFrom(c, a), listId, b.items, a.via === 'token' ? 'api' : 'app', { idempotencyKey: idempotencyKey(c), preauthorized: true }) });
+});
+
+/** Eigene Reihenfolge per Drag & Drop: IDs in der neuen Reihenfolge. */
+listRoutes.post('/:id/items/reorder', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ ids: z.array(z.string().max(40)).min(1).max(500) }));
+  await reorderItems(c.env, actorFrom(c, a), c.req.param('id'), b.ids);
+  return c.json({ ok: true });
 });
 
 listRoutes.patch('/:id/items/:itemId', async (c) => {

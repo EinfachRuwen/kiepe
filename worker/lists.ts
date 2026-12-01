@@ -311,6 +311,23 @@ export async function stepItemQuantity(env: Env, actor: Actor, listId: string, i
 }
 
 /**
+ * Eigene Reihenfolge (Drag & Drop): die übergebenen Artikel bekommen die Positionen 1, 2, 3 … in dieser Reihenfolge.
+ * Unbekannte oder fremde IDs werden ignoriert, nicht genannte Artikel behalten ihre Position. Wiederholungen sind harmlos.
+ */
+export async function reorderItems(env: Env, actor: Actor, listId: string, ids: string[], opts: MutationOpts = {}) {
+  await checkRole(env, actor, listId, 'editor', opts);
+  const uniq = [...new Set(ids)].slice(0, 500);
+  if (!uniq.length) return;
+  const t = now();
+  await env.DB.batch([
+    ...uniq.map((id, i) => env.DB.prepare('UPDATE list_items SET position = ? WHERE id = ? AND list_id = ?').bind(i + 1, id, listId)),
+    // neue Artikel landen hinter der sortierten Reihe (insertItems nimmt MAX(position) + 1)
+    env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ?').bind(t, listId),
+  ]);
+  if (!opts.quiet) await broadcastChange(env, listId, actor);
+}
+
+/**
  * Listen eines Kontos vor dem Löschen an das nächste Mitglied übergeben; Listen ohne weitere Mitglieder löschen.
  * Wichtig, weil lists.owner_id per ON DELETE CASCADE sonst auch gemeinsame Listen mitlöschen würde.
  */

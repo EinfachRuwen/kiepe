@@ -328,6 +328,16 @@ export async function stepQuantity(listId: string, item: Item, delta: number) {
   await mutation(listId, () => post(`/api/lists/${listId}/items/${id}/quantity`, { delta }, true, { 'idempotency-key': newIdempotencyKey() }));
 }
 
+/** Eigene Reihenfolge (Drag & Drop): sofort lokal, dann an den Server; andere Geräte bekommen sie per WebSocket. */
+export async function reorderItems(listId: string, ids: string[]) {
+  const pos = new Map(ids.map((id, i) => [id, i + 1]));
+  const items = state.details[listId]?.items ?? [];
+  mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (pos.has(i.id) ? { ...i, position: pos.get(i.id)! } : i)) }));
+  const real = ids.map((id) => { const it = items.find((i) => i.id === id); return it ? resolveId(listId, it) : null; }).filter((x): x is string => !!x);
+  if (!real.length) return;
+  await mutation(listId, () => post(`/api/lists/${listId}/items/reorder`, { ids: real }, true));
+}
+
 /** tmp-Artikel sind noch nicht beim Server: die echte ID nach dem nächsten Abgleich suchen. */
 function resolveId(listId: string, item: { id: string; name: string }): string | null {
   if (!isTemp(item.id)) return item.id;

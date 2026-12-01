@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
 import { stepSpec } from '../../../shared/quantity';
+import { moveId, sameOrder } from '../lib/reorder';
 import { t, getLang } from '../i18n';
 import { Button, Empty, Glyph, Icon, IconButton, Sheet, Spinner } from '../ui';
 import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
@@ -299,13 +300,15 @@ function useLongPress(onLong: () => void) {
   };
 }
 
-export function Tile({ item, state, onTap, onEdit, onStep, disabled, extra, highlight }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; onStep?: (delta: number) => void; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
+export interface DragHandle { onPointerDown: (e: PointerEvent) => void; onPointerMove: (e: PointerEvent) => void; onPointerUp: (e: PointerEvent) => void; onKeyDown: (e: KeyboardEvent) => void; dragging: boolean }
+
+export function Tile({ item, state, onTap, onEdit, onStep, drag, dragId, disabled, extra, highlight }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; onStep?: (delta: number) => void; drag?: DragHandle; dragId?: string; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
   const lp = useLongPress(() => onEdit?.());
   const [pop, setPop] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (highlight) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [highlight]);
   return (
-    <div ref={ref} class={`tile tile-${state} ${pop ? 'is-pop' : ''} ${highlight ? 'is-highlight' : ''} ${onStep && !disabled ? 'has-stepper' : ''}`}>
+    <div ref={ref} data-item-id={dragId} class={`tile tile-${state} ${pop ? 'is-pop' : ''} ${highlight ? 'is-highlight' : ''} ${onStep && !disabled ? 'has-stepper' : ''} ${drag ? 'has-grip' : ''} ${drag?.dragging ? 'is-dragging' : ''}`}>
       <button
         type="button"
         class="tile-hit"
@@ -325,6 +328,12 @@ export function Tile({ item, state, onTap, onEdit, onStep, disabled, extra, high
       {onEdit && !disabled && (
         <button type="button" class="tile-more" aria-label={`${t('item.details')}: ${item.name}`} onClick={onEdit}><Glyph name="more" size={16} /></button>
       )}
+      {drag && !disabled && (
+        <button type="button" class="tile-grip" aria-label={t('item.drag', { name: item.name })} title={t('item.drag', { name: item.name })}
+          onPointerDown={drag.onPointerDown} onPointerMove={drag.onPointerMove} onPointerUp={drag.onPointerUp} onPointerCancel={drag.onPointerUp} onKeyDown={drag.onKeyDown}>
+          <svg viewBox="0 0 12 16" width="10" height="14" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="1.4" /><circle cx="9" cy="3" r="1.4" /><circle cx="3" cy="8" r="1.4" /><circle cx="9" cy="8" r="1.4" /><circle cx="3" cy="13" r="1.4" /><circle cx="9" cy="13" r="1.4" /></g></svg>
+        </button>
+      )}
       {onStep && !disabled && (
         <>
           <button type="button" class="tile-step tile-step-minus" aria-label={t('item.less', { name: item.name })} disabled={stepSpec(item.spec ?? '', -1) === (item.spec ?? '').trim()} onClick={() => onStep(-1)}>−</button>
@@ -338,7 +347,8 @@ export function Tile({ item, state, onTap, onEdit, onStep, disabled, extra, high
 function sectionOrder(detail: ListDetail, categories: { id: string }[]): string[] {
   const own = detail.list.store?.sectionOrder?.length ? detail.list.store.sectionOrder : detail.list.sectionOrder;
   const rest = categories.map((c) => c.id).filter((c) => !own.includes(c));
-  return [...own, ...rest, 'other'];
+  // 'other' steckt meist schon in den Katalog-Kategorien: ohne Set kam „Sonstiges“ doppelt
+  return [...new Set([...own, ...rest, 'other'])];
 }
 
 function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: Item) => void; canEdit: boolean }) {
@@ -365,10 +375,52 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
     toast(`${i.name} ✓`, { label: t('undo.button'), run: () => void undoAndTell(list.id, entry?.id) });
   };
 
+  // ---------- Drag & Drop (nur bei „Eigene Reihenfolge“) ----------
+  const manual = list.sortMode === 'manual' && canEdit;
+  const [drag, setDrag] = useState<{ id: string; order: string[]; start: string[] } | null>(null);
+  const dragRef = useRef<typeof drag>(null);
+  const manualOrder = () => [...open].sort((a, b) => a.position - b.position).map((i) => i.id);
+  const setDragBoth = (d: typeof drag) => { dragRef.current = d; setDrag(d); };
+  const dragFor = (i: Item): DragHandle | undefined => (!manual ? undefined : {
+    dragging: drag?.id === i.id,
+    onPointerDown: (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      const order = manualOrder();
+      setDragBoth({ id: i.id, order, start: order });
+    },
+    onPointerMove: (e) => {
+      const d = dragRef.current;
+      if (!d) return;
+      if (e.clientY < 80) window.scrollBy(0, -14);
+      else if (e.clientY > window.innerHeight - 80) window.scrollBy(0, 14);
+      const over = (document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-item-id]') as HTMLElement | null)?.dataset.itemId;
+      if (!over || over === d.id || !d.order.includes(over)) return;
+      setDragBoth({ ...d, order: moveId(d.order, d.id, d.order.indexOf(over)) });
+    },
+    onPointerUp: () => {
+      const d = dragRef.current;
+      setDragBoth(null);
+      if (d && !sameOrder(d.order, d.start)) void reorderItems(list.id, d.order).catch(errorToast);
+    },
+    onKeyDown: (e) => {
+      const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const order = manualOrder();
+      const next = moveId(order, i.id, order.indexOf(i.id) + step);
+      if (sameOrder(order, next)) return;
+      void reorderItems(list.id, next).catch(errorToast);
+      requestAnimationFrame(() => (document.querySelector(`[data-item-id="${i.id}"] .tile-grip`) as HTMLElement | null)?.focus());
+    },
+  });
+
   const groups = useMemo(() => {
     let sorted = [...open];
     if (list.sortMode === 'alpha') sorted.sort((a, b) => a.name.localeCompare(b.name, 'de'));
     else if (list.sortMode === 'added') sorted.sort((a, b) => b.updatedAt - a.updatedAt);
+    else if (list.sortMode === 'manual' && drag) sorted.sort((a, b) => drag.order.indexOf(a.id) - drag.order.indexOf(b.id));
     else if (list.sortMode === 'manual') sorted.sort((a, b) => a.position - b.position);
     if (list.sortMode !== 'section') return [{ id: '', items: sorted }];
     const order = sectionOrder(detail, categories);
@@ -378,7 +430,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
       by.set(c, [...(by.get(c) ?? []), i]);
     }
     return order.filter((c) => by.has(c)).map((c) => ({ id: c, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) }));
-  }, [detail, categories]);
+  }, [detail, categories, drag]);
 
   const total = open.reduce((s, i) => s + (i.priceCents ?? 0), 0);
   const shoppingLists = lists.filter((l) => l.kind === 'shopping');
@@ -387,6 +439,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
     <div class="onlist">
       {list.kind === 'pantry' && <p class="hint">{t('list.pantry.hint')}</p>}
       {list.kind === 'template' && <TemplateBar detail={detail} />}
+      {manual && open.length > 1 && <p class="hint">{t('list.dragHint')}</p>}
       {!open.length ? (
         <Empty icon="basket" title={t('list.empty.title')}>{t('list.empty.body')}</Empty>
       ) : (
@@ -396,7 +449,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
             <div class="tiles">
               {g.items.map((i) => (
                 <Tile key={i.id} item={i} highlight={i.id === highlightId} state={list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}
-                  onStep={list.kind === 'pantry' ? undefined : (delta) => void stepQuantity(list.id, i, delta).catch(errorToast)}
+                  onStep={list.kind === 'pantry' ? undefined : (delta) => void stepQuantity(list.id, i, delta).catch(errorToast)} drag={dragFor(i)} dragId={i.id}
                   extra={list.kind === 'pantry' ? <span class={`stock stock-${i.stock ?? 2}`}><span>{t(`stock.${i.stock ?? 2}` as any)}</span></span> : undefined} />
               ))}
             </div>
