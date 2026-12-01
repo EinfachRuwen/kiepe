@@ -6,6 +6,7 @@ import { del, get, patch, post } from '../api';
 import { disablePush, enablePush, pushState } from '../lib/device';
 import { navigate } from '../router';
 import { LegalLinks } from './Legal';
+import { APP_VERSION } from '../version';
 
 export function Settings() {
   const me = useStore((s) => s.me)!;
@@ -39,7 +40,7 @@ export function Settings() {
       <Learned />
       <Shortcuts />
       <Account />
-      <footer class="settings-foot"><LegalLinks /></footer>
+      <footer class="settings-foot"><small class="muted">Kiepe {APP_VERSION}</small><LegalLinks /></footer>
     </div>
   );
 }

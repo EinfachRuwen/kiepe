@@ -101,6 +101,9 @@ const de = {
   'legal.mode.off': 'Keins', 'legal.mode.url': 'Externer Link', 'legal.mode.markdown': 'Eigener Text', 'legal.url': 'Adresse (https://…)',
   'legal.text': 'Text (Markdown)', 'legal.textHint': 'Überschriften mit #, Listen mit -, **fett**, *kursiv*, [Link](https://…). HTML wird nicht ausgeführt, sondern als Text angezeigt.',
   'legal.preview': 'Vorschau ein/aus', 'legal.open': 'Seite öffnen',
+  'version.title': 'Version & Updates', 'version.running': 'Läuft: Kiepe {version}', 'version.available': 'Update verfügbar.', 'version.upstream': 'Neu: Kiepe {version}',
+  'version.upToDate': 'Auf dem neuesten Stand von {repo}.', 'version.checkFailed': 'Update-Prüfung gerade nicht möglich (GitHub nicht erreichbar).',
+  'version.check': 'Jetzt prüfen', 'version.guide': 'Anleitung: Kiepe aktualisieren', 'version.howTo': 'So aktualisierst du deine Installation →',
 } as const;
 
 type Key = keyof typeof de;
@@ -206,6 +209,9 @@ const en: Record<Key, string> = {
   'legal.mode.off': 'None', 'legal.mode.url': 'External link', 'legal.mode.markdown': 'Own text', 'legal.url': 'Address (https://…)',
   'legal.text': 'Text (Markdown)', 'legal.textHint': 'Headings with #, lists with -, **bold**, *italic*, [link](https://…). HTML is not executed but shown as text.',
   'legal.preview': 'Toggle preview', 'legal.open': 'Open page',
+  'version.title': 'Version & updates', 'version.running': 'Running: Kiepe {version}', 'version.available': 'Update available.', 'version.upstream': 'New: Kiepe {version}',
+  'version.upToDate': 'Up to date with {repo}.', 'version.checkFailed': 'Update check not possible right now (GitHub unreachable).',
+  'version.check': 'Check now', 'version.guide': 'Guide: updating Kiepe', 'version.howTo': 'How to update your installation →',
 };
 
 let lang: Lang = 'de';

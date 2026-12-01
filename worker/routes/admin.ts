@@ -9,6 +9,7 @@ import { parseBody } from '../validate';
 import { emailProvider, resendKey, sendMail } from '../email';
 import { bumpCatalogVersion } from '../catalog';
 import { createList, transferOwnedLists } from '../lists';
+import { buildInfo, updateAvailable, upstreamInfo, upstreamRepo } from '../version';
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -147,7 +148,7 @@ adminRoutes.delete('/invites/:id', async (c) => {
 // ---------- Einstellungen ----------
 adminRoutes.get('/settings', async (c) => {
   const s = await getSettings(c.env);
-  const { vapid_keys: _v, catalog_version: _c, ...rest } = s;
+  const { vapid_keys: _v, catalog_version: _c, update_check: _u, ...rest } = s;
   return c.json({
     settings: rest,
     email: { provider: await emailProvider(c.env, s), resendConfigured: !!resendKey(c.env), bindingConfigured: !!c.env.EMAIL, envFrom: c.env.EMAIL_FROM ?? null },
@@ -237,6 +238,18 @@ adminRoutes.delete('/catalog/categories/:id', async (c) => {
   await c.env.DB.prepare('DELETE FROM category_overrides WHERE id = ?').bind(c.req.param('id')).run();
   await bumpCatalogVersion(c.env);
   return c.json({ ok: true });
+});
+
+// ---------- Version & Updates ----------
+adminRoutes.get('/version', async (c) => {
+  const current = await buildInfo(c.env);
+  const upstream = await upstreamInfo(c.env, c.req.query('refresh') === '1').catch(() => null);
+  const { repo, branch } = upstreamRepo(c.env);
+  return c.json({
+    current, upstream, repo, branch,
+    updateAvailable: upstream ? updateAvailable(current, upstream) : false,
+    guideUrl: `https://github.com/${repo}/blob/${branch}/DEPLOY.md#kiepe-aktualisieren`,
+  });
 });
 
 // ---------- Statistik, Protokoll, Tokens ----------

@@ -458,3 +458,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); }
 .settings-foot { padding: var(--s4) 0; }
 .settings-foot .legal-links { margin-left: 0; }
+
+/* Version & Updates */
+.version-card { display: grid; gap: var(--s2); }
+.version-card.has-update { border-left: 3px solid var(--wicker); padding-left: var(--s3); }
+.settings-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }

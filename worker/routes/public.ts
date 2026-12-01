@@ -9,6 +9,7 @@ import { emailProvider, sendMail } from '../email';
 import { getVapidKeys } from '../push';
 import { createList } from '../lists';
 import { parseBody } from '../validate';
+import pkg from '../../package.json';
 import { LEGAL_KINDS, legalEntry, publicLegal, type LegalKind } from '../legal';
 
 export const publicRoutes = new Hono<AppEnv>();
@@ -29,7 +30,7 @@ publicRoutes.get('/instance', async (c) => {
     emailEnabled: !!(await emailProvider(c.env, s)),
     vapidPublicKey: (await getVapidKeys(c.env)).publicKey,
     legal: publicLegal(s),
-    version: '1.0.0',
+    version: pkg.version,
   });
 });
 

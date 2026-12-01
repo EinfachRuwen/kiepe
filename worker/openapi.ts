@@ -1,3 +1,4 @@
+import pkg from '../package.json';
 // OpenAPI 3.1 Beschreibung der REST-API (für Personal Access Tokens).
 type Op = [method: string, path: string, summary: string, scope: 'read' | 'write' | 'session' | 'admin' | 'public', body?: Record<string, unknown>];
 
@@ -90,7 +91,7 @@ export function openApiSpec(server: string) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Kiepe API', version: '1.0.0',
+      title: 'Kiepe API', version: pkg.version,
       description: 'REST-API von Kiepe. Authentifizierung mit persönlichem Zugangstoken: `Authorization: Bearer kp_…`. Tokens haben die Bereiche `read` und/oder `write`. Der MCP-Server liegt unter `/mcp`.',
     },
     servers: [{ url: server }],

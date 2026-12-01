@@ -45,12 +45,43 @@ function Overview() {
   ];
   return (
     <div class="stats-grid">
+      <VersionCard />
       <section><dl class="kv">{rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></section>
       <section>
         <h2>{en ? 'Popular in the last 30 days' : 'Beliebt in den letzten 30 Tagen'}</h2>
         <ol class="plain-list">{s.topItems.map((x: any) => <li><span class="grow">{x.name}</span><strong>{x.n}</strong></li>)}</ol>
       </section>
     </div>
+  );
+}
+
+function VersionCard() {
+  const [v, setV] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  const load = (refresh = false) => { setBusy(true); return get(`/api/admin/version${refresh ? '?refresh=1' : ''}`).then(setV).catch(() => setV(null)).finally(() => setBusy(false)); };
+  useEffect(() => { void load(); }, []);
+  if (!v) return null;
+  const short = (sha: string | null) => (sha ? sha.slice(0, 7) : null);
+  const date = (d: string | null) => (d ? new Date(d).toLocaleDateString(getLang()) : '');
+  const cur = v.current;
+  const up = v.upstream;
+  return (
+    <section class={`version-card ${v.updateAvailable ? 'has-update' : ''}`}>
+      <h2>{t('version.title')}</h2>
+      <p>{t('version.running', { version: cur.version })}{short(cur.commit) && <> · <code>{short(cur.commit)}</code></>}{cur.commitDate && <> · {date(cur.commitDate)}</>}</p>
+      {up && (up.error ? <p class="hint">{t('version.checkFailed')}</p> : v.updateAvailable ? (
+        <p class="banner">
+          <strong>{t('version.available')}</strong> {up.version && t('version.upstream', { version: up.version })}
+          {short(up.commit) && <> · <code>{short(up.commit)}</code> {date(up.commitDate)}</>}
+          {up.release && <> · <a href={up.release.url} target="_blank" rel="noopener noreferrer">{up.release.tag}</a></>}
+          <br /><a href={v.guideUrl} target="_blank" rel="noopener noreferrer">{t('version.howTo')}</a>
+        </p>
+      ) : <p class="hint">{t('version.upToDate', { repo: v.repo })}</p>)}
+      <div class="row-actions">
+        <Button variant="quiet" disabled={busy} onClick={() => load(true)}>{t('version.check')}</Button>
+        <a href={v.guideUrl} target="_blank" rel="noopener noreferrer">{t('version.guide')}</a>
+      </div>
+    </section>
   );
 }
 
