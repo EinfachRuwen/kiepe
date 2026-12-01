@@ -205,6 +205,7 @@ export async function mcpHandler(c: Context<AppEnv>): Promise<Response> {
   let body: RpcReq | RpcReq[];
   try { body = await c.req.json(); } catch { return c.json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
   if (Array.isArray(body)) {
+    if (body.length > 20) return c.json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Höchstens 20 Anfragen pro Batch' } }, 400);
     const out = (await Promise.all(body.map((r) => handle(c, a, r)))).filter(Boolean);
     return out.length ? c.json(out) : c.body(null, 202);
   }

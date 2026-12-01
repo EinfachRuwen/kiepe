@@ -66,7 +66,9 @@ export function Login() {
       if (mode === 'forgot') { await post('/api/auth/forgot', { email: v.email }); setMode('sent'); return; }
       const r = await post<{ csrf: string }>('/api/auth/login', v);
       await afterLogin(r.csrf);
-      navigate(new URLSearchParams(location.search).get('next') ?? '/', true);
+      // nur Pfade dieser Instanz ("/lists/…"), keine fremden Adressen ("//evil.example", "https://…")
+      const next = new URLSearchParams(location.search).get('next') ?? '/';
+      navigate(/^\/(?![/\\])/.test(next) ? next : '/', true);
     } catch (err) { errorToast(err); } finally { setBusy(false); }
   };
   return (

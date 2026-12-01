@@ -37,8 +37,10 @@ publicRoutes.post('/setup', async (c) => {
   const body = await parseBody(c, z.object({ name, email, password, instanceName: z.string().trim().max(60).optional(), lang: z.enum(['de', 'en']).optional() }));
   if ((await userCount(c.env)) > 0) throw new HttpError(409, 'already_setup', 'Diese Instanz ist bereits eingerichtet');
   const id = randomId();
-  await c.env.DB.prepare('INSERT INTO users (id, email, name, password_hash, role, email_verified, lang, created_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)')
+  // atomar: nur einfügen, solange es wirklich noch kein Konto gibt (zwei gleichzeitige Einrichtungen = ein Admin)
+  const ins = await c.env.DB.prepare('INSERT INTO users (id, email, name, password_hash, role, email_verified, lang, created_at) SELECT ?, ?, ?, ?, ?, 1, ?, ? WHERE NOT EXISTS (SELECT 1 FROM users)')
     .bind(id, body.email, body.name, await hashPassword(body.password), 'admin', body.lang ?? 'de', now()).run();
+  if (!ins.meta.changes) throw new HttpError(409, 'already_setup', 'Diese Instanz ist bereits eingerichtet');
   if (body.instanceName) await c.env.DB.prepare("INSERT INTO settings (key, value) VALUES ('instance_name', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(body.instanceName).run();
   const user = await c.env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<any>();
   await createList(c.env, user, { name: body.lang === 'en' ? 'Shopping' : 'Einkauf' });

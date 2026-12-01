@@ -33,6 +33,8 @@ export interface MutationOpts {
   preauthorized?: boolean;
   /** Idempotenz-Schlüssel des Clients: Wiederholungen derselben Anfrage ändern nichts */
   idempotencyKey?: string;
+  /** kein eigenes Echtzeit-Signal (Sammelaktionen senden am Ende eines) */
+  quiet?: boolean;
 }
 
 const RECENT_LIMIT = 60;
@@ -274,7 +276,28 @@ export async function setItemStatus(env: Env, actor: Actor, listId: string, item
   await env.DB.batch(stmts);
   await pruneRecent(env, listId);
   await logActivity(env, listId, actor.id, status === 'done' ? 'item_done' : 'item_reopened', activityPayload(actor, { name: item.name }));
-  await broadcastChange(env, listId, actor);
+  if (!opts.quiet) await broadcastChange(env, listId, actor);
+}
+
+/**
+ * Listen eines Kontos vor dem Löschen an das nächste Mitglied übergeben; Listen ohne weitere Mitglieder löschen.
+ * Wichtig, weil lists.owner_id per ON DELETE CASCADE sonst auch gemeinsame Listen mitlöschen würde.
+ */
+export async function transferOwnedLists(env: Env, userId: string) {
+  const { results: owned } = await env.DB.prepare('SELECT id FROM lists WHERE owner_id = ?').bind(userId).all<{ id: string }>();
+  for (const o of owned) {
+    const next = await env.DB.prepare(
+      "SELECT user_id FROM list_members WHERE list_id = ? AND user_id != ? ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'editor' THEN 1 ELSE 2 END, joined_at LIMIT 1",
+    ).bind(o.id, userId).first<{ user_id: string }>();
+    if (next) {
+      await env.DB.batch([
+        env.DB.prepare("UPDATE list_members SET role = 'owner' WHERE list_id = ? AND user_id = ?").bind(o.id, next.user_id),
+        env.DB.prepare('UPDATE lists SET owner_id = ? WHERE id = ?').bind(next.user_id, o.id),
+      ]);
+    } else {
+      await env.DB.prepare('DELETE FROM lists WHERE id = ?').bind(o.id).run();
+    }
+  }
 }
 
 async function pruneRecent(env: Env, listId: string) {

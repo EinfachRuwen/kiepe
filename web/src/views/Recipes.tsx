@@ -5,6 +5,7 @@ import { Button, Empty, Field, Icon, IconButton, Sheet, Spinner, confirmDialog }
 import { del, get, patch, post } from '../api';
 import { navigate } from '../router';
 import { parseEntry, scaleEntry } from '../../../shared/parser';
+import { safeHttpUrl } from '../../../shared/safe-url';
 
 export interface Recipe { id: string; title: string; servings: number; ingredients: string[]; instructions: string; sourceUrl: string | null; imageUrl: string | null; tags: string[] }
 
@@ -147,7 +148,7 @@ export function RecipeDetail({ id }: { id: string }) {
         </section>
         <section class="instructions">
           {r.instructions.split('\n').filter(Boolean).map((p, i) => <p key={i}><span class="step">{i + 1}</span>{p}</p>)}
-          {r.sourceUrl && <p class="muted">{t('recipes.source')}: <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">{new URL(r.sourceUrl).hostname}</a></p>}
+          {safeHttpUrl(r.sourceUrl) && <p class="muted">{t('recipes.source')}: <a href={safeHttpUrl(r.sourceUrl)!} target="_blank" rel="noopener noreferrer">{new URL(r.sourceUrl!).hostname}</a></p>}
         </section>
       </div>
       {edit && <RecipeEditor recipe={r} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); void load(); }} />}

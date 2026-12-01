@@ -145,3 +145,20 @@ describe('Menge +1', () => {
     ['', '2'], ['3', '4'], ['2x', '3x'], ['2 kg', '3 kg'], ['0,5 l', '1,5 l'], ['1.5 kg', '2.5 kg'], ['bio', '2 · bio'],
   ])('%s → %s', (a, b) => expect(bumpSpec(a)).toBe(b));
 });
+
+describe.skipIf(!hasSqlite)('Konto löschen', () => {
+  it('übergibt gemeinsame Listen statt sie per CASCADE mitzulöschen', async () => {
+    const { env } = createEnv();
+    await migrate(env.DB);
+    const { transferOwnedLists } = await import('../../worker/lists');
+    await env.DB.prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u1', 'a@x', 'Ada', 'x', 0), ('u2', 'b@x', 'Bo', 'x', 0)").run();
+    const shared = await createList(env, { ...user }, { name: 'WG' });
+    const own = await createList(env, { ...user }, { name: 'Privat' });
+    await env.DB.prepare("INSERT INTO list_members (list_id, user_id, role, joined_at) VALUES (?, 'u2', 'editor', 1)").bind(shared).run();
+    await transferOwnedLists(env, 'u1');
+    await env.DB.prepare("DELETE FROM users WHERE id = 'u1'").run();
+    const lists = await env.DB.prepare('SELECT id, owner_id FROM lists').all();
+    expect(lists.results).toEqual([{ id: shared, owner_id: 'u2' }]);
+    expect(own).toBeTruthy();
+  });
+});

@@ -8,7 +8,7 @@ import { HttpError, baseUrl, clientIp, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
 import { emailProvider, resendKey, sendMail } from '../email';
 import { bumpCatalogVersion } from '../catalog';
-import { createList } from '../lists';
+import { createList, transferOwnedLists } from '../lists';
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -97,7 +97,8 @@ adminRoutes.delete('/users/:id', async (c) => {
   const a = requireAdmin(c);
   const id = c.req.param('id');
   if (id === a.user.id) throw new HttpError(400, 'self', 'Lösche dein eigenes Konto in den Einstellungen');
-  await c.env.DB.prepare('DELETE FROM lists WHERE owner_id = ? AND id NOT IN (SELECT list_id FROM list_members WHERE user_id != ?)').bind(id, id).run();
+  // Vorher wurden gemeinsame Listen über lists.owner_id (ON DELETE CASCADE) mitgelöscht – jetzt erst übergeben.
+  await transferOwnedLists(c.env, id);
   await c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(id).run();
   await audit(c.env, a.user.id, 'admin_user_deleted', id, undefined, clientIp(c.req.raw));
   return c.json({ ok: true });
