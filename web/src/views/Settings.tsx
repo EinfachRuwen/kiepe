@@ -37,6 +37,7 @@ export function Settings() {
       <Notifications vapid={instance?.vapidPublicKey ?? ''} digest={!!me.notify_digest} onDigest={(v) => save({ notifyDigest: v }, { notify_digest: +v })} emailEnabled={!!instance?.emailEnabled} />
       <Stores />
       <ApiTokens />
+      <SiriShortcuts />
       <Learned />
       <Shortcuts />
       <Account />
@@ -158,6 +159,51 @@ function ApiTokens() {
         <p>{getLang() === 'en' ? 'Clients with remote MCP support: enter the URL and the header' : 'Clients mit Remote-MCP: URL eintragen und Header'} <code>Authorization: Bearer kp_…</code>. {getLang() === 'en' ? 'For Claude Desktop (claude_desktop_config.json):' : 'Für Claude Desktop (claude_desktop_config.json):'}</p>
         <pre>{cfg}</pre>
         <p>REST: <a href="/api/openapi.json" target="_blank">OpenAPI</a> · <code>curl -H "Authorization: Bearer kp_…" {origin}/api/lists</code></p>
+      </details>
+    </section>
+  );
+}
+
+/** Siri & Kurzbefehle: Link zum Schnell-Hinzufügen und Vorlage für einen Kurzbefehl über die API. */
+function SiriShortcuts() {
+  const lists = useStore((s) => s.lists.filter((l) => l.role !== 'viewer'));
+  const me = useStore((s) => s.me);
+  const [listId, setListId] = useState(me?.default_list_id ?? lists[0]?.id ?? '');
+  const list = lists.find((l) => l.id === listId) ?? lists[0];
+  if (!list) return null;
+  const origin = location.origin;
+  const link = `${origin}/add?list=${encodeURIComponent(list.name)}&item=`;
+  const apiUrl = `${origin}/api/add?format=text`;
+  const body = JSON.stringify({ list: list.name, text: getLang() === 'en' ? '2 kg apples, milk and bread' : '2 kg Äpfel, Milch und Brot' });
+  const curl = `curl -X POST "${apiUrl}" -H "Authorization: Bearer kp_…" -H "Content-Type: application/json" -d '${body}'`;
+  const copy = (v: string) => copyText(v).then(() => toast(t('list.copied')));
+  return (
+    <section>
+      <h2>{t('siri.title')}</h2>
+      <p class="hint">{t('siri.hint')}</p>
+      <Field label={t('siri.list')}>
+        <select class="input" value={list.id} onChange={(e) => setListId((e.target as HTMLSelectElement).value)}>
+          {lists.map((l) => <option value={l.id}>{l.name}</option>)}
+        </select>
+      </Field>
+      <h3>{t('siri.linkTitle')}</h3>
+      <p class="hint">{t('siri.linkHint')}</p>
+      <p><code class="copyable" onClick={() => void copy(link)}>{link}</code></p>
+      <p class="hint">{t('siri.linkSteps')}</p>
+      <h3>{t('siri.apiTitle')}</h3>
+      <p class="hint">{t('siri.apiHint')}</p>
+      <p><code class="copyable" onClick={() => void copy(apiUrl)}>POST {apiUrl}</code></p>
+      <p><code class="copyable" onClick={() => void copy(body)}>{body}</code></p>
+      <p class="hint">{t('siri.steps')}</p>
+      <ol class="steps">
+        <li>{t('siri.step1')}</li>
+        <li>{t('siri.step2')}</li>
+        <li>{t('siri.step3')}</li>
+        <li>{t('siri.step4')}</li>
+      </ol>
+      <details class="mcp-help">
+        <summary>{getLang() === 'en' ? 'Test with curl' : 'Mit curl testen'}</summary>
+        <pre>{curl}</pre>
       </details>
     </section>
   );

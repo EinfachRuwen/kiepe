@@ -13,6 +13,7 @@ import { Settings } from './views/Settings';
 import { Admin } from './views/Admin';
 import { GuestView } from './views/Guest';
 import { LegalPage } from './views/Legal';
+import { QuickAdd } from './views/QuickAdd';
 import { post } from './api';
 
 function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -170,7 +171,8 @@ function App() {
   if (instance?.setupRequired) return <Setup />;
   if (!me) {
     if (path === '/register') return <Register />;
-    if (path !== '/login') { navigate(`/login${path !== '/' ? `?next=${encodeURIComponent(path)}` : ''}`, true); return null; }
+    // Suchparameter mitnehmen (z. B. /add?list=…&item=… aus Siri), damit nach der Anmeldung nichts verloren geht
+    if (path !== '/login') { navigate(`/login${path !== '/' ? `?next=${encodeURIComponent(path + location.search)}` : ''}`, true); return null; }
     return <Login />;
   }
   if (path === '/login' || path === '/register') { navigate('/', true); return null; }
@@ -186,6 +188,7 @@ function App() {
       <div class="page"><div class="empty"><Icon name="basket" size={64} /><h3>{t('list.empty.title')}</h3><Button variant="primary" icon="plus" onClick={() => setNewList(true)}>{t('nav.newList')}</Button></div></div>
     );
   } else if (lm) { listId = lm.id; view = <ListView id={lm.id} key={lm.id} />; }
+  else if (path === '/add') view = <QuickAdd />;
   else if (path === '/recipes') view = <Recipes />;
   else if (rm) view = <RecipeDetail id={rm.id} />;
   else if (path === '/plan') view = <MealPlan />;

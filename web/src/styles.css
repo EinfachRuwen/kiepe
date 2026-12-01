@@ -356,6 +356,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .plain-list li > div { width: 100%; }
 .plain-list small { color: var(--ink-3); }
 .token-fresh { background: var(--accent-soft); padding: var(--s3); border-radius: var(--r-md); display: grid; gap: var(--s2); }
+.settings h3 { font-size: var(--fs-sm); font-weight: 700; margin-top: var(--s2); }
+.steps { padding-left: 1.3em; display: grid; gap: 4px; color: var(--ink-2); font-size: var(--fs-sm); }
 .mcp-help summary { cursor: pointer; font-weight: 650; }
 .mcp-help[open] { display: grid; gap: var(--s2); }
 .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); margin: 0; }
