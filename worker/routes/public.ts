@@ -9,6 +9,7 @@ import { emailProvider, sendMail } from '../email';
 import { getVapidKeys } from '../push';
 import { createList } from '../lists';
 import { parseBody } from '../validate';
+import { LEGAL_KINDS, legalEntry, publicLegal, type LegalKind } from '../legal';
 
 export const publicRoutes = new Hono<AppEnv>();
 
@@ -27,8 +28,18 @@ publicRoutes.get('/instance', async (c) => {
     setupRequired: count === 0,
     emailEnabled: !!(await emailProvider(c.env, s)),
     vapidPublicKey: (await getVapidKeys(c.env)).publicKey,
+    legal: publicLegal(s),
     version: '1.0.0',
   });
+});
+
+/** Impressum / Datenschutzerklärung – öffentlich, ohne Anmeldung. */
+publicRoutes.get('/legal/:kind', async (c) => {
+  const kind = c.req.param('kind') as LegalKind;
+  if (!LEGAL_KINDS.includes(kind)) throw new HttpError(404, 'not_found', 'Unbekannte Seite');
+  const s = await getSettings(c.env);
+  c.header('cache-control', 'public, max-age=300');
+  return c.json({ kind, instanceName: s.instance_name, ...legalEntry(s, kind) });
 });
 
 /** Einrichtung: der erste Account wird Admin. Nur möglich, solange es keine Nutzer gibt. */

@@ -12,6 +12,7 @@ import { Cards, Stats } from './views/Cards';
 import { Settings } from './views/Settings';
 import { Admin } from './views/Admin';
 import { GuestView } from './views/Guest';
+import { LegalPage } from './views/Legal';
 import { post } from './api';
 
 function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -155,6 +156,9 @@ function App() {
   // Gast-Link: ohne Konto, unabhängig von Anmeldung und Einrichtung
   const guest = match('/g/:token', path);
   if (guest) return <GuestView token={guest.token} />;
+  // Impressum und Datenschutz: immer öffentlich erreichbar
+  if (path === '/impressum') return <LegalPage kind="imprint" />;
+  if (path === '/datenschutz') return <LegalPage kind="privacy" />;
 
   if (!ready) return <div class="center-pad"><Spinner /></div>;
 

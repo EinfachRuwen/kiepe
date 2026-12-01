@@ -166,9 +166,17 @@ adminRoutes.patch('/settings', async (c) => {
     email_webhook_url: z.union([z.url().max(500), z.literal('')]).optional(),
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     welcome_text: z.string().max(500).optional(),
+    imprint_mode: z.enum(['off', 'url', 'markdown']).optional(),
+    imprint_url: z.union([z.url({ protocol: /^https?$/ }).max(500), z.literal('')]).optional(),
+    imprint_md: z.string().max(50_000).optional(),
+    privacy_mode: z.enum(['off', 'url', 'markdown']).optional(),
+    privacy_url: z.union([z.url({ protocol: /^https?$/ }).max(500), z.literal('')]).optional(),
+    privacy_md: z.string().max(50_000).optional(),
   }));
   for (const [k, v] of Object.entries(b)) if (v !== undefined && k in DEFAULT_SETTINGS) await setSetting(c.env, k, v);
-  await audit(c.env, a.user.id, 'settings_updated', undefined, b, clientIp(c.req.raw));
+  // lange Rechtstexte nicht komplett ins Protokoll schreiben
+  const logged = Object.fromEntries(Object.entries(b).map(([k, v]) => [k, k.endsWith('_md') && typeof v === 'string' ? `${v.length} Zeichen` : v]));
+  await audit(c.env, a.user.id, 'settings_updated', undefined, logged, clientIp(c.req.raw));
   return c.json({ ok: true });
 });
 

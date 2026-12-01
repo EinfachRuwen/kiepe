@@ -13,7 +13,8 @@ import { getLang, setLang, t } from './i18n';
 import iconData from '../../shared/icons.json';
 
 // ---------- Typen ----------
-export interface Instance { name: string; accent: string; welcomeText: string; registrationOpen: boolean; setupRequired: boolean; emailEnabled: boolean; vapidPublicKey: string; version: string }
+export interface LegalInfo { mode: 'off' | 'url' | 'markdown'; url: string | null }
+export interface Instance { name: string; accent: string; welcomeText: string; registrationOpen: boolean; setupRequired: boolean; emailEnabled: boolean; vapidPublicKey: string; version: string; legal?: { imprint: LegalInfo; privacy: LegalInfo } }
 export interface User { id: string; email: string; name: string; role: 'admin' | 'user'; lang: Lang; theme: 'system' | 'light' | 'dark'; email_verified: number; notify_push: number; notify_digest: number; default_list_id: string | null }
 export interface ListSummary { id: string; name: string; kind: 'shopping' | 'pantry' | 'template'; theme: string; icon: string; sortMode: string; sectionOrder: string[]; storeId: string | null; budgetCents: number | null; currency: string; role: 'owner' | 'editor' | 'viewer'; openCount?: number; memberCount?: number; ownerId: string }
 export interface Item { id: string; name: string; catalogId: string | null; icon: string | null; category: string | null; spec: string; photoId: string | null; status: 'open' | 'done'; priceCents: number | null; stock: number | null; dueDate: string | null; recurDays: number | null; position: number; addedBy: string | null; doneBy: string | null; createdAt: number; updatedAt: number; doneAt: number | null }

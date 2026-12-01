@@ -1,6 +1,7 @@
 import type { Env } from './env';
 import { HttpError, now, randomId } from './util';
 import { migrate } from './schema';
+import { LEGAL_DEFAULTS } from './legal';
 
 let migrated = false;
 
@@ -20,6 +21,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   email_webhook_url: '',
   accent: '#2f6b4f',
   welcome_text: '',
+  ...LEGAL_DEFAULTS,
 };
 
 export async function getSettings(env: Env): Promise<Record<string, string>> {

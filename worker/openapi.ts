@@ -9,7 +9,8 @@ const b = { type: 'boolean' };
 const itemBody = S({ name: s, catalogId: s, icon: s, category: s, spec: { ...s, description: 'Menge/Angabe, z. B. "2 kg · bio"' }, priceCents: n, dueDate: { ...s, format: 'date' }, recurDays: n, photoId: s, stock: n }, ['name']);
 
 const ops: Op[] = [
-  ['get', '/api/instance', 'Instanz-Infos (Name, Registrierung offen, VAPID-Schlüssel)', 'public'],
+  ['get', '/api/instance', 'Instanz-Infos (Name, Registrierung offen, VAPID-Schlüssel, Rechtliches)', 'public'],
+  ['get', '/api/legal/{kind}', 'Impressum (imprint) bzw. Datenschutzerklärung (privacy): Link oder Markdown', 'public'],
   ['post', '/api/setup', 'Ersteinrichtung: erstes Konto wird Admin', 'public', S({ name: s, email: s, password: s, instanceName: s }, ['name', 'email', 'password'])],
   ['post', '/api/auth/register', 'Registrieren (offen oder mit Einladung)', 'public', S({ name: s, email: s, password: s, invite: s }, ['name', 'email', 'password'])],
   ['post', '/api/auth/login', 'Anmelden (setzt Sitzungs-Cookie)', 'public', S({ email: s, password: s }, ['email', 'password'])],

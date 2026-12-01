@@ -5,6 +5,7 @@ import { Button, Field, IconButton, Icon, Segmented, Switch, copyText, confirmDi
 import { del, get, patch, post } from '../api';
 import { disablePush, enablePush, pushState } from '../lib/device';
 import { navigate } from '../router';
+import { LegalLinks } from './Legal';
 
 export function Settings() {
   const me = useStore((s) => s.me)!;
@@ -38,6 +39,7 @@ export function Settings() {
       <Learned />
       <Shortcuts />
       <Account />
+      <footer class="settings-foot"><LegalLinks /></footer>
     </div>
   );
 }

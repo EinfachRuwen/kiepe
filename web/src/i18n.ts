@@ -96,6 +96,11 @@ const de = {
   'guest.allDone': 'Alles erledigt. Danke fürs Einkaufen!', 'guest.inBasket': 'Schon im Korb (antippen zum Zurücklegen)', 'guest.via': 'Geteilt über {instance}',
   'guest.setName': 'Deinen Namen angeben (optional)', 'guest.youAre': 'Du kaufst ein als {name}', 'guest.nameHint': 'So sehen die anderen, wer was erledigt hat. Bleibt nur auf diesem Gerät gespeichert.',
   'guest.someone': 'Ein Gast', 'guest.word': 'Gast',
+  'legal.title': 'Rechtliches', 'legal.imprint': 'Impressum', 'legal.privacy': 'Datenschutz', 'legal.missing': 'Hier ist noch nichts hinterlegt.',
+  'admin.legal': 'Rechtliches', 'legal.adminHint': 'Impressum und Datenschutzerklärung sind ohne Anmeldung unter /impressum und /datenschutz erreichbar und werden auf der Anmeldeseite, in den Einstellungen und in der Gast-Ansicht verlinkt.',
+  'legal.mode.off': 'Keins', 'legal.mode.url': 'Externer Link', 'legal.mode.markdown': 'Eigener Text', 'legal.url': 'Adresse (https://…)',
+  'legal.text': 'Text (Markdown)', 'legal.textHint': 'Überschriften mit #, Listen mit -, **fett**, *kursiv*, [Link](https://…). HTML wird nicht ausgeführt, sondern als Text angezeigt.',
+  'legal.preview': 'Vorschau ein/aus', 'legal.open': 'Seite öffnen',
 } as const;
 
 type Key = keyof typeof de;
@@ -196,6 +201,11 @@ const en: Record<Key, string> = {
   'guest.allDone': 'All done. Thanks for shopping!', 'guest.inBasket': 'Already in the basket (tap to put back)', 'guest.via': 'Shared via {instance}',
   'guest.setName': 'Add your name (optional)', 'guest.youAre': 'You’re shopping as {name}', 'guest.nameHint': 'So the others can see who did what. Only stored on this device.',
   'guest.someone': 'A guest', 'guest.word': 'guest',
+  'legal.title': 'Legal', 'legal.imprint': 'Legal notice', 'legal.privacy': 'Privacy', 'legal.missing': 'Nothing has been added here yet.',
+  'admin.legal': 'Legal', 'legal.adminHint': 'The legal notice and privacy policy are public at /impressum and /datenschutz and are linked on the sign-in page, in settings and in the guest view.',
+  'legal.mode.off': 'None', 'legal.mode.url': 'External link', 'legal.mode.markdown': 'Own text', 'legal.url': 'Address (https://…)',
+  'legal.text': 'Text (Markdown)', 'legal.textHint': 'Headings with #, lists with -, **bold**, *italic*, [link](https://…). HTML is not executed but shown as text.',
+  'legal.preview': 'Toggle preview', 'legal.open': 'Open page',
 };
 
 let lang: Lang = 'de';

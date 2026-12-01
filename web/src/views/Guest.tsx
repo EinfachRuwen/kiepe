@@ -7,6 +7,7 @@ import { t, getLang, setLang } from '../i18n';
 import { Button, Empty, Glyph, Icon, Spinner } from '../ui';
 import { Tile } from './ListView';
 import { findOpen } from '../lib/merge';
+import { LegalLinks } from './Legal';
 
 interface GuestData {
   list: { id: string; name: string; kind: string; theme: string; icon: string; sortMode: string; sectionOrder: string[] };
@@ -124,6 +125,7 @@ export function GuestView({ token }: { token: string }) {
       <main class="auth">
         <div class="auth-card"><div class="brand"><img src="/logo.svg" alt="" width="44" height="44" /><span>Kiepe</span></div><div class="weave" aria-hidden="true" />
           <h1>{t('guest.expired')}</h1><p class="lead">{t('guest.askOwner')}</p></div>
+        <LegalLinks class="auth-foot" />
       </main>
     );
   }
@@ -185,6 +187,7 @@ export function GuestView({ token }: { token: string }) {
       </div>
       <footer class="guest-foot">
         <span>{t('guest.via', { instance: data.instance.name })}</span>
+        <LegalLinks />
       </footer>
     </div>
   );

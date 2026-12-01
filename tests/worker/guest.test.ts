@@ -94,3 +94,19 @@ describe.skipIf(!hasSqlite)('Gast-Links: API', () => {
     expect(r.status).toBe(401);
   });
 });
+
+describe.skipIf(!hasSqlite)('Impressum und Datenschutz', () => {
+  it('sind öffentlich abrufbar und unsichere Links werden verworfen', async () => {
+    const s = await setup();
+    const { setSetting } = await import('../../worker/db');
+    await setSetting(s.env, 'imprint_mode', 'markdown');
+    await setSetting(s.env, 'imprint_md', '# Impressum\nMax Muster');
+    await setSetting(s.env, 'privacy_mode', 'url');
+    await setSetting(s.env, 'privacy_url', 'javascript:alert(1)');
+    const imp: any = await (await s.call('/api/legal/imprint')).json();
+    expect(imp).toMatchObject({ mode: 'markdown', markdown: '# Impressum\nMax Muster' });
+    const inst: any = await (await s.call('/api/instance')).json();
+    expect(inst.legal).toEqual({ imprint: { mode: 'markdown', url: null }, privacy: { mode: 'off', url: null } });
+    expect((await s.call('/api/legal/foo')).status).toBe(404);
+  });
+});

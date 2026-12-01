@@ -9,6 +9,7 @@ import { addItems, deleteItem, setItemStatus, sortItems, type Actor, type ItemRo
 import { idempotencyKey } from './auth';
 import { parseBody } from './validate';
 import { getSettings } from './db';
+import { publicLegal } from './legal';
 
 export type GuestPermission = 'read' | 'check' | 'edit';
 export const GUEST_EXPIRY = { '24h': 864e5, '7d': 7 * 864e5, '30d': 30 * 864e5, never: null } as const;
@@ -119,6 +120,7 @@ guestRoutes.get('/', async (c) => {
     items: [...open, ...done].map(guestItem),
     link: { permission: g.link.permission, expiresAt: g.link.expires_at, label: g.link.label },
     instance: { name: settings.instance_name, accent: settings.accent },
+    legal: publicLegal(settings),
   });
 });
 

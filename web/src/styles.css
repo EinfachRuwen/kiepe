@@ -441,3 +441,20 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .guest-name summary { cursor: pointer; font-size: var(--fs-sm); }
 .guest-name .input { margin-top: var(--s2); max-width: 320px; }
 .guest-foot { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: space-between; border-top: 1px solid var(--line); padding-top: var(--s3); color: var(--ink-3); font-size: var(--fs-sm); }
+
+/* Rechtliches */
+.legal-links { display: inline-flex; flex-wrap: wrap; gap: var(--s3); margin-left: var(--s3); }
+.legal-links a { color: var(--ink-3); }
+.legal-card { max-width: 760px; }
+.prose { display: grid; gap: var(--s3); line-height: 1.6; overflow-wrap: anywhere; }
+.prose h2 { font-size: var(--fs-lg); margin-top: var(--s3); }
+.prose h3, .prose h4 { font-size: var(--fs-md, 1rem); margin-top: var(--s2); }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose blockquote { border-left: 3px solid var(--line); padding-left: var(--s3); color: var(--ink-2); }
+.prose hr { border: 0; border-top: 1px solid var(--line); }
+.legal-editor { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s3) var(--s4) var(--s4); display: grid; gap: var(--s3); }
+.legal-editor legend { font-weight: 700; padding: 0 var(--s2); }
+.legal-preview { border: 1px dashed var(--line); border-radius: var(--r-sm); padding: var(--s3); background: var(--surface); }
+.input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); }
+.settings-foot { padding: var(--s4) 0; }
+.settings-foot .legal-links { margin-left: 0; }
