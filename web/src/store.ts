@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api, CLIENT_ID, clearQueue, del, flushQueue, get, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
 import { findOpen, isTemp, itemKey, mergeItems } from './lib/merge';
 import { bumpSpec } from '../../shared/quantity';
+import { listToText } from './lib/shareText';
 import { builtinCatalog } from '../../shared/catalog';
 import { applyOverrides } from '../../shared/overrides';
 import { Matcher } from '../../shared/matcher';
@@ -284,6 +285,23 @@ export async function addItems(listId: string, inputs: AddInput[]): Promise<{ al
   await mutation(listId, () => post(`/api/lists/${listId}/items`, { items: send }, true, { 'idempotency-key': newIdempotencyKey() }), send.map((i) => itemKey(i.name)));
   if (navigator.onLine) await refreshList(listId);
   return { already };
+}
+
+/**
+ * Teilt die offenen Artikel als Textliste: System-Teilen (Handy) oder Zwischenablage (Desktop).
+ * Nach Bereichen gruppiert, wenn die Liste nach Bereichen sortiert ist (in der Ladenreihenfolge).
+ */
+export async function shareListText(d: ListDetail): Promise<void> {
+  const own = d.list.store?.sectionOrder?.length ? d.list.store.sectionOrder : d.list.sectionOrder;
+  const order = [...own, ...state.catalog.categories.map((c) => c.id).filter((c) => !own.includes(c))];
+  const text = listToText(d.items, { title: d.list.name, grouped: d.list.sortMode === 'section', order, categoryName, label: (i) => itemLabel(i as Item), locale: getLang() });
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: d.list.name, text }); return; } catch (e: any) { if (e?.name === 'AbortError') return; }
+  }
+  const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false);
+  if (copied) toast(t('list.copied'));
+  else if (navigator.share) await navigator.share({ title: d.list.name, text }).catch(() => undefined);
+  else toast(t('common.error'));
 }
 
 /** "Menge +1" für einen Artikel, der schon auf der Liste steht. */
