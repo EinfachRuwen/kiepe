@@ -1,5 +1,6 @@
 import m0001 from '../migrations/0001_init.sql';
 import m0002 from '../migrations/0002_gastlinks_und_duplikatschutz.sql';
+import m0003 from '../migrations/0003_laden_reihenfolge_lernen.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -32,6 +33,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0002_gastlinks_und_duplikatschutz.sql',
     sql: m0002,
     applied: async (db) => /\bnorm\b/.test((await tableSql(db, 'list_items')) ?? '') && (await tableSql(db, 'guest_links')) !== null,
+  },
+  {
+    name: '0003_laden_reihenfolge_lernen.sql',
+    sql: m0003,
+    applied: async (db) => /\bstore_id\b/.test((await tableSql(db, 'purchases')) ?? '') && /\blearn\b/.test((await tableSql(db, 'stores')) ?? '') && (await tableSql(db, 'store_category_pairs')) !== null,
   },
 ];
 

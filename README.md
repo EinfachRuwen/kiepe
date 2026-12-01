@@ -18,8 +18,10 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 - **Große Icon-Kacheln**: antippen = auf die Liste, nochmal antippen = gekauft; „Zuletzt verwendet“, Katalog nach Bereichen
 - **1578 Artikel** in 26 Bereichen (Lebensmittel, Drogerie, Haushalt, Baby, Tier, Baumarkt, Garten, Büro, Elektronik, Kleidung, Party …) mit fast 2000 Synonymen und Dialektformen (Semmel/Schrippe/Weckle, Paradeiser, Erdäpfel, Rüebli …)
 - **Schlaue Erkennung**: „2 kg Äpfel, 3x Milch fettarm und zwei Packungen Nudeln“ wird zu drei Artikeln mit Mengen; Tippfehler (Damerau-Levenshtein + Trigramme), Singular/Plural, Komposita („Dinkelvollkornbrot“ → Brot-Icon), lernt aus Korrekturen pro Konto
+- **Mengen-Stepper** direkt auf der Kachel (+/−), **mehrstufiges Rückgängig** (bis zu 20 Schritte pro Liste, Strg/⌘+Z)
 - Artikel-Details: Menge/Angabe, Foto, Preis, Fälligkeit, Wiederholung (z. B. alle 14 Tage), eigenes Icon und eigener Bereich
-- **Bereichs-Reihenfolge** pro Liste oder pro Geschäft (Gang-Reihenfolge deines Ladens)
+- **Bereichs-Reihenfolge** pro Liste oder pro Geschäft (Gang-Reihenfolge deines Ladens); Kiepe **lernt sie pro Geschäft** aus der Reihenfolge, in der ihr abhakt (Geschäft oben in der Liste wählen, abschaltbar unter Einstellungen → Geschäfte)
+- **Drag & Drop**: bei „Eigene Reihenfolge“ Artikel am Griff ziehen (Maus, Touch oder Pfeiltasten), für alle live synchronisiert
 - **Benachrichtigungen**: „Ich gehe einkaufen“, „Einkauf erledigt“, „Fehlt noch was?“, eigene Nachricht – per Web Push und im Verlauf; optional täglicher E-Mail-Überblick
 - **Rezepte**: Import per Link (schema.org/Recipe), Portionen skalieren, Zutaten auf die Liste; **Essensplan** für die Woche
 - **Vorrat** (Bestand: voll/genug/wenig/leer, Leeres mit einem Tipp auf die Einkaufsliste) und **Vorlagen** (z. B. Wocheneinkauf)
@@ -64,6 +66,33 @@ Claude Desktop (`claude_desktop_config.json`):
 ```
 Clients mit eingebauter Remote-MCP-Unterstützung (z. B. Claude Code: `claude mcp add --transport http kiepe https://DEINE-ADRESSE/mcp --header "Authorization: Bearer kp_…"`) brauchen nur URL und Header.
 
+### Siri & Kurzbefehle
+
+In Kiepe unter **Einstellungen → Siri & Kurzbefehle** stehen der Link und die API-Vorlage für deine Listen zum Kopieren.
+
+**1. Per Link** (öffnet Kiepe, du musst im Browser angemeldet sein):
+```
+https://DEINE-ADRESSE/add?list=Einkauf&item=Milch
+https://DEINE-ADRESSE/add?list=Einkauf&item=2%20kg%20Äpfel&item=Brot
+https://DEINE-ADRESSE/add?text=Milch,%20Brot%20und%20Eier        # ohne list: Standardliste
+```
+`list` ist die ID oder der Name der Liste (Groß/klein und Umlaute egal, der Anfang des Namens reicht). Kommt der Link von einer fremden Webseite, fragt Kiepe vor dem Hinzufügen nach.
+
+**2. Im Hintergrund per API** (Siri antwortet, Kiepe bleibt zu) – mit einem Token, das Listen ändern darf:
+```bash
+curl -X POST "https://DEINE-ADRESSE/api/add?format=text" \
+  -H "Authorization: Bearer kp_…" -H "Content-Type: application/json" \
+  -d '{"list":"Einkauf","text":"2 kg Äpfel, Milch und Brot"}'
+# → 2 kg Äpfel, Milch und Brot stehen jetzt auf „Einkauf“.
+```
+Ohne `format=text` kommt JSON (`list`, `added`, `message`). Optionaler Header `Idempotency-Key` verhindert Doppel bei Wiederholungen.
+
+**Kurzbefehl-Vorlage (iPhone, Kurzbefehle-App)**
+1. Aktion **Text diktieren** (oder **Nach Eingabe fragen**, Frage „Was fehlt?“).
+2. Aktion **Inhalte von URL abrufen**: URL `https://DEINE-ADRESSE/api/add?format=text`, Methode **POST**, Header `Authorization` = `Bearer kp_…`, Haupttext **JSON** mit `list` = `Einkauf` und `text` = *Diktierter Text*.
+3. Aktion **Text sprechen** mit *Inhalte der URL*.
+4. Kurzbefehl z. B. „Auf die Einkaufsliste“ nennen → „Hey Siri, auf die Einkaufsliste“.
+
 ### Home Assistant
 
 Die Custom Integration liegt in [`custom_components/kiepe`](custom_components/kiepe) (HACS-kompatibel, `hacs.json` im Repo-Root).
@@ -97,6 +126,8 @@ Neue Listen erscheinen automatisch; Artikel aus Home Assistant (z. B. per Sprach
 Highlights: realtime shared lists, big icon tiles, 1578-item catalog (German/English, ~2000 synonyms), smart input parsing (“2 kg apples, 3x milk”), typo tolerance and per-account learning, recipes with URL import and scaling, meal plan, pantry and templates, loyalty cards with barcodes, Web Push notifications, offline-capable PWA, admin area, REST API with personal access tokens and an MCP server at `/mcp`.
 
 New: guest links without an account (view / tick off / add, with expiry, QR code and revocation), one-tap share as text, legal notice & privacy policy pages (link or Markdown), automatic updates for deploy-button copies via GitHub Actions, version and update hint in the admin area, and a Home Assistant custom integration (`custom_components/kiepe`, HACS custom repository `https://github.com/EinfachRuwen/kiepe`, type Integration) with one to-do entity and one “open items” sensor per list plus a `kiepe.notify` action.
+
+Siri & Shortcuts: open `https://YOUR-HOST/add?list=Groceries&item=Milk` (signed in) or, in the background, `POST /api/add?format=text` with `Authorization: Bearer kp_…` and JSON `{"list":"Groceries","text":"2 kg apples, milk"}` – Siri can speak the plain-text reply. Settings → Siri & Shortcuts has copyable links and step-by-step instructions. Also new: a +/− quantity stepper on each tile, multi-step undo (up to 20 steps per list, Ctrl/⌘+Z), drag & drop sorting (sort mode “Custom order”) and a per-store section order that Kiepe learns from the order you tick items off (pick the store at the top of the list).
 
 Development: `npm install && npm run db:migrate:local && npm run build && npx wrangler dev`. Tests: `npm test`. Deployment and update guide (German): [DEPLOY.md](DEPLOY.md).
 

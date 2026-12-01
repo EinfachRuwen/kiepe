@@ -5,6 +5,8 @@ import { broadcast } from './hub';
 import { pushToUsers } from './push';
 import { loadCatalog } from './catalog';
 import { normalize } from '../shared/normalize';
+import { stepSpec } from '../shared/quantity';
+import { learnStatements, storeOrder, type StoreRow } from './storeorder';
 
 export interface ListRow {
   id: string; name: string; owner_id: string; kind: string; theme: string; icon: string; sort_mode: string;
@@ -35,6 +37,8 @@ export interface MutationOpts {
   idempotencyKey?: string;
   /** kein eigenes Echtzeit-Signal (Sammelaktionen senden am Ende eines) */
   quiet?: boolean;
+  /** false: Abhaken zählt nicht für die gelernte Laden-Reihenfolge (z. B. "Einkauf erledigt" für alles auf einmal) */
+  learn?: boolean;
 }
 
 const RECENT_LIMIT = 60;
@@ -138,10 +142,14 @@ export async function listDetail(env: Env, userId: string, listId: string) {
   const [items, members, store] = await Promise.all([
     loadItems(env, listId),
     env.DB.prepare('SELECT u.id, u.name, u.email, m.role, m.joined_at FROM list_members m JOIN users u ON u.id = m.user_id WHERE m.list_id = ? ORDER BY m.joined_at').bind(listId).all<{ id: string; name: string; email: string; role: string; joined_at: number }>(),
-    list.store_id ? env.DB.prepare('SELECT id, name, section_order FROM stores WHERE id = ?').bind(list.store_id).first<{ id: string; name: string; section_order: string }>() : null,
+    list.store_id ? env.DB.prepare('SELECT id, name, section_order, learn FROM stores WHERE id = ?').bind(list.store_id).first<StoreRow>() : null,
   ]);
+  const so = store ? await storeOrder(env, store, JSON.parse(list.section_order || '[]')) : null;
   return {
-    list: { ...serializeList({ ...list, role }), store: store ? { id: store.id, name: store.name, sectionOrder: JSON.parse(store.section_order) } : null },
+    list: {
+      ...serializeList({ ...list, role }),
+      store: store && so ? { id: store.id, name: store.name, sectionOrder: so.order, learn: so.learn, observations: so.observations } : null,
+    },
     items: sortItems(items).map(serializeItem),
     members: members.results.map((m) => ({ id: m.id, name: m.name, email: m.email, role: m.role, joinedAt: m.joined_at })),
   };
@@ -267,8 +275,12 @@ export async function setItemStatus(env: Env, actor: Actor, listId: string, item
     } else {
       stmts.push(env.DB.prepare("UPDATE list_items SET status = 'done', updated_at = ?, done_at = ?, done_by = ? WHERE id = ?").bind(t, t, actor.id, itemId));
     }
-    stmts.push(env.DB.prepare('INSERT INTO purchases (id, list_id, user_id, name, catalog_id, category, spec, price_cents, purchased_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(randomId(), listId, actor.id, item.name, item.catalog_id, item.category, item.spec, item.price_cents, t));
+    // Laden-Reihenfolge lernen: welche Bereiche wurden in diesem Einkauf im selben Geschäft schon vorher abgehakt?
+    const shop = await env.DB.prepare('SELECT l.store_id, s.learn FROM lists l LEFT JOIN stores s ON s.id = l.store_id WHERE l.id = ?').bind(listId).first<{ store_id: string | null; learn: number | null }>();
+    const storeId = shop?.learn != null ? shop.store_id : null;
+    if (storeId && shop?.learn && opts.learn !== false) stmts.push(...(await learnStatements(env, storeId, item.category, t)));
+    stmts.push(env.DB.prepare('INSERT INTO purchases (id, list_id, user_id, name, catalog_id, category, spec, price_cents, purchased_at, store_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(randomId(), listId, actor.id, item.name, item.catalog_id, item.category, item.spec, item.price_cents, t, storeId));
   } else {
     stmts.push(env.DB.prepare("UPDATE list_items SET status = 'open', due_date = NULL, updated_at = ?, done_at = NULL, done_by = NULL, added_by = ? WHERE id = ?").bind(t, actor.id, itemId));
   }
@@ -276,6 +288,53 @@ export async function setItemStatus(env: Env, actor: Actor, listId: string, item
   await env.DB.batch(stmts);
   await pruneRecent(env, listId);
   await logActivity(env, listId, actor.id, status === 'done' ? 'item_done' : 'item_reopened', activityPayload(actor, { name: item.name }));
+  if (!opts.quiet) await broadcastChange(env, listId, actor);
+}
+
+/**
+ * Mengen-Stepper: ändert die Menge eines Artikels um delta Schritte (relativ, damit zwei Personen, die gleichzeitig
+ * auf "+" tippen, beide zählen). Mit Idempotenz-Schlüssel ändert eine wiederholt gesendete Anfrage nichts.
+ */
+export async function stepItemQuantity(env: Env, actor: Actor, listId: string, itemId: string, delta: number, opts: MutationOpts = {}) {
+  await checkRole(env, actor, listId, 'editor', opts);
+  const load = () => env.DB.prepare('SELECT * FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).first<ItemRow>();
+  const item = await load();
+  if (!item) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
+  if (opts.idempotencyKey) {
+    const key = `qty:${listId}:${actorTag(actor)}:${opts.idempotencyKey}`.slice(0, 300);
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO idempotency_keys (key, created_at) VALUES (?, ?)').bind(key, now()).run();
+    if (!r.meta.changes) return serializeItem(item);
+  }
+  const spec = stepSpec(item.spec, delta);
+  if (spec === item.spec) return serializeItem(item);
+  const t = now();
+  // nur schreiben, wenn sich die Angabe seit dem Lesen nicht geändert hat; sonst einmal neu lesen und wiederholen
+  let r = await env.DB.prepare('UPDATE list_items SET spec = ?, updated_at = ? WHERE id = ? AND spec = ?').bind(spec, t, itemId, item.spec).run();
+  if (!r.meta.changes) {
+    const fresh = await load();
+    if (!fresh) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
+    r = await env.DB.prepare('UPDATE list_items SET spec = ?, updated_at = ? WHERE id = ?').bind(stepSpec(fresh.spec, delta), t, itemId).run();
+  }
+  await env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ?').bind(t, listId).run();
+  if (!opts.quiet) await broadcastChange(env, listId, actor);
+  const out = await load();
+  return out ? serializeItem(out) : null;
+}
+
+/**
+ * Eigene Reihenfolge (Drag & Drop): die übergebenen Artikel bekommen die Positionen 1, 2, 3 … in dieser Reihenfolge.
+ * Unbekannte oder fremde IDs werden ignoriert, nicht genannte Artikel behalten ihre Position. Wiederholungen sind harmlos.
+ */
+export async function reorderItems(env: Env, actor: Actor, listId: string, ids: string[], opts: MutationOpts = {}) {
+  await checkRole(env, actor, listId, 'editor', opts);
+  const uniq = [...new Set(ids)].slice(0, 500);
+  if (!uniq.length) return;
+  const t = now();
+  await env.DB.batch([
+    ...uniq.map((id, i) => env.DB.prepare('UPDATE list_items SET position = ? WHERE id = ? AND list_id = ?').bind(i + 1, id, listId)),
+    // neue Artikel landen hinter der sortierten Reihe (insertItems nimmt MAX(position) + 1)
+    env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ?').bind(t, listId),
+  ]);
   if (!opts.quiet) await broadcastChange(env, listId, actor);
 }
 

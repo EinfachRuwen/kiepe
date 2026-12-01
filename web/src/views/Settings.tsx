@@ -37,6 +37,7 @@ export function Settings() {
       <Notifications vapid={instance?.vapidPublicKey ?? ''} digest={!!me.notify_digest} onDigest={(v) => save({ notifyDigest: v }, { notify_digest: +v })} emailEnabled={!!instance?.emailEnabled} />
       <Stores />
       <ApiTokens />
+      <SiriShortcuts />
       <Learned />
       <Shortcuts />
       <Account />
@@ -71,17 +72,21 @@ function Notifications({ vapid, digest, onDigest, emailEnabled }: { vapid: strin
 
 function Stores() {
   const categories = useStore((s) => s.catalog.categories);
-  const [stores, setStores] = useState<Array<{ id: string; name: string; sectionOrder: string[] }>>([]);
+  const [stores, setStores] = useState<Array<{ id: string; name: string; sectionOrder: string[]; learnedOrder?: string[]; learn?: boolean; observations?: number }>>([]);
   const [name, setName] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const load = () => get('/api/stores').then((r) => setStores(r.stores)).catch(() => undefined);
   useEffect(() => { void load(); }, []);
-  const orderOf = (s: { sectionOrder: string[] }) => [...s.sectionOrder.filter((c) => categories.some((x) => x.id === c)), ...categories.map((c) => c.id).filter((c) => !s.sectionOrder.includes(c))];
+  // angezeigt wird, was gilt: die gelernte Reihenfolge, falls Lernen an ist und schon etwas gelernt wurde
+  const orderOf = (s: { sectionOrder: string[]; learnedOrder?: string[]; learn?: boolean; observations?: number }) => {
+    const own = s.learn && s.observations && s.learnedOrder?.length ? s.learnedOrder : s.sectionOrder;
+    return [...new Set([...own.filter((c) => categories.some((x) => x.id === c)), ...categories.map((c) => c.id)])];
+  };
   const move = async (s: { id: string; sectionOrder: string[] }, i: number, d: number) => {
     const o = orderOf(s);
     if (i + d < 0 || i + d >= o.length) return;
     [o[i], o[i + d]] = [o[i + d], o[i]];
-    setStores(stores.map((x) => (x.id === s.id ? { ...x, sectionOrder: o } : x)));
+    setStores(stores.map((x) => (x.id === s.id ? { ...x, sectionOrder: o, learnedOrder: o, observations: 0 } : x)));
     await patch(`/api/stores/${s.id}`, { sectionOrder: o }).catch(errorToast);
   };
   return (
@@ -95,6 +100,13 @@ function Stores() {
               <button type="button" class="link grow" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>{s.name}</button>
               <IconButton icon="trash" label={t('common.delete')} onClick={async () => { await del(`/api/stores/${s.id}`); void load(); }} />
             </div>
+            {open === s.id && (
+              <Switch label={t('store.learn')} hint={`${t('store.learnHint')} ${s.observations ? t('store.observations', { n: s.observations }) : t('store.notYet')}`} checked={s.learn !== false}
+                onChange={async (v) => { setStores(stores.map((x) => (x.id === s.id ? { ...x, learn: v } : x))); await patch(`/api/stores/${s.id}`, { learn: v }).catch(errorToast); void load(); }} />
+            )}
+            {open === s.id && !!s.observations && (
+              <div class="row-actions"><Button variant="quiet" onClick={async () => { await del(`/api/stores/${s.id}/learned`).catch(errorToast); void load(); }}>{t('store.reset')}</Button></div>
+            )}
             {open === s.id && (
               <ol class="order-list">
                 {orderOf(s).map((c, i, arr) => (
@@ -158,6 +170,51 @@ function ApiTokens() {
         <p>{getLang() === 'en' ? 'Clients with remote MCP support: enter the URL and the header' : 'Clients mit Remote-MCP: URL eintragen und Header'} <code>Authorization: Bearer kp_…</code>. {getLang() === 'en' ? 'For Claude Desktop (claude_desktop_config.json):' : 'Für Claude Desktop (claude_desktop_config.json):'}</p>
         <pre>{cfg}</pre>
         <p>REST: <a href="/api/openapi.json" target="_blank">OpenAPI</a> · <code>curl -H "Authorization: Bearer kp_…" {origin}/api/lists</code></p>
+      </details>
+    </section>
+  );
+}
+
+/** Siri & Kurzbefehle: Link zum Schnell-Hinzufügen und Vorlage für einen Kurzbefehl über die API. */
+function SiriShortcuts() {
+  const lists = useStore((s) => s.lists.filter((l) => l.role !== 'viewer'));
+  const me = useStore((s) => s.me);
+  const [listId, setListId] = useState(me?.default_list_id ?? lists[0]?.id ?? '');
+  const list = lists.find((l) => l.id === listId) ?? lists[0];
+  if (!list) return null;
+  const origin = location.origin;
+  const link = `${origin}/add?list=${encodeURIComponent(list.name)}&item=`;
+  const apiUrl = `${origin}/api/add?format=text`;
+  const body = JSON.stringify({ list: list.name, text: getLang() === 'en' ? '2 kg apples, milk and bread' : '2 kg Äpfel, Milch und Brot' });
+  const curl = `curl -X POST "${apiUrl}" -H "Authorization: Bearer kp_…" -H "Content-Type: application/json" -d '${body}'`;
+  const copy = (v: string) => copyText(v).then(() => toast(t('list.copied')));
+  return (
+    <section>
+      <h2>{t('siri.title')}</h2>
+      <p class="hint">{t('siri.hint')}</p>
+      <Field label={t('siri.list')}>
+        <select class="input" value={list.id} onChange={(e) => setListId((e.target as HTMLSelectElement).value)}>
+          {lists.map((l) => <option value={l.id}>{l.name}</option>)}
+        </select>
+      </Field>
+      <h3>{t('siri.linkTitle')}</h3>
+      <p class="hint">{t('siri.linkHint')}</p>
+      <p><code class="copyable" onClick={() => void copy(link)}>{link}</code></p>
+      <p class="hint">{t('siri.linkSteps')}</p>
+      <h3>{t('siri.apiTitle')}</h3>
+      <p class="hint">{t('siri.apiHint')}</p>
+      <p><code class="copyable" onClick={() => void copy(apiUrl)}>POST {apiUrl}</code></p>
+      <p><code class="copyable" onClick={() => void copy(body)}>{body}</code></p>
+      <p class="hint">{t('siri.steps')}</p>
+      <ol class="steps">
+        <li>{t('siri.step1')}</li>
+        <li>{t('siri.step2')}</li>
+        <li>{t('siri.step3')}</li>
+        <li>{t('siri.step4')}</li>
+      </ol>
+      <details class="mcp-help">
+        <summary>{getLang() === 'en' ? 'Test with curl' : 'Mit curl testen'}</summary>
+        <pre>{curl}</pre>
       </details>
     </section>
   );

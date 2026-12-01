@@ -220,6 +220,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .list-title { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
 .list-title h1 { font-size: var(--fs-xl); }
 .meta { color: var(--ink-3); font-size: var(--fs-sm); }
+.store-pick { width: auto; max-width: 10rem; padding-block: 6px; font-size: var(--fs-sm); }
 .live-dot { color: var(--accent); }
 .list-actions { display: flex; gap: 2px; }
 /* Das Geflechtband: Weidenruten im Wechsel, in der Listenfarbe gesäumt */
@@ -274,6 +275,33 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .tile-on .tile-more { color: #fff; }
 .tile:hover .tile-more, .tile-more:focus-visible { opacity: 0.8; }
 @media (hover: none) { .tile-more { opacity: 0.55; } }
+/* Drag & Drop: Griff oben links, nur bei „Eigene Reihenfolge“ */
+.tile-grip {
+  position: absolute; top: 2px; left: 2px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; opacity: 0.6; cursor: grab; touch-action: none;
+}
+.tile-on .tile-grip { color: #fff; }
+.tile-grip:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: -2px; }
+.tile.has-grip .tile-photo-dot { left: 32px; }
+.tile.is-dragging { z-index: 2; }
+.tile.is-dragging .tile-hit { transform: scale(1.06); box-shadow: 0 10px 24px rgb(0 0 0 / 0.22); opacity: 0.92; }
+.tile.is-dragging .tile-grip { cursor: grabbing; }
+/* Mengen-Stepper: kleine Knöpfe unten in den Ecken der Kachel */
+.tile.has-stepper .tile-spec { padding-inline: 22px; }
+.tile-step {
+  position: absolute; bottom: 4px; width: 26px; height: 26px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%; font: inherit; font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer;
+  background: rgb(255 255 255 / 0.22); color: inherit; opacity: 0; transition: opacity 120ms var(--ease), background-color 120ms var(--ease);
+  touch-action: manipulation;
+}
+.tile-step-minus { left: 4px; }
+.tile-step-plus { right: 4px; }
+.tile-on .tile-step { color: #fff; }
+.tile:not(.tile-on) .tile-step { background: var(--sunk); }
+.tile:hover .tile-step, .tile-step:focus-visible { opacity: 0.9; }
+.tile-step:hover { background: rgb(255 255 255 / 0.36); }
+.tile-step:disabled { opacity: 0 !important; pointer-events: none; }
+@media (hover: none) { .tile-step { opacity: 0.75; } }
 .tile-photo-dot { position: absolute; top: 8px; left: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--wicker); }
 .stock { width: 70%; height: 4px; background: var(--sunk); border-radius: 2px; position: relative; font-size: 0; }
 .stock::after { content: ''; position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--accent); }
@@ -340,6 +368,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .plain-list li > div { width: 100%; }
 .plain-list small { color: var(--ink-3); }
 .token-fresh { background: var(--accent-soft); padding: var(--s3); border-radius: var(--r-md); display: grid; gap: var(--s2); }
+.settings h3 { font-size: var(--fs-sm); font-weight: 700; margin-top: var(--s2); }
+.steps { padding-left: 1.3em; display: grid; gap: 4px; color: var(--ink-2); font-size: var(--fs-sm); }
 .mcp-help summary { cursor: pointer; font-weight: 650; }
 .mcp-help[open] { display: grid; gap: var(--s2); }
 .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); margin: 0; }

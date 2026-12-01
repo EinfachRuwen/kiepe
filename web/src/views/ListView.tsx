@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, toast, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
+import { stepSpec } from '../../../shared/quantity';
+import { moveId, sameOrder } from '../lib/reorder';
 import { t, getLang } from '../i18n';
 import { Button, Empty, Glyph, Icon, IconButton, Sheet, Spinner } from '../ui';
 import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
 import { ItemSheet } from './ItemSheet';
 import { ListSettings, NotifySheet, ActivitySheet } from './ListSettings';
-import { post } from '../api';
+import { get, post } from '../api';
 
 // Vorrat: Tippen zählt den Bestand herunter (voll -> genug -> wenig -> leer -> voll)
 const nextStock = (s: number | null) => (s === null ? 2 : s === 0 ? 3 : s - 1);
@@ -28,6 +30,18 @@ export function ListView({ id }: { id: string }) {
     void refreshList(id);
     connectLive(id);
   }, [id]);
+  // Strg/Cmd+Z: letzten eigenen Schritt rückgängig machen (nicht in Eingabefeldern, dort gilt das Rückgängig des Browsers)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+      if ((e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')) return;
+      e.preventDefault();
+      void undoAndTell(id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [id]);
+  const undoSteps = useStore(() => undoCount(id));
 
   if (!detail) {
     return <div class="center-pad"><Spinner /></div>;
@@ -51,6 +65,8 @@ export function ListView({ id }: { id: string }) {
           </div>
         </div>
         <div class="list-actions">
+          {list.kind === 'shopping' && canEdit && <StorePicker detail={detail} />}
+          {canEditFor(detail) && <IconButton icon="undo" label={undoSteps ? t('undo.count', { n: undoSteps }) : t('undo.empty')} disabled={!undoSteps} onClick={() => void undoAndTell(id)} />}
           <IconButton icon="share" label={t('list.shareText')} onClick={() => void shareListText(detail).catch(errorToast)} />
           {list.kind === 'shopping' && <IconButton icon="bell" label={t('list.notify')} onClick={() => setSheet('notify')} />}
           <IconButton icon="history" label={t('list.activity')} onClick={() => setSheet('activity')} />
@@ -75,6 +91,35 @@ export function ListView({ id }: { id: string }) {
       <ActivitySheet open={sheet === 'activity'} listId={id} onClose={() => setSheet('')} />
     </div>
   );
+}
+
+/**
+ * Geschäft für diesen Einkauf: bestimmt die Bereichs-Reihenfolge. Kiepe lernt sie aus der Reihenfolge, in der
+ * im gewählten Geschäft abgehakt wird (Einstellungen → Geschäfte).
+ */
+function StorePicker({ detail }: { detail: ListDetail }) {
+  const [stores, setStores] = useState<Array<{ id: string; name: string }> | null>(null);
+  useEffect(() => { get<{ stores: Array<{ id: string; name: string }> }>('/api/stores').then((r) => setStores(r.stores)).catch(() => setStores([])); }, [detail.list.id]);
+  const cur = detail.list.store;
+  const options = [...(stores ?? []), ...(cur && !stores?.some((s) => s.id === cur.id) ? [{ id: cur.id, name: cur.name }] : [])];
+  if (!options.length) return null;
+  return (
+    <select class="input store-pick" aria-label={t('store.pick')} title={t('store.pick')} value={cur?.id ?? ''}
+      onChange={(e) => void updateList(detail.list.id, { storeId: (e.target as HTMLSelectElement).value || null }).catch(errorToast)}>
+      <option value="">{t('store.none')}</option>
+      {options.map((s) => <option value={s.id}>{s.name}</option>)}
+    </select>
+  );
+}
+
+const canEditFor = (d?: ListDetail) => !!d && d.list.role !== 'viewer';
+
+/** Macht einen Schritt rückgängig (den neuesten oder einen bestimmten) und sagt, was passiert ist. */
+export async function undoAndTell(listId: string, entryId?: string) {
+  try {
+    const e = await undo(listId, entryId);
+    toast(e ? t('undo.undone', { what: undoLabel(e) }) : t('undo.empty'));
+  } catch (err) { errorToast(err); }
 }
 
 /** Fügt hinzu; steht ein Artikel schon offen auf der Liste, wird er hervorgehoben und "Menge +1" angeboten. */
@@ -275,13 +320,15 @@ function useLongPress(onLong: () => void) {
   };
 }
 
-export function Tile({ item, state, onTap, onEdit, disabled, extra, highlight }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
+export interface DragHandle { onPointerDown: (e: PointerEvent) => void; onPointerMove: (e: PointerEvent) => void; onPointerUp: (e: PointerEvent) => void; onKeyDown: (e: KeyboardEvent) => void; dragging: boolean }
+
+export function Tile({ item, state, onTap, onEdit, onStep, drag, dragId, disabled, extra, highlight }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; onStep?: (delta: number) => void; drag?: DragHandle; dragId?: string; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
   const lp = useLongPress(() => onEdit?.());
   const [pop, setPop] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (highlight) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [highlight]);
   return (
-    <div ref={ref} class={`tile tile-${state} ${pop ? 'is-pop' : ''} ${highlight ? 'is-highlight' : ''}`}>
+    <div ref={ref} data-item-id={dragId} class={`tile tile-${state} ${pop ? 'is-pop' : ''} ${highlight ? 'is-highlight' : ''} ${onStep && !disabled ? 'has-stepper' : ''} ${drag ? 'has-grip' : ''} ${drag?.dragging ? 'is-dragging' : ''}`}>
       <button
         type="button"
         class="tile-hit"
@@ -300,6 +347,18 @@ export function Tile({ item, state, onTap, onEdit, disabled, extra, highlight }:
       </button>
       {onEdit && !disabled && (
         <button type="button" class="tile-more" aria-label={`${t('item.details')}: ${item.name}`} onClick={onEdit}><Glyph name="more" size={16} /></button>
+      )}
+      {drag && !disabled && (
+        <button type="button" class="tile-grip" aria-label={t('item.drag', { name: item.name })} title={t('item.drag', { name: item.name })}
+          onPointerDown={drag.onPointerDown} onPointerMove={drag.onPointerMove} onPointerUp={drag.onPointerUp} onPointerCancel={drag.onPointerUp} onKeyDown={drag.onKeyDown}>
+          <svg viewBox="0 0 12 16" width="10" height="14" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="1.4" /><circle cx="9" cy="3" r="1.4" /><circle cx="3" cy="8" r="1.4" /><circle cx="9" cy="8" r="1.4" /><circle cx="3" cy="13" r="1.4" /><circle cx="9" cy="13" r="1.4" /></g></svg>
+        </button>
+      )}
+      {onStep && !disabled && (
+        <>
+          <button type="button" class="tile-step tile-step-minus" aria-label={t('item.less', { name: item.name })} disabled={stepSpec(item.spec ?? '', -1) === (item.spec ?? '').trim()} onClick={() => onStep(-1)}>−</button>
+          <button type="button" class="tile-step tile-step-plus" aria-label={t('item.moreQty', { name: item.name })} onClick={() => onStep(1)}>+</button>
+        </>
       )}
     </div>
   );
@@ -332,13 +391,56 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
       return;
     }
     void setStatus(list.id, i, 'done').catch(errorToast);
-    toast(`${i.name} ✓`, { label: getLang() === 'en' ? 'Undo' : 'Rückgängig', run: () => void setStatus(list.id, { ...i, status: 'done' }, 'open') });
+    const entry = lastUndo(list.id);
+    toast(`${i.name} ✓`, { label: t('undo.button'), run: () => void undoAndTell(list.id, entry?.id) });
   };
+
+  // ---------- Drag & Drop (nur bei „Eigene Reihenfolge“) ----------
+  const manual = list.sortMode === 'manual' && canEdit;
+  const [drag, setDrag] = useState<{ id: string; order: string[]; start: string[] } | null>(null);
+  const dragRef = useRef<typeof drag>(null);
+  const manualOrder = () => [...open].sort((a, b) => a.position - b.position).map((i) => i.id);
+  const setDragBoth = (d: typeof drag) => { dragRef.current = d; setDrag(d); };
+  const dragFor = (i: Item): DragHandle | undefined => (!manual ? undefined : {
+    dragging: drag?.id === i.id,
+    onPointerDown: (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      const order = manualOrder();
+      setDragBoth({ id: i.id, order, start: order });
+    },
+    onPointerMove: (e) => {
+      const d = dragRef.current;
+      if (!d) return;
+      if (e.clientY < 80) window.scrollBy(0, -14);
+      else if (e.clientY > window.innerHeight - 80) window.scrollBy(0, 14);
+      const over = (document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-item-id]') as HTMLElement | null)?.dataset.itemId;
+      if (!over || over === d.id || !d.order.includes(over)) return;
+      setDragBoth({ ...d, order: moveId(d.order, d.id, d.order.indexOf(over)) });
+    },
+    onPointerUp: () => {
+      const d = dragRef.current;
+      setDragBoth(null);
+      if (d && !sameOrder(d.order, d.start)) void reorderItems(list.id, d.order).catch(errorToast);
+    },
+    onKeyDown: (e) => {
+      const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const order = manualOrder();
+      const next = moveId(order, i.id, order.indexOf(i.id) + step);
+      if (sameOrder(order, next)) return;
+      void reorderItems(list.id, next).catch(errorToast);
+      requestAnimationFrame(() => (document.querySelector(`[data-item-id="${i.id}"] .tile-grip`) as HTMLElement | null)?.focus());
+    },
+  });
 
   const groups = useMemo(() => {
     let sorted = [...open];
     if (list.sortMode === 'alpha') sorted.sort((a, b) => a.name.localeCompare(b.name, 'de'));
     else if (list.sortMode === 'added') sorted.sort((a, b) => b.updatedAt - a.updatedAt);
+    else if (list.sortMode === 'manual' && drag) sorted.sort((a, b) => drag.order.indexOf(a.id) - drag.order.indexOf(b.id));
     else if (list.sortMode === 'manual') sorted.sort((a, b) => a.position - b.position);
     if (list.sortMode !== 'section') return [{ id: '', items: sorted }];
     const order = sectionOrder(detail, categories);
@@ -348,7 +450,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
       by.set(c, [...(by.get(c) ?? []), i]);
     }
     return order.filter((c) => by.has(c)).map((c) => ({ id: c, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) }));
-  }, [detail, categories]);
+  }, [detail, categories, drag]);
 
   const total = open.reduce((s, i) => s + (i.priceCents ?? 0), 0);
   const shoppingLists = lists.filter((l) => l.kind === 'shopping');
@@ -357,6 +459,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
     <div class="onlist">
       {list.kind === 'pantry' && <p class="hint">{t('list.pantry.hint')}</p>}
       {list.kind === 'template' && <TemplateBar detail={detail} />}
+      {manual && open.length > 1 && <p class="hint">{t('list.dragHint')}</p>}
       {!open.length ? (
         <Empty icon="basket" title={t('list.empty.title')}>{t('list.empty.body')}</Empty>
       ) : (
@@ -366,6 +469,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
             <div class="tiles">
               {g.items.map((i) => (
                 <Tile key={i.id} item={i} highlight={i.id === highlightId} state={list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}
+                  onStep={list.kind === 'pantry' ? undefined : (delta) => void stepQuantity(list.id, i, delta).catch(errorToast)} drag={dragFor(i)} dragId={i.id}
                   extra={list.kind === 'pantry' ? <span class={`stock stock-${i.stock ?? 2}`}><span>{t(`stock.${i.stock ?? 2}` as any)}</span></span> : undefined} />
               ))}
             </div>
@@ -401,7 +505,12 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
             </p>
           )}
           <Button variant="quiet" icon="check" onClick={async () => {
-            await post(`/api/lists/${list.id}/bulk`, { action: 'complete_all' }).catch(errorToast);
+            const ids = open.filter((i) => !i.id.startsWith('tmp-')).map((i) => i.id);
+            const ok = await post(`/api/lists/${list.id}/bulk`, { action: 'complete_all' }).then(() => true, (e) => { errorToast(e); return false; });
+            if (ok && ids.length) {
+              const entry = recordUndo(list.id, { kind: 'bulk', ids });
+              toast(t('undo.what.bulk', { n: ids.length }), { label: t('undo.button'), run: () => void undoAndTell(list.id, entry.id) });
+            }
             await refreshList(list.id);
             if (detail.members.length > 1) await post(`/api/lists/${list.id}/notify`, { type: 'done' }).catch(() => undefined);
           }}>{t('list.done')}</Button>

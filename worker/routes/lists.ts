@@ -4,7 +4,7 @@ import type { AppEnv } from '../env';
 import { actorFrom, idempotencyKey, requireScope } from '../auth';
 import { audit, getSettings, rateLimit, requireListRole } from '../db';
 import { HttpError, baseUrl, now, randomId } from '../util';
-import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, setItemStatus, type ItemRow } from '../lists';
+import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, reorderItems, setItemStatus, stepItemQuantity, type ItemRow } from '../lists';
 import { parseBody } from '../validate';
 import { GUEST_EXPIRY, createGuestLink, guestUrl, serializeGuestLink, type GuestLinkRow } from '../guest';
 import { sendMail } from '../email';
@@ -113,6 +113,14 @@ listRoutes.post('/:id/items', async (c) => {
   return c.json({ items: await addItems(c.env, actorFrom(c, a), listId, b.items, a.via === 'token' ? 'api' : 'app', { idempotencyKey: idempotencyKey(c), preauthorized: true }) });
 });
 
+/** Eigene Reihenfolge per Drag & Drop: IDs in der neuen Reihenfolge. */
+listRoutes.post('/:id/items/reorder', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ ids: z.array(z.string().max(40)).min(1).max(500) }));
+  await reorderItems(c.env, actorFrom(c, a), c.req.param('id'), b.ids);
+  return c.json({ ok: true });
+});
+
 listRoutes.patch('/:id/items/:itemId', async (c) => {
   const a = requireScope(c, 'write');
   const listId = c.req.param('id');
@@ -141,6 +149,14 @@ listRoutes.patch('/:id/items/:itemId', async (c) => {
   }
   const item = await c.env.DB.prepare('SELECT * FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).first<ItemRow>();
   return c.json({ item: item ? serializeItem(item) : null });
+});
+
+/** Mengen-Stepper (+/−): relativ, damit gleichzeitige Tipps mehrerer Personen nicht verloren gehen. */
+listRoutes.post('/:id/items/:itemId/quantity', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ delta: z.number().int().min(-20).max(20) }));
+  const item = await stepItemQuantity(c.env, actorFrom(c, a), c.req.param('id'), c.req.param('itemId'), b.delta, { idempotencyKey: idempotencyKey(c) });
+  return c.json({ item });
 });
 
 listRoutes.post('/:id/items/:itemId/toggle', async (c) => {
@@ -175,7 +191,7 @@ listRoutes.post('/:id/bulk', async (c) => {
       ? (await c.env.DB.prepare("SELECT id FROM list_items WHERE list_id = ? AND status = 'open' AND (due_date IS NULL OR due_date <= date('now'))").bind(listId).all<{ id: string }>()).results.map((r) => r.id)
       : b.ids ?? [];
     for (const id of ids) {
-      await setItemStatus(c.env, actorFrom(c, a), listId, id, b.action === 'reopen_ids' ? 'open' : 'done', { preauthorized: true, quiet: true }).catch((e) => {
+      await setItemStatus(c.env, actorFrom(c, a), listId, id, b.action === 'reopen_ids' ? 'open' : 'done', { preauthorized: true, quiet: true, learn: false }).catch((e) => {
         if (!(e instanceof HttpError && e.status === 404)) throw e; // schon gelöscht: überspringen
       });
     }

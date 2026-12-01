@@ -13,6 +13,7 @@ import { parseEntry, scaleEntry } from '../../shared/parser';
 import { normalize } from '../../shared/normalize';
 import { getVapidKeys, pushToUsers } from '../push';
 import { sendVerification } from './public';
+import { storeOrder, type StoreRow } from '../storeorder';
 
 export const meRoutes = new Hono<AppEnv>();
 
@@ -377,8 +378,14 @@ meRoutes.delete('/cards/:id', async (c) => {
 // ---------- Geschäfte (Gang-Reihenfolge) ----------
 meRoutes.get('/stores', async (c) => {
   const a = requireScope(c, 'read');
-  const { results } = await c.env.DB.prepare('SELECT id, name, section_order FROM stores WHERE user_id = ? ORDER BY name').bind(a.user.id).all<any>();
-  return c.json({ stores: results.map((s) => ({ id: s.id, name: s.name, sectionOrder: JSON.parse(s.section_order) })) });
+  const { results } = await c.env.DB.prepare('SELECT id, name, section_order, learn FROM stores WHERE user_id = ? ORDER BY name').bind(a.user.id).all<StoreRow>();
+  const stores = [];
+  for (const s of results) {
+    const o = await storeOrder(c.env, s);
+    // sectionOrder: eigene Reihenfolge, learnedOrder: was Kiepe daraus und aus den Einkäufen macht
+    stores.push({ id: s.id, name: s.name, sectionOrder: o.manual, learnedOrder: o.order, learn: o.learn, observations: o.observations });
+  }
+  return c.json({ stores });
 });
 meRoutes.post('/stores', async (c) => {
   const a = requireScope(c, 'write');
@@ -389,9 +396,20 @@ meRoutes.post('/stores', async (c) => {
 });
 meRoutes.patch('/stores/:id', async (c) => {
   const a = requireScope(c, 'write');
-  const b = await parseBody(c, z.object({ name: z.string().trim().min(1).max(60).optional(), sectionOrder: z.array(z.string().max(40)).max(100).optional() }));
-  await c.env.DB.prepare('UPDATE stores SET name = COALESCE(?, name), section_order = COALESCE(?, section_order) WHERE id = ? AND user_id = ?')
-    .bind(b.name ?? null, b.sectionOrder ? JSON.stringify(b.sectionOrder) : null, c.req.param('id'), a.user.id).run();
+  const b = await parseBody(c, z.object({ name: z.string().trim().min(1).max(60).optional(), sectionOrder: z.array(z.string().max(40)).max(100).optional(), learn: z.boolean().optional() }));
+  const id = c.req.param('id');
+  const r = await c.env.DB.prepare('UPDATE stores SET name = COALESCE(?, name), section_order = COALESCE(?, section_order), learn = COALESCE(?, learn) WHERE id = ? AND user_id = ?')
+    .bind(b.name ?? null, b.sectionOrder ? JSON.stringify(b.sectionOrder) : null, b.learn === undefined ? null : b.learn ? 1 : 0, id, a.user.id).run();
+  // Eigene Reihenfolge gesetzt: die gilt jetzt, das Lernen beginnt von ihr aus neu (sonst würde es sie gleich wieder umsortieren)
+  if (r.meta.changes && b.sectionOrder) await c.env.DB.prepare('DELETE FROM store_category_pairs WHERE store_id = ?').bind(id).run();
+  return c.json({ ok: true });
+});
+/** Gelernte Reihenfolge vergessen */
+meRoutes.delete('/stores/:id/learned', async (c) => {
+  const a = requireScope(c, 'write');
+  const id = c.req.param('id');
+  const s = await c.env.DB.prepare('SELECT id FROM stores WHERE id = ? AND user_id = ?').bind(id, a.user.id).first();
+  if (s) await c.env.DB.prepare('DELETE FROM store_category_pairs WHERE store_id = ?').bind(id).run();
   return c.json({ ok: true });
 });
 meRoutes.delete('/stores/:id', async (c) => {

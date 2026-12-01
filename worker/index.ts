@@ -7,6 +7,7 @@ import { publicRoutes } from './routes/public';
 import { meRoutes } from './routes/me';
 import { listRoutes } from './routes/lists';
 import { adminRoutes } from './routes/admin';
+import { quickAddRoutes } from './routes/quickadd';
 import { mcpHandler } from './mcp';
 import { guestRoutes } from './guest';
 import { openApiSpec } from './openapi';
@@ -41,6 +42,7 @@ app.use('/api/*', authenticate);
 app.route('/api', publicRoutes);
 app.route('/api', meRoutes);
 app.route('/api/lists', listRoutes);
+app.route('/api', quickAddRoutes);
 app.route('/api/admin', adminRoutes);
 app.all('/api/*', (c) => c.json({ error: 'not_found', message: 'Unbekannter Endpunkt' }, 404));
 

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api, CLIENT_ID, clearQueue, del, flushQueue, get, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
 import { findOpen, isTemp, itemKey, mergeItems } from './lib/merge';
-import { bumpSpec } from '../../shared/quantity';
+import { bumpSpec, stepSpec } from '../../shared/quantity';
 import { listToText } from './lib/shareText';
+import { UndoStack, diffBefore, type UndoAction, type UndoEntry, type UndoItem } from './lib/undo';
 import { builtinCatalog } from '../../shared/catalog';
 import { applyOverrides } from '../../shared/overrides';
 import { Matcher } from '../../shared/matcher';
@@ -19,7 +20,7 @@ export interface User { id: string; email: string; name: string; role: 'admin' |
 export interface ListSummary { id: string; name: string; kind: 'shopping' | 'pantry' | 'template'; theme: string; icon: string; sortMode: string; sectionOrder: string[]; storeId: string | null; budgetCents: number | null; currency: string; role: 'owner' | 'editor' | 'viewer'; openCount?: number; memberCount?: number; ownerId: string }
 export interface Item { id: string; name: string; catalogId: string | null; icon: string | null; category: string | null; spec: string; photoId: string | null; status: 'open' | 'done'; priceCents: number | null; stock: number | null; dueDate: string | null; recurDays: number | null; position: number; addedBy: string | null; doneBy: string | null; createdAt: number; updatedAt: number; doneAt: number | null }
 export interface Member { id: string; name: string; email: string; role: string }
-export interface ListDetail { list: ListSummary & { store: { id: string; name: string; sectionOrder: string[] } | null }; items: Item[]; members: Member[] }
+export interface ListDetail { list: ListSummary & { store: { id: string; name: string; sectionOrder: string[]; learn?: boolean; observations?: number } | null }; items: Item[]; members: Member[] }
 export interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
 
 interface State {
@@ -152,6 +153,7 @@ export async function logout() {
   await post('/api/auth/logout').catch(() => undefined);
   disconnectLive();
   clearQueue();
+  undoStack.clear();
   localStorage.removeItem('kiepe.me');
   localStorage.removeItem('kiepe.details');
   localStorage.removeItem('kiepe.lists');
@@ -310,6 +312,32 @@ export async function bumpQuantity(listId: string, item: Item) {
   await updateItem(listId, item.id, { spec: bumpSpec(item.spec) });
 }
 
+/**
+ * Mengen-Stepper (+/− auf der Kachel): sofort lokal, dann relativ an den Server ("+1" statt "setze auf 3"),
+ * damit gleichzeitige Tipps mehrerer Personen beide zählen. Jeder Tipp trägt einen eigenen Idempotenz-Schlüssel,
+ * den er auch in der Offline-Warteschlange behält: wiederholt gesendet zählt er trotzdem nur einmal.
+ */
+export async function stepQuantity(listId: string, item: Item, delta: number) {
+  const cur = state.details[listId]?.items.find((i) => i.id === item.id) ?? item;
+  const spec = stepSpec(cur.spec, delta);
+  if (spec === cur.spec) return;
+  recordUndo(listId, { kind: 'quantity', itemId: cur.id, name: cur.name, before: { spec: cur.spec }, after: spec });
+  mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, spec, updatedAt: Date.now() } : i)) }));
+  const id = resolveId(listId, cur);
+  if (!id) return;
+  await mutation(listId, () => post(`/api/lists/${listId}/items/${id}/quantity`, { delta }, true, { 'idempotency-key': newIdempotencyKey() }));
+}
+
+/** Eigene Reihenfolge (Drag & Drop): sofort lokal, dann an den Server; andere Geräte bekommen sie per WebSocket. */
+export async function reorderItems(listId: string, ids: string[]) {
+  const pos = new Map(ids.map((id, i) => [id, i + 1]));
+  const items = state.details[listId]?.items ?? [];
+  mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (pos.has(i.id) ? { ...i, position: pos.get(i.id)! } : i)) }));
+  const real = ids.map((id) => { const it = items.find((i) => i.id === id); return it ? resolveId(listId, it) : null; }).filter((x): x is string => !!x);
+  if (!real.length) return;
+  await mutation(listId, () => post(`/api/lists/${listId}/items/reorder`, { ids: real }, true));
+}
+
 /** tmp-Artikel sind noch nicht beim Server: die echte ID nach dem nächsten Abgleich suchen. */
 function resolveId(listId: string, item: { id: string; name: string }): string | null {
   if (!isTemp(item.id)) return item.id;
@@ -317,7 +345,9 @@ function resolveId(listId: string, item: { id: string; name: string }): string |
   return real?.id ?? null;
 }
 
-export async function setStatus(listId: string, item: Item, status: 'open' | 'done') {
+export async function setStatus(listId: string, item: Item, status: 'open' | 'done', opts: RecordOpts = {}) {
+  const cur = state.details[listId]?.items.find((i) => i.id === item.id) ?? item;
+  if (opts.record !== false && cur.status !== status) recordUndo(listId, { kind: 'status', item: undoItem(cur), from: cur.status });
   mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, status, doneAt: status === 'done' ? Date.now() : null, updatedAt: Date.now() } : i)) }));
   const id = resolveId(listId, item);
   if (!id) return;
@@ -325,20 +355,82 @@ export async function setStatus(listId: string, item: Item, status: 'open' | 'do
   if (item.recurDays && navigator.onLine) await refreshList(listId);
 }
 
-export async function updateItem(listId: string, itemId: string, changes: Partial<Item>) {
+export async function updateItem(listId: string, itemId: string, changes: Partial<Item>, opts: RecordOpts = {}) {
   const cur = state.details[listId]?.items.find((i) => i.id === itemId);
+  if (cur && opts.record !== false) {
+    const before = diffBefore(cur as unknown as Record<string, unknown>, changes as Record<string, unknown>);
+    if (Object.keys(before).length) recordUndo(listId, { kind: 'edit', itemId, name: cur.name, before });
+  }
   mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (i.id === itemId ? { ...i, ...changes } : i)) }));
   const id = cur ? resolveId(listId, cur) : itemId;
   if (!id || isTemp(id)) return;
   await mutation(listId, () => patch(`/api/lists/${listId}/items/${id}`, changes, true));
 }
 
-export async function removeItem(listId: string, itemId: string) {
+export async function removeItem(listId: string, itemId: string, opts: RecordOpts = {}) {
   const cur = state.details[listId]?.items.find((i) => i.id === itemId);
+  if (cur && opts.record !== false) recordUndo(listId, { kind: 'delete', item: undoItem(cur) });
   mutateDetail(listId, (d) => ({ ...d, items: d.items.filter((i) => i.id !== itemId) }));
   const id = cur ? resolveId(listId, cur) : itemId;
   if (!id || isTemp(id)) return;
   await mutation(listId, () => del(`/api/lists/${listId}/items/${id}`, true));
+}
+
+// ---------- Rückgängig (mehrstufig, pro Liste und Tab) ----------
+interface RecordOpts { /** false: nicht im Rückgängig-Verlauf ablegen (z. B. beim Rückgängigmachen selbst) */ record?: boolean }
+export const undoStack = new UndoStack(20, (() => { try { return sessionStorage; } catch { return undefined; } })());
+undoStack.onChange(() => setState({}));
+const undoItem = (i: Item): UndoItem => ({ id: i.id, name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec, status: i.status, priceCents: i.priceCents, recurDays: i.recurDays, stock: i.stock });
+export function recordUndo(listId: string, action: UndoAction): UndoEntry { return undoStack.push(listId, action); }
+export const undoCount = (listId: string) => undoStack.size(listId);
+export const lastUndo = (listId: string) => undoStack.peek(listId);
+
+/** Aktuellen Artikel zu einem Verlaufseintrag finden (per ID, sonst per Name, falls er inzwischen eine echte ID hat). */
+function findForUndo(listId: string, id: string, name: string): Item | undefined {
+  const items = state.details[listId]?.items ?? [];
+  return items.find((i) => i.id === id) ?? items.find((i) => itemKey(i.name) === itemKey(name));
+}
+
+export function undoLabel(e: UndoEntry): string {
+  switch (e.kind) {
+    case 'status': return t(e.from === 'open' ? 'undo.what.check' : 'undo.what.reopen', { name: e.item.name });
+    case 'delete': return t('undo.what.delete', { name: e.item.name });
+    case 'edit': return t('undo.what.edit', { name: e.name });
+    case 'quantity': return t('undo.what.quantity', { name: e.name });
+    case 'bulk': return t('undo.what.bulk', { n: e.ids.length });
+  }
+}
+
+/** Macht den neuesten (oder einen bestimmten) Schritt rückgängig. Gibt den Eintrag zurück oder undefined, wenn nichts da war. */
+export async function undo(listId: string, entryId?: string): Promise<UndoEntry | undefined> {
+  const e = undoStack.take(listId, entryId);
+  if (!e) return undefined;
+  const no = { record: false };
+  if (e.kind === 'status') {
+    const cur = findForUndo(listId, e.item.id, e.item.name);
+    if (!cur) throw new Error(t('undo.gone', { name: e.item.name }));
+    await setStatus(listId, cur, e.from, no);
+  } else if (e.kind === 'delete') {
+    const i = e.item;
+    mutateDetail(listId, (d) => (d.items.some((x) => itemKey(x.name) === itemKey(i.name)) ? d : { ...d, items: [...d.items, {
+      id: `tmp-${Math.random().toString(36).slice(2)}`, name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec, photoId: null,
+      status: 'open', priceCents: i.priceCents ?? null, stock: i.stock ?? null, dueDate: null, recurDays: i.recurDays ?? null, position: 1e9,
+      addedBy: state.me?.id ?? null, doneBy: null, createdAt: Date.now(), updatedAt: Date.now(), doneAt: null,
+    }] }));
+    await mutation(listId, () => post(`/api/lists/${listId}/items`, {
+      items: [{ name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec, priceCents: i.priceCents ?? null, recurDays: i.recurDays ?? null, stock: i.stock ?? null }],
+    }, true, { 'idempotency-key': newIdempotencyKey() }), [itemKey(i.name)]);
+    if (navigator.onLine) await refreshList(listId);
+  } else if (e.kind === 'edit' || e.kind === 'quantity') {
+    const cur = findForUndo(listId, e.itemId, e.name);
+    if (!cur) throw new Error(t('undo.gone', { name: e.name }));
+    await updateItem(listId, cur.id, e.before as Partial<Item>, no);
+  } else if (e.kind === 'bulk') {
+    mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (e.ids.includes(i.id) ? { ...i, status: 'open', doneAt: null } : i)) }));
+    await mutation(listId, () => post(`/api/lists/${listId}/bulk`, { action: 'reopen_ids', ids: e.ids }, true));
+    if (navigator.onLine) await refreshList(listId);
+  }
+  return e;
 }
 
 export async function updateList(listId: string, changes: Record<string, unknown>) {
