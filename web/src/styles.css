@@ -274,6 +274,22 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .tile-on .tile-more { color: #fff; }
 .tile:hover .tile-more, .tile-more:focus-visible { opacity: 0.8; }
 @media (hover: none) { .tile-more { opacity: 0.55; } }
+/* Mengen-Stepper: kleine Knöpfe unten in den Ecken der Kachel */
+.tile.has-stepper .tile-spec { padding-inline: 22px; }
+.tile-step {
+  position: absolute; bottom: 4px; width: 26px; height: 26px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%; font: inherit; font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer;
+  background: rgb(255 255 255 / 0.22); color: inherit; opacity: 0; transition: opacity 120ms var(--ease), background-color 120ms var(--ease);
+  touch-action: manipulation;
+}
+.tile-step-minus { left: 4px; }
+.tile-step-plus { right: 4px; }
+.tile-on .tile-step { color: #fff; }
+.tile:not(.tile-on) .tile-step { background: var(--sunk); }
+.tile:hover .tile-step, .tile-step:focus-visible { opacity: 0.9; }
+.tile-step:hover { background: rgb(255 255 255 / 0.36); }
+.tile-step:disabled { opacity: 0 !important; pointer-events: none; }
+@media (hover: none) { .tile-step { opacity: 0.75; } }
 .tile-photo-dot { position: absolute; top: 8px; left: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--wicker); }
 .stock { width: 70%; height: 4px; background: var(--sunk); border-radius: 2px; position: relative; font-size: 0; }
 .stock::after { content: ''; position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--accent); }

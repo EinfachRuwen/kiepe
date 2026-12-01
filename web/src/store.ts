@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api, CLIENT_ID, clearQueue, del, flushQueue, get, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
 import { findOpen, isTemp, itemKey, mergeItems } from './lib/merge';
-import { bumpSpec } from '../../shared/quantity';
+import { bumpSpec, stepSpec } from '../../shared/quantity';
 import { listToText } from './lib/shareText';
 import { builtinCatalog } from '../../shared/catalog';
 import { applyOverrides } from '../../shared/overrides';
@@ -308,6 +308,21 @@ export async function shareListText(d: ListDetail): Promise<void> {
 /** "Menge +1" für einen Artikel, der schon auf der Liste steht. */
 export async function bumpQuantity(listId: string, item: Item) {
   await updateItem(listId, item.id, { spec: bumpSpec(item.spec) });
+}
+
+/**
+ * Mengen-Stepper (+/− auf der Kachel): sofort lokal, dann relativ an den Server ("+1" statt "setze auf 3"),
+ * damit gleichzeitige Tipps mehrerer Personen beide zählen. Jeder Tipp trägt einen eigenen Idempotenz-Schlüssel,
+ * den er auch in der Offline-Warteschlange behält: wiederholt gesendet zählt er trotzdem nur einmal.
+ */
+export async function stepQuantity(listId: string, item: Item, delta: number) {
+  const cur = state.details[listId]?.items.find((i) => i.id === item.id) ?? item;
+  const spec = stepSpec(cur.spec, delta);
+  if (spec === cur.spec) return;
+  mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, spec, updatedAt: Date.now() } : i)) }));
+  const id = resolveId(listId, cur);
+  if (!id) return;
+  await mutation(listId, () => post(`/api/lists/${listId}/items/${id}/quantity`, { delta }, true, { 'idempotency-key': newIdempotencyKey() }));
 }
 
 /** tmp-Artikel sind noch nicht beim Server: die echte ID nach dem nächsten Abgleich suchen. */

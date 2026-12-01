@@ -4,7 +4,7 @@ import type { AppEnv } from '../env';
 import { actorFrom, idempotencyKey, requireScope } from '../auth';
 import { audit, getSettings, rateLimit, requireListRole } from '../db';
 import { HttpError, baseUrl, now, randomId } from '../util';
-import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, setItemStatus, type ItemRow } from '../lists';
+import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, setItemStatus, stepItemQuantity, type ItemRow } from '../lists';
 import { parseBody } from '../validate';
 import { GUEST_EXPIRY, createGuestLink, guestUrl, serializeGuestLink, type GuestLinkRow } from '../guest';
 import { sendMail } from '../email';
@@ -141,6 +141,14 @@ listRoutes.patch('/:id/items/:itemId', async (c) => {
   }
   const item = await c.env.DB.prepare('SELECT * FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).first<ItemRow>();
   return c.json({ item: item ? serializeItem(item) : null });
+});
+
+/** Mengen-Stepper (+/−): relativ, damit gleichzeitige Tipps mehrerer Personen nicht verloren gehen. */
+listRoutes.post('/:id/items/:itemId/quantity', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ delta: z.number().int().min(-20).max(20) }));
+  const item = await stepItemQuantity(c.env, actorFrom(c, a), c.req.param('id'), c.req.param('itemId'), b.delta, { idempotencyKey: idempotencyKey(c) });
+  return c.json({ item });
 });
 
 listRoutes.post('/:id/items/:itemId/toggle', async (c) => {

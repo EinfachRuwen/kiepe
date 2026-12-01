@@ -5,6 +5,7 @@ import { broadcast } from './hub';
 import { pushToUsers } from './push';
 import { loadCatalog } from './catalog';
 import { normalize } from '../shared/normalize';
+import { stepSpec } from '../shared/quantity';
 
 export interface ListRow {
   id: string; name: string; owner_id: string; kind: string; theme: string; icon: string; sort_mode: string;
@@ -277,6 +278,36 @@ export async function setItemStatus(env: Env, actor: Actor, listId: string, item
   await pruneRecent(env, listId);
   await logActivity(env, listId, actor.id, status === 'done' ? 'item_done' : 'item_reopened', activityPayload(actor, { name: item.name }));
   if (!opts.quiet) await broadcastChange(env, listId, actor);
+}
+
+/**
+ * Mengen-Stepper: ändert die Menge eines Artikels um delta Schritte (relativ, damit zwei Personen, die gleichzeitig
+ * auf "+" tippen, beide zählen). Mit Idempotenz-Schlüssel ändert eine wiederholt gesendete Anfrage nichts.
+ */
+export async function stepItemQuantity(env: Env, actor: Actor, listId: string, itemId: string, delta: number, opts: MutationOpts = {}) {
+  await checkRole(env, actor, listId, 'editor', opts);
+  const load = () => env.DB.prepare('SELECT * FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).first<ItemRow>();
+  const item = await load();
+  if (!item) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
+  if (opts.idempotencyKey) {
+    const key = `qty:${listId}:${actorTag(actor)}:${opts.idempotencyKey}`.slice(0, 300);
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO idempotency_keys (key, created_at) VALUES (?, ?)').bind(key, now()).run();
+    if (!r.meta.changes) return serializeItem(item);
+  }
+  const spec = stepSpec(item.spec, delta);
+  if (spec === item.spec) return serializeItem(item);
+  const t = now();
+  // nur schreiben, wenn sich die Angabe seit dem Lesen nicht geändert hat; sonst einmal neu lesen und wiederholen
+  let r = await env.DB.prepare('UPDATE list_items SET spec = ?, updated_at = ? WHERE id = ? AND spec = ?').bind(spec, t, itemId, item.spec).run();
+  if (!r.meta.changes) {
+    const fresh = await load();
+    if (!fresh) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
+    r = await env.DB.prepare('UPDATE list_items SET spec = ?, updated_at = ? WHERE id = ?').bind(stepSpec(fresh.spec, delta), t, itemId).run();
+  }
+  await env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ?').bind(t, listId).run();
+  if (!opts.quiet) await broadcastChange(env, listId, actor);
+  const out = await load();
+  return out ? serializeItem(out) : null;
 }
 
 /**

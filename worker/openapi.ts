@@ -29,6 +29,7 @@ const ops: Op[] = [
   ['delete', '/api/lists/{id}', 'Liste löschen (Besitzer) bzw. verlassen', 'write'],
   ['post', '/api/lists/{id}/items', 'Artikel hinzufügen (mehrere). Optionaler Header Idempotency-Key verhindert Doppel bei Wiederholungen', 'write', S({ items: { type: 'array', items: itemBody } }, ['items'])],
   ['patch', '/api/lists/{id}/items/{itemId}', 'Artikel ändern / abhaken (status)', 'write', S({ ...itemBody.properties, status: { type: 'string', enum: ['open', 'done'] } })],
+  ['post', '/api/lists/{id}/items/{itemId}/quantity', 'Menge um delta Schritte ändern (+1/−1, relativ). Optionaler Header Idempotency-Key', 'write', S({ delta: n }, ['delta'])],
   ['post', '/api/lists/{id}/items/{itemId}/toggle', 'Artikel abhaken bzw. zurückholen', 'write'],
   ['delete', '/api/lists/{id}/items/{itemId}', 'Artikel löschen', 'write'],
   ['post', '/api/lists/{id}/bulk', 'Sammelaktion: complete_all, clear_recent, complete_ids, reopen_ids, delete_ids', 'write', S({ action: s, ids: { type: 'array', items: s } }, ['action'])],

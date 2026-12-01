@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, toast, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, stepQuantity, toast, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
+import { stepSpec } from '../../../shared/quantity';
 import { t, getLang } from '../i18n';
 import { Button, Empty, Glyph, Icon, IconButton, Sheet, Spinner } from '../ui';
 import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
@@ -275,13 +276,13 @@ function useLongPress(onLong: () => void) {
   };
 }
 
-export function Tile({ item, state, onTap, onEdit, disabled, extra, highlight }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
+export function Tile({ item, state, onTap, onEdit, onStep, disabled, extra, highlight }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; onStep?: (delta: number) => void; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
   const lp = useLongPress(() => onEdit?.());
   const [pop, setPop] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (highlight) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [highlight]);
   return (
-    <div ref={ref} class={`tile tile-${state} ${pop ? 'is-pop' : ''} ${highlight ? 'is-highlight' : ''}`}>
+    <div ref={ref} class={`tile tile-${state} ${pop ? 'is-pop' : ''} ${highlight ? 'is-highlight' : ''} ${onStep && !disabled ? 'has-stepper' : ''}`}>
       <button
         type="button"
         class="tile-hit"
@@ -300,6 +301,12 @@ export function Tile({ item, state, onTap, onEdit, disabled, extra, highlight }:
       </button>
       {onEdit && !disabled && (
         <button type="button" class="tile-more" aria-label={`${t('item.details')}: ${item.name}`} onClick={onEdit}><Glyph name="more" size={16} /></button>
+      )}
+      {onStep && !disabled && (
+        <>
+          <button type="button" class="tile-step tile-step-minus" aria-label={t('item.less', { name: item.name })} disabled={stepSpec(item.spec ?? '', -1) === (item.spec ?? '').trim()} onClick={() => onStep(-1)}>−</button>
+          <button type="button" class="tile-step tile-step-plus" aria-label={t('item.moreQty', { name: item.name })} onClick={() => onStep(1)}>+</button>
+        </>
       )}
     </div>
   );
@@ -365,6 +372,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
             <div class="tiles">
               {g.items.map((i) => (
                 <Tile key={i.id} item={i} highlight={i.id === highlightId} state={list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}
+                  onStep={list.kind === 'pantry' ? undefined : (delta) => void stepQuantity(list.id, i, delta).catch(errorToast)}
                   extra={list.kind === 'pantry' ? <span class={`stock stock-${i.stock ?? 2}`}><span>{t(`stock.${i.stock ?? 2}` as any)}</span></span> : undefined} />
               ))}
             </div>
