@@ -1,27 +1,21 @@
-# Abhängigkeiten und Build-Ausgaben
 node_modules/
 dist/
 .wrangler/
-.vite/
-coverage/
-*.tsbuildinfo
-
-# Lokale Geheimnisse (Vorlage: .dev.vars.example)
 .dev.vars
+*.log
+.DS_Store
+coverage/
+
+# Ergänzungen (Dezember 2026)
+.vite/
+*.tsbuildinfo
 .dev.vars.*
 !.dev.vars.example
 .env
 .env.*
 !.env.example
-
-# Python (Home-Assistant-Integration)
 __pycache__/
 *.pyc
-
-# Editor / System
-.DS_Store
 Thumbs.db
 .idea/
 .vscode/
-*.log
-npm-debug.log*
