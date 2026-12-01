@@ -1,0 +1,84 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Kiepe",
+        "description": "Address of your Kiepe instance and a personal access token. Create the token in Kiepe under Settings → API & MCP (with “may change lists”).",
+        "data": {
+          "url": "Address (e.g. https://shopping.example.org)",
+          "token": "Access token (kp_…)",
+          "allow_read_only": "Also accept a read-only token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New access token",
+        "description": "The previous token is invalid or was revoked. Create a new one in Kiepe.",
+        "data": {
+          "token": "Access token (kp_…)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kiepe is not reachable at this address.",
+      "invalid_auth": "The token is invalid or expired.",
+      "read_only": "The token is read-only. Ticking off and adding won’t work – tick the box to use it anyway."
+    },
+    "abort": {
+      "already_configured": "This Kiepe account is already connected.",
+      "reauth_successful": "New token saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kiepe",
+        "data": {
+          "scan_interval": "Poll every … seconds"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_items": {
+        "name": "Open items",
+        "unit_of_measurement": "items"
+      }
+    }
+  },
+  "selector": {
+    "notify_type": {
+      "options": {
+        "going": "I’m going shopping",
+        "done": "Done shopping",
+        "add_request": "Anything missing?",
+        "changed": "List changed",
+        "message": "Custom message"
+      }
+    }
+  },
+  "services": {
+    "notify": {
+      "name": "Notify members",
+      "description": "Sends a push notification to the other members of a Kiepe list, e.g. “I’m going shopping”.",
+      "fields": {
+        "entity_id": {
+          "name": "List (to-do entity)",
+          "description": "One or more Kiepe to-do lists."
+        },
+        "list": {
+          "name": "List (name or ID)",
+          "description": "Alternative to the entity."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Which message?"
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text for “Custom message” (max. 200 characters)."
+        }
+      }
+    }
+  }
+}

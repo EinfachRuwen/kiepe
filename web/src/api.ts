@@ -1,12 +1,19 @@
 // Fetch-Wrapper mit CSRF-Token und Offline-Warteschlange für Änderungen.
 let csrf = '';
+
+/** Kennung dieses Browser-Tabs: Der Server schickt sie im Echtzeit-Echo mit, so erkennt der Tab seine eigenen Änderungen. */
+export const CLIENT_ID = (() => {
+  try { return crypto.randomUUID().replace(/-/g, ''); } catch { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+})();
+/** Zufälliger Idempotenz-Schlüssel für eine einzelne Änderung (bleibt beim erneuten Senden aus der Warteschlange gleich). */
+export const newIdempotencyKey = () => `${CLIENT_ID.slice(0, 8)}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 export function setCsrf(token: string | null | undefined) { csrf = token ?? ''; }
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
 
-interface Queued { method: string; path: string; body?: unknown; at: number }
+interface Queued { method: string; path: string; body?: unknown; at: number; headers?: Record<string, string> }
 const QUEUE_KEY = 'kiepe.queue';
 const listeners = new Set<() => void>();
 
@@ -20,7 +27,7 @@ function saveQueue(q: Queued[]) {
 export function onQueueChange(fn: () => void) { listeners.add(fn); return () => listeners.delete(fn); }
 
 async function raw(method: string, path: string, body?: unknown, extraHeaders: Record<string, string> = {}): Promise<Response> {
-  const headers: Record<string, string> = { accept: 'application/json', ...extraHeaders };
+  const headers: Record<string, string> = { accept: 'application/json', 'x-kiepe-client': CLIENT_ID, ...extraHeaders };
   let payload: BodyInit | undefined;
   if (body instanceof Blob || body instanceof ArrayBuffer) payload = body as BodyInit;
   else if (body !== undefined) { headers['content-type'] = 'application/json'; payload = JSON.stringify(body); }
@@ -41,7 +48,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   } catch (e) {
     // Netzwerkfehler bei Änderungen: in die Warteschlange, später senden
     if (!(e instanceof ApiError) && opts.queue && method !== 'GET') {
-      saveQueue([...queued(), { method, path, body, at: Date.now() }]);
+      saveQueue([...queued(), { method, path, body, at: Date.now(), headers: opts.headers }]);
       return {} as T;
     }
     throw e;
@@ -49,22 +56,35 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
 }
 
 let flushing = false;
+/**
+ * Sendet die Offline-Warteschlange. Mehrere offene Tabs teilen sich dieselbe Warteschlange (localStorage):
+ * per Web Locks sendet immer nur ein Tab, sonst gingen Änderungen doppelt raus. Zusätzlich tragen Artikel-Anlagen
+ * einen Idempotenz-Schlüssel, den der Server bei Wiederholungen erkennt.
+ */
 export async function flushQueue(): Promise<number> {
   if (flushing || !navigator.onLine) return 0;
+  const locks = (navigator as any).locks as { request: (name: string, opts: unknown, cb: () => Promise<number>) => Promise<number> } | undefined;
+  if (locks?.request) return locks.request('kiepe-queue', { ifAvailable: false }, flushNow);
+  return flushNow();
+}
+async function flushNow(): Promise<number> {
+  if (flushing) return 0;
   flushing = true;
   let sent = 0;
   try {
-    let q = queued();
-    while (q.length) {
+    while (true) {
+      const q = queued();
+      if (!q.length) break;
       const item = q[0];
       try {
-        const r = await raw(item.method, item.path, item.body);
+        const r = await raw(item.method, item.path, item.body, item.headers);
         if (r.status >= 500) break;
       } catch {
         break; // immer noch offline
       }
-      q = q.slice(1);
-      saveQueue(q);
+      // erst nach dem Senden entfernen und dabei den aktuellen Stand lesen (ein anderer Tab kann etwas angehängt haben)
+      const now = queued();
+      saveQueue(now.length && now[0].at === item.at && now[0].path === item.path ? now.slice(1) : now.filter((x) => !(x.at === item.at && x.path === item.path)));
       sent++;
     }
   } finally {
@@ -73,7 +93,10 @@ export async function flushQueue(): Promise<number> {
   return sent;
 }
 
+/** Beim Abmelden: Warteschlange verwerfen, damit sie nicht mit dem nächsten Konto gesendet wird. */
+export function clearQueue() { saveQueue([]); }
+
 export const get = <T = any>(p: string) => api<T>('GET', p);
-export const post = <T = any>(p: string, b?: unknown, queue = false) => api<T>('POST', p, b ?? {}, { queue });
+export const post = <T = any>(p: string, b?: unknown, queue = false, headers?: Record<string, string>) => api<T>('POST', p, b ?? {}, { queue, headers });
 export const patch = <T = any>(p: string, b: unknown, queue = false) => api<T>('PATCH', p, b, { queue });
 export const del = <T = any>(p: string, queue = false) => api<T>('DELETE', p, undefined, { queue });

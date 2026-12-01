@@ -7,12 +7,13 @@ import type { CatalogItem } from '../../../shared/types';
 import { builtinCatalog } from '../../../shared/catalog';
 import { applyOverrides } from '../../../shared/overrides';
 import { Matcher } from '../../../shared/matcher';
+import { Markdown, LEGAL_PATH } from './Legal';
 
-type Tab = 'overview' | 'users' | 'invites' | 'instance' | 'email' | 'catalog' | 'audit' | 'tokens';
+type Tab = 'overview' | 'users' | 'invites' | 'instance' | 'email' | 'legal' | 'catalog' | 'audit' | 'tokens';
 
 export function Admin() {
   const [tab, setTab] = useState<Tab>('overview');
-  const tabs: Tab[] = ['overview', 'users', 'invites', 'instance', 'email', 'catalog', 'audit', 'tokens'];
+  const tabs: Tab[] = ['overview', 'users', 'invites', 'instance', 'email', 'legal', 'catalog', 'audit', 'tokens'];
   return (
     <div class="page admin">
       <header class="page-head"><h1>{t('admin.title')}</h1></header>
@@ -24,6 +25,7 @@ export function Admin() {
       {tab === 'invites' && <Invites />}
       {tab === 'instance' && <Instance />}
       {tab === 'email' && <Email />}
+      {tab === 'legal' && <LegalAdmin />}
       {tab === 'catalog' && <CatalogAdmin />}
       {tab === 'audit' && <Audit />}
       {tab === 'tokens' && <Tokens />}
@@ -43,12 +45,43 @@ function Overview() {
   ];
   return (
     <div class="stats-grid">
+      <VersionCard />
       <section><dl class="kv">{rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></section>
       <section>
         <h2>{en ? 'Popular in the last 30 days' : 'Beliebt in den letzten 30 Tagen'}</h2>
         <ol class="plain-list">{s.topItems.map((x: any) => <li><span class="grow">{x.name}</span><strong>{x.n}</strong></li>)}</ol>
       </section>
     </div>
+  );
+}
+
+function VersionCard() {
+  const [v, setV] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  const load = (refresh = false) => { setBusy(true); return get(`/api/admin/version${refresh ? '?refresh=1' : ''}`).then(setV).catch(() => setV(null)).finally(() => setBusy(false)); };
+  useEffect(() => { void load(); }, []);
+  if (!v) return null;
+  const short = (sha: string | null) => (sha ? sha.slice(0, 7) : null);
+  const date = (d: string | null) => (d ? new Date(d).toLocaleDateString(getLang()) : '');
+  const cur = v.current;
+  const up = v.upstream;
+  return (
+    <section class={`version-card ${v.updateAvailable ? 'has-update' : ''}`}>
+      <h2>{t('version.title')}</h2>
+      <p>{t('version.running', { version: cur.version })}{short(cur.commit) && <> · <code>{short(cur.commit)}</code></>}{cur.commitDate && <> · {date(cur.commitDate)}</>}</p>
+      {up && (up.error ? <p class="hint">{t('version.checkFailed')}</p> : v.updateAvailable ? (
+        <p class="banner">
+          <strong>{t('version.available')}</strong> {up.version && t('version.upstream', { version: up.version })}
+          {short(up.commit) && <> · <code>{short(up.commit)}</code> {date(up.commitDate)}</>}
+          {up.release && <> · <a href={up.release.url} target="_blank" rel="noopener noreferrer">{up.release.tag}</a></>}
+          <br /><a href={v.guideUrl} target="_blank" rel="noopener noreferrer">{t('version.howTo')}</a>
+        </p>
+      ) : <p class="hint">{t('version.upToDate', { repo: v.repo })}</p>)}
+      <div class="row-actions">
+        <Button variant="quiet" disabled={busy} onClick={() => load(true)}>{t('version.check')}</Button>
+        <a href={v.guideUrl} target="_blank" rel="noopener noreferrer">{t('version.guide')}</a>
+      </div>
+    </section>
   );
 }
 
@@ -203,6 +236,48 @@ function Email() {
         <Button variant="primary" onClick={async () => { const r = await post('/api/admin/email/test', to ? { to } : {}).catch(errorToast); if (r) toast(r.sent ? `✓ ${r.provider}` : `${t('common.error')}: ${r.reason}`); }}>{t('admin.testEmail')}</Button>
       </div>
     </section>
+  );
+}
+
+function LegalAdmin() {
+  const { s, save } = useSettings();
+  if (!s) return <Spinner />;
+  return (
+    <section class="form">
+      <p class="hint">{t('legal.adminHint')}</p>
+      <LegalEditor kind="imprint" st={s.settings} save={save} />
+      <LegalEditor kind="privacy" st={s.settings} save={save} />
+    </section>
+  );
+}
+
+function LegalEditor({ kind, st, save }: { kind: 'imprint' | 'privacy'; st: Record<string, string>; save: (c: Record<string, string>) => Promise<void> }) {
+  const [mode, setMode] = useState(st[`${kind}_mode`] || 'off');
+  const [url, setUrl] = useState(st[`${kind}_url`] ?? '');
+  const [md, setMd] = useState(st[`${kind}_md`] ?? '');
+  const [preview, setPreview] = useState(false);
+  const title = t(kind === 'imprint' ? 'legal.imprint' : 'legal.privacy');
+  return (
+    <fieldset class="legal-editor">
+      <legend>{title}</legend>
+      <Segmented label={title} value={mode} onChange={setMode} options={[{ value: 'off', label: t('legal.mode.off') }, { value: 'url', label: t('legal.mode.url') }, { value: 'markdown', label: t('legal.mode.markdown') }]} />
+      {mode === 'url' && (
+        <Field label={t('legal.url')}><input class="input" type="url" placeholder="https://…" value={url} onInput={(e) => setUrl((e.target as HTMLInputElement).value)} /></Field>
+      )}
+      {mode === 'markdown' && (
+        <>
+          <Field label={t('legal.text')} hint={t('legal.textHint')}>
+            <textarea class="input mono" rows={12} maxLength={50000} value={md} onInput={(e) => setMd((e.target as HTMLTextAreaElement).value)} />
+          </Field>
+          <button type="button" class="link" onClick={() => setPreview(!preview)}>{t('legal.preview')}</button>
+          {preview && <div class="legal-preview"><Markdown text={md} /></div>}
+        </>
+      )}
+      <div class="row-actions">
+        <Button variant="primary" onClick={() => save({ [`${kind}_mode`]: mode, [`${kind}_url`]: url.trim(), [`${kind}_md`]: md })}>{t('common.save')}</Button>
+        {mode !== 'off' && <a href={LEGAL_PATH[kind]} target="_blank" rel="noopener">{t('legal.open')}</a>}
+      </div>
+    </fieldset>
   );
 }
 

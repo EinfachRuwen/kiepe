@@ -1,3 +1,4 @@
+import pkg from '../package.json';
 // OpenAPI 3.1 Beschreibung der REST-API (für Personal Access Tokens).
 type Op = [method: string, path: string, summary: string, scope: 'read' | 'write' | 'session' | 'admin' | 'public', body?: Record<string, unknown>];
 
@@ -9,7 +10,8 @@ const b = { type: 'boolean' };
 const itemBody = S({ name: s, catalogId: s, icon: s, category: s, spec: { ...s, description: 'Menge/Angabe, z. B. "2 kg · bio"' }, priceCents: n, dueDate: { ...s, format: 'date' }, recurDays: n, photoId: s, stock: n }, ['name']);
 
 const ops: Op[] = [
-  ['get', '/api/instance', 'Instanz-Infos (Name, Registrierung offen, VAPID-Schlüssel)', 'public'],
+  ['get', '/api/instance', 'Instanz-Infos (Name, Registrierung offen, VAPID-Schlüssel, Rechtliches)', 'public'],
+  ['get', '/api/legal/{kind}', 'Impressum (imprint) bzw. Datenschutzerklärung (privacy): Link oder Markdown', 'public'],
   ['post', '/api/setup', 'Ersteinrichtung: erstes Konto wird Admin', 'public', S({ name: s, email: s, password: s, instanceName: s }, ['name', 'email', 'password'])],
   ['post', '/api/auth/register', 'Registrieren (offen oder mit Einladung)', 'public', S({ name: s, email: s, password: s, invite: s }, ['name', 'email', 'password'])],
   ['post', '/api/auth/login', 'Anmelden (setzt Sitzungs-Cookie)', 'public', S({ email: s, password: s }, ['email', 'password'])],
@@ -25,7 +27,7 @@ const ops: Op[] = [
   ['get', '/api/lists/{id}', 'Liste mit Artikeln und Mitgliedern', 'read'],
   ['patch', '/api/lists/{id}', 'Liste ändern (Name, Thema, Sortierung, Budget, Geschäft)', 'write', S({ name: s, theme: s, icon: s, sortMode: s, sectionOrder: { type: 'array', items: s }, storeId: s, budgetCents: n, currency: s })],
   ['delete', '/api/lists/{id}', 'Liste löschen (Besitzer) bzw. verlassen', 'write'],
-  ['post', '/api/lists/{id}/items', 'Artikel hinzufügen (mehrere)', 'write', S({ items: { type: 'array', items: itemBody } }, ['items'])],
+  ['post', '/api/lists/{id}/items', 'Artikel hinzufügen (mehrere). Optionaler Header Idempotency-Key verhindert Doppel bei Wiederholungen', 'write', S({ items: { type: 'array', items: itemBody } }, ['items'])],
   ['patch', '/api/lists/{id}/items/{itemId}', 'Artikel ändern / abhaken (status)', 'write', S({ ...itemBody.properties, status: { type: 'string', enum: ['open', 'done'] } })],
   ['post', '/api/lists/{id}/items/{itemId}/toggle', 'Artikel abhaken bzw. zurückholen', 'write'],
   ['delete', '/api/lists/{id}/items/{itemId}', 'Artikel löschen', 'write'],
@@ -36,6 +38,13 @@ const ops: Op[] = [
   ['get', '/api/lists/{id}/activity', 'Aktivitätsverlauf', 'read'],
   ['get', '/api/lists/{id}/history', 'Einkaufsverlauf', 'read'],
   ['get', '/api/lists/{id}/live', 'WebSocket für Echtzeit-Änderungen', 'read'],
+  ['get', '/api/lists/{id}/guest-links', 'Aktive Gast-Links der Liste (Besitzer)', 'read'],
+  ['post', '/api/lists/{id}/guest-links', 'Gast-Link erstellen (Besitzer): permission read|check|edit, expiry 24h|7d|30d|never', 'write', S({ permission: s, expiry: s, label: s })],
+  ['delete', '/api/lists/{id}/guest-links/{linkId}', 'Gast-Link widerrufen (Besitzer)', 'write'],
+  ['get', '/api/guest', 'Gast: Liste über Gast-Token (Header X-Guest-Token)', 'public'],
+  ['post', '/api/guest/items', 'Gast: Artikel hinzufügen (Recht edit, optional Idempotency-Key)', 'public', S({ items: { type: 'array', items: itemBody } }, ['items'])],
+  ['post', '/api/guest/items/{itemId}/status', 'Gast: abhaken/zurückholen (Recht check)', 'public', S({ status: { type: 'string', enum: ['open', 'done'] } }, ['status'])],
+  ['delete', '/api/guest/items/{itemId}', 'Gast: Artikel löschen (Recht edit)', 'public'],
   ['get', '/api/catalog/search', 'Katalogsuche (?q=)', 'read'],
   ['get', '/api/recipes', 'Rezepte', 'read'],
   ['post', '/api/recipes', 'Rezept anlegen', 'write', S({ title: s, servings: n, ingredients: { type: 'array', items: s }, instructions: s, sourceUrl: s, imageUrl: s, tags: { type: 'array', items: s } }, ['title'])],
@@ -82,7 +91,7 @@ export function openApiSpec(server: string) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Kiepe API', version: '1.0.0',
+      title: 'Kiepe API', version: pkg.version,
       description: 'REST-API von Kiepe. Authentifizierung mit persönlichem Zugangstoken: `Authorization: Bearer kp_…`. Tokens haben die Bereiche `read` und/oder `write`. Der MCP-Server liegt unter `/mcp`.',
     },
     servers: [{ url: server }],

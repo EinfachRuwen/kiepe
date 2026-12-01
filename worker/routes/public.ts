@@ -9,6 +9,8 @@ import { emailProvider, sendMail } from '../email';
 import { getVapidKeys } from '../push';
 import { createList } from '../lists';
 import { parseBody } from '../validate';
+import pkg from '../../package.json';
+import { LEGAL_KINDS, legalEntry, publicLegal, type LegalKind } from '../legal';
 
 export const publicRoutes = new Hono<AppEnv>();
 
@@ -27,8 +29,18 @@ publicRoutes.get('/instance', async (c) => {
     setupRequired: count === 0,
     emailEnabled: !!(await emailProvider(c.env, s)),
     vapidPublicKey: (await getVapidKeys(c.env)).publicKey,
-    version: '1.0.0',
+    legal: publicLegal(s),
+    version: pkg.version,
   });
+});
+
+/** Impressum / Datenschutzerklärung – öffentlich, ohne Anmeldung. */
+publicRoutes.get('/legal/:kind', async (c) => {
+  const kind = c.req.param('kind') as LegalKind;
+  if (!LEGAL_KINDS.includes(kind)) throw new HttpError(404, 'not_found', 'Unbekannte Seite');
+  const s = await getSettings(c.env);
+  c.header('cache-control', 'public, max-age=300');
+  return c.json({ kind, instanceName: s.instance_name, ...legalEntry(s, kind) });
 });
 
 /** Einrichtung: der erste Account wird Admin. Nur möglich, solange es keine Nutzer gibt. */
@@ -37,8 +49,10 @@ publicRoutes.post('/setup', async (c) => {
   const body = await parseBody(c, z.object({ name, email, password, instanceName: z.string().trim().max(60).optional(), lang: z.enum(['de', 'en']).optional() }));
   if ((await userCount(c.env)) > 0) throw new HttpError(409, 'already_setup', 'Diese Instanz ist bereits eingerichtet');
   const id = randomId();
-  await c.env.DB.prepare('INSERT INTO users (id, email, name, password_hash, role, email_verified, lang, created_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)')
+  // atomar: nur einfügen, solange es wirklich noch kein Konto gibt (zwei gleichzeitige Einrichtungen = ein Admin)
+  const ins = await c.env.DB.prepare('INSERT INTO users (id, email, name, password_hash, role, email_verified, lang, created_at) SELECT ?, ?, ?, ?, ?, 1, ?, ? WHERE NOT EXISTS (SELECT 1 FROM users)')
     .bind(id, body.email, body.name, await hashPassword(body.password), 'admin', body.lang ?? 'de', now()).run();
+  if (!ins.meta.changes) throw new HttpError(409, 'already_setup', 'Diese Instanz ist bereits eingerichtet');
   if (body.instanceName) await c.env.DB.prepare("INSERT INTO settings (key, value) VALUES ('instance_name', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(body.instanceName).run();
   const user = await c.env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<any>();
   await createList(c.env, user, { name: body.lang === 'en' ? 'Shopping' : 'Einkauf' });

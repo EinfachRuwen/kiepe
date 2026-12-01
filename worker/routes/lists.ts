@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
-import { requireScope } from '../auth';
-import { audit, getSettings, requireListRole } from '../db';
+import { actorFrom, idempotencyKey, requireScope } from '../auth';
+import { audit, getSettings, rateLimit, requireListRole } from '../db';
 import { HttpError, baseUrl, now, randomId } from '../util';
-import { addItems, createList, deleteItem, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, setItemStatus, type ItemRow } from '../lists';
-import { broadcast } from '../hub';
+import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, setItemStatus, type ItemRow } from '../lists';
 import { parseBody } from '../validate';
+import { GUEST_EXPIRY, createGuestLink, guestUrl, serializeGuestLink, type GuestLinkRow } from '../guest';
 import { sendMail } from '../email';
 
 export const listRoutes = new Hono<AppEnv>();
@@ -38,7 +38,12 @@ const itemSchema = z.object({
 
 listRoutes.get('/', async (c) => {
   const a = requireScope(c, 'read');
-  return c.json({ lists: await listsForUser(c.env, a.user.id) });
+  const lists = await listsForUser(c.env, a.user.id);
+  if (c.req.query('include') !== 'items') return c.json({ lists });
+  // für Integrationen (z. B. Home Assistant): alle Listen samt Artikeln in einer Anfrage
+  const detailed = [];
+  for (const l of lists) detailed.push({ ...l, items: (await listDetail(c.env, a.user.id, l.id)).items });
+  return c.json({ lists: detailed });
 });
 
 listRoutes.post('/', async (c) => {
@@ -76,7 +81,7 @@ listRoutes.patch('/:id', async (c) => {
   const keys = Object.keys(map).filter((k) => map[k] !== undefined);
   if (keys.length) {
     await c.env.DB.prepare(`UPDATE lists SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).bind(...keys.map((k) => map[k]), now(), id).run();
-    await broadcast(c.env, id, { type: 'changed', by: a.user.id });
+    await broadcastChange(c.env, id, actorFrom(c, a));
   }
   return c.json(await listDetail(c.env, a.user.id, id));
 });
@@ -94,7 +99,7 @@ listRoutes.delete('/:id', async (c) => {
     await logActivity(c.env, id, a.user.id, 'member_left');
   }
   await c.env.DB.prepare('UPDATE users SET default_list_id = NULL WHERE id = ? AND default_list_id = ?').bind(a.user.id, id).run();
-  await broadcast(c.env, id, { type: 'changed', by: a.user.id });
+  await broadcastChange(c.env, id, actorFrom(c, a));
   return c.json({ ok: true });
 });
 
@@ -102,7 +107,10 @@ listRoutes.delete('/:id', async (c) => {
 listRoutes.post('/:id/items', async (c) => {
   const a = requireScope(c, 'write');
   const b = await parseBody(c, z.object({ items: z.array(itemSchema).min(1).max(200) }));
-  return c.json({ items: await addItems(c.env, a.user, c.req.param('id'), b.items, a.via === 'token' ? 'api' : 'app') });
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'editor');
+  for (const it of b.items) if (it.photoId) await requireOwnPhoto(c.env, a.user.id, it.photoId, listId);
+  return c.json({ items: await addItems(c.env, actorFrom(c, a), listId, b.items, a.via === 'token' ? 'api' : 'app', { idempotencyKey: idempotencyKey(c), preauthorized: true }) });
 });
 
 listRoutes.patch('/:id/items/:itemId', async (c) => {
@@ -111,9 +119,17 @@ listRoutes.patch('/:id/items/:itemId', async (c) => {
   const itemId = c.req.param('itemId');
   await requireListRole(c.env, a.user.id, listId, 'editor');
   const b = await parseBody(c, itemSchema.partial().extend({ status: z.enum(['open', 'done']).optional(), position: z.number().int().optional() }));
-  if (b.status) await setItemStatus(c.env, a.user, listId, itemId, b.status);
+  const actor = actorFrom(c, a);
+  if (b.photoId) await requireOwnPhoto(c.env, a.user.id, b.photoId, listId, itemId);
+  let norm: string | undefined;
+  if (b.name !== undefined) {
+    norm = itemKey(b.name);
+    const clash = await c.env.DB.prepare('SELECT id FROM list_items WHERE list_id = ? AND norm = ? AND id != ?').bind(listId, norm, itemId).first();
+    if (clash) throw new HttpError(409, 'duplicate', 'Ein Artikel mit diesem Namen steht schon auf der Liste');
+  }
+  if (b.status) await setItemStatus(c.env, actor, listId, itemId, b.status, { preauthorized: true });
   const map: Record<string, unknown> = {
-    name: b.name, catalog_id: b.catalogId, icon: b.icon, category: b.category, spec: b.spec, price_cents: b.priceCents,
+    name: b.name, norm, catalog_id: b.catalogId, icon: b.icon, category: b.category, spec: b.spec, price_cents: b.priceCents,
     due_date: b.dueDate, recur_days: b.recurDays, photo_id: b.photoId, stock: b.stock, position: b.position,
   };
   const keys = Object.keys(map).filter((k) => map[k] !== undefined);
@@ -121,9 +137,9 @@ listRoutes.patch('/:id/items/:itemId', async (c) => {
     const r = await c.env.DB.prepare(`UPDATE list_items SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ? AND list_id = ?`)
       .bind(...keys.map((k) => map[k]), now(), itemId, listId).run();
     if (!r.meta.changes) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
-    await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+    await broadcastChange(c.env, listId, actor);
   }
-  const item = await c.env.DB.prepare('SELECT * FROM list_items WHERE id = ?').bind(itemId).first<ItemRow>();
+  const item = await c.env.DB.prepare('SELECT * FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).first<ItemRow>();
   return c.json({ item: item ? serializeItem(item) : null });
 });
 
@@ -133,13 +149,13 @@ listRoutes.post('/:id/items/:itemId/toggle', async (c) => {
   const itemId = c.req.param('itemId');
   const item = await c.env.DB.prepare('SELECT status FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).first<{ status: string }>();
   if (!item) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
-  await setItemStatus(c.env, a.user, listId, itemId, item.status === 'open' ? 'done' : 'open');
+  await setItemStatus(c.env, actorFrom(c, a), listId, itemId, item.status === 'open' ? 'done' : 'open');
   return c.json({ ok: true, status: item.status === 'open' ? 'done' : 'open' });
 });
 
 listRoutes.delete('/:id/items/:itemId', async (c) => {
   const a = requireScope(c, 'write');
-  await deleteItem(c.env, a.user, c.req.param('id'), c.req.param('itemId'));
+  await deleteItem(c.env, actorFrom(c, a), c.req.param('id'), c.req.param('itemId'));
   return c.json({ ok: true });
 });
 
@@ -158,10 +174,14 @@ listRoutes.post('/:id/bulk', async (c) => {
     const ids = b.action === 'complete_all'
       ? (await c.env.DB.prepare("SELECT id FROM list_items WHERE list_id = ? AND status = 'open' AND (due_date IS NULL OR due_date <= date('now'))").bind(listId).all<{ id: string }>()).results.map((r) => r.id)
       : b.ids ?? [];
-    for (const id of ids) await setItemStatus(c.env, a.user, listId, id, b.action === 'reopen_ids' ? 'open' : 'done');
+    for (const id of ids) {
+      await setItemStatus(c.env, actorFrom(c, a), listId, id, b.action === 'reopen_ids' ? 'open' : 'done', { preauthorized: true, quiet: true }).catch((e) => {
+        if (!(e instanceof HttpError && e.status === 404)) throw e; // schon gelöscht: überspringen
+      });
+    }
   }
   await c.env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ?').bind(t, listId).run();
-  await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+  await broadcastChange(c.env, listId, actorFrom(c, a));
   return c.json(await listDetail(c.env, a.user.id, listId));
 });
 
@@ -171,7 +191,7 @@ listRoutes.post('/:id/apply', async (c) => {
   const b = await parseBody(c, z.object({ sourceListId: z.string().max(40), onlyOpen: z.boolean().optional() }));
   await requireListRole(c.env, a.user.id, b.sourceListId, 'viewer');
   const { results } = await c.env.DB.prepare(`SELECT * FROM list_items WHERE list_id = ? ${b.onlyOpen ? "AND status = 'open'" : ''}`).bind(b.sourceListId).all<ItemRow>();
-  const items = await addItems(c.env, a.user, c.req.param('id'), results.map((r) => ({ name: r.name, catalogId: r.catalog_id, icon: r.icon, category: r.category, spec: r.spec })), 'template');
+  const items = await addItems(c.env, actorFrom(c, a), c.req.param('id'), results.map((r) => ({ name: r.name, catalogId: r.catalog_id, icon: r.icon, category: r.category, spec: r.spec })), 'template');
   return c.json({ added: items.length });
 });
 
@@ -196,7 +216,7 @@ listRoutes.post('/:id/invite', async (c) => {
         paragraphs: [`${a.user.name} hat dich zur Einkaufsliste „${list?.name}“ hinzugefügt. Ihr seht ab sofort beide, was fehlt und was schon im Korb liegt.`],
         action: { label: 'Liste öffnen', url: `${baseUrl(c.req.raw, c.env)}/lists/${listId}` },
       }).catch(() => undefined);
-      await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+      await broadcastChange(c.env, listId, actorFrom(c, a));
       return c.json({ added: true, userId: u.id });
     }
   }
@@ -235,7 +255,7 @@ listRoutes.patch('/:id/members/:userId', async (c) => {
     if ((owners?.n ?? 0) < 2) throw new HttpError(400, 'last_owner', 'Eine Liste braucht mindestens eine Besitzerin oder einen Besitzer');
   }
   await c.env.DB.prepare('UPDATE list_members SET role = ? WHERE list_id = ? AND user_id = ?').bind(b.role, listId, target).run();
-  await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+  await broadcastChange(c.env, listId, actorFrom(c, a));
   return c.json({ ok: true });
 });
 
@@ -243,16 +263,51 @@ listRoutes.delete('/:id/members/:userId', async (c) => {
   const a = requireScope(c, 'write');
   const listId = c.req.param('id');
   const target = c.req.param('userId');
-  if (target !== a.user.id) await requireListRole(c.env, a.user.id, listId, 'owner');
+  // selbst austreten darf jedes Mitglied, andere entfernen nur die Besitzer
+  await requireListRole(c.env, a.user.id, listId, target === a.user.id ? 'viewer' : 'owner');
   await c.env.DB.prepare("DELETE FROM list_members WHERE list_id = ? AND user_id = ? AND (role != 'owner' OR (SELECT COUNT(*) FROM list_members WHERE list_id = ? AND role = 'owner') > 1)").bind(listId, target, listId).run();
   await logActivity(c.env, listId, a.user.id, 'member_removed', { userId: target });
-  await broadcast(c.env, listId, { type: 'changed', by: a.user.id });
+  await broadcastChange(c.env, listId, actorFrom(c, a));
+  return c.json({ ok: true });
+});
+
+// ---------- Gast-Links (nur Besitzer) ----------
+listRoutes.get('/:id/guest-links', async (c) => {
+  const a = requireScope(c, 'read');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'owner');
+  const { results } = await c.env.DB.prepare('SELECT * FROM guest_links WHERE list_id = ? AND revoked = 0 ORDER BY created_at DESC').bind(listId).all<GuestLinkRow>();
+  return c.json({ links: results.map((r) => serializeGuestLink(r)).filter((l) => l.active) });
+});
+
+listRoutes.post('/:id/guest-links', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'owner');
+  const b = await parseBody(c, z.object({
+    permission: z.enum(['read', 'check', 'edit']).default('check'),
+    expiry: z.enum(Object.keys(GUEST_EXPIRY) as [keyof typeof GUEST_EXPIRY, ...Array<keyof typeof GUEST_EXPIRY>]).default('7d'),
+    label: z.string().trim().max(40).optional(),
+  }));
+  const r = await createGuestLink(c.env, listId, a.user.id, b);
+  await audit(c.env, a.user.id, 'guest_link_created', listId, { permission: b.permission, expiry: b.expiry });
+  return c.json({ id: r.id, url: guestUrl(c.req.raw, c.env, r.token), expiresAt: r.expiresAt, permission: b.permission, label: b.label ?? '' }, 201);
+});
+
+listRoutes.delete('/:id/guest-links/:linkId', async (c) => {
+  const a = requireScope(c, 'write');
+  const listId = c.req.param('id');
+  await requireListRole(c.env, a.user.id, listId, 'owner');
+  await c.env.DB.prepare('UPDATE guest_links SET revoked = 1 WHERE id = ? AND list_id = ?').bind(c.req.param('linkId'), listId).run();
+  await audit(c.env, a.user.id, 'guest_link_revoked', listId);
   return c.json({ ok: true });
 });
 
 listRoutes.post('/:id/notify', async (c) => {
   const a = requireScope(c, 'write');
   const b = await parseBody(c, z.object({ type: z.enum(['going', 'done', 'add_request', 'changed', 'message']), message: z.string().trim().max(200).optional() }));
+  // Push-Spam verhindern: höchstens 20 Benachrichtigungen pro Person und Liste in 10 Minuten
+  await rateLimit(c.env, `notify:${a.user.id}:${c.req.param('id')}`, 20, 600_000);
   return c.json(await notifyMembers(c.env, a.user, c.req.param('id'), b.type, b.message));
 });
 
@@ -280,11 +335,22 @@ listRoutes.get('/:id/live', async (c) => {
   const listId = c.req.param('id');
   await requireListRole(c.env, a.user.id, listId, 'viewer');
   if (c.req.header('upgrade')?.toLowerCase() !== 'websocket') throw new HttpError(426, 'upgrade_required', 'WebSocket erwartet');
+  // Cross-Site-WebSocket-Hijacking verhindern: Browser senden immer einen Origin-Header
+  const origin = c.req.header('origin');
+  if (origin && new URL(origin).host !== new URL(c.req.url).host) throw new HttpError(403, 'origin', 'Fremde Herkunft');
   const stub = c.env.LIST_HUB.get(c.env.LIST_HUB.idFromName(listId));
   const url = new URL(c.req.url);
   url.pathname = '/connect';
   url.search = `?user=${encodeURIComponent(a.user.id)}`;
   return stub.fetch(new Request(url.toString(), c.req.raw));
 });
+
+/** Fotos darf man nur an Artikel hängen, wenn sie einem selbst gehören oder schon an diesem Artikel hängen. */
+async function requireOwnPhoto(env: AppEnv['Bindings'], userId: string, photoId: string, listId: string, itemId?: string) {
+  const ok = await env.DB.prepare(
+    'SELECT 1 FROM photos p WHERE p.id = ? AND (p.user_id = ? OR EXISTS (SELECT 1 FROM list_items i WHERE i.photo_id = p.id AND i.list_id = ? AND i.id = ?))',
+  ).bind(photoId, userId, listId, itemId ?? '').first();
+  if (!ok) throw new HttpError(404, 'photo_not_found', 'Foto nicht gefunden');
+}
 
 export { getSettings };

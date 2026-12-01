@@ -2,11 +2,11 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { auth, destroySession, PASSWORD_MIN, requireScope } from '../auth';
-import { audit, requireListRole } from '../db';
+import { audit, rateLimit, requireListRole } from '../db';
 import { hashPassword, verifyPassword } from '../crypto';
 import { HttpError, clientIp, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
-import { addItems, createList, logActivity } from '../lists';
+import { addItems, createList, logActivity, transferOwnedLists } from '../lists';
 import { importRecipe } from '../recipes';
 import { loadCatalog, catalogOverrides } from '../catalog';
 import { parseEntry, scaleEntry } from '../../shared/parser';
@@ -15,6 +15,12 @@ import { getVapidKeys, pushToUsers } from '../push';
 import { sendVerification } from './public';
 
 export const meRoutes = new Hono<AppEnv>();
+
+/** Nur http(s)-Adressen übernehmen (Import-Dateien sind nicht vertrauenswürdig). */
+function httpUrl(v: unknown): string | null {
+  if (typeof v !== 'string' || v.length > 1000) return null;
+  try { return /^https?:$/.test(new URL(v).protocol) ? v : null; } catch { return null; }
+}
 
 // ---------- Konto ----------
 meRoutes.get('/me', async (c) => {
@@ -57,20 +63,29 @@ meRoutes.post('/me/password', async (c) => {
   return c.json({ ok: true });
 });
 
-meRoutes.post('/me/resend-verification', async (c) => {
+/** Nur in der App (Browser-Sitzung), nicht mit API-Tokens: Sitzungen, Push-Geräte, Bestätigungs-Mails. */
+function sessionOnly(c: Parameters<typeof auth>[0]) {
   const a = auth(c);
+  if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Nur in der App möglich');
+  return a;
+}
+
+meRoutes.post('/me/resend-verification', async (c) => {
+  const a = sessionOnly(c);
+  await rateLimit(c.env, `verify-mail:${a.user.id}`, 3, 3600_000);
   const r = await sendVerification(c.env, c.req.raw, a.user.id, a.user.email, a.user.name);
   return c.json({ sent: r.sent });
 });
 
 meRoutes.get('/me/sessions', async (c) => {
-  const a = auth(c);
+  const a = sessionOnly(c);
   const { results } = await c.env.DB.prepare('SELECT id, user_agent, created_at, expires_at FROM sessions WHERE user_id = ? ORDER BY created_at DESC').bind(a.user.id).all<any>();
   return c.json({ sessions: results.map((s) => ({ id: s.id.slice(0, 8), current: s.id === a.sessionId, userAgent: s.user_agent, createdAt: s.created_at })) });
 });
 
 meRoutes.post('/me/logout-others', async (c) => {
-  const a = auth(c);
+  // mit einem Token aufgerufen, wäre sessionId leer und es würden ALLE Sitzungen beendet
+  const a = sessionOnly(c);
   await c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?').bind(a.user.id, a.sessionId ?? '').run();
   return c.json({ ok: true });
 });
@@ -108,14 +123,20 @@ meRoutes.post('/me/import', async (c) => {
     if (its.length) await addItems(c.env, a.user, id, its, 'import');
     lists++;
   }
+  const strList = (v: unknown, max: number, len: number): string => {
+    let arr: unknown = v;
+    if (typeof v === 'string') { try { arr = JSON.parse(v); } catch { arr = []; } }
+    return JSON.stringify(Array.isArray(arr) ? arr.slice(0, max).map((x) => String(x).slice(0, len)) : []);
+  };
   for (const r of (data.recipes ?? []).slice(0, 500)) {
     await c.env.DB.prepare('INSERT INTO recipes (id, owner_id, title, source_url, image_url, servings, ingredients, instructions, tags, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(randomId(), a.user.id, String(r.title).slice(0, 200), r.source_url ?? null, r.image_url ?? null, Number(r.servings) || 2, typeof r.ingredients === 'string' ? r.ingredients : JSON.stringify(r.ingredients ?? []), String(r.instructions ?? ''), typeof r.tags === 'string' ? r.tags : '[]', now(), now()).run();
+      .bind(randomId(), a.user.id, String(r.title ?? 'Rezept').slice(0, 200), httpUrl(r.source_url), httpUrl(r.image_url), Math.min(99, Math.max(1, Number(r.servings) || 2)), strList(r.ingredients, 200, 300), String(r.instructions ?? '').slice(0, 20000), strList(r.tags, 20, 40), now(), now()).run();
     recipes++;
   }
   for (const k of (data.loyaltyCards ?? []).slice(0, 100)) {
+    const color = /^#[0-9a-fA-F]{6}$/.test(String(k.color)) ? String(k.color) : '#2f6b4f';
     await c.env.DB.prepare('INSERT INTO loyalty_cards (id, user_id, name, code, format, color, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(randomId(), a.user.id, String(k.name).slice(0, 60), String(k.code).slice(0, 200), ['ean13', 'code128', 'qr'].includes(k.format) ? k.format : 'code128', String(k.color ?? '#2f6b4f').slice(0, 9), String(k.note ?? '').slice(0, 200), now()).run();
+      .bind(randomId(), a.user.id, String(k.name ?? 'Karte').slice(0, 60), String(k.code ?? '').slice(0, 200), ['ean13', 'code128', 'qr'].includes(k.format) ? k.format : 'code128', color, String(k.note ?? '').slice(0, 200), now()).run();
     cards++;
   }
   return c.json({ lists, recipes, cards });
@@ -133,18 +154,7 @@ meRoutes.post('/me/delete', async (c) => {
     if ((admins?.n ?? 0) < 2) throw new HttpError(400, 'last_admin', 'Du bist der einzige Admin. Ernenne zuerst jemand anderen.');
   }
   // gemeinsame Listen an das nächste Mitglied übergeben
-  const { results: owned } = await c.env.DB.prepare("SELECT list_id FROM list_members WHERE user_id = ? AND role = 'owner'").bind(a.user.id).all<{ list_id: string }>();
-  for (const o of owned) {
-    const next = await c.env.DB.prepare('SELECT user_id FROM list_members WHERE list_id = ? AND user_id != ? ORDER BY joined_at LIMIT 1').bind(o.list_id, a.user.id).first<{ user_id: string }>();
-    if (next) {
-      await c.env.DB.batch([
-        c.env.DB.prepare("UPDATE list_members SET role = 'owner' WHERE list_id = ? AND user_id = ?").bind(o.list_id, next.user_id),
-        c.env.DB.prepare('UPDATE lists SET owner_id = ? WHERE id = ?').bind(next.user_id, o.list_id),
-      ]);
-    } else {
-      await c.env.DB.prepare('DELETE FROM lists WHERE id = ?').bind(o.list_id).run();
-    }
-  }
+  await transferOwnedLists(c.env, a.user.id);
   await c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(a.user.id).run();
   await audit(c.env, null, 'account_deleted', a.user.id, { email: a.user.email }, clientIp(c.req.raw));
   await destroySession(c);
@@ -155,6 +165,8 @@ meRoutes.post('/invites/:code/accept', async (c) => {
   const a = auth(c);
   const inv = await c.env.DB.prepare('SELECT * FROM invites WHERE code = ?').bind(c.req.param('code')).first<any>();
   if (!inv || inv.revoked || (inv.expires_at && inv.expires_at < now()) || inv.uses >= inv.max_uses || !inv.list_id) throw new HttpError(404, 'invalid_invite', 'Diese Einladung ist abgelaufen oder ungültig');
+  // persönliche Einladungen (mit E-Mail) gelten nur für genau dieses Konto
+  if (inv.email && inv.email !== a.user.email.toLowerCase()) throw new HttpError(403, 'invite_email', 'Diese Einladung gilt für eine andere E-Mail-Adresse');
   await c.env.DB.batch([
     c.env.DB.prepare('INSERT OR IGNORE INTO list_members (list_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)').bind(inv.list_id, a.user.id, inv.list_role ?? 'editor', now()),
     c.env.DB.prepare('UPDATE invites SET uses = uses + 1 WHERE id = ?').bind(inv.id),
@@ -210,8 +222,9 @@ const recipeSchema = z.object({
   servings: z.number().int().min(1).max(99).default(2),
   ingredients: z.array(z.string().max(300)).max(200).default([]),
   instructions: z.string().max(20000).default(''),
-  sourceUrl: z.url().max(1000).nullable().optional(),
-  imageUrl: z.url().max(1000).nullable().optional(),
+  // nur http(s): z.url() allein ließe auch javascript:-Adressen durch (XSS über den Quellen-Link)
+  sourceUrl: z.url({ protocol: /^https?$/ }).max(1000).nullable().optional(),
+  imageUrl: z.url({ protocol: /^https?$/ }).max(1000).nullable().optional(),
   tags: z.array(z.string().max(40)).max(20).default([]),
 });
 const serializeRecipe = (r: any) => ({ id: r.id, title: r.title, servings: r.servings, ingredients: JSON.parse(r.ingredients), instructions: r.instructions, sourceUrl: r.source_url, imageUrl: r.image_url, tags: JSON.parse(r.tags), createdAt: r.created_at, updatedAt: r.updated_at });
@@ -223,8 +236,9 @@ meRoutes.get('/recipes', async (c) => {
 });
 
 meRoutes.post('/recipes/import', async (c) => {
-  requireScope(c, 'write');
-  const b = await parseBody(c, z.object({ url: z.url().max(1000) }));
+  const a = requireScope(c, 'write');
+  await rateLimit(c.env, `recipe-import:${a.user.id}`, 30, 3600_000);
+  const b = await parseBody(c, z.object({ url: z.url({ protocol: /^https?$/ }).max(1000) }));
   return c.json({ recipe: await importRecipe(b.url) });
 });
 
@@ -433,20 +447,22 @@ meRoutes.delete('/tokens/:id', async (c) => {
 // ---------- Push ----------
 meRoutes.get('/push/key', async (c) => c.json({ publicKey: (await getVapidKeys(c.env)).publicKey }));
 meRoutes.post('/push/subscribe', async (c) => {
-  const a = auth(c);
-  const b = await parseBody(c, z.object({ endpoint: z.url().max(1000), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }));
+  // mit einem (Lese-)Token könnte sonst jemand die Benachrichtigungen des Kontos auf ein eigenes Gerät umleiten
+  const a = sessionOnly(c);
+  const b = await parseBody(c, z.object({ endpoint: z.url({ protocol: /^https$/ }).max(1000), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }));
   await c.env.DB.prepare('INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth')
     .bind(randomId(), a.user.id, b.endpoint, b.keys.p256dh, b.keys.auth, now()).run();
   return c.json({ ok: true });
 });
 meRoutes.post('/push/unsubscribe', async (c) => {
-  const a = auth(c);
+  const a = sessionOnly(c);
   const b = await parseBody(c, z.object({ endpoint: z.string().max(1000) }));
   await c.env.DB.prepare('DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?').bind(b.endpoint, a.user.id).run();
   return c.json({ ok: true });
 });
 meRoutes.post('/push/test', async (c) => {
-  const a = auth(c);
+  const a = sessionOnly(c);
+  await rateLimit(c.env, `push-test:${a.user.id}`, 10, 600_000);
   const n = await pushToUsers(c.env, [a.user.id], { title: 'Kiepe', body: 'So sehen Benachrichtigungen aus.', url: '/' });
   return c.json({ sent: n });
 });
@@ -455,6 +471,7 @@ meRoutes.post('/push/test', async (c) => {
 const MAX_PHOTO = 1_500_000;
 meRoutes.post('/photos', async (c) => {
   const a = requireScope(c, 'write');
+  await rateLimit(c.env, `photo:${a.user.id}`, 60, 3600_000);
   const mime = c.req.header('content-type') ?? '';
   if (!/^image\/(jpeg|png|webp|gif)$/.test(mime)) throw new HttpError(415, 'unsupported', 'Nur JPEG, PNG, WebP oder GIF');
   const buf = await c.req.arrayBuffer();

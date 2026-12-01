@@ -8,7 +8,8 @@ import { HttpError, baseUrl, clientIp, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
 import { emailProvider, resendKey, sendMail } from '../email';
 import { bumpCatalogVersion } from '../catalog';
-import { createList } from '../lists';
+import { createList, transferOwnedLists } from '../lists';
+import { buildInfo, updateAvailable, upstreamInfo, upstreamRepo } from '../version';
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -97,7 +98,8 @@ adminRoutes.delete('/users/:id', async (c) => {
   const a = requireAdmin(c);
   const id = c.req.param('id');
   if (id === a.user.id) throw new HttpError(400, 'self', 'Lösche dein eigenes Konto in den Einstellungen');
-  await c.env.DB.prepare('DELETE FROM lists WHERE owner_id = ? AND id NOT IN (SELECT list_id FROM list_members WHERE user_id != ?)').bind(id, id).run();
+  // Vorher wurden gemeinsame Listen über lists.owner_id (ON DELETE CASCADE) mitgelöscht – jetzt erst übergeben.
+  await transferOwnedLists(c.env, id);
   await c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(id).run();
   await audit(c.env, a.user.id, 'admin_user_deleted', id, undefined, clientIp(c.req.raw));
   return c.json({ ok: true });
@@ -146,7 +148,7 @@ adminRoutes.delete('/invites/:id', async (c) => {
 // ---------- Einstellungen ----------
 adminRoutes.get('/settings', async (c) => {
   const s = await getSettings(c.env);
-  const { vapid_keys: _v, catalog_version: _c, ...rest } = s;
+  const { vapid_keys: _v, catalog_version: _c, update_check: _u, ...rest } = s;
   return c.json({
     settings: rest,
     email: { provider: await emailProvider(c.env, s), resendConfigured: !!resendKey(c.env), bindingConfigured: !!c.env.EMAIL, envFrom: c.env.EMAIL_FROM ?? null },
@@ -165,9 +167,17 @@ adminRoutes.patch('/settings', async (c) => {
     email_webhook_url: z.union([z.url().max(500), z.literal('')]).optional(),
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     welcome_text: z.string().max(500).optional(),
+    imprint_mode: z.enum(['off', 'url', 'markdown']).optional(),
+    imprint_url: z.union([z.url({ protocol: /^https?$/ }).max(500), z.literal('')]).optional(),
+    imprint_md: z.string().max(50_000).optional(),
+    privacy_mode: z.enum(['off', 'url', 'markdown']).optional(),
+    privacy_url: z.union([z.url({ protocol: /^https?$/ }).max(500), z.literal('')]).optional(),
+    privacy_md: z.string().max(50_000).optional(),
   }));
   for (const [k, v] of Object.entries(b)) if (v !== undefined && k in DEFAULT_SETTINGS) await setSetting(c.env, k, v);
-  await audit(c.env, a.user.id, 'settings_updated', undefined, b, clientIp(c.req.raw));
+  // lange Rechtstexte nicht komplett ins Protokoll schreiben
+  const logged = Object.fromEntries(Object.entries(b).map(([k, v]) => [k, k.endsWith('_md') && typeof v === 'string' ? `${v.length} Zeichen` : v]));
+  await audit(c.env, a.user.id, 'settings_updated', undefined, logged, clientIp(c.req.raw));
   return c.json({ ok: true });
 });
 
@@ -228,6 +238,18 @@ adminRoutes.delete('/catalog/categories/:id', async (c) => {
   await c.env.DB.prepare('DELETE FROM category_overrides WHERE id = ?').bind(c.req.param('id')).run();
   await bumpCatalogVersion(c.env);
   return c.json({ ok: true });
+});
+
+// ---------- Version & Updates ----------
+adminRoutes.get('/version', async (c) => {
+  const current = await buildInfo(c.env);
+  const upstream = await upstreamInfo(c.env, c.req.query('refresh') === '1').catch(() => null);
+  const { repo, branch } = upstreamRepo(c.env);
+  return c.json({
+    current, upstream, repo, branch,
+    updateAvailable: upstream ? updateAvailable(current, upstream) : false,
+    guideUrl: `https://github.com/${repo}/blob/${branch}/DEPLOY.md#kiepe-aktualisieren`,
+  });
 });
 
 // ---------- Statistik, Protokoll, Tokens ----------

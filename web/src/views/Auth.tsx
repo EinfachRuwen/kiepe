@@ -4,6 +4,7 @@ import { t, getLang, setLang } from '../i18n';
 import { Button, Field, Spinner } from '../ui';
 import { get, post } from '../api';
 import { navigate } from '../router';
+import { LegalLinks } from './Legal';
 
 function Shell({ title, children, lead }: { title: string; lead?: string; children: preact.ComponentChildren }) {
   const instance = useStore((s) => s.instance);
@@ -16,9 +17,10 @@ function Shell({ title, children, lead }: { title: string; lead?: string; childr
         {lead && <p class="lead">{lead}</p>}
         {children}
       </div>
-      <p class="auth-foot">
+      <div class="auth-foot">
         <button type="button" class="link" onClick={() => { setLang(getLang() === 'de' ? 'en' : 'de'); navigate(location.pathname + '?l=' + getLang(), true); }}>{getLang() === 'de' ? 'English' : 'Deutsch'}</button>
-      </p>
+        <LegalLinks />
+      </div>
     </main>
   );
 }
@@ -66,7 +68,9 @@ export function Login() {
       if (mode === 'forgot') { await post('/api/auth/forgot', { email: v.email }); setMode('sent'); return; }
       const r = await post<{ csrf: string }>('/api/auth/login', v);
       await afterLogin(r.csrf);
-      navigate(new URLSearchParams(location.search).get('next') ?? '/', true);
+      // nur Pfade dieser Instanz ("/lists/…"), keine fremden Adressen ("//evil.example", "https://…")
+      const next = new URLSearchParams(location.search).get('next') ?? '/';
+      navigate(/^\/(?![/\\])/.test(next) ? next : '/', true);
     } catch (err) { errorToast(err); } finally { setBusy(false); }
   };
   return (

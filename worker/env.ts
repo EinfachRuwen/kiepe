@@ -13,6 +13,11 @@ export interface Env {
   VAPID_SUBJECT?: string;
   /** öffentliche URL der Instanz, falls hinter einem Proxy */
   PUBLIC_URL?: string;
+  /** Upstream-Repo für die Update-Prüfung (Standard: EinfachRuwen/kiepe) */
+  KIEPE_UPSTREAM?: string;
+  KIEPE_UPSTREAM_BRANCH?: string;
+  /** "off" schaltet die Update-Prüfung ab */
+  KIEPE_UPDATE_CHECK?: string;
 }
 
 export interface SessionUser {

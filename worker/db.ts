@@ -1,23 +1,14 @@
-import schema from '../migrations/0001_init.sql';
 import type { Env } from './env';
 import { HttpError, now, randomId } from './util';
+import { migrate } from './schema';
+import { LEGAL_DEFAULTS } from './legal';
 
 let migrated = false;
 
-/** Fallback: legt das Schema beim ersten Request an, falls die Migrationen nicht ausgeführt wurden. */
+/** Fallback: legt das Schema beim ersten Request an bzw. zieht neue Migrationen nach (siehe worker/schema.ts). */
 export async function ensureSchema(env: Env): Promise<void> {
   if (migrated) return;
-  const row = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='rate_limits'").first();
-  if (!row) {
-    const statements = schema
-      .split('\n')
-      .filter((l) => !l.trim().startsWith('--'))
-      .join('\n')
-      .split(';')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    await env.DB.batch(statements.map((s) => env.DB.prepare(s)));
-  }
+  await migrate(env.DB);
   migrated = true;
 }
 
@@ -30,6 +21,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   email_webhook_url: '',
   accent: '#2f6b4f',
   welcome_text: '',
+  ...LEGAL_DEFAULTS,
 };
 
 export async function getSettings(env: Env): Promise<Record<string, string>> {

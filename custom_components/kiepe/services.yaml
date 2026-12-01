@@ -1,0 +1,28 @@
+notify:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          integration: kiepe
+          domain: todo
+          multiple: true
+    list:
+      example: Einkauf
+      selector:
+        text:
+    type:
+      required: true
+      default: going
+      selector:
+        select:
+          translation_key: notify_type
+          options:
+            - going
+            - done
+            - add_request
+            - changed
+            - message
+    message:
+      example: Brauchen wir noch Milch?
+      selector:
+        text:

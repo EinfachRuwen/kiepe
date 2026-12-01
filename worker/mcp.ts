@@ -10,6 +10,7 @@ import { normalize } from '../shared/normalize';
 import { recipeToList } from './routes/me';
 import { importRecipe } from './recipes';
 import { HttpError, now, randomId } from './util';
+import pkg from '../package.json';
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -169,7 +170,7 @@ async function handle(c: Context<AppEnv>, a: AuthInfo, req: RpcReq): Promise<unk
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'kiepe', title: 'Kiepe Einkaufslisten', version: '1.0.0' },
+        serverInfo: { name: 'kiepe', title: 'Kiepe Einkaufslisten', version: pkg.version },
         instructions: 'Kiepe verwaltet geteilte Einkaufslisten. Nutze list_lists, um die list_id zu finden, und add_items mit Freitext wie "2 kg Äpfel, Milch".',
       });
     }
@@ -205,6 +206,7 @@ export async function mcpHandler(c: Context<AppEnv>): Promise<Response> {
   let body: RpcReq | RpcReq[];
   try { body = await c.req.json(); } catch { return c.json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
   if (Array.isArray(body)) {
+    if (body.length > 20) return c.json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Höchstens 20 Anfragen pro Batch' } }, 400);
     const out = (await Promise.all(body.map((r) => handle(c, a, r)))).filter(Boolean);
     return out.length ? c.json(out) : c.body(null, 202);
   }

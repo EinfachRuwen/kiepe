@@ -1,0 +1,84 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kiepe verbinden",
+        "description": "Adresse deiner Kiepe-Instanz und ein persönliches Zugangstoken. Das Token erzeugst du in Kiepe unter Einstellungen → API & MCP (mit „darf Listen ändern“).",
+        "data": {
+          "url": "Adresse (z. B. https://einkauf.example.org)",
+          "token": "Zugangstoken (kp_…)",
+          "allow_read_only": "Auch ein reines Lese-Token akzeptieren"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Zugangstoken",
+        "description": "Das bisherige Token ist ungültig oder wurde widerrufen. Erzeuge in Kiepe ein neues.",
+        "data": {
+          "token": "Zugangstoken (kp_…)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kiepe ist unter dieser Adresse nicht erreichbar.",
+      "invalid_auth": "Das Token ist ungültig oder abgelaufen.",
+      "read_only": "Das Token darf nur lesen. Abhaken und Hinzufügen gehen damit nicht – Haken setzen, um es trotzdem zu verwenden."
+    },
+    "abort": {
+      "already_configured": "Dieses Kiepe-Konto ist schon verbunden.",
+      "reauth_successful": "Neues Token gespeichert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kiepe",
+        "data": {
+          "scan_interval": "Abfrage alle … Sekunden"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_items": {
+        "name": "Offene Artikel",
+        "unit_of_measurement": "Artikel"
+      }
+    }
+  },
+  "selector": {
+    "notify_type": {
+      "options": {
+        "going": "Ich gehe einkaufen",
+        "done": "Einkauf erledigt",
+        "add_request": "Fehlt noch was?",
+        "changed": "Liste geändert",
+        "message": "Eigene Nachricht"
+      }
+    }
+  },
+  "services": {
+    "notify": {
+      "name": "Mitglieder benachrichtigen",
+      "description": "Schickt den anderen Mitgliedern einer Kiepe-Liste eine Push-Nachricht, z. B. „Ich gehe einkaufen“.",
+      "fields": {
+        "entity_id": {
+          "name": "Liste (To-do-Entität)",
+          "description": "Eine oder mehrere To-do-Listen von Kiepe."
+        },
+        "list": {
+          "name": "Liste (Name oder ID)",
+          "description": "Alternativ zur Entität."
+        },
+        "type": {
+          "name": "Art",
+          "description": "Welche Nachricht?"
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Text bei „Eigene Nachricht“ (max. 200 Zeichen)."
+        }
+      }
+    }
+  }
+}

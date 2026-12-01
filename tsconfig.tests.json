@@ -1,0 +1,9 @@
+{
+  // Tests, die Worker-Code mit echtem SQL ausführen (node:sqlite statt D1)
+  "extends": "./tsconfig.worker.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types", "node"]
+  },
+  "include": ["worker/**/*.ts", "shared/**/*.ts", "tests/worker/**/*.ts", "tests/support/**/*.ts"]
+}

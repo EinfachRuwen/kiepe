@@ -1,0 +1,9 @@
+# Secrets für Kiepe. Lokal: Datei nach .dev.vars kopieren. In Cloudflare: als Secret setzen.
+# Optional – ohne gültigen Schlüssel zeigt Kiepe Einladungslinks direkt in der App an.
+RESEND_API_KEY=none
+
+# Weitere optionale Werte (auskommentiert, damit der Deploy-Knopf sie nicht abfragt).
+# Kiepe erzeugt VAPID-Schlüssel für Web Push sonst selbst und speichert sie in der Datenbank.
+# VAPID_PUBLIC_KEY=
+# VAPID_PRIVATE_KEY=
+# VAPID_SUBJECT=mailto:du@example.org

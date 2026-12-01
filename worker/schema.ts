@@ -1,0 +1,83 @@
+import m0001 from '../migrations/0001_init.sql';
+import m0002 from '../migrations/0002_gastlinks_und_duplikatschutz.sql';
+
+/**
+ * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
+ * falls "wrangler d1 migrations apply" nicht gelaufen ist (z. B. weil der Deploy-Befehl angepasst wurde).
+ *
+ * Ob eine Migration nötig ist, wird am tatsächlichen Schema erkannt (nicht nur an der Buchführung), damit sich
+ * beide Wege nicht in die Quere kommen. Angewendete Migrationen werden zusätzlich in der Tabelle "d1_migrations"
+ * eingetragen, die auch Wrangler benutzt – so überspringt ein späteres "wrangler d1 migrations apply" sie.
+ */
+export interface Migration {
+  /** Dateiname wie in migrations/, so verbucht ihn auch Wrangler */
+  name: string;
+  sql: string;
+  /** true, wenn das Schema dieser Migration schon vorhanden ist */
+  applied: (db: D1Database) => Promise<boolean>;
+}
+
+async function tableSql(db: D1Database, table: string): Promise<string | null> {
+  const r = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").bind(table).first<{ sql: string }>();
+  return r?.sql ?? null;
+}
+
+export const MIGRATIONS: Migration[] = [
+  {
+    name: '0001_init.sql',
+    sql: m0001,
+    applied: async (db) => (await tableSql(db, 'rate_limits')) !== null,
+  },
+  {
+    name: '0002_gastlinks_und_duplikatschutz.sql',
+    sql: m0002,
+    applied: async (db) => /\bnorm\b/.test((await tableSql(db, 'list_items')) ?? '') && (await tableSql(db, 'guest_links')) !== null,
+  },
+];
+
+/** Zerlegt eine Migrationsdatei in einzelne Anweisungen (Kommentarzeilen werden entfernt). */
+export function splitStatements(sql: string): string[] {
+  return sql
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('--'))
+    .join('\n')
+    .split(';')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** Bei ALTER TABLE ADD COLUMN gibt es kein IF NOT EXISTS: bereits vorhandene Spalten überspringen. */
+async function runMigration(db: D1Database, m: Migration): Promise<void> {
+  const statements: string[] = [];
+  for (const s of splitStatements(m.sql)) {
+    const add = /^ALTER\s+TABLE\s+(\w+)\s+ADD\s+COLUMN\s+(\w+)/i.exec(s);
+    if (add) {
+      const existing = (await tableSql(db, add[1])) ?? '';
+      if (new RegExp(`\\b${add[2]}\\b`).test(existing)) continue;
+    }
+    statements.push(s);
+  }
+  if (statements.length) await db.batch(statements.map((s) => db.prepare(s)));
+}
+
+export async function migrate(db: D1Database): Promise<string[]> {
+  const ran: string[] = [];
+  for (const m of MIGRATIONS) {
+    if (await m.applied(db)) continue;
+    try {
+      await runMigration(db, m);
+    } catch (e) {
+      // Gleichzeitiger Start in zwei Isolates: die andere Instanz war schneller.
+      if (!(await m.applied(db))) throw e;
+    }
+    ran.push(m.name);
+  }
+  if (!ran.length) return ran;
+  try {
+    await db.prepare('CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)').run();
+    await db.batch(MIGRATIONS.map((m) => db.prepare('INSERT OR IGNORE INTO d1_migrations (name) VALUES (?)').bind(m.name)));
+  } catch {
+    /* Buchführung ist nur ein Hinweis für Wrangler */
+  }
+  return ran;
+}

@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'preact/hooks';
-import { api, del, flushQueue, get, onQueueChange, patch, post, queued, setCsrf } from './api';
+import { api, CLIENT_ID, clearQueue, del, flushQueue, get, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
+import { findOpen, isTemp, itemKey, mergeItems } from './lib/merge';
+import { bumpSpec } from '../../shared/quantity';
+import { listToText } from './lib/shareText';
 import { builtinCatalog } from '../../shared/catalog';
 import { applyOverrides } from '../../shared/overrides';
 import { Matcher } from '../../shared/matcher';
 import { normalize } from '../../shared/normalize';
 import type { Catalog, CatalogItem, Lang } from '../../shared/types';
 import { parseEntry, type ParsedEntry } from '../../shared/parser';
-import { setLang, t } from './i18n';
+import { getLang, setLang, t } from './i18n';
 import iconData from '../../shared/icons.json';
 
 // ---------- Typen ----------
-export interface Instance { name: string; accent: string; welcomeText: string; registrationOpen: boolean; setupRequired: boolean; emailEnabled: boolean; vapidPublicKey: string; version: string }
+export interface LegalInfo { mode: 'off' | 'url' | 'markdown'; url: string | null }
+export interface Instance { name: string; accent: string; welcomeText: string; registrationOpen: boolean; setupRequired: boolean; emailEnabled: boolean; vapidPublicKey: string; version: string; legal?: { imprint: LegalInfo; privacy: LegalInfo } }
 export interface User { id: string; email: string; name: string; role: 'admin' | 'user'; lang: Lang; theme: 'system' | 'light' | 'dark'; email_verified: number; notify_push: number; notify_digest: number; default_list_id: string | null }
 export interface ListSummary { id: string; name: string; kind: 'shopping' | 'pantry' | 'template'; theme: string; icon: string; sortMode: string; sectionOrder: string[]; storeId: string | null; budgetCents: number | null; currency: string; role: 'owner' | 'editor' | 'viewer'; openCount?: number; memberCount?: number; ownerId: string }
 export interface Item { id: string; name: string; catalogId: string | null; icon: string | null; category: string | null; spec: string; photoId: string | null; status: 'open' | 'done'; priceCents: number | null; stock: number | null; dueDate: string | null; recurDays: number | null; position: number; addedBy: string | null; doneBy: string | null; createdAt: number; updatedAt: number; doneAt: number | null }
@@ -29,6 +33,8 @@ interface State {
   online: boolean;
   queue: number;
   presence: Record<string, string[]>;
+  /** kurz hervorgehobener Artikel ("steht schon auf der Liste") */
+  highlight: { listId: string; itemId: string; at: number } | null;
 }
 
 const cachedDetails = (() => { try { return JSON.parse(localStorage.getItem('kiepe.details') ?? '{}'); } catch { return {}; } })();
@@ -36,7 +42,7 @@ const cachedLists = (() => { try { return JSON.parse(localStorage.getItem('kiepe
 
 const state: State = {
   ready: false, instance: null, me: null, lists: cachedLists, details: cachedDetails, catalog: builtinCatalog,
-  toasts: [], online: navigator.onLine, queue: queued().length, presence: {},
+  toasts: [], online: navigator.onLine, queue: queued().length, presence: {}, highlight: null,
 };
 const subs = new Set<() => void>();
 export function getState() { return state; }
@@ -61,12 +67,12 @@ export const allIcons: string[] = [...iconData.main, ...iconData.extra];
 export function catalogItem(id: string | null | undefined): CatalogItem | undefined { return id ? matcher.get(id) : undefined; }
 export function itemLabel(it: { catalogId: string | null; name: string }): string {
   const c = catalogItem(it.catalogId);
-  return c && state.me?.lang === 'en' && normalize(c.de) === normalize(it.name) ? c.en : it.name;
+  return c && getLang() === 'en' && normalize(c.de) === normalize(it.name) ? c.en : it.name;
 }
 export function categoryName(id: string | null | undefined): string {
   const c = state.catalog.categories.find((x) => x.id === id);
-  if (!c) return state.me?.lang === 'en' ? 'Other' : 'Sonstiges';
-  return state.me?.lang === 'en' ? c.en : c.de;
+  if (!c) return getLang() === 'en' ? 'Other' : 'Sonstiges';
+  return getLang() === 'en' ? c.en : c.de;
 }
 
 async function loadCatalog() {
@@ -144,9 +150,13 @@ export async function afterLogin(csrf: string) {
 
 export async function logout() {
   await post('/api/auth/logout').catch(() => undefined);
+  disconnectLive();
+  clearQueue();
   localStorage.removeItem('kiepe.me');
   localStorage.removeItem('kiepe.details');
   localStorage.removeItem('kiepe.lists');
+  // vom Service Worker zwischengespeicherte API-Antworten gehören dem bisherigen Konto
+  if ('caches' in window) void caches.delete('kiepe-api').catch(() => undefined);
   setState({ me: null, lists: [], details: {} });
 }
 
@@ -155,11 +165,54 @@ export async function refreshLists() {
   const r = await get<{ lists: ListSummary[] }>('/api/lists');
   setState({ lists: r.lists });
 }
+// ---------- Abgleich: laufende Änderungen und veraltete Antworten ----------
+const inflight = new Map<string, number>();
+const pendingAdds = new Map<string, Map<string, number>>();
+const lastMutation = new Map<string, number>();
+const refreshAgain = new Set<string>();
+let refreshSeq = 0;
+const latestRefresh = new Map<string, number>();
+
+function pendingKeys(listId: string): Set<string> {
+  const keys = new Set(pendingAdds.get(listId)?.keys() ?? []);
+  // Anlagen, die noch in der Offline-Warteschlange stehen
+  for (const q of queued()) {
+    if (q.method === 'POST' && q.path === `/api/lists/${listId}/items`) for (const it of (q.body as any)?.items ?? []) keys.add(itemKey(String(it.name ?? '')));
+  }
+  return keys;
+}
+/** Umschließt eine Änderung: währenddessen eintreffende Server-Stände werden verworfen und danach neu geladen. */
+async function mutation<T>(listId: string, fn: () => Promise<T>, addKeys: string[] = []): Promise<T> {
+  inflight.set(listId, (inflight.get(listId) ?? 0) + 1);
+  lastMutation.set(listId, Date.now());
+  const adds = pendingAdds.get(listId) ?? new Map<string, number>();
+  pendingAdds.set(listId, adds);
+  for (const k of addKeys) adds.set(k, (adds.get(k) ?? 0) + 1);
+  try {
+    return await fn();
+  } finally {
+    for (const k of addKeys) { const n = (adds.get(k) ?? 1) - 1; if (n > 0) adds.set(k, n); else adds.delete(k); }
+    const n = (inflight.get(listId) ?? 1) - 1;
+    inflight.set(listId, n);
+    lastMutation.set(listId, Date.now());
+    if (n === 0 && refreshAgain.delete(listId) && navigator.onLine) void refreshList(listId);
+  }
+}
+
 export async function refreshList(id: string) {
+  // Während eine eigene Änderung unterwegs ist, würde ein Server-Stand sie optisch zurückdrehen: später laden.
+  if ((inflight.get(id) ?? 0) > 0) { refreshAgain.add(id); return; }
+  const seq = ++refreshSeq;
+  latestRefresh.set(id, seq);
+  const started = Date.now();
   try {
     const d = await get<ListDetail>(`/api/lists/${id}`);
-    setState({ details: { ...state.details, [id]: d } });
-    setState({ lists: state.lists.map((l) => (l.id === id ? { ...l, ...d.list, openCount: openCount(d) } : l)) });
+    // veraltete Antwort (eine neuere Anfrage läuft oder eine Änderung kam dazwischen): verwerfen
+    if (latestRefresh.get(id) !== seq) return;
+    if ((inflight.get(id) ?? 0) > 0 || (lastMutation.get(id) ?? 0) > started) { refreshAgain.add(id); if (!inflight.get(id)) { refreshAgain.delete(id); void refreshList(id); } return; }
+    const merged: ListDetail = { ...d, items: mergeItems(d.items, state.details[id]?.items, pendingKeys(id)) };
+    setState({ details: { ...state.details, [id]: merged } });
+    setState({ lists: state.lists.map((l) => (l.id === id ? { ...l, ...merged.list, openCount: openCount(merged) } : l)) });
   } catch (e: any) {
     if (e?.status === 404) { const { [id]: _x, ...rest } = state.details; setState({ details: rest }); await refreshLists().catch(() => undefined); }
   }
@@ -199,39 +252,93 @@ export function entryToInput(p: ParsedEntry): AddInput {
   };
 }
 
-export async function addItems(listId: string, inputs: AddInput[]) {
-  if (!inputs.length) return;
+/**
+ * Fügt Artikel hinzu (optimistisch). Artikel, die schon offen auf der Liste stehen und keine neue Angabe
+ * mitbringen, werden NICHT erneut gesendet, sondern zurückgegeben, damit die Oberfläche sie hervorhebt.
+ */
+export async function addItems(listId: string, inputs: AddInput[]): Promise<{ already: Item[] }> {
+  const d0 = state.details[listId];
+  const already: Item[] = [];
+  const send: AddInput[] = [];
+  const seen = new Set<string>();
+  for (const inp of inputs) {
+    const k = itemKey(inp.name);
+    if (!k || seen.has(k)) continue; // gleicher Artikel zweimal in einer Eingabe
+    seen.add(k);
+    const open = d0 ? findOpen(d0.items, inp.name) : undefined;
+    if (open && (!inp.spec || inp.spec === open.spec)) { already.push(open); continue; }
+    send.push(inp);
+  }
+  if (already.length) setState({ highlight: { listId, itemId: already[already.length - 1].id, at: Date.now() } });
+  if (!send.length) return { already };
   const t0 = Date.now();
   mutateDetail(listId, (d) => {
     const items = [...d.items];
-    for (const inp of inputs) {
-      const ex = items.find((i) => normalize(i.name) === normalize(inp.name));
-      if (ex) Object.assign(ex, { status: 'open', spec: inp.spec ?? ex.spec, updatedAt: t0, dueDate: null });
+    for (const inp of send) {
+      const idx = items.findIndex((i) => itemKey(i.name) === itemKey(inp.name));
+      if (idx >= 0) items[idx] = { ...items[idx], status: 'open', spec: inp.spec || items[idx].spec, updatedAt: t0, dueDate: null };
       else items.push({ id: `tmp-${Math.random().toString(36).slice(2)}`, name: inp.name, catalogId: inp.catalogId ?? null, icon: inp.icon ?? null, category: inp.category ?? null, spec: inp.spec ?? '', photoId: null, status: 'open', priceCents: null, stock: null, dueDate: null, recurDays: null, position: 1e9, addedBy: state.me?.id ?? null, doneBy: null, createdAt: t0, updatedAt: t0, doneAt: null });
     }
     return { ...d, items };
   });
-  await post(`/api/lists/${listId}/items`, { items: inputs }, true);
+  // Idempotenz-Schlüssel: geht die Antwort verloren und die Anfrage wird aus der Warteschlange erneut gesendet,
+  // legt der Server trotzdem nichts doppelt an.
+  await mutation(listId, () => post(`/api/lists/${listId}/items`, { items: send }, true, { 'idempotency-key': newIdempotencyKey() }), send.map((i) => itemKey(i.name)));
   if (navigator.onLine) await refreshList(listId);
+  return { already };
+}
+
+/**
+ * Teilt die offenen Artikel als Textliste: System-Teilen (Handy) oder Zwischenablage (Desktop).
+ * Nach Bereichen gruppiert, wenn die Liste nach Bereichen sortiert ist (in der Ladenreihenfolge).
+ */
+export async function shareListText(d: ListDetail): Promise<void> {
+  const own = d.list.store?.sectionOrder?.length ? d.list.store.sectionOrder : d.list.sectionOrder;
+  const order = [...own, ...state.catalog.categories.map((c) => c.id).filter((c) => !own.includes(c))];
+  const text = listToText(d.items, { title: d.list.name, grouped: d.list.sortMode === 'section', order, categoryName, label: (i) => itemLabel(i as Item), locale: getLang() });
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: d.list.name, text }); return; } catch (e: any) { if (e?.name === 'AbortError') return; }
+  }
+  const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false);
+  if (copied) toast(t('list.copied'));
+  else if (navigator.share) await navigator.share({ title: d.list.name, text }).catch(() => undefined);
+  else toast(t('common.error'));
+}
+
+/** "Menge +1" für einen Artikel, der schon auf der Liste steht. */
+export async function bumpQuantity(listId: string, item: Item) {
+  await updateItem(listId, item.id, { spec: bumpSpec(item.spec) });
+}
+
+/** tmp-Artikel sind noch nicht beim Server: die echte ID nach dem nächsten Abgleich suchen. */
+function resolveId(listId: string, item: { id: string; name: string }): string | null {
+  if (!isTemp(item.id)) return item.id;
+  const real = state.details[listId]?.items.find((i) => !isTemp(i.id) && itemKey(i.name) === itemKey(item.name));
+  return real?.id ?? null;
 }
 
 export async function setStatus(listId: string, item: Item, status: 'open' | 'done') {
   mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, status, doneAt: status === 'done' ? Date.now() : null, updatedAt: Date.now() } : i)) }));
-  if (item.id.startsWith('tmp-')) return;
-  await patch(`/api/lists/${listId}/items/${item.id}`, { status }, true);
+  const id = resolveId(listId, item);
+  if (!id) return;
+  await mutation(listId, () => patch(`/api/lists/${listId}/items/${id}`, { status }, true));
   if (item.recurDays && navigator.onLine) await refreshList(listId);
 }
 
 export async function updateItem(listId: string, itemId: string, changes: Partial<Item>) {
+  const cur = state.details[listId]?.items.find((i) => i.id === itemId);
   mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (i.id === itemId ? { ...i, ...changes } : i)) }));
-  if (itemId.startsWith('tmp-')) return;
-  await patch(`/api/lists/${listId}/items/${itemId}`, changes, true);
+  const id = cur ? resolveId(listId, cur) : itemId;
+  if (!id || isTemp(id)) return;
+  await mutation(listId, () => patch(`/api/lists/${listId}/items/${id}`, changes, true));
 }
 
 export async function removeItem(listId: string, itemId: string) {
+  const cur = state.details[listId]?.items.find((i) => i.id === itemId);
   mutateDetail(listId, (d) => ({ ...d, items: d.items.filter((i) => i.id !== itemId) }));
-  if (itemId.startsWith('tmp-')) return;
-  await del(`/api/lists/${listId}/items/${itemId}`, true);
+  const id = cur ? resolveId(listId, cur) : itemId;
+  if (!id || isTemp(id)) return;
+  await mutation(listId, () => del(`/api/lists/${listId}/items/${id}`, true));
 }
 
 export async function updateList(listId: string, changes: Record<string, unknown>) {
@@ -268,7 +375,8 @@ export function connectLive(listId: string) {
     ws.onmessage = (ev) => {
       if (ev.data === 'pong') return;
       const msg = JSON.parse(ev.data);
-      if (msg.type === 'changed' && msg.by !== state.me?.id) void refreshList(listId);
+      // eigenes Echo dieses Tabs ignorieren (Kennung pro Tab, nicht pro Konto: andere Geräte desselben Kontos synchronisieren mit)
+      if (msg.type === 'changed' && msg.client !== CLIENT_ID) void refreshList(listId);
       if (msg.type === 'presence' || msg.type === 'hello') setState({ presence: { ...state.presence, [listId]: msg.online } });
       if (msg.type === 'notice' && msg.by !== state.me?.id) {
         const key = `notify.${msg.kind}` as any;
