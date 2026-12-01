@@ -2,6 +2,7 @@ import type { Context, MiddlewareHandler } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import type { AppEnv, AuthInfo, Env, SessionUser } from './env';
 import { HttpError, now, randomId, sha256, timingSafeEqual } from './util';
+import type { Actor } from './lists';
 
 export const SESSION_COOKIE = 'kiepe_session';
 const SESSION_DAYS = 60;
@@ -71,6 +72,18 @@ export function auth(c: Context<AppEnv>): AuthInfo {
   const a = c.get('auth');
   if (!a) throw new HttpError(401, 'unauthenticated', 'Bitte melde dich an');
   return a;
+}
+
+/** Handelnde Person samt Browser-Tab-Kennung (für das Echo über den WebSocket). */
+export function actorFrom(c: Context<AppEnv>, a: AuthInfo = auth(c)): Actor {
+  const clientId = (c.req.header('x-kiepe-client') ?? '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || undefined;
+  return { ...a.user, clientId };
+}
+
+/** Idempotenz-Schlüssel aus dem Header "Idempotency-Key" (optional). */
+export function idempotencyKey(c: Context<AppEnv>): string | undefined {
+  const k = (c.req.header('idempotency-key') ?? '').trim();
+  return k && k.length <= 100 && /^[\x21-\x7e]+$/.test(k) ? k : undefined;
 }
 
 export function requireScope(c: Context<AppEnv>, scope: 'read' | 'write' | 'admin'): AuthInfo {

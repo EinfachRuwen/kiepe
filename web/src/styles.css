@@ -424,3 +424,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* Artikel steht schon auf der Liste: kurz hervorheben */
+.tile.is-highlight .tile-hit { animation: nudge 900ms var(--ease) 2; box-shadow: 0 0 0 3px var(--wicker), 0 0 0 6px color-mix(in oklab, var(--wicker) 35%, transparent); }
+@keyframes nudge { 30% { transform: scale(1.06); } 60% { transform: scale(0.98); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tile.is-highlight .tile-hit { animation: none; } }

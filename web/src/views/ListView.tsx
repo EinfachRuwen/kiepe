@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { addItems, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, toast, updateItem, useStore, type Item, type ListDetail } from '../store';
+import { addItems, bumpQuantity, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, toast, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
@@ -76,6 +76,17 @@ export function ListView({ id }: { id: string }) {
   );
 }
 
+/** Fügt hinzu; steht ein Artikel schon offen auf der Liste, wird er hervorgehoben und "Menge +1" angeboten. */
+export async function addAndNotify(listId: string, inputs: AddInput[]) {
+  const { already } = await addItems(listId, inputs);
+  if (already.length === 1) {
+    const it = already[0];
+    toast(t('add.already', { name: itemLabel(it) }), { label: t('add.more'), run: () => void bumpQuantity(listId, it).catch(errorToast) });
+  } else if (already.length > 1) {
+    toast(t('add.alreadyMany', { n: already.length }));
+  }
+}
+
 // ---------- Eingabe ----------
 function AddBar({ listId, filter, setFilter }: { listId: string; filter: string; setFilter: (s: string) => void }) {
   const [text, setText] = useState('');
@@ -102,29 +113,41 @@ function AddBar({ listId, filter, setFilter }: { listId: string; filter: string;
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Schutz gegen doppeltes Absenden (Enter-Wiederholung, Enter + Klick, Tastatur-Eigenheiten auf Android):
+  // dieselbe Eingabe innerhalb kurzer Zeit wird nur einmal übernommen.
+  const lastSubmit = useRef({ key: '', at: 0 });
+  const once = (key: string) => {
+    const t0 = Date.now();
+    if (lastSubmit.current.key === key && t0 - lastSubmit.current.at < 1500) return false;
+    lastSubmit.current = { key, at: t0 };
+    return true;
+  };
+  const clearInput = () => { setText(''); if (inputRef.current) inputRef.current.value = ''; };
+
   const submitAll = async (raw = text) => {
     const entries = parseInput(raw, matcher);
-    if (!entries.length) return;
-    setText('');
-    await addItems(listId, entries.map(entryToInput)).catch(errorToast);
+    if (!entries.length || !once(`all:${raw.trim().toLowerCase()}`)) return;
+    clearInput();
+    await addAndNotify(listId, entries.map(entryToInput)).catch(errorToast);
   };
 
   const customName = query ? query.charAt(0).toUpperCase() + query.slice(1) : '';
   /** Eigener Artikel genau so, wie er getippt wurde (ohne Korrektur) */
   const addCustom = async () => {
-    if (!customName) return;
+    if (!customName || !once(`custom:${customName.toLowerCase()}`)) return;
     const hint = matcher.best(customName, 0.5);
-    setText('');
-    await addItems(listId, [{ name: customName, catalogId: null, icon: hint?.item.i ?? 'basket', category: hint?.item.c ?? 'other', spec: lastParsed?.spec ?? '' }]).catch(errorToast);
+    clearInput();
+    await addAndNotify(listId, [{ name: customName, catalogId: null, icon: hint?.item.i ?? 'basket', category: hint?.item.c ?? 'other', spec: lastParsed?.spec ?? '' }]).catch(errorToast);
     void learn(customName, { name: customName, icon: hint?.item.i ?? 'basket', category: hint?.item.c ?? 'other' });
   };
 
   const pick = async (item: CatalogItem) => {
     const spec = lastParsed?.spec ?? '';
     // Korrektur lernen, wenn nicht der erste Vorschlag gewählt wurde
+    if (!once(`pick:${item.id}:${spec}`)) return;
     if (query && suggestions[0] && suggestions[0].item.id !== item.id) void learn(query, { catalogId: item.id });
-    setText('');
-    await addItems(listId, [{ name: item.de, catalogId: item.id, icon: item.i, category: item.c, spec }]).catch(errorToast);
+    clearInput();
+    await addAndNotify(listId, [{ name: item.de, catalogId: item.id, icon: item.i, category: item.c, spec }]).catch(errorToast);
     inputRef.current?.focus();
   };
 
@@ -134,6 +157,8 @@ function AddBar({ listId, filter, setFilter }: { listId: string; filter: string;
     else if (e.key === 'Escape') { setText(''); }
     else if (e.key === 'Enter') {
       e.preventDefault();
+      // Eingabemethoden (IME, Autokorrektur) melden Enter auch während des Zusammensetzens
+      if (e.isComposing || e.keyCode === 229 || e.repeat) return;
       if (!multi && active === suggestions.length && suggestions.length) void addCustom();
       else if (!multi && suggestions.length && active > 0) void pick(suggestions[active].item);
       else void submitAll();
@@ -249,11 +274,13 @@ function useLongPress(onLong: () => void) {
   };
 }
 
-function Tile({ item, state, onTap, onEdit, disabled, extra }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; disabled?: boolean; extra?: preact.ComponentChildren }) {
+export function Tile({ item, state, onTap, onEdit, disabled, extra, highlight }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
   const lp = useLongPress(() => onEdit?.());
   const [pop, setPop] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (highlight) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [highlight]);
   return (
-    <div class={`tile tile-${state} ${pop ? 'is-pop' : ''}`}>
+    <div ref={ref} class={`tile tile-${state} ${pop ? 'is-pop' : ''} ${highlight ? 'is-highlight' : ''}`}>
       <button
         type="button"
         class="tile-hit"
@@ -285,6 +312,10 @@ function sectionOrder(detail: ListDetail, categories: { id: string }[]): string[
 
 function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: Item) => void; canEdit: boolean }) {
   const categories = useStore((s) => s.catalog.categories);
+  const hl = useStore((s) => s.highlight);
+  const [, tick] = useState(0);
+  const highlightId = hl && hl.listId === detail.list.id && Date.now() - hl.at < 2500 ? hl.itemId : null;
+  useEffect(() => { if (!highlightId) return; const tm = setTimeout(() => tick((n) => n + 1), 2600); return () => clearTimeout(tm); }, [hl?.at]);
   const lists = useStore((s) => s.lists);
   const { list } = detail;
   const today = new Date().toISOString().slice(0, 10);
@@ -332,7 +363,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
             {g.id && <h2 class="section-title">{categoryName(g.id)}</h2>}
             <div class="tiles">
               {g.items.map((i) => (
-                <Tile key={i.id} item={i} state={list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}
+                <Tile key={i.id} item={i} highlight={i.id === highlightId} state={list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}
                   extra={list.kind === 'pantry' ? <span class={`stock stock-${i.stock ?? 2}`}><span>{t(`stock.${i.stock ?? 2}` as any)}</span></span> : undefined} />
               ))}
             </div>
@@ -344,7 +375,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
           <Button variant="primary" icon="plus" onClick={async () => {
             const target = shoppingLists[0];
             const low = open.filter((i) => i.stock === 0 || i.stock === 1);
-            await addItems(target.id, low.map((i) => ({ name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec })));
+            await addItems(target.id, low.map((i) => ({ name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec }))).catch(errorToast);
             toast(`${low.length} → ${target.name}`);
           }}>{t('list.toShopping')} ({open.filter((i) => i.stock === 0 || i.stock === 1).length})</Button>
         </div>

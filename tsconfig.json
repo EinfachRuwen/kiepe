@@ -13,5 +13,6 @@
     "isolatedModules": true,
     "types": ["vite/client"]
   },
-  "include": ["web/src/**/*", "shared/**/*.ts", "tests/**/*.ts"]
+  "include": ["web/src/**/*", "shared/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["tests/worker/**", "tests/support/**"]
 }

@@ -49,6 +49,7 @@ async function daily(env: Env) {
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(t),
     env.DB.prepare('DELETE FROM rate_limits WHERE reset_at < ?').bind(t),
     env.DB.prepare('DELETE FROM email_tokens WHERE expires_at < ?').bind(t),
+    env.DB.prepare('DELETE FROM idempotency_keys WHERE created_at < ?').bind(t - 7 * 864e5),
     env.DB.prepare('DELETE FROM activity WHERE created_at < ?').bind(t - 90 * 864e5),
     env.DB.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(t - 365 * 864e5),
     env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL)').bind(t - 7 * 864e5),
