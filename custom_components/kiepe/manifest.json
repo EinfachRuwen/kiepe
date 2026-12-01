@@ -1,0 +1,12 @@
+{
+  "domain": "kiepe",
+  "name": "Kiepe",
+  "codeowners": ["@EinfachRuwen"],
+  "config_flow": true,
+  "documentation": "https://github.com/EinfachRuwen/kiepe#home-assistant",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/EinfachRuwen/kiepe/issues",
+  "requirements": [],
+  "version": "1.1.0"
+}

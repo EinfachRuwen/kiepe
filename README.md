@@ -13,6 +13,8 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 
 ### Was Kiepe kann
 - **Listen teilen** mit Rollen (Besitz, Bearbeiten, Nur lesen), Einladung per Link oder E-Mail, **Echtzeit-Sync** über WebSockets (Durable Objects) mit Polling-Rückfall
+- **Gast-Links ohne Konto**: Liste für einen Einkauf freigeben (nur ansehen / abhaken / abhaken & hinzufügen), mit Ablauf (24 h, 7 Tage, 30 Tage, unbegrenzt), QR-Code und Widerruf
+- **Als Text teilen** mit einem Tipp – saubere Liste mit Mengen, nach Bereichen gruppiert
 - **Große Icon-Kacheln**: antippen = auf die Liste, nochmal antippen = gekauft; „Zuletzt verwendet“, Katalog nach Bereichen
 - **1578 Artikel** in 26 Bereichen (Lebensmittel, Drogerie, Haushalt, Baby, Tier, Baumarkt, Garten, Büro, Elektronik, Kleidung, Party …) mit fast 2000 Synonymen und Dialektformen (Semmel/Schrippe/Weckle, Paradeiser, Erdäpfel, Rüebli …)
 - **Schlaue Erkennung**: „2 kg Äpfel, 3x Milch fettarm und zwei Packungen Nudeln“ wird zu drei Artikeln mit Mengen; Tippfehler (Damerau-Levenshtein + Trigramme), Singular/Plural, Komposita („Dinkelvollkornbrot“ → Brot-Icon), lernt aus Korrekturen pro Konto
@@ -26,7 +28,9 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 - **PWA**: installierbar, offline nutzbar, Änderungen werden offline gesammelt und später gesendet; Desktop-Layout mit drei Spalten, Tastenkürzel, Dunkelmodus, Deutsch & Englisch
 - **Admin-Bereich**: Nutzer, Einladungen, Registrierung (Standard: **aus**), Instanzname & Akzentfarbe, E-Mail-Versand inkl. Test, Katalog-Pflege, Statistik, Protokoll, Token-Übersicht
 - **REST-API** mit persönlichen Zugangstokens (Bereiche `read`/`write`, widerrufbar), **OpenAPI** unter `/api/openapi.json`, **MCP-Server** unter `/mcp`
-- Datenexport (DSGVO), Import, Konto löschen
+- Datenexport (DSGVO), Import, Konto löschen; **Impressum und Datenschutzerklärung** als Link oder Markdown hinterlegbar (`/impressum`, `/datenschutz`)
+- **Home Assistant**: jede Liste als To-do-Liste, Sensor „offene Artikel“, Dienst `kiepe.notify` (siehe unten)
+- **Automatische Updates** für Installationen über den Deploy-Knopf (GitHub Actions, siehe [DEPLOY.md](DEPLOY.md#kiepe-aktualisieren))
 
 ### Installation
 Siehe **[DEPLOY.md](DEPLOY.md)** – Kurzfassung: Knopf oben drücken, Formular ausfüllen, die Adresse öffnen, erstes Konto anlegen (wird Admin).
@@ -60,13 +64,41 @@ Claude Desktop (`claude_desktop_config.json`):
 ```
 Clients mit eingebauter Remote-MCP-Unterstützung (z. B. Claude Code: `claude mcp add --transport http kiepe https://DEINE-ADRESSE/mcp --header "Authorization: Bearer kp_…"`) brauchen nur URL und Header.
 
+### Home Assistant
+
+Die Custom Integration liegt in [`custom_components/kiepe`](custom_components/kiepe) (HACS-kompatibel, `hacs.json` im Repo-Root).
+
+**Installation über HACS (benutzerdefiniertes Repository)**
+1. HACS → ⋮ → *Benutzerdefinierte Repositories* → URL `https://github.com/EinfachRuwen/kiepe`, Typ **Integration** → *Hinzufügen*.
+2. „Kiepe“ in HACS suchen → *Herunterladen* → Home Assistant neu starten.
+
+**Manuell**: den Ordner `custom_components/kiepe` aus diesem Repo nach `config/custom_components/kiepe` kopieren und Home Assistant neu starten.
+
+**Einrichten**
+1. In Kiepe: *Einstellungen → API & MCP* → Token erzeugen, Haken bei „darf Listen ändern“.
+2. In Home Assistant: *Einstellungen → Geräte & Dienste → Integration hinzufügen → Kiepe*, Adresse (z. B. `https://einkauf.example.org`) und Token eintragen.
+
+Ergebnis: jede Kiepe-Liste als **To-do-Liste** (`todo.…`: hinzufügen, abhaken, umbenennen, Menge als Beschreibung, Fälligkeit, löschen), ein Sensor **„Offene Artikel“** pro Liste (Attribut `items`), Abfrage alle 30 s (in den Optionen änderbar, 10–3600 s). Dienst **`kiepe.notify`** benachrichtigt die anderen Mitglieder per Push:
+
+```yaml
+action: kiepe.notify
+data:
+  entity_id: todo.einkauf
+  type: going          # going | done | add_request | changed | message
+  # message: "Brauchen wir noch Milch?"   # bei type: message
+```
+Beispiel: Wenn du den Supermarkt betrittst (Zone), automatisch „Ich gehe einkaufen“ senden.
+Neue Listen erscheinen automatisch; Artikel aus Home Assistant (z. B. per Sprachassistent „Füge Milch zu Einkauf hinzu“) landen mit Erkennung und ohne Doppel in Kiepe.
+
 ## English
 
 **Kiepe** is a self-hosted shared shopping list app that runs entirely on Cloudflare (one Worker with static assets, D1, Durable Objects). Deploy it with the button above, open the URL and create the first account – it becomes the admin. Sign-up is closed by default; invite people by link or email.
 
 Highlights: realtime shared lists, big icon tiles, 1578-item catalog (German/English, ~2000 synonyms), smart input parsing (“2 kg apples, 3x milk”), typo tolerance and per-account learning, recipes with URL import and scaling, meal plan, pantry and templates, loyalty cards with barcodes, Web Push notifications, offline-capable PWA, admin area, REST API with personal access tokens and an MCP server at `/mcp`.
 
-Development: `npm install && npm run db:migrate:local && npm run build && npx wrangler dev`. Tests: `npm test`. Deployment guide (German): [DEPLOY.md](DEPLOY.md).
+New: guest links without an account (view / tick off / add, with expiry, QR code and revocation), one-tap share as text, legal notice & privacy policy pages (link or Markdown), automatic updates for deploy-button copies via GitHub Actions, version and update hint in the admin area, and a Home Assistant custom integration (`custom_components/kiepe`, HACS custom repository `https://github.com/EinfachRuwen/kiepe`, type Integration) with one to-do entity and one “open items” sensor per list plus a `kiepe.notify` action.
+
+Development: `npm install && npm run db:migrate:local && npm run build && npx wrangler dev`. Tests: `npm test`. Deployment and update guide (German): [DEPLOY.md](DEPLOY.md).
 
 ## Lizenz / License
 MIT – siehe [LICENSE](LICENSE). Icons, Schrift und Bibliotheken: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
