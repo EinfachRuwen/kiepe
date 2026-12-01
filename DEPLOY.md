@@ -8,11 +8,12 @@ Workers-Tarif.
 
 ## Das musst du anpassen (Checkliste)
 
-**Vor dem Hochladen bzw. direkt danach im Repo:**
+**Im Repo (nur wenn du eine eigene Kopie als Vorlage veröffentlichst):**
 
-1. **Repo-Adresse im Deploy-Knopf eintragen**: In `README.md` (Zeile 3) `https://github.com/DEIN-NAME/kiepe` durch die
-   Adresse deines Repos ersetzen, z. B. `https://github.com/ruwen/kiepe`. Gleiches in `package.json` unter `repository.url`.
-2. **Repo öffentlich machen** (der Deploy-Knopf braucht ein öffentliches GitHub-Repo). Alternativ ohne Knopf per
+1. **Repo-Adresse im Deploy-Knopf**: Das Original-Repo ist `https://github.com/EinfachRuwen/kiepe` und im
+   `README.md` (Zeile 3) sowie in `package.json` (`repository.url`) bereits eingetragen. Nur wer einen eigenen Fork als
+   Vorlage anbieten will, ersetzt dort `EinfachRuwen` durch den eigenen GitHub-Namen.
+2. **Repo öffentlich halten** (der Deploy-Knopf braucht ein öffentliches GitHub-Repo). Alternativ ohne Knopf per
    `npx wrangler deploy` installieren (Weg B), dann darf das Repo privat bleiben.
 3. *(optional)* Worker-Namen ändern: `wrangler.jsonc` → `"name": "kiepe"`. Bestimmt die Adresse `kiepe.<dein-subdomain>.workers.dev`.
 
@@ -56,7 +57,7 @@ unzip ../kiepe.zip
 git init -b main
 git add -A
 git commit -m "Kiepe"
-git remote add origin https://github.com/DEIN-NAME/kiepe.git
+git remote add origin https://github.com/DEIN-GITHUB-NAME/kiepe.git   # dein eigenes, neues Repo
 git push -u origin main
 ```
 
@@ -68,8 +69,8 @@ mit ⌘⇧. versteckte Dateien einblenden). Bei mehr als 100 Dateien in zwei Dur
 
 ## Weg A: Deploy-Knopf (empfohlen)
 
-1. Im `README.md` die Repo-Adresse eintragen (siehe Checkliste Punkt 1) und committen.
-2. Auf GitHub im README auf **Deploy to Cloudflare** klicken.
+1. Auf https://github.com/EinfachRuwen/kiepe im README auf **Deploy to Cloudflare** klicken.
+2. (Nur bei einem eigenen Fork als Vorlage: vorher die Repo-Adresse eintragen, siehe Checkliste Punkt 1.)
 3. Bei Cloudflare anmelden (kostenloses Konto genügt).
 4. Im Formular:
    - Git-Konto verbinden und Repo-Namen bestätigen (Cloudflare legt eine Kopie in deinem GitHub an und baut bei jedem Push neu).
@@ -142,10 +143,93 @@ Auf dem iPhone muss Kiepe dafür vorher über *Teilen → Zum Home-Bildschirm* i
 Standardmäßig landen Artikelfotos verkleinert in D1 (max. 1,5 MB pro Foto). Für viele Fotos: R2 im Cloudflare-Dashboard
 aktivieren, Bucket `kiepe-photos` anlegen und in `wrangler.jsonc` den Block `"r2_buckets"` einkommentieren, dann neu deployen.
 
-## Updates
+## Kiepe aktualisieren
 
-Weg A: Änderungen ins (von Cloudflare angelegte) Repo pushen – Cloudflare baut und deployt automatisch.
-Weg B: `git pull && npm install && npm run deploy`. Neue Migrationen im Ordner `migrations/` werden dabei angewendet.
+Welche Version läuft, siehst du unter *Verwaltung → Übersicht → Version & Updates*. Kiepe vergleicht sie (gecacht,
+höchstens alle 6 Stunden) mit dem Original-Repo [EinfachRuwen/kiepe](https://github.com/EinfachRuwen/kiepe) und zeigt
+„Update verfügbar“, wenn es dort eine neuere Version gibt. Datenbank-Änderungen (Ordner `migrations/`) zieht Kiepe nach
+einem Update beim ersten Aufruf selbst nach – auch wenn der Migrationsschritt im Build nicht lief.
+
+### a) Du hast Kiepe über den Deploy-Knopf installiert (Kopie in deinem GitHub)
+
+Der Deploy-Knopf legt eine **Kopie** an, keinen Fork: Es gibt keinen „Sync fork“-Knopf, die Kopie hat keine gemeinsame
+Git-Historie mit dem Original, und Ordner unter `.github/workflows/` werden beim Kopieren nicht mit übernommen.
+Cloudflare baut bei **jedem Push** auf `main` deiner Kopie neu. Ein Update heißt also: Stand des Originals in deine
+Kopie holen und pushen.
+
+**Einmalig einrichten: automatischer Abgleich per GitHub Actions**
+
+1. In deiner Kopie auf GitHub *Add file → Create new file*, Name `.github/workflows/upstream-sync.yml`, Inhalt aus
+   [upstream-sync.yml im Original](https://github.com/EinfachRuwen/kiepe/blob/main/.github/workflows/upstream-sync.yml)
+   einfügen, *Commit changes*. Genauso `.github/workflows/ci.yml` aus dem Original anlegen (sonst scheitert der erste
+   Abgleich, weil das Standard-Token von Actions keine neuen Workflow-Dateien pushen darf – siehe unten).
+2. *Actions* öffnen. Falls GitHub fragt, Workflows mit **„I understand my workflows, go ahead and enable them“**
+   aktivieren. Prüfe unter *Settings → Actions → General*, dass Actions erlaubt sind und unter *Workflow permissions*
+   nichts das Schreiben verbietet (der Workflow fordert selbst `contents: write` und `issues: write` an).
+3. **Erstübernahme** (nur einmal nötig, weil die Kopie keine gemeinsame Historie hat): *Actions → Kiepe aktualisieren →
+   Run workflow*, Haken bei **Erstübernahme** setzen, *Run workflow*. Dabei gewinnt bei Abweichungen der Stand des
+   Originals, **deine `wrangler.jsonc` (Worker-Name, Datenbank-ID) bleibt unverändert**. Hast du selbst Dateien
+   geändert, sichere sie vorher oder nimm den Weg per git (unten).
+4. Danach läuft der Abgleich **täglich um 04:23 UTC** von selbst (Fast-Forward oder Merge). Manuell jederzeit:
+   *Actions → Kiepe aktualisieren → Run workflow* (ohne Haken).
+
+Gut zu wissen:
+- **Konflikte** (du hast dieselben Stellen geändert wie das Original): Es wird nichts überschrieben. Der Workflow öffnet
+  ein Issue „Kiepe-Update braucht Hilfe“ mit den betroffenen Dateien – dann per git (unten) lösen.
+- **Workflow-Dateien**: Ändert ein Update Dateien unter `.github/workflows/`, darf das Standard-Token `GITHUB_TOKEN` das
+  nicht pushen (GitHub-Regel). Der Workflow meldet das per Issue. Abhilfe: ein *Fine-grained Personal Access Token* nur
+  für deine Kopie mit *Contents: Read and write* und *Workflows: Read and write* anlegen und als Actions-Secret
+  `KIEPE_SYNC_TOKEN` speichern – der Workflow nimmt es dann automatisch.
+- **Löst der Push den Cloudflare-Build aus?** Workers Builds hängt über die Cloudflare-GitHub-App an deinem Repo und
+  reagiert auf Push-Ereignisse; GitHub unterdrückt bei Pushes mit `GITHUB_TOKEN` nur *weitere GitHub-Actions-Läufe*,
+  nicht die Benachrichtigung an Apps. Nach unserem Verständnis startet der Build deshalb ganz normal. Das ist nicht
+  für jede Konstellation getestet – kontrolliere nach dem ersten automatischen Update einmal unter *Workers & Pages →
+  kiepe → Deployments*, ob ein neuer Build lief. Falls nicht: `KIEPE_SYNC_TOKEN` wie oben setzen (Pushes mit einem
+  persönlichen Token sind ganz normale Pushes) oder unter *Settings → Builds* einen *Deploy Hook* nutzen.
+- **Anderes Original**: Repository-Variablen `KIEPE_UPSTREAM_REPO` (z. B. `EinfachRuwen/kiepe`) und
+  `KIEPE_UPSTREAM_BRANCH` (Standard `main`) unter *Settings → Secrets and variables → Actions → Variables*. Für die
+  Update-Anzeige in der App heißen die Worker-Variablen `KIEPE_UPSTREAM` und `KIEPE_UPSTREAM_BRANCH`;
+  `KIEPE_UPDATE_CHECK=off` schaltet die Prüfung ab.
+- GitHub pausiert zeitgesteuerte Workflows in Repos, in denen 60 Tage lang nichts passiert ist. Dann unter *Actions*
+  wieder aktivieren (oder einfach manuell starten).
+
+**Manuell per Web-Oberfläche:** *Actions → Kiepe aktualisieren → Run workflow*.
+
+**Manuell per git** (z. B. bei Konflikten):
+```bash
+git clone https://github.com/DEIN-GITHUB-NAME/DEINE-KOPIE.git && cd DEINE-KOPIE
+git remote add upstream https://github.com/EinfachRuwen/kiepe.git
+git fetch upstream
+git merge upstream/main                # erstes Mal bei einer Deploy-Knopf-Kopie: --allow-unrelated-histories
+#   Konflikte lösen; wrangler.jsonc dabei mit deinen Werten behalten (git checkout --ours wrangler.jsonc)
+git commit                             # nur nötig, wenn es Konflikte gab
+git push                               # Cloudflare baut und deployt automatisch
+```
+
+### a2) Weg B (Kommandozeile, eigener Checkout)
+
+```bash
+git pull https://github.com/EinfachRuwen/kiepe.git main
+npm install
+npm run deploy                         # baut, deployt und wendet neue Migrationen an
+```
+
+### b) Für den Maintainer (EinfachRuwen): neue Version veröffentlichen
+
+Klone bekommen alles, was auf `main` von `EinfachRuwen/kiepe` landet – beim nächsten täglichen Abgleich.
+
+1. Änderungen per Pull Request auf `main` mergen (CI läuft automatisch: typecheck, Tests, Build).
+2. In `package.json` die Version hochzählen (`npm version minor --no-git-tag-version` oder von Hand, z. B. 1.1.0 → 1.2.0).
+   Daran erkennen installierte Instanzen „Update verfügbar“. Auch ohne neue Versionsnummer melden sie neuere Commits.
+3. *(optional)* GitHub-Release mit Tag `v1.2.0` und kurzen Release-Notes anlegen – die Verwaltung verlinkt das neueste
+   Release. Die Home-Assistant-Integration (HACS) nutzt Releases ebenfalls als Versionen; dafür auch
+   `custom_components/kiepe/manifest.json` → `version` anpassen.
+4. Darauf achten, dass Updates für Klone konfliktarm bleiben:
+   - **Datenbank** nur über neue Dateien `migrations/000N_….sql` ändern (nie alte ändern) und sie in
+     `worker/schema.ts` eintragen, damit die Selbst-Migration sie kennt.
+   - **`wrangler.jsonc` möglichst nicht ändern** – Klone behalten ihre eigene Fassung (Worker-Name, IDs). Neue Bindings
+     oder Durable-Object-Migrationen in den Release-Notes deutlich erwähnen.
+   - Änderungen an `.github/workflows/` brauchen in Klonen ein `KIEPE_SYNC_TOKEN` (siehe oben) – sparsam einsetzen.
 
 ## Sicherung
 
@@ -160,3 +244,5 @@ Jede Person kann außerdem unter *Einstellungen → Deine Daten* ihre Daten als 
   (`npx wrangler d1 execute kiepe-db --remote --command "DELETE FROM users"`) und erneut einrichten.
 - **Keine E-Mails**: *Verwaltung → E-Mail → Test-E-Mail senden* zeigt den Fehler (z. B. Domain bei Resend nicht verifiziert).
 - **Logs**: *Workers & Pages → kiepe → Logs* (Observability ist eingeschaltet) oder `npx wrangler tail`.
+- **Update kommt nicht an**: *Actions → Kiepe aktualisieren* – Log des letzten Laufs und ggf. das Issue
+  „Kiepe-Update braucht Hilfe“ ansehen (siehe [Kiepe aktualisieren](#kiepe-aktualisieren)).

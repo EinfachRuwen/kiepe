@@ -1,0 +1,154 @@
+# Kiepe automatisch aktualisieren (für Kopien/Klone, z. B. vom „Deploy to Cloudflare“-Knopf).
+#
+# Holt täglich und auf Knopfdruck (Actions → „Kiepe aktualisieren“ → Run workflow) den Stand von
+# https://github.com/EinfachRuwen/kiepe (main) und übernimmt ihn per Fast-Forward bzw. Merge in den main-Branch
+# dieses Repos. Der Push löst danach wie jeder andere Push den Cloudflare-Build (Workers Builds) aus.
+#
+# - Im Original-Repo EinfachRuwen/kiepe tut der Workflow nichts.
+# - Upstream-Adresse anpassbar über die Repository-Variablen KIEPE_UPSTREAM_REPO (z. B. "EinfachRuwen/kiepe")
+#   und KIEPE_UPSTREAM_BRANCH (Settings → Secrets and variables → Actions → Variables).
+# - Bei Konflikten wird nichts überschrieben: der Workflow öffnet stattdessen ein Issue mit Anleitung.
+# - Klone vom Deploy-Knopf haben keine gemeinsame Git-Historie mit dem Original. Dann einmalig manuell mit
+#   „erstuebernahme: true“ starten (siehe DEPLOY.md, Abschnitt „Kiepe aktualisieren“).
+# - Änderungen an Dateien unter .github/workflows/ darf das Standard-Token GITHUB_TOKEN nicht pushen. Kommen
+#   solche Änderungen vom Upstream, braucht es ein Secret KIEPE_SYNC_TOKEN (Fine-grained PAT mit
+#   „Contents: Read and write“ und „Workflows: Read and write“ für dieses Repo) – sonst öffnet der Workflow ein Issue.
+name: Kiepe aktualisieren
+
+on:
+  schedule:
+    - cron: '23 4 * * *' # täglich 04:23 UTC
+  workflow_dispatch:
+    inputs:
+      erstuebernahme:
+        description: 'Erstübernahme: Repo ohne gemeinsame Historie (Deploy-Knopf) einmalig mit dem Original verbinden. Bei Abweichungen gewinnt das Original, wrangler.jsonc bleibt wie hier.'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: kiepe-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository != 'EinfachRuwen/kiepe'
+    runs-on: ubuntu-latest
+    env:
+      UPSTREAM_REPO: ${{ vars.KIEPE_UPSTREAM_REPO || 'EinfachRuwen/kiepe' }}
+      UPSTREAM_BRANCH: ${{ vars.KIEPE_UPSTREAM_BRANCH || 'main' }}
+      TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+      FIRST_MERGE: ${{ github.event.inputs.erstuebernahme == 'true' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Repo auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          token: ${{ secrets.KIEPE_SYNC_TOKEN || github.token }}
+
+      - name: Upstream holen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
+          git fetch --no-tags upstream "${UPSTREAM_BRANCH}"
+          echo "UPSTREAM_SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+
+      - name: Übernehmen (Fast-Forward oder Merge)
+        id: merge
+        run: |
+          set -u
+          up="$UPSTREAM_SHA"
+          if git merge-base --is-ancestor "$up" HEAD; then
+            echo "Schon auf dem Stand von ${UPSTREAM_REPO}@${UPSTREAM_BRANCH}."
+            echo "result=uptodate" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git merge-base --is-ancestor HEAD "$up"; then
+            git merge --ff-only "$up"
+            echo "result=fastforward" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! git merge-base HEAD "$up" > /dev/null; then
+            if [ "$FIRST_MERGE" != "true" ]; then
+              echo "Keine gemeinsame Historie mit dem Original (typisch für den Deploy-Knopf)."
+              echo "result=unrelated" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            # Erstübernahme: Inhalte des Originals übernehmen, eigene wrangler.jsonc (Worker-Name, Datenbank-ID) behalten
+            git merge --no-commit --no-ff --allow-unrelated-histories -X theirs "$up" || true
+            if git cat-file -e HEAD:wrangler.jsonc 2>/dev/null; then git checkout HEAD -- wrangler.jsonc; fi
+            if git diff --name-only --diff-filter=U | grep -q .; then
+              git merge --abort || true
+              echo "result=conflict" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            git commit --no-edit -m "Kiepe mit ${UPSTREAM_REPO} verbinden (Erstübernahme ${up:0:7})"
+            echo "result=merged" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git merge --no-edit -m "Kiepe-Update von ${UPSTREAM_REPO}@${UPSTREAM_BRANCH} (${up:0:7})" "$up"; then
+            echo "result=merged" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only --diff-filter=U > /tmp/conflicts.txt || true
+            git merge --abort || true
+            echo "result=conflict" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pushen (löst den Cloudflare-Build aus)
+        id: push
+        if: steps.merge.outputs.result == 'fastforward' || steps.merge.outputs.result == 'merged'
+        run: |
+          if git push origin "HEAD:${TARGET_BRANCH}" 2> /tmp/push.log; then
+            echo "result=ok" >> "$GITHUB_OUTPUT"
+            echo "### Kiepe aktualisiert auf ${UPSTREAM_REPO}@${UPSTREAM_SHA:0:7}" >> "$GITHUB_STEP_SUMMARY"
+            echo "Cloudflare baut und deployt jetzt automatisch (Workers & Pages → kiepe → Deployments)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat /tmp/push.log
+            if grep -qi "workflow" /tmp/push.log; then echo "result=workflow" >> "$GITHUB_OUTPUT"; else echo "result=failed" >> "$GITHUB_OUTPUT"; fi
+          fi
+
+      - name: Bei Problemen ein Issue öffnen
+        if: >-
+          steps.merge.outputs.result == 'conflict' || steps.merge.outputs.result == 'unrelated' ||
+          steps.push.outputs.result == 'workflow' || steps.push.outputs.result == 'failed'
+        env:
+          MERGE_RESULT: ${{ steps.merge.outputs.result }}
+          PUSH_RESULT: ${{ steps.push.outputs.result }}
+        run: |
+          title="Kiepe-Update braucht Hilfe"
+          if gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "Es gibt schon ein offenes Issue „$title“ – kein neues."; exit 0
+          fi
+          guide="https://github.com/${UPSTREAM_REPO}/blob/${UPSTREAM_BRANCH}/DEPLOY.md#kiepe-aktualisieren"
+          {
+            echo "Der automatische Abgleich mit [${UPSTREAM_REPO}](https://github.com/${UPSTREAM_REPO}) (Stand \`${UPSTREAM_SHA:0:7}\`) hat **nichts überschrieben**."
+            echo
+            case "$MERGE_RESULT/$PUSH_RESULT" in
+              unrelated/*)
+                echo "**Grund:** Dieses Repo hat keine gemeinsame Git-Historie mit dem Original (so legt der Deploy-Knopf Kopien an)."
+                echo
+                echo "**Lösung (einmalig):** *Actions → Kiepe aktualisieren → Run workflow*, Haken bei **Erstübernahme** setzen, starten."
+                echo "Dabei gewinnt bei Abweichungen der Stand des Originals; \`wrangler.jsonc\` (Worker-Name, Datenbank-ID) bleibt unverändert."
+                echo "Hast du selbst Dateien geändert, sichere sie vorher oder nutze den manuellen Weg aus der Anleitung." ;;
+              conflict/*)
+                echo "**Grund:** Merge-Konflikt – Dateien wurden hier und im Original unterschiedlich geändert:"
+                echo
+                sed 's/^/- `/; s/$/`/' /tmp/conflicts.txt 2>/dev/null || true
+                echo
+                echo "**Lösung:** Konflikt lokal lösen (siehe Anleitung, Abschnitt *per git*), dann pushen." ;;
+              */workflow)
+                echo "**Grund:** Das Update ändert Dateien unter \`.github/workflows/\`. Das darf das Standard-Token von GitHub Actions nicht pushen."
+                echo
+                echo "**Lösung:** Ein Fine-grained Personal Access Token für dieses Repo anlegen (Rechte *Contents* und *Workflows*: Read and write),"
+                echo "als Secret **KIEPE_SYNC_TOKEN** speichern (*Settings → Secrets and variables → Actions*) und den Workflow erneut starten."
+                echo "Oder das Update einmal manuell per git übernehmen." ;;
+              *)
+                echo "**Grund:** Push fehlgeschlagen (z. B. Branch-Schutz). Details im Log des Workflow-Laufs." ;;
+            esac
+            echo
+            echo "Anleitung: ${guide}"
+            echo
+            echo "Workflow-Lauf: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } > /tmp/issue.md
+          gh issue create --title "$title" --body-file /tmp/issue.md
