@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, stepQuantity, toast, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
@@ -29,6 +29,18 @@ export function ListView({ id }: { id: string }) {
     void refreshList(id);
     connectLive(id);
   }, [id]);
+  // Strg/Cmd+Z: letzten eigenen Schritt rückgängig machen (nicht in Eingabefeldern, dort gilt das Rückgängig des Browsers)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+      if ((e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')) return;
+      e.preventDefault();
+      void undoAndTell(id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [id]);
+  const undoSteps = useStore(() => undoCount(id));
 
   if (!detail) {
     return <div class="center-pad"><Spinner /></div>;
@@ -52,6 +64,7 @@ export function ListView({ id }: { id: string }) {
           </div>
         </div>
         <div class="list-actions">
+          {canEditFor(detail) && <IconButton icon="undo" label={undoSteps ? t('undo.count', { n: undoSteps }) : t('undo.empty')} disabled={!undoSteps} onClick={() => void undoAndTell(id)} />}
           <IconButton icon="share" label={t('list.shareText')} onClick={() => void shareListText(detail).catch(errorToast)} />
           {list.kind === 'shopping' && <IconButton icon="bell" label={t('list.notify')} onClick={() => setSheet('notify')} />}
           <IconButton icon="history" label={t('list.activity')} onClick={() => setSheet('activity')} />
@@ -76,6 +89,16 @@ export function ListView({ id }: { id: string }) {
       <ActivitySheet open={sheet === 'activity'} listId={id} onClose={() => setSheet('')} />
     </div>
   );
+}
+
+const canEditFor = (d?: ListDetail) => !!d && d.list.role !== 'viewer';
+
+/** Macht einen Schritt rückgängig (den neuesten oder einen bestimmten) und sagt, was passiert ist. */
+export async function undoAndTell(listId: string, entryId?: string) {
+  try {
+    const e = await undo(listId, entryId);
+    toast(e ? t('undo.undone', { what: undoLabel(e) }) : t('undo.empty'));
+  } catch (err) { errorToast(err); }
 }
 
 /** Fügt hinzu; steht ein Artikel schon offen auf der Liste, wird er hervorgehoben und "Menge +1" angeboten. */
@@ -338,7 +361,8 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
       return;
     }
     void setStatus(list.id, i, 'done').catch(errorToast);
-    toast(`${i.name} ✓`, { label: getLang() === 'en' ? 'Undo' : 'Rückgängig', run: () => void setStatus(list.id, { ...i, status: 'done' }, 'open') });
+    const entry = lastUndo(list.id);
+    toast(`${i.name} ✓`, { label: t('undo.button'), run: () => void undoAndTell(list.id, entry?.id) });
   };
 
   const groups = useMemo(() => {
@@ -408,7 +432,12 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
             </p>
           )}
           <Button variant="quiet" icon="check" onClick={async () => {
-            await post(`/api/lists/${list.id}/bulk`, { action: 'complete_all' }).catch(errorToast);
+            const ids = open.filter((i) => !i.id.startsWith('tmp-')).map((i) => i.id);
+            const ok = await post(`/api/lists/${list.id}/bulk`, { action: 'complete_all' }).then(() => true, (e) => { errorToast(e); return false; });
+            if (ok && ids.length) {
+              const entry = recordUndo(list.id, { kind: 'bulk', ids });
+              toast(t('undo.what.bulk', { n: ids.length }), { label: t('undo.button'), run: () => void undoAndTell(list.id, entry.id) });
+            }
             await refreshList(list.id);
             if (detail.members.length > 1) await post(`/api/lists/${list.id}/notify`, { type: 'done' }).catch(() => undefined);
           }}>{t('list.done')}</Button>

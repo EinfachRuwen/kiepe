@@ -138,6 +138,7 @@ function Shortcuts({ onNew }: { onNew: () => void }) {
         <dt><kbd>/</kbd></dt><dd>{t('shortcuts.focus')}</dd>
         <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>{t('shortcuts.next')}</dd>
         <dt><kbd>n</kbd></dt><dd>{t('shortcuts.new')}</dd>
+        <dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Z</kbd></dt><dd>{t('shortcuts.undo')}</dd>
         <dt><kbd>?</kbd></dt><dd>{t('shortcuts.help')}</dd>
         <dt><kbd>Esc</kbd></dt><dd>{t('shortcuts.close')}</dd>
       </dl>
