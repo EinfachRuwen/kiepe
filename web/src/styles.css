@@ -494,3 +494,26 @@ img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .version-card { display: grid; gap: var(--s2); }
 .version-card.has-update { border-left: 3px solid var(--wicker); padding-left: var(--s3); }
 .settings-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+
+/* Vorschläge für Menge/Angabe */
+.spec-sug { display: grid; gap: 6px; margin: 4px 0 10px; }
+.spec-sug-label { font-size: var(--fs-sm); color: var(--ink-3); font-weight: 600; margin-top: 4px; }
+.spec-sug-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.spec-chip { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line, #d9d9d9); background: var(--sunk); color: inherit; font: inherit; font-size: 1rem; cursor: pointer; }
+.spec-chip.is-on { background: var(--accent, #2d7a4f); border-color: var(--accent, #2d7a4f); color: #fff; font-weight: 600; }
+.spec-clear { justify-self: start; background: none; border: 0; padding: 6px 2px; color: var(--ink-3); text-decoration: underline; font: inherit; cursor: pointer; }
+
+.quickspec { margin: 8px 0 4px; padding: 12px; border-radius: 16px; background: var(--sunk); display: grid; gap: 8px; }
+.quickspec-head { display: flex; align-items: baseline; gap: 8px; }
+.quickspec-head em { font-style: normal; color: var(--ink-3); }
+.quickspec-done { margin-left: auto; background: none; border: 0; font: inherit; font-weight: 600; color: var(--accent, #2d7a4f); padding: 6px 4px; cursor: pointer; }
+.quickspec .spec-chip { background: var(--bg, #fff); }
+
+/* Eingabefeld unten */
+.addbar-bottom { position: sticky; top: auto; bottom: calc(66px + env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; margin-top: var(--s3); box-shadow: 0 -8px 16px -8px rgb(60 40 10 / 0.12); }
+.addbar-bottom .suggest { margin-top: 0; margin-bottom: var(--s1); max-height: 46vh; overflow-y: auto; }
+@media (min-width: 1024px) { .addbar-bottom { bottom: 0; } }
+/* Schnellwahl direkt nach dem Hinzufügen: kompakt, zwei Zeilen zum Wischen */
+.quickspec { padding: 8px 10px; gap: 6px; }
+.quickspec .spec-sug-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.quickspec .spec-chip { flex: none; min-height: 40px; padding: 6px 14px; }
