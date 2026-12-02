@@ -1,0 +1,139 @@
+@sweet|Zucker, Süßes & Schokolade|Sugar, sweets & chocolate
+sugar|Zucker|Sugar|a small heap of white granulated sugar|Kristallzucker;Haushaltszucker;weißer Zucker;Raffinade;Feinzucker;Zucker weiß;Rübenzucker;Streuzucker
+caster-sugar|Feinster Zucker|Caster sugar|a small heap of superfine white sugar|Backzucker;Puderzucker fein;Feinstzucker;Sanapur;Superfine Sugar
+powdered-sugar|Puderzucker|Powdered sugar|a small heap of fluffy white powdered sugar|Staubzucker;Icing Sugar;Puderzucker zum Bestäuben;Zuckerguss-Zucker
+brown-sugar|Brauner Zucker|Brown sugar|a small heap of light brown sugar|Rohrzucker;brauner Rohrzucker;Demerara;Vollrohrzucker;Rohrohrzucker;Farinzucker;Kandisfarin;Rapadura;Brown Sugar
+coconut-sugar|Kokosblütenzucker|Coconut sugar|a small heap of caramel brown coconut sugar|Kokoszucker;Palmzucker;Palm Sugar;Jaggery
+rock-candy|Kandiszucker|Rock candy|a small heap of brown rock sugar crystals|Kandis;Kluntjes;weißer Kandis;brauner Kandis
+honey|Honig|Honey|a small glass jar of golden honey with a honey dipper|Blütenhonig;flüssiger Honig;Akazienhonig;Rapshonig;cremiger Honig;Imkerhonig;Manuka
+maple-syrup|Ahornsirup|Maple syrup|a small glass bottle of amber maple syrup|Ahornsirup Grad A;Ahornsaft;Maple Syrup
+agave|Agavendicksaft|Agave syrup|a small glass bottle of golden agave syrup|Agavensirup;Agavendicksaft hell;Dicksaft
+date-syrup|Dattelsirup|Date syrup|a small dish of dark date syrup|Dattelsüße;Silan
+golden-syrup|Zuckerrübensirup|Sugar beet syrup|a small dish of dark sugar beet syrup|Rübenkraut;Rübensirup;Grafschafter Goldsaft;Zuckersirup dunkel;Golden Syrup;Treacle;Molasses
+rice-syrup|Reissirup|Rice syrup|a small dish of pale rice syrup|Reissirup;Glucosesirup;Invertzucker;Läuterzucker
+caramel-sauce|Karamellsauce|Caramel sauce|a small dish of glossy caramel sauce|Karamell;Salzkaramell;Karamellsoße;Toffeesauce
+chocolate-sauce|Schokoladensauce|Chocolate sauce|a small dish of glossy chocolate sauce|Schokosoße;Schokoladensirup;Kakaosoße
+sweetener|Süßstoff|Sweetener|a small heap of white sweetener granules|Erythrit;Xylit;Birkenzucker;Stevia;Süßungsmittel;Streusüße;Flüssigsüße
+dark-chocolate|Zartbitterschokolade|Dark chocolate|a few pieces of dark chocolate bar broken|Zartbitter;Schokolade 70 %;Zartbitterkuvertüre;Edelbitter;dunkle Schokolade;Kochschokolade;Blockschokolade
+milk-chocolate|Vollmilchschokolade|Milk chocolate|a few pieces of milk chocolate bar|Milchschokolade;Vollmilchkuvertüre;Schokolade
+white-chocolate|Weiße Schokolade|White chocolate|a few pieces of white chocolate|weiße Kuvertüre;Kuvertüre weiß;weiße Schoki
+couverture|Kuvertüre|Couverture|a small heap of chocolate couverture drops|Kuvertüre;Kuvertüre-Chips;Callets;Schokoladenglasur
+chocolate-chips|Schokotropfen|Chocolate chips|a small heap of dark chocolate chips|Schokodrops;Schokostückchen;Chocolate Chips;Backdrops;Schokoladenstückchen
+cocoa|Kakaopulver|Cocoa powder|a small heap of dark brown cocoa powder|Kakao;Kakao ungesüßt;Rohkakao;Kakaopulver entölt
+cocoa-nibs|Kakaonibs|Cocoa nibs|a small heap of dark cocoa nibs|Cacao Nibs;Kakaobruch
+drinking-chocolate|Trinkschokolade|Drinking chocolate|a small heap of sweetened chocolate drink powder|Kakaogetränkepulver;Kaba;Nesquik;Instantkakao
+cocoa-butter|Kakaobutter|Cocoa butter|a few pale cocoa butter buttons|Kakaobutter Chips
+jam|Konfitüre|Jam|a small glass jar of red strawberry jam|Marmelade;Erdbeermarmelade;Erdbeerkonfitüre;Himbeermarmelade;Johannisbeergelee;Gelee;Fruchtaufstrich;Konfi;Gsälz
+apricot-jam|Aprikosenkonfitüre|Apricot jam|a small glass jar of orange apricot jam|Marillenmarmelade;Aprikosenmarmelade;Marillenkonfitüre
+marmalade|Orangenmarmelade|Orange marmalade|a small glass jar of orange marmalade with peel|Bitterorangenmarmelade;Orangenkonfitüre
+lemon-curd|Lemon Curd|Lemon curd|a small glass jar of yellow lemon curd|Zitronencreme;Zitronenquark
+meringue|Baiser|Meringue|a few white meringue kisses|Meringue;Meringe;Schaumküsse;Windbeutel Baiser
+ladyfingers|Löffelbiskuits|Ladyfingers|a few sugared ladyfinger biscuits|Biskotten;Savoiardi;Löffelbiskuit
+biscuits|Butterkekse|Butter biscuits|a few rectangular butter biscuits|Kekse;Leibniz-Kekse;Butterkeks;Keksbrösel;Kekskrümel;Petit Beurre;Butterkekse zerbröselt
+digestive|Vollkornkekse|Digestive biscuits|a few round digestive biscuits|Digestive Kekse;Graham Cracker;Haferkekse
+oreo|Schokokekse|Chocolate cookies|a few dark chocolate sandwich cookies|Oreos;Oreo;Doppelkekse;Schokoladenkekse
+amaretti|Amarettini|Amaretti|a few small round amaretti biscuits|Amaretti;Amarettini;Mandelmakronen
+speculoos|Spekulatius|Speculoos|a few speculoos biscuits|Spekulatius;Lotus Kekse;Spekulatiuscreme;Karamellkekse
+gingerbread|Lebkuchen|Gingerbread|a few gingerbread pieces|Lebkuchen;Pfefferkuchen;Printen;Honigkuchen
+wafers|Waffeln|Wafers|a few crispy wafer cookies|Waffelblätter;Eiswaffeln;Hohlhippen
+marshmallows|Marshmallows|Marshmallows|a small heap of white and pink marshmallows|Marshmallow;Mäusespeck;Mini-Marshmallows
+gummy|Fruchtgummi|Gummy candy|a small heap of colorful gummy bears|Gummibären;Weingummi;Fruchtgummis
+caramel-candy|Karamellbonbons|Caramel candies|a few wrapped-free caramel toffees|Toffees;Sahnebonbons;Werther's;Karamellbonbon
+candy-canes|Zuckerstangen|Candy canes|two red and white candy canes|Zuckerstange
+licorice|Lakritz|Licorice|a few black licorice pieces|Lakritze;Süßholz;Lakritzpulver
+chocolate-bar-snack|Schokoriegel|Chocolate bars|a few chopped chocolate candy bar pieces|Mars;Snickers;Twix;Kinderschokolade;Schokobons;Schokoriegelstücke
+pralines|Pralinen|Pralines|a few assorted chocolate pralines|Praline;Trüffelpralinen;Schokoladentrüffel
+ice-cream|Vanilleeis|Vanilla ice cream|a scoop of vanilla ice cream in a small bowl|Eis;Speiseeis;Eiscreme;Vanilleeiscreme;Gelato;Eis Vanille;Schokoladeneis;Sorbet
+@bread|Brot & Teige|Bread & dough
+bread|Brot|Bread|a round loaf of rustic bread with a few slices|Mischbrot;Bauernbrot;Graubrot;Landbrot;Weizenmischbrot;Brotscheiben;Scheiben Brot;Krustenbrot;altbackenes Brot;Brot vom Vortag
+whole-grain-bread|Vollkornbrot|Whole grain bread|a few dense slices of seeded whole grain bread|Schwarzbrot;Mehrkornbrot;Roggenbrot;Dinkelvollkornbrot;Vollkornbrotscheiben
+toast|Toastbrot|Sandwich bread|a few slices of white toast bread|Toast;Toastscheiben;Vollkorntoast;Buttertoast;Kastenweißbrot
+baguette|Baguette|Baguette|a long crusty baguette with a few slices|Stangenweißbrot;Pariser Brot;Flûte;Ficelle;Baguettebrötchen;Aufbackbaguette
+ciabatta|Ciabatta|Ciabatta|one flat ciabatta loaf|Ciabattabrot;italienisches Weißbrot
+bread-rolls|Brötchen|Bread rolls|three crusty white bread rolls|Semmel;Semmeln;Schrippe;Schrippen;Weckle;Weck;Wecken;Rundstück;Brötli;Weggli;Aufbackbrötchen;Brötchen vom Vortag
+pretzel|Brezel|Pretzel|one soft pretzel with coarse salt|Brezeln;Breze;Brezn;Laugenbrezel;Laugengebäck;Laugenstange
+croissant|Croissant|Croissant|two golden croissants|Croissants;Gipfeli;Kipferl;Buttercroissant
+brioche|Brioche|Brioche|a brioche loaf with a slice|Briochebrötchen;Hefezopf;Zopf;Butterzopf;Rosinenbrötchen;Milchbrötchen
+burger-buns|Burgerbrötchen|Burger buns|two sesame burger buns|Burger Buns;Hamburgerbrötchen;Brioche Buns;Hot-Dog-Brötchen;Hotdogbrötchen
+pita|Pitabrot|Pita|a few round pita breads|Pita;Fladenbrot;Pide;Taschenbrot;Fladenbrot türkisch;Pita-Taschen
+naan|Naan|Naan|two naan breads with charred spots|Naanbrot;Nan;Roti
+tortilla|Tortillas|Tortillas|a small stack of flour tortillas|Tortilla;Weizentortillas;Wrap;Burrito-Fladen;Fajita-Tortillas;Tacos (Fladen)
+taco-shells|Taco-Schalen|Taco shells|three crispy corn taco shells|Taco Shells;Tacoschalen;Tostadas
+tortilla-chips|Tortillachips|Tortilla chips|a small heap of triangular tortilla chips|Nachos;Nacho Chips;Maischips;Tortilla Chips
+bagel|Bagel|Bagel|two bagels, one sliced|Bagels;Sesambagel
+english-muffin|Toastbrötchen|English muffin|two english muffins, one split|English Muffins;Toasties
+crispbread|Knäckebrot|Crispbread|a few rectangular rye crispbreads|Knäcke;Knäckebrotscheiben;Wasa
+crackers|Cracker|Crackers|a small heap of crackers|Salzcracker;Kräcker;TUC;Ritz;Salzbrezeln
+rusk|Zwieback|Rusk|a few slices of golden rusk|Zwiebäcke;Zwieback gemahlen;Zwiebackbrösel
+pizza-dough|Pizzateig|Pizza dough|a ball of fresh pizza dough|Pizzateig frisch;Pizzateig aus dem Kühlregal;Fertigpizzateig;Teigling
+puff-pastry|Blätterteig|Puff pastry|a sheet of puff pastry partly unrolled|Blätterteig aus dem Kühlregal;Blätterteigplatten;TK-Blätterteig;Butterblätterteig
+shortcrust|Mürbeteig|Shortcrust pastry|a sheet of shortcrust pastry partly unrolled|Mürbeteig fertig;Quiche-Teig;Tarteteig;Pie-Teig;Kuchenteig
+yeast-dough|Hefeteig|Yeast dough|a ball of risen yeast dough|Hefeteig fertig;Pizza-Hefeteig;Brotteig
+filo|Filoteig|Filo pastry|a few thin sheets of filo pastry|Filo;Phyllo;Strudelblätter;Brickteig
+croissant-dough|Croissantteig|Croissant dough|a roll of croissant dough|Croissant-Teig aus der Dose;Sonntagsbrötchen-Teig
+pie-crust|Tortenboden|Sponge cake base|a round sponge cake base|Tortenböden;Wiener Boden;Obstboden;Mürbeteigboden
+waffle-batter|Waffelteig|Waffle batter|a small bowl of waffle batter|Crêpeteig;Eierkuchenteig
+@pantry|Vorrat & Fertiges|Pantry & convenience
+water|Wasser|Water|a clear glass of water|Leitungswasser;kaltes Wasser;warmes Wasser;heißes Wasser;Eiswasser;lauwarmes Wasser;Wasser zum Kochen
+sparkling-water|Mineralwasser|Sparkling water|a glass of sparkling water with bubbles|Sprudelwasser;Mineralwasser mit Kohlensäure;Sodawasser;Selters;Sprudel
+ice-cubes|Eiswürfel|Ice cubes|a small heap of clear ice cubes|Eis (Würfel);Crushed Ice;zerstoßenes Eis;Eiswürfel crushed
+tofu|Tofu|Tofu|a white block of firm tofu with a few cubes|Naturtofu;Tofu natur;Sojaquark;Bohnenquark
+silken-tofu|Seidentofu|Silken tofu|a soft block of silken tofu|Seidentofu;weicher Tofu;Silken Tofu
+smoked-tofu|Räuchertofu|Smoked tofu|a brown block of smoked tofu|Tofu geräuchert;Räuchertofu;Kräutertofu
+fried-tofu|Frittierter Tofu|Fried tofu|a few golden fried tofu puffs|Tofu Puffs;Inari;Aburaage
+tempeh|Tempeh|Tempeh|a block of tempeh showing fermented soybeans|Tempe
+seitan|Seitan|Seitan|a block of brown seitan|Weizeneiweiß;Weizengluten;Gluten
+soy-granules|Sojagranulat|Textured soy protein|a small heap of dry soy granules|Sojahack;Sojaschnetzel;TVP;Sojafleisch;Soja-Schnetzel;Sojagranulat fein
+plant-mince|Veganes Hack|Plant-based mince|a small mound of plant-based mince|vegetarisches Hack;Veggie-Hack;Beyond Mince;Erbsenprotein-Hack;Fleischersatz Hack
+plant-burger|Veggie-Burger|Plant-based patty|one raw plant-based burger patty|Veggie Patty;vegetarisches Burgerpatty;Beyond Burger;Bratling
+plant-chicken|Veganes Hähnchen|Plant-based chicken|a small heap of plant-based chicken pieces|Veggie-Hähnchen;Like Chicken;vegane Hähnchenstreifen;Sojastreifen
+plant-sausage|Vegane Wurst|Vegan sausages|a few plant-based sausages|vegetarische Würstchen;Veggie-Wurst;vegane Bratwurst
+plant-milk|Pflanzendrink|Plant milk|a glass of oat milk|Haferdrink;Hafermilch;Sojadrink;Sojamilch;Mandeldrink;Mandelmilch;Reisdrink;Reismilch;Pflanzenmilch;Kokosdrink;Cashewdrink;Erbsendrink
+plant-cream|Pflanzliche Sahne|Plant-based cream|a small jug of plant-based cream|Hafersahne;Sojasahne;vegane Sahne;Kochcreme vegan;Hafer Cuisine;Soja Cuisine;Kokossahne zum Kochen
+plant-yogurt|Pflanzenjoghurt|Plant-based yogurt|a small bowl of plant-based yogurt|Sojajoghurt;Haferjoghurt;Kokosjoghurt;veganer Joghurt;Soja-Joghurtalternative
+aquafaba|Aquafaba|Aquafaba|a small glass bowl of chickpea water whipped to foam|Kichererbsenwasser;Kichererbsenschaum
+egg-replacer|Ei-Ersatz|Egg replacer|a small heap of egg replacer powder|Eiersatz;No Egg;Ei-Ersatz vegan;Leinsamen-Ei
+canned-corn-beans|Kidneybohnen und Mais|Corn and beans mix|a small bowl of corn and kidney beans|Mexikanischer Gemüsemix;Mais und Bohnen
+mashed-potato-flakes|Kartoffelpüree-Flocken|Instant mashed potato|a small heap of instant mashed potato flakes|Kartoffelpüreepulver;Püreeflocken;Kartoffelpüree Instant
+dumplings|Klöße|Potato dumplings|two round potato dumplings|Knödel;Kartoffelklöße;Serviettenknödel;Germknödel;Thüringer Klöße;Halb-und-halb-Klöße;Kloßteig
+fries|Pommes frites|French fries|a small heap of golden french fries|Pommes;Fritten;Pommes TK;Backofen-Pommes;Kartoffelstäbchen;Wedges;Kartoffelspalten
+hash-browns|Rösti|Hash browns|a few golden hash brown patties|Rösti;Kartoffelpuffer;Reibekuchen;Reiberdatschi;Kartoffelrösti;Rösti TK
+croquettes|Kroketten|Croquettes|a few golden potato croquettes|Kartoffelkroketten
+chips|Kartoffelchips|Potato chips|a small heap of potato chips|Chips;Paprikachips;Crisps;Kartoffelchips gesalzen
+pickled-items|Eingelegtes|Pickles|a small glass bowl of mixed pickles|Antipasti;eingelegte Antipasti;Antipasto
+dried-tomato-oil|Antipasti-Gemüse|Grilled antipasti vegetables|a small bowl of grilled vegetables in oil|gegrilltes Gemüse;Antipasti Gemüse;Grillgemüse eingelegt
+soup-canned|Fertigsuppe|Canned soup|a small bowl of creamy canned soup|Suppe aus der Dose;Tütensuppe;Cremesuppe;Instantsuppe;Eintopf Dose
+ravioli-canned|Ravioli aus der Dose|Canned ravioli|a small bowl of ravioli in tomato sauce|Dosenravioli
+frozen-spinach|Rahmspinat|Creamed spinach|a small bowl of creamed spinach|Rahmspinat;Spinat TK;Blattspinat TK;Cremespinat
+gnocchi-sauce|Fertigsauce|Ready-made sauce|a small bowl of ready-made cream sauce|Fix-Produkt;Fix;Würzmischung Fix;Saucenpulver;Bratensoßenpulver;Hollandaise aus der Packung
+gravy-thickener|Soßenbinder|Gravy thickener|a small heap of brown gravy granules|Saucenbinder;Soßenbinder dunkel;Soßenbinder hell;Mondamin Soßenbinder;Mehlbutter
+@drinks|Getränke & Alkohol zum Kochen|Drinks & alcohol for cooking
+white-wine|Weißwein|White wine|a glass of white wine|Weisswein;trockener Weißwein;Weißwein trocken;Kochwein;Riesling;Grauburgunder;Sauvignon Blanc;Chardonnay;Weißwein zum Ablöschen;Veltliner;Silvaner
+red-wine|Rotwein|Red wine|a glass of red wine|trockener Rotwein;Rotwein trocken;Rotwein zum Kochen;Spätburgunder;Merlot;Dornfelder;Chianti;Barolo;Burgunder
+rose-wine|Roséwein|Rosé wine|a glass of pink rosé wine|Rosé;Roséwein trocken
+sparkling-wine|Sekt|Sparkling wine|a flute of sparkling wine|Prosecco;Champagner;Crémant;Cava;Schaumwein;Spumante
+port|Portwein|Port|a small glass of dark port wine|Portwein rot;Ruby Port;Tawny Port
+sherry|Sherry|Sherry|a small glass of amber sherry|Sherry fino;Sherry medium;Madeira;Marsala;Marsalawein;Vermouth;Wermut;Noilly Prat;Martini
+beer|Bier|Beer|a glass of golden beer|Helles;Pils;Lagerbier;Weißbier;Weizenbier;Export;Kölsch;Bier hell;alkoholfreies Bier
+dark-beer|Dunkles Bier|Dark beer|a glass of dark beer|Schwarzbier;Malzbier;Stout;Guinness;Bockbier;Dunkelbier;Altbier;Porter
+cider|Cidre|Cider|a glass of golden cider|Apfelwein;Cider;Äppler;Ebbelwoi;Most (vergoren)
+rum|Rum|Rum|a small glass of dark rum|brauner Rum;weißer Rum;Rum braun;Rumaroma;Strohrum;Inländer-Rum
+brandy|Weinbrand|Brandy|a small snifter of brandy|Cognac;Brandy;Armagnac;Calvados;Asbach;Obstbrand;Obstler;Grappa
+whisky|Whisky|Whisky|a small glass of whisky|Whiskey;Bourbon;Scotch
+vodka|Wodka|Vodka|a small glass of clear vodka|Vodka;Korn;Klarer
+gin|Gin|Gin|a small glass of clear gin with juniper berries|Gin Tonic Gin
+liqueur-orange|Orangenlikör|Orange liqueur|a small glass of orange liqueur|Grand Marnier;Cointreau;Triple Sec;Curaçao;Orangenlikör;Grand Manier
+liqueur-almond|Amaretto|Amaretto|a small glass of amber amaretto|Amaretto;Mandellikör;Disaronno
+liqueur-coffee|Kaffeelikör|Coffee liqueur|a small glass of dark coffee liqueur|Kahlúa;Tia Maria;Kaffeelikör
+liqueur-cream|Eierlikör|Egg liqueur|a small glass of thick yellow egg liqueur|Eierlikör;Advocaat;Baileys;Sahnelikör;Irish Cream
+kirsch|Kirschwasser|Kirsch|a small glass of clear kirsch|Kirschbrand;Kirsch;Kirschlikör;Himbeergeist;Williams;Birnenbrand;Obstwasser
+limoncello|Limoncello|Limoncello|a small glass of yellow limoncello|Zitronenlikör
+coffee|Kaffee|Coffee|a cup of black coffee|Filterkaffee;starker Kaffee;kalter Kaffee;Kaffee gebrüht;Mokka
+espresso|Espresso|Espresso|a small cup of espresso with crema|Espresso;Ristretto;Espressopulver;Instant-Espresso;Espresso kalt
+coffee-beans|Kaffeebohnen|Coffee beans|a small heap of roasted coffee beans|Kaffeebohnen;gemahlener Kaffee;Kaffeepulver;Instantkaffee;löslicher Kaffee;Nescafé
+tea-black|Schwarzer Tee|Black tea|a small heap of loose black tea leaves|Tee;Schwarztee;Earl Grey;Assam;Darjeeling;Teebeutel;Teeblätter
+tea-green|Grüner Tee|Green tea|a small heap of loose green tea leaves|Grüntee;Sencha;Jasmintee;Gunpowder
+matcha|Matcha|Matcha|a small heap of bright green matcha powder|Matchapulver;Matcha-Tee;Grüntee-Pulver
+chai|Chai|Chai|a small heap of loose chai tea with spices|Chai-Tee;Chai Latte Pulver;Gewürztee
+cola|Cola|Cola|a glass of cola with ice|Cola;Coca-Cola;Pepsi;Colagetränk
+lemonade|Limonade|Lemonade|a glass of cloudy lemonade|Zitronenlimonade;Sprite;Limo;Ginger Ale;Tonic Water;Ginger Beer;Bitter Lemon

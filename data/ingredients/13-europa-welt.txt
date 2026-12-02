@@ -1,0 +1,264 @@
+# Internationale Küchen: Europa, Naher Osten, Lateinamerika, Afrika; deutschsprachige Spezialitäten
+@vegetables|Gemüse|Vegetables
+kletzen|Kletzen|Dried pears|a small heap of dark wrinkled dried pears|Kletzenbirnen;Dörrbirnen;Hutzeln;Hutzelbirnen;Birnenschnitze
+kren-wurzel-frisch|Frischer Meerrettich|Fresh horseradish root|two long pale horseradish roots, one peeled|Kren frisch;Merrettich
+rettich-weiss|Bayerischer Radi|Bavarian white radish|a long white radish, a few thin spiral slices|Rettichspirale;Münchner Radi
+sauerkraut-fresh|Frisches Sauerkraut|Fresh sauerkraut|a small heap of pale raw fermented cabbage|Rohes Sauerkraut;Krautfleckerl-Kraut
+white-cabbage-pointed|Filderkraut|Pointed cabbage|one conical pale green pointed cabbage|Filderspitzkraut;Spitzkohl groß
+cabbage-savoy-baby|Mini-Wirsing|Mini savoy cabbage|a small crinkled savoy cabbage head|Kleiner Wirsing;Wirsingkohl klein
+kohlrabi-leaves|Kohlrabiblätter|Kohlrabi leaves|a small bunch of green kohlrabi leaves|Kohlrabigrün
+cauliflower-leaves|Blumenkohlblätter|Cauliflower leaves|several large green cauliflower leaves|Blumenkohlgrün
+may-turnip|Mairübe|Spring turnip|three small white turnips with a purple top and green leaves|Navet
+beetroot-golden-baby|Mini-Rote-Bete|Baby beetroot|a small bunch of baby beetroots with leaves|Babyrote Bete;Bundrote Bete
+celery-root-baby|Mini-Sellerie|Baby celeriac|a small whole baby celeriac|Kleiner Knollensellerie
+horse-bean-green|Saubohnenkerne|Fava bean kernels|a small heap of bright green shelled fava beans|Dicke Bohnenkerne
+pumpkin-halved-seeds|Kürbis mit Kernen|Pumpkin halves|a halved orange pumpkin showing seeds|Speisekürbis;Kürbis halbiert;Riesenkürbis;Gartenkürbis
+hokkaido-cubed|Kürbiswürfel|Diced pumpkin|a small heap of orange pumpkin cubes|Kürbis gewürfelt;Kürbisstücke;Hokkaido-Würfel
+apple-pickled-red-cabbage|Rotkraut|Red cabbage|a whole red cabbage, one wedge|Rotkohl frisch
+potato-mehligkochend|Mehligkochende Kartoffeln|Floury potatoes|a small heap of large brown floury potatoes|Mehlige Kartoffeln;Backkartoffeln;Idaho;Süßkartoffel nein
+potato-waxy|Festkochende Kartoffeln|Waxy potatoes|a small heap of small yellow waxy potatoes|Salatkartoffeln;Linda;Cilena;Bamberger Hörnchen
+potato-fingerling|Kartoffeln Hörnchen|Fingerling potatoes|a small heap of elongated finger-shaped potatoes|Fingerlingkartoffeln;Bamberger Hörnla;Kipfler;Kipflerkartoffeln;Rosenkartoffeln
+potato-baby|Babykartoffeln|Baby potatoes|a small heap of tiny new potatoes|Drillingskartoffeln;Frühkartoffeln klein;Erdäpfel klein
+potato-baked|Ofenkartoffel|Baked potato|one baked potato, split open with steam|Backkartoffel;Folienkartoffel;Jacket Potato
+potato-dumpling-dough|Kartoffelknödelteig|Potato dumpling dough|a pale potato dough ball|Kartoffelteig roh
+potato-starch-noodles|Kartoffelnudeln|Potato noodles|a small heap of thick potato dough noodles|Schupfnudeln frisch;Riebel
+pickled-gherkin-large|Salzgurke|Salt-pickled cucumber|two large pale green fermented cucumbers|Salzgurken;Dill Pickles;Essiggurke groß;Sauergurke
+sauerkraut-juice|Sauerkrautsaft|Sauerkraut juice|a glass of pale cloudy sauerkraut brine|Kraut-Saft
+tomato-sun-dried-oil|Eingelegte getrocknete Tomaten|Sun-dried tomatoes in oil|a small bowl of dark red tomatoes glistening with oil|Tomaten in Öl;Pomodori secchi
+pepperoni-pickled-mild|Pfefferoni|Pickled pepperoncini|a small heap of pale green pickled peppers|Peperoncini eingelegt;Pfefferoni mild;Griechische Peperoni;Peperoni eingelegt gelb
+pickled-peppers-red|Eingelegte rote Paprika|Pickled red peppers|a small bowl of red pepper strips in brine|Paprika eingelegt;Mixed Peppers
+piquillo|Piquillo-Paprika|Piquillo peppers|a few small roasted red piquillo peppers|Piquillo;Piquillos;Pimientos del Piquillo
+cherry-peppers|Kirschpaprika|Cherry peppers|a small heap of round red cherry peppers|Peppadew;Peppadews;Kirschpeperoni
+nopal-cooked|Gegrillte Nopales|Grilled nopal strips|a small heap of green cactus strips|Kaktusstreifen;Nopalitos
+tomatillo-husk|Tomatillo mit Hülle|Tomatillo in husk|two tomatillos, one still in papery husk|Physalis grün;Miltomate
+chayote-sliced|Chayote-Scheiben|Chayote slices|a few slices of pale green chayote|Chocho
+yucca-chips|Yuca|Yuca root|two brown yuca roots, one cut showing white flesh|Yucca;Cassava;Mandioca
+plantain-ripe|Reife Kochbanane|Ripe plantain|two ripe black-yellow plantains|Platano maduro;Plantains;Reife Plantain
+okra-fresh|Frische Okra|Fresh okra|a small heap of green okra pods|Gombo;Lady Fingers;Bhindi
+bamia|Bamia|Bamia okra|a small heap of tiny dried okra pods|Getrocknete Okra;Kleine Okra;Bamya
+jute-mallow|Jutemalve|Jute mallow|a bunch of green jute mallow leaves|Molokhia;Mulukhiyah;Ewedu;Corchorus
+amaranth-greens|Amaranthblätter|Amaranth greens|a bunch of red-green amaranth leaves|Chinaspinat;Callaloo Amaranth;Brede
+cassava-leaves|Maniokblätter|Cassava leaves|a bunch of palmate green cassava leaves|Cassavablätter;Saka Saka;Pondu
+african-eggplant|Afrikanische Aubergine|African eggplant|a small heap of round orange-green garden eggs|Garden Egg;Jilo;Bitterbeere
+scotch-bonnet|Scotch Bonnet|Scotch bonnet chili|three wrinkled red and yellow scotch bonnet chilies|Jamaika-Chili
+aji-amarillo|Aji Amarillo|Aji amarillo|three orange-yellow long aji amarillo chilies|Ají Amarillo;Gelbe Peru-Chili;Ají-Paste
+rocoto|Rocoto|Rocoto pepper|two round red rocoto peppers with black seeds|Manzano-Chili;Locoto
+@herbs|Frische Kräuter|Fresh herbs
+epazote|Epazote|Epazote|a small bunch of jagged green epazote leaves|Wurmsamen;Mexikanischer Drüsengänsefuß;Epazote frisch
+papalo|Papalo|Papalo|a bunch of round green papalo leaves|Quilquiña;Mexikanischer Koriander
+hoja-santa|Hoja Santa|Hoja santa leaf|a few large heart-shaped green leaves|Heiliges Blatt;Mexikanischer Pfeffer
+lemon-verbena|Zitronenverbene|Lemon verbena|a small bunch of narrow lemony leaves|Verveine;Eisenkraut;Zitronenverbene frisch
+sorrel-wild|Wiesensauerampfer|Wild sorrel|a bunch of arrow-shaped green sorrel leaves|Sauerampfer wild;Sauerlump
+chervil-root|Kerbelrübe|Chervil root|a few small dark root tubers|Knollenkerbel;Rübenkerbel
+lovage-fresh|Frisches Liebstöckel|Fresh lovage|a bunch of dark green lovage leaves|Maggi-Kraut;Luststöckel
+winter-savory|Winterbohnenkraut|Winter savory|a small bunch of narrow leaf sprigs|Bergbohnenkraut
+hyssop|Ysop|Hyssop|a small bunch of narrow leaf hyssop sprigs with blue flowers|Eisop;Ysopkraut
+marjoram-sweet-fresh|Frische Gartenmajoran|Fresh marjoram|a small bunch of fresh marjoram sprigs|
+tarragon-russian|Russischer Estragon|Russian tarragon|a small bunch of long green tarragon leaves|
+parsley-japanese|Japanische Petersilie|Japanese parsley|a bunch of three-lobed parsley|Mitsuba Kraut
+cress-garden|Gartenkresse|Garden cress|a small tray of tiny green cress shoots|Kresse frisch;Kressebeet;Gartenkresse Beet
+cress-nasturtium|Kapuzinerkresse|Nasturtium|a few round green leaves and orange nasturtium flowers|Kapuzinerkresse-Blüten;Blüten Kapuzinerkresse
+borage-flowers|Borretschblüten|Borage flowers|a few star-shaped blue borage flowers|Gurkenkraut-Blüten
+@spices|Gewürze|Spices
+sumac-berries|Sumachbeeren|Whole sumac berries|a small heap of dried reddish-brown sumac berries|Sumach ganz;Essigbaumfrüchte
+mahleb|Mahlab|Mahlab|a small heap of tiny pale kernels|Mahaleb;Steinweichsel;Mahleb-Kerne
+mastic|Mastix|Mastic resin|a few pale yellow resin tears|Mastix-Harz;Chios-Mastix;Mastiha
+saffron-threads|Safranfäden|Saffron threads|a small heap of red saffron threads|Safran ganz;Safrannadeln;Safranblüten
+rose-petals-dried|Getrocknete Rosenblätter|Dried rose petals|a small heap of dried pink rose petals|Rosenblütenblätter;Rosenblüten getrocknet
+dried-lime-black|Schwarze Limetten|Black dried limes|a few hard black dried limes|Limu Omani;Noomi Basra
+advieh|Advieh|Advieh spice blend|a small heap of warm brown spice mix with rose petals|Persische Gewürzmischung;Advieh-Gewürz
+zhoug-spice|Zhoug|Zhoug|a small dish of green spicy herb paste|Zhug;Schug;Jemenitische Chilipaste
+baharat-lamb|Lammgewürz|Lamb seasoning|a small heap of reddish-brown spice mix|Lammgewürzmischung;Lamb Rub
+shawarma-spice|Schawarma-Gewürz|Shawarma spice|a small heap of orange-brown spice mix|Shawarma Gewürz;Döner-Gewürz;Dönergewürz;Gyros-Gewürz
+adana-spice|Kebab-Gewürz|Kebab spice|a small heap of red-brown spice blend with flakes|Kebabgewürz;Köfte-Gewürz;Köftegewürz;Adana-Gewürz
+kofta-spice|Cevapcici-Gewürz|Cevapcici spice|a small heap of brown-red ground spice|Ćevapčići-Gewürz;Hackfleischgewürz
+jerk-seasoning|Jerk-Gewürz|Jerk seasoning|a small heap of dark brown-red spice rub|Jerk;Jamaican Jerk;Jerk Rub
+fajita-seasoning|Fajita-Gewürz|Fajita seasoning|a small heap of orange-red spice blend|Fajitagewürz;Fajita Spice
+adobo-seasoning|Adobo-Gewürz|Adobo seasoning|a small heap of pale reddish seasoning|Adobo;Sazón;Sazon Goya
+chili-con-carne-spice|Chili-con-Carne-Gewürz|Chili con carne spice|a small heap of red-orange spice mix|Chili con Carne Gewürz;Chili-Gewürz;Texas Chili Powder
+old-bay|Old-Bay-Gewürz|Old Bay seasoning|a small heap of pale reddish seafood seasoning|Old Bay;Krabbengewürz;Seafood Seasoning
+lemon-pepper|Zitronenpfeffer|Lemon pepper|a small heap of coarse black pepper with lemon zest|Lemon Pepper
+creole-seasoning|Kreolische Gewürzmischung|Creole seasoning|a small heap of reddish-brown spice mix|Creole;Cajun Mix;Kreolisch
+herbes-de-provence-lavender|Provence-Kräuter mit Lavendel|Provence herbs with lavender|a small heap of dried herbs with purple lavender buds|Kräuter der Provence Lavendel
+steak-pepper|Steakpfeffer|Steak pepper|a small heap of coarse pepper mix with flakes|Pfeffer Steak
+grill-spice|Grillgewürz|Grill seasoning|a small heap of reddish seasoned spice mix|Barbecue-Gewürz;Fleischgewürz
+fish-spice|Fischgewürz|Fish seasoning|a small heap of pale yellow herb mix|Fischgewürzsalz
+poultry-spice|Geflügelgewürz|Poultry seasoning|a small heap of golden spice and herb mix|Hühnergewürz;Hähnchen-Gewürz
+gulasch-spice|Gulaschgewürz|Goulash spice|a small heap of deep red paprika spice mix|Gulasch-Gewürz
+orange-clove-studded|Orangen-Nelken-Mischung|Orange and clove mix|an orange studded with cloves|Gespickte Orange;Nelken-Orange
+bratapfel-spice|Bratapfelgewürz|Baked apple spice|a small heap of brown cinnamon spice mix|Bratapfel-Gewürz;Apfelkuchengewürz;Apple Pie Spice
+cinnamon-sugar|Zimtzucker|Cinnamon sugar|a small heap of tan cinnamon-sugar|Zimt und Zucker;Zimt-Zucker
+vanilla-sugar-pod|Vanillezucker mit Schote|Vanilla sugar|a small heap of white sugar with vanilla specks|Vanille-Zucker
+@herbs|Frische Kräuter|Fresh herbs
+herbs-soup-greens-bundle|Suppenkräuter|Soup herbs bundle|a small bundle of leek, carrot, celery and parsley|Suppengemüse Bund;Suppengrün gebündelt
+@condiments|Saucen, Pasten & Würzmittel|Sauces & condiments
+chimichurri-rojo|Chimichurri rot|Red chimichurri|a small dish of red herb and chili sauce|Chimichurri Rojo
+salsa-verde-mex|Salsa Verde|Green tomatillo salsa|a small bowl of green tomatillo salsa|Grüne Salsa;Salsa verde mexikanisch;Tomatillo-Salsa
+salsa-roja|Salsa Roja|Red salsa|a small bowl of red tomato chili salsa|Rote Salsa;Taco-Salsa
+pico-de-gallo|Pico de Gallo|Pico de gallo|a small bowl of diced tomato, onion and cilantro|Salsa fresca;Tomatensalsa frisch
+mole-poblano|Mole|Mole sauce|a small dish of thick dark brown mole|Mole Poblano;Mole Negro;Moles
+adobo-chipotle|Chipotle in Adobo|Chipotle in adobo|a small bowl of dark chipotles in red sauce|Chipotle-Sauce;Chipotles in Adobo-Sauce
+salsa-macha|Salsa Macha|Salsa macha|a small bowl of chili oil with nuts and seeds|Macha
+sofrito|Sofrito|Sofrito|a small bowl of reddish diced vegetable base|Sofrito-Basis;Recaito
+mojo-verde|Mojo Verde|Mojo verde|a small dish of green herb sauce|Mojo;Mojo Picon;Kanarische Mojo
+romesco|Romescosauce|Romesco sauce|a small bowl of orange-red nutty pepper sauce|Romesco;Salsa Romesco
+sobrasada|Sobrasada|Sobrasada|a spreadable orange-red cured sausage piece|Sobrassada;Mallorca-Streichwurst
+tkemali|Tkemali|Tkemali sauce|a small bowl of green-yellow sour plum sauce|Georgische Pflaumensauce
+adjika|Adschika|Adjika|a small bowl of red spicy pepper paste|Adjika;Ajika;Abchasische Würzpaste
+pomegranate-molasses|Granatapfelsirup|Pomegranate molasses|a small glass bowl of thick dark red syrup|Granatapfelmelasse;Narsharab;Nar Ekşisi;Dibs Rumman
+grape-molasses|Traubensirup|Grape molasses|a small glass bowl of thick dark brown syrup|Pekmez;Traubenmelasse;Dibs;Traubenmost eingedickt
+carob-syrup|Johannisbrotsirup|Carob syrup|a small glass bowl of thick dark brown syrup|Carobsirup;Rubb al-Kharrub;Harnup
+date-molasses|Dattelmelasse|Date molasses|a small glass bowl of dark brown date syrup|Dibs Tamr
+rose-harissa|Rosenharissa|Rose harissa|a small dish of red paste with rose petals|Rose Harissa
+preserved-lemon-paste|Zitronenpaste|Preserved lemon paste|a small heap of pale yellow lemon paste|Salzzitronenpaste;Zitronenpaste eingelegt
+muhammara|Muhammara|Muhammara|a small bowl of orange-red walnut pepper dip|Muhamara;Paprika-Walnuss-Dip
+labneh|Labneh|Labneh|a small bowl of thick white strained yogurt cheese with olive oil|Labne;Joghurtkäse;Labaneh;Labneh-Kugeln
+toum|Toum|Toum garlic sauce|a small bowl of fluffy white garlic sauce|Knoblauchcreme libanesisch;Libanesische Knoblauchsauce
+skordalia|Skordalia|Skordalia|a small bowl of pale thick garlic potato dip|Skordalia-Dip;Knoblauchpüree griechisch
+taramasalata|Taramas|Taramasalata|a small bowl of pale pink fish roe dip|Taramosalata;Tarama;Fischrogencreme
+tapenade-green|Grüne Tapenade|Green olive tapenade|a small bowl of green olive paste|Olivenpaste grün;Olivenpaste schwarz
+anchoiade|Anchoïade|Anchoiade|a small bowl of brown anchovy paste|Anchoiade
+pesto-genovese-wild|Bärlauchpesto|Wild garlic pesto|a small bowl of green wild garlic pesto|Bärlauch-Pesto
+pesto-rucola|Rucola-Pesto|Arugula pesto|a small bowl of dark green rocket pesto|Rucolapesto;Pesto Rucola
+pesto-sundried|Getrocknete-Tomaten-Pesto|Sun-dried tomato pesto|a small bowl of brick red tomato paste|
+chestnut-puree|Maronenpüree|Chestnut puree|a small bowl of smooth brown chestnut puree|Maronencreme;Kastanienpüree;Crème de Marrons;Maronenpaste
+bacon-jam|Speckmarmelade|Bacon jam|a small jar of dark chunky bacon spread|Bacon Jam
+mustard-fruit|Senffrüchte|Mostarda|a small dish of candied fruit in mustard syrup|Mostarda di Cremona;Mostarda;Senffrucht
+mustard-bavarian-sweet|Weißwurstsenf|Bavarian sweet mustard|a small bowl of brown sweet mustard|Bayerischer Senf;Süßer bayerischer Senf;Weißwurst-Senf
+mustard-hot|Scharfer Senf|Hot mustard|a small bowl of yellow-brown hot mustard|Extra scharfer Senf;Englischer Senf;Colman's
+mustard-powder|Senfpulver|Mustard powder|a small heap of bright yellow mustard powder|Gemahlener Senf;Senfpulver gelb
+gravy-brown|Bratenfond|Roast gravy|a small bowl of dark brown gravy|Fond;Bratenjus;Kalbsfond;Wildfond;Bratensatz
+gravy-granules|Soßenpulver|Gravy powder|a small heap of brown gravy powder|Soßenpulver braun
+stock-concentrate|Fondkonzentrat|Stock concentrate|a small bowl of dark brown stock paste|Fond Paste;Brühepaste;Gemüsebrühe-Paste;Suppenpaste
+@pantry|Vorrat & Fertiges|Pantry & convenience
+pierogi|Piroggen|Pierogi|a small heap of crescent-shaped filled dumplings|Pirogi;Pierogi;Teigtaschen gefüllt;Warenyky;Piroschki
+pelmeni|Pelmeni|Pelmeni|a small heap of small round meat dumplings|Pelmenis;Kleine Teigtaschen
+blini|Blini|Blini|a stack of small thin pancakes|Blinis;Plinsen;Buchweizenblinis
+knoedel-semmel|Semmelknödel|Bread dumplings|two round bread dumplings, one halved|Semmelknödel;Knödelbrot;Knödelbrot Würfel;Brotwürfel
+kartoffelknoedel|Kartoffelknödel|Potato dumplings|two round pale potato dumplings, one halved|Erdäpfelknödel
+gnocchi-fresh|Frische Gnocchi|Fresh potato gnocchi|a small heap of ridged potato gnocchi|Gnocchi frisch;Gnocchetti
+spaetzle-fresh|Frische Spätzle|Fresh spaetzle|a small heap of irregular egg noodles|Kässpätzle
+kaesespaetzle|Käsespätzle|Cheese spaetzle|a small dish of spaetzle with melted cheese and fried onions|
+strudel-dough|Strudelteig|Strudel dough|a thin stretched sheet of translucent dough|Strudelteig ausgezogen
+maultasche-filling|Maultaschenfüllung|Maultaschen filling|a small heap of green-brown spinach meat filling|Maultaschenfüllung roh
+leberknoedel|Leberknödel|Liver dumplings|a small round brown liver dumpling|Leberknödel;Leberspätzle;Leberknödelsuppe
+griessnockerl|Grießnockerl|Semolina dumplings|a few small pale semolina dumplings|Grießnockerl;Grießknödel
+frittaten|Frittaten|Pancake strips|a small heap of thin pancake strips|Flädle;Pfannkuchenstreifen;Flädlesuppe;Flädle-Streifen
+palatschinken|Palatschinken|Palatschinken|a stack of thin rolled pancakes|Crêpes;Pfannkuchen;Eierkuchen;Omelett süß;Crêpe
+pancake-batter|Pfannkuchenteig|Pancake batter|a small bowl of smooth pale pancake batter|Palatschinkenteig
+kaiserschmarrn-torn|Schmarrn|Torn pancake|a small heap of golden torn pancake pieces|Kaiserschmarrn;Schmarren
+sauerkraut-dumpling|Krautkrapfen|Cabbage dumplings|a small heap of filled dumplings|Krautkrapfen;Krautfleckerl
+dampfnudel|Dampfnudel|Steamed yeast dumpling|a pale round steamed yeast dumpling|Hefeklöße;Dampfnudeln
+pretzel-dough|Laugenteig|Lye dough|a small ball of pale dough|Brezenteig;Laugengebäck-Teig
+rye-sourdough-starter|Roggensauerteig|Rye sourdough starter|a small bowl of bubbly pale starter|Sourdough Starter;Natursauer
+kasseler-rib|Kasseler Rippenspeer|Smoked pork rib roast|a cooked smoked pork rib roast|Kasslerbraten;Kassler Nacken
+sauerbraten-meat|Sauerbratenfleisch|Marinated beef|a raw beef roast in dark marinade|Sauerbraten;Rheinischer Sauerbraten
+obatzda-camembert|Reifer Camembert|Ripe camembert|a soft overripe camembert, one wedge cut|Camembert reif;Obatzda;Obazda;Obatzter
+cream-cheese-spread|Brotaufstrich|Savory spread|a small bowl of pale herb spread|Streichcreme;Aufstrich;Gartenkräuter-Aufstrich
+liver-sausage-spread|Streichleberwurst|Spreadable liver sausage|a small bowl of pale pink liver sausage spread|Leberpastete;Schmalzfleisch
+schmalz-lard-bread|Griebenschmalz|Cracklings lard|a small jar of white lard with golden cracklings|Schweineschmalz Grieben;Grieben;Fett mit Grieben;Griebenschmalz
+tafelspitz-broth|Rindssuppe|Beef broth|a glass bowl of clear golden beef broth|Rindsuppe;Consommé;Kraftsuppe
+@cold-cuts|Wurst & Schinken|Sausages & ham
+nuernberger|Nürnberger Rostbratwurst|Nuremberg sausages|a few small thin raw sausages|Nürnberger Würstchen;Rostbratwürstchen
+thueringer|Thüringer Bratwurst|Thuringian sausage|a few medium raw bratwurst|Thüringer Würstchen
+currywurst-sausage|Currywurst|Currywurst|sliced bratwurst with red curry ketchup|Currywürste;Curry-Wurst
+knackwurst|Knacker|Knackwurst|two short plump red-brown sausages|Knacker;Knackerl;Dampfwurst
+landjaeger|Landjäger|Landjaeger|a pair of flat dark pressed dry sausages|Landjäger;Schübling;Bauernschübling
+kaesekrainer|Käsekrainer|Cheese krainer|a pair of sausage with cheese pieces|Käsekrainer;Käsegriller;Krainer;Krakauer
+frankfurter-austria|Frankfurter|Frankfurter sausage|two pale pink thin sausages|Wiener Frankfurter
+debreziner|Debreziner|Debreziner|two short thick orange-red sausages|Debrecziner;Debrecener;Kolbász
+weisswurst-pair|Münchner Weißwurst|Munich white sausage|two pale white veal sausages|Münchner Weißwürste
+bregenwurst|Bregenwurst|Bregenwurst|a thick pale grey-pink sausage|Hirnwurst;Bregenwurst roh
+pinkel|Pinkelwurst|Pinkel sausage|a thick dark brown sausage with grains|Pinkel;Grützwurst;Bremer Pinkel
+kalbsleberwurst|Kalbsleberwurst|Veal liver sausage|a halved coarse pale liver sausage|Kalbsleberwurst;Feine Leberwurst;Gänseleberwurst
+zungenwurst|Zungenwurst|Tongue sausage|a sliced dark red sausage with tongue pieces|Zungenblutwurst;Thüringer Rotwurst;Schwartenmagen
+presskopf|Presskopf|Head cheese|slices of marbled pale pressed meat|Sülze;Presssack;Sülzwurst;Preßsack;Kopfsülze
+bierschinken|Bierschinken|Beer ham|slices of pink ham with pepper|Schinkenwurst;Bierwurst
+jagdwurst|Jagdwurst|Jagdwurst|slices of pink sausage with pepper specks|Jagdwürste
+gelbwurst|Gelbwurst|Yellow sausage|slices of pale yellow-pink sausage|Gelbwurst
+lyoner|Lyoner|Lyoner|slices of pale pink sausage|Fleischwurst Lyoner;Lyonerwurst;Ringwurst
+salami-ungarisch|Ungarische Salami|Hungarian salami|slices of red salami with white mold|Szegediner Salami;Pick Salami;Winter-Salami
+salami-fennel|Finocchiona|Finocchiona|slices of pink salami with fennel seeds|Fenchelsalami;Finocchiona Salami
+salami-spicy|Scharfe Salami|Spicy salami|slices of deep red salami with chili|Salame Piccante;Salami Picante
+speck-south-tyrol|Südtiroler Speck|South Tyrolean speck|thin slices of smoked ham with white fat|Südtiroler Schinkenspeck;Bauernspeck
+serrano-ham|Serrano-Schinken|Serrano ham|slices of dark red cured ham|
+iberico-ham|Iberico-Schinken|Iberico ham|thin slices of dark red marbled ham|Jamón Ibérico;Pata Negra;Iberico
+black-forest-ham|Schwarzwälder Schinken|Black Forest ham|slices of dark smoked ham with white fat rim|Schwarzwälderschinken;Schwarzwälder Rauchschinken
+boiled-ham-slices|Kochschinken Scheiben|Sliced boiled ham|folded slices of pink ham|
+ham-hock-smoked|Geräucherte Schweinshaxe|Smoked ham hock|a smoked brown pork knuckle|Rauchhaxe;Surhaxe;Pökelhaxe
+bacon-cubes-smoked|Räucherspeck|Smoked bacon slab|a slab of smoked streaky bacon|Rauchspeck
+chorizo-fresh|Frische Chorizo|Fresh chorizo|raw red chorizo sausages|Chorizo frisch;Chorizo criolla
+morcilla|Morcilla|Morcilla|a dark blood sausage with rice, sliced|Blutwurst spanisch;Boudin Noir
+boudin-blanc|Weiße Blutwurst|Boudin blanc|two pale white sausages|Boudin blanc;Weißwurst französisch
+andouille|Andouille|Andouille|a smoked dark sausage, sliced|Andouillette;Andouille-Wurst
+toulouse-sausage|Toulouser Wurst|Toulouse sausage|a coiled raw pork sausage|Saucisse de Toulouse;Cumberland Sausage
+italian-sausage-fennel|Italienische Bratwurst|Italian sausage|raw pork sausages with fennel|Luganega;Luganiga
+cotechino|Cotechino|Cotechino|a thick raw pork sausage|Zampone;Cotechino Modena
+kielbasa|Kielbasa|Kielbasa|a curved smoked sausage|Krakauer Wurst;Polnische Wurst
+@cheese|Käse|Cheese
+tilsit-red|Appenzeller|Appenzeller|a wedge of pale yellow washed-rind cheese|Appenzeller Käse;Tilsiter rot
+tete-de-moine|Tête de Moine|Tete de Moine|a cheese cylinder with a rosette curl|Mönchskopf;Girolle;Bellelay
+vacherin|Vacherin|Vacherin|a soft cheese in a wooden box|Vacherin Mont d'Or;Vacherin fribourgeois
+sbrinz|Sbrinz|Sbrinz|a wedge of hard pale yellow cheese|Spalen;Sbrinz AOP
+tomme|Tomme|Tomme cheese|a wedge of rustic cheese with grey rind|Tomme de Savoie;Tomme de montagne
+reblochon|Reblochon|Reblochon|a small round cheese with orange rind|Reblochon de Savoie;Tartiflette-Käse
+raclette-rind|Walliser Raclette|Raclette cheese wheel|a wedge of semi-hard cheese|Raclettekäse am Stück
+comte|Comté|Comte|a wedge of pale yellow hard cheese|Comté;Comte AOP;Gruyère de Comté
+beaufort|Beaufort|Beaufort|a wedge of pale yellow cheese|Beaufort Käse
+emmental-slice|Emmentaler Scheiben|Emmental slices|slices of cheese with large holes|Löcherkäse
+maasdam|Maasdamer|Maasdam|a wedge of yellow cheese with large holes|Maasdammer
+gouda-old|Alter Gouda|Aged gouda|a wedge of deep amber aged cheese with crystals|Gouda alt;Belegener Gouda;Reifer Gouda;Old Amsterdam
+gouda-young|Junger Gouda|Young gouda|a wedge of pale yellow gouda|Gouda jung;Jonge Kaas
+edam-ball|Edamer Kugel|Edam ball|a round red-wax-coated cheese, one wedge|Edamer Kugel;Käsekugel
+leyden|Leidsekaas|Leyden cheese|a wedge of cheese with cumin seeds|Leidener Käse;Kümmelkäse;Nagelkaas
+emmental-alp|Bergkäse jung|Young mountain cheese|a pale wedge of mountain cheese|
+tilsit-cumin|Tilsiter mit Kümmel|Tilsit with cumin|a wedge of pale cheese with small holes|Tilsit
+cheddar-sharp|Reifer Cheddar|Mature cheddar|a block of orange-yellow cheddar|Cheddar scharf;Cheddar alt;Mature Cheddar
+cheshire|Cheshire|Cheshire|a crumbly pale wedge|Cheshire Käse;Lancashire;Wensleydale
+stilton|Stilton|Stilton|a wedge of blue-veined crumbly cheese|Blue Stilton;Stiltonkäse
+roquefort|Roquefort|Roquefort|a crumbly wedge with blue-green veins|Roquefortkäse
+danablu|Danablu|Danablu|a wedge of creamy white cheese with blue veins|Blauschimmelkäse mild;Cambozola
+fourme-ambert|Fourme d'Ambert|Fourme d'Ambert|a cylinder of blue-veined cheese|Bleu d'Auvergne;Bleu de Bresse
+brillat-savarin|Brillat-Savarin|Brillat-Savarin|a soft white creamy round cheese|Brillat Savarin;Triple-Crème
+chaource|Chaource|Chaource|a small round cheese with white rind|Chaource-Käse
+munster|Munster|Munster cheese|a small round orange-rind cheese|Münsterkäse;Munster Käse;Weißlacker
+taleggio-washed|Limburger|Limburger|a small square of orange rind cheese|Backsteinkäse;Stinkekäse
+epoisses|Époisses|Epoisses|a small round orange cheese in a box|Epoisses
+pont-leveque|Pont-l'Évêque|Pont l'Eveque|a small square soft cheese|Pont l'Eveque
+goat-cheese-log|Ziegenfrischkäse Rolle|Goat cheese log|a pale white goat cheese log with ash rind|Ziegenrolle
+goat-cheese-crottin|Crottin|Crottin de Chavignol|two small round aged goat cheeses|Crottin de Chavignol;Picandou;Ziegenkäse gereift
+valencay|Valençay|Valencay|a pyramid-shaped goat cheese with ash coating|Valençay;Ziegenkäse Pyramide
+sheep-cheese-hard|Schafskäse hart|Hard sheep cheese|a wedge of firm pale sheep cheese|Schafkäse;Schaf-Hartkäse;Ossau-Iraty;Idiazabal;Roncal
+manchego-old|Alter Manchego|Aged manchego|a wedge of firm pale cheese with rind pattern|Manchego curado;Manchego viejo
+mahon|Mahón|Mahon cheese|a wedge of pale yellow cheese|Mahon;Mahón-Menorca
+cabrales|Cabrales|Cabrales|a blue-veined strong crumbly cheese|Cabrales Blauschimmelkäse;Valdeón
+tetilla|Tetilla|Tetilla|a breast-shaped pale mild cheese|Tetilla Käse;Arzua
+kefalotyri|Kefalotyri|Kefalotyri|a wedge of hard pale yellow cheese|Kefalograviera;Graviera;Kasseri
+kasseri-cheese|Kaşar|Kashar cheese|a wedge of firm yellow cheese|Kaşar;Kasar;Kaschkaval;Kashkaval
+beyaz-peynir|Beyaz Peynir|Turkish white cheese|a block of white brined cheese|Beyaz Peynir;Türkischer Käse;Sirene;Bryndza
+cottage-cheese-strained|Quark mager|Low-fat quark|a small bowl of white quark|Speisequark mager;Quark 0,2%
+quark-fat|Sahnequark|Cream quark|a small bowl of thick white quark|Rahmquark;Sahne-Quark;Topfen 40%
+topfen-twarog|Twaróg|Twarog|a small crumbly white tvorog|Tvorog;Twarog;Twaróg;Quark körnig;Weißer Käse polnisch
+sir-white|Oscypek|Oscypek|a small spindle-shaped smoked cheese|Oscypek;Korbáčik;Räucherkäse geflochten
+smetana|Smetana|Smetana|a small bowl of thick sour cream|Smetana;Sauerrahm 20%;Russischer Sauerrahm
+ayran|Ayran|Ayran|a glass of white frothy yogurt drink|Ayran;Joghurtgetränk salzig;Doogh;Lassi salzig
+lassi|Lassi|Lassi|a glass of creamy white yogurt drink|Lassi;Mango-Lassi;Joghurtdrink
+kaymak|Kaymak|Kaymak|a small bowl of thick white clotted cream|Kaymak;Rahmstreichkäse
+clotted-cream|Clotted Cream|Clotted cream|a small bowl of thick yellowish cream|Devonshire Cream;Streichrahm
+creme-double|Crème double|Creme double|a small bowl of thick rich cream|Doppelrahm;Double Cream
+ghee-jar|Ghee|Ghee|a small glass jar of golden clarified butter|Ghi;Ghee-Butter
+sour-cream-ukr|Rahm|Cream|a small bowl of pale thick cream|Saurer Rahm;Rahm;Nidle
+whipping-cream|Schlagsahne|Whipping cream|a glass of white liquid cream|Rahm flüssig
+cooking-cream|Kochsahne|Cooking cream|a small glass pitcher of pale cream|Kochcreme;Kaffeerahm
+butter-clarified|Butterschmalz klar|Clarified butter|a small bowl of clear golden fat|Klarifizierte Butter;Bratbutter
+butter-brown|Braune Butter|Brown butter|a small bowl of golden-brown nutty butter|Beurre noisette;Brown Butter;Nussbraune Butter
+butter-herb-block|Kräuterbutter Scheiben|Herb butter|a slice of pale butter with green herbs|Café de Paris
+egg-yolk-pasteurized|Flüssigei|Liquid egg|a small glass of pale yellow beaten egg|Vollei flüssig;Flüssiges Ei
+egg-white-powder|Eiklar|Egg white|a small glass of clear egg white|Eiklar;Eiweiß flüssig
+egg-brown|Braune Eier|Brown eggs|two brown eggs|Landei
+egg-quail-hard|Gekochte Wachteleier|Boiled quail eggs|a small heap of peeled quail eggs|Wachteleier gekocht
+egg-pickled|Eingelegte Eier|Pickled eggs|a small jar of pickled boiled eggs|Soleier;Saure Eier;Rotes Ei
+egg-scrambled|Rührei|Scrambled eggs|a small plate of scrambled eggs|Rühreier;Eierspeise
+egg-fried|Spiegelei|Fried egg|a fried egg with golden yolk|Spiegeleier;Setzei;Ochsenaug;Fried Egg
+egg-poached|Pochiertes Ei|Poached egg|a poached egg on a plate|Verlorenes Ei;Poached Egg;Eier pochiert
+egg-soft-boiled|Weiches Ei|Soft-boiled egg|a soft-boiled egg in an egg cup, top cut|Frühstücksei;Eier weich;Gekochtes Ei weich;Ei weich gekocht

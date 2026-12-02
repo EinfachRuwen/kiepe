@@ -1,0 +1,58 @@
+@nuts|Nüsse, Samen & Kerne|Nuts & seeds
+almonds|Mandeln|Almonds|a small heap of whole brown almonds|Mandel;Mandelkerne;Mandeln ganz;ganze Mandeln;Mandeln ungeschält
+blanched-almonds|Blanchierte Mandeln|Blanched almonds|a small heap of white blanched almonds|Mandeln geschält;geschälte Mandeln;Mandeln blanchiert;weiße Mandeln
+sliced-almonds|Mandelblättchen|Sliced almonds|a small heap of thin almond flakes|Mandelblätter;Mandelscheiben;Mandeln gehobelt;gehobelte Mandeln;Mandelhobel
+slivered-almonds|Mandelstifte|Slivered almonds|a small heap of almond slivers|Mandelstifte;Mandelsplitter;gestiftelte Mandeln
+hazelnuts|Haselnüsse|Hazelnuts|a small heap of hazelnuts, a few in shell|Haselnuss;Haselnusskerne;Haselnüsse ganz;Haselnüsse geröstet;Nüsse
+hazelnut-chopped|Gehackte Haselnüsse|Chopped hazelnuts|a small heap of chopped hazelnuts|Haselnüsse gehackt;Nüsse gehackt
+walnuts|Walnüsse|Walnuts|a small heap of walnut halves and one whole walnut|Walnuss;Walnusskerne;Walnusskernhälften;Baumnüsse;Welschnüsse;Walnüsse gehackt;Nusskerne
+pecans|Pekannüsse|Pecans|a small heap of pecan halves|Pecannüsse;Pekannusskerne;Pecans
+cashews|Cashewkerne|Cashews|a small heap of cashew nuts|Cashews;Cashewnüsse;Cashewnuss;Cashew;Kaschunüsse
+pistachios|Pistazien|Pistachios|a small heap of pistachios, some shelled showing green|Pistazie;Pistazien gehackt;Pistazien geschält
+peanuts|Erdnüsse|Peanuts|a small heap of roasted peanuts and a few in shell|Erdnuss;Erdnusskerne;Erdnüsse geröstet;Erdnüsse gesalzen;Arachide
+macadamia|Macadamianüsse|Macadamia nuts|a small heap of round macadamia nuts|Macadamia;Macadamianusskerne
+brazil-nuts|Paranüsse|Brazil nuts|a small heap of brazil nuts|Paranuss;Paranusskerne
+pine-nuts|Pinienkerne|Pine nuts|a small heap of pale pine nuts|Pinienkern;Pignoli;Zirbelnüsse
+mixed-nuts|Nussmischung|Mixed nuts|a small heap of mixed nuts|Nüsse gemischt;Nuss-Mix;Trail Mix;Nusskernmischung
+coconut-flakes|Kokosraspeln|Desiccated coconut|a small heap of fine white desiccated coconut|Kokosflocken;Kokosraspel;Kokos gerieben;Kokosnussraspeln
+coconut-chips|Kokoschips|Coconut chips|a small heap of toasted coconut chips|Kokoschips geröstet;Kokosflakes
+sesame|Sesam|Sesame seeds|a small heap of white sesame seeds|Sesamsamen;Sesamsaat;Sesam geschält;Sesam geröstet
+black-sesame|Schwarzer Sesam|Black sesame|a small heap of black sesame seeds|Sesam schwarz
+sunflower-seeds|Sonnenblumenkerne|Sunflower seeds|a small heap of hulled sunflower seeds|Sonnenblumenkern;Sonnenblumensamen
+pumpkin-seeds|Kürbiskerne|Pumpkin seeds|a small heap of green pumpkin seeds|Kürbiskern;Kürbissamen;Pepitas;steirische Kürbiskerne
+flaxseed|Leinsamen|Flaxseed|a small heap of brown flax seeds|Leinsaat;Leinsamen geschrotet;geschroteter Leinsamen
+chia|Chiasamen|Chia seeds|a small heap of tiny grey chia seeds|Chia;Chia-Samen;Chiasaat
+poppy-seeds|Mohn|Poppy seeds|a small heap of blue-grey poppy seeds|Mohnsamen;Graumohn;Mohn gemahlen;Mohnback;Dampfmohn
+hemp-seeds|Hanfsamen|Hemp seeds|a small heap of hulled hemp seeds|Hanfsamen geschält;Hanfherzen;Hanfnüsse
+psyllium|Flohsamenschalen|Psyllium husk|a small heap of fine psyllium husk|Flohsamen;Indische Flohsamenschalen
+pine-kernel-mix|Salatkerne|Salad seed mix|a small heap of mixed seeds for salad|Kernmix;Salattopping;Kernemischung;Saaten-Mix;Körnermischung
+tahini|Tahini|Tahini|a small bowl of beige tahini paste|Tahin;Sesampaste;Sesammus;Tahina
+peanut-butter|Erdnussbutter|Peanut butter|a small bowl of creamy peanut butter|Erdnussmus;Erdnusscreme;Peanut Butter;Erdnussbutter crunchy
+almond-butter|Mandelmus|Almond butter|a small bowl of almond butter|weißes Mandelmus;Mandelcreme
+nut-butter|Nussmus|Nut butter|a small bowl of hazelnut butter|Haselnussmus;Cashewmus;Nussbutter
+hazelnut-spread|Nuss-Nougat-Creme|Hazelnut spread|a small bowl of chocolate hazelnut spread|Nutella;Nougatcreme;Schokocreme;Schokoaufstrich;Nusscreme;Nutoka
+pistachio-cream|Pistaziencreme|Pistachio cream|a small bowl of green pistachio cream|Pistazienmus;Pistazienpaste
+praline-paste|Krokant|Brittle|a small heap of golden nut brittle pieces|Haselnusskrokant;Mandelkrokant;Krokantstückchen
+@oils|Öle, Fette & Essig|Oils, fats & vinegar
+olive-oil|Olivenöl|Olive oil|a small glass bottle of golden green olive oil with a little in a dish|Olivenöl extra vergine;natives Olivenöl;Olivenöl nativ extra;Extra natives Olivenöl;EVOO;Oliven Öl
+vegetable-oil|Pflanzenöl|Vegetable oil|a small plain glass bottle of light yellow oil|Öl;Speiseöl;Rapsöl;Sonnenblumenöl;neutrales Öl;Bratöl;Frittieröl;Keimöl;Maiskeimöl;Erdnussöl;Distelöl;Öl zum Braten;Pflanzenöl neutral
+sesame-oil|Sesamöl|Sesame oil|a small glass bottle of dark amber toasted sesame oil|geröstetes Sesamöl;Sesamöl geröstet;Sesamöl hell
+coconut-oil|Kokosöl|Coconut oil|a small glass jar of solid white coconut oil|Palmin;Kokosnussöl;natives Kokosöl
+pumpkin-seed-oil|Kürbiskernöl|Pumpkin seed oil|a small glass bottle of dark green pumpkin seed oil|Kernöl;steirisches Kürbiskernöl
+walnut-oil|Walnussöl|Walnut oil|a small glass bottle of golden walnut oil|Nussöl;Haselnussöl
+linseed-oil|Leinöl|Linseed oil|a small glass bottle of golden linseed oil|Leinsamenöl
+truffle-oil|Trüffelöl|Truffle oil|a small glass bottle of truffle oil|Trüffel-Öl;Öl mit Trüffelaroma
+chili-oil|Chiliöl|Chili oil|a small glass bowl of red chili oil with flakes|Chili-Öl;Lao Gan Ma;Knusper-Chili-Öl
+avocado-oil|Avocadoöl|Avocado oil|a small glass bottle of green avocado oil|Avocado-Öl
+lard|Schweineschmalz|Lard|a small bowl of white lard|Schmalz;Bratenschmalz;Schweinefett;Gänseschmalz;Entenschmalz;Gänsefett;Entenfett
+beef-tallow|Rindertalg|Beef tallow|a small block of white beef tallow|Talg;Rinderfett;Nierenfett;Suet
+cooking-spray|Backtrennspray|Cooking spray|a small heap of butter and flour for greasing a pan|Trennfett;Backtrennspray;Fett für die Form;Butter für die Form
+vinegar-white|Weißweinessig|White wine vinegar|a small glass bottle of clear white wine vinegar|Essig;Weinessig;Tafelessig;Branntweinessig;Essigessenz;Kräuteressig;Weißer Essig;Brandweinessig
+vinegar-red|Rotweinessig|Red wine vinegar|a small glass bottle of red wine vinegar|Rotweinessig;roter Essig
+balsamic|Balsamico|Balsamic vinegar|a small glass bottle of dark balsamic vinegar with a little in a dish|Aceto Balsamico;Balsamicoessig;Balsamessig;Aceto Balsamico di Modena;Balsamico-Essig;Balsamico dunkel
+balsamic-white|Heller Balsamico|White balsamic|a small glass bottle of golden white balsamic vinegar|Balsamico bianco;weißer Balsamico;Condimento bianco
+balsamic-glaze|Balsamico-Creme|Balsamic glaze|a drizzle of thick balsamic glaze in a small dish|Balsamicocreme;Crema di Balsamico;Balsamico-Reduktion
+apple-cider-vinegar|Apfelessig|Apple cider vinegar|a small glass bottle of golden apple cider vinegar|Apfelessig naturtrüb;Obstessig;Cider Vinegar
+rice-vinegar|Reisessig|Rice vinegar|a small glass bottle of pale rice vinegar|Reisessig;Sushi-Essig;Mirin-Essig;Sushizu
+sherry-vinegar|Sherryessig|Sherry vinegar|a small glass bottle of amber sherry vinegar|Sherry-Essig;Jerez-Essig
+malt-vinegar|Malzessig|Malt vinegar|a small glass bottle of brown malt vinegar|Malt Vinegar

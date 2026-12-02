@@ -1,0 +1,63 @@
+@fish|Fisch & Meeresfrüchte|Fish & seafood
+salmon-fillet|Lachsfilet|Salmon fillet|two raw salmon fillets with skin|Lachs;Lachsfilets;Lachsseite;Wildlachs;Lachsfilet mit Haut;Lachsfilet ohne Haut;Lachssteaks
+smoked-salmon|Räucherlachs|Smoked salmon|a few thin slices of smoked salmon|Lachs geräuchert;Lachsschinken Fisch;Graved Lachs;Gravlax;Stremellachs;Kaltgeräucherter Lachs;Lachsscheiben
+salmon-sashimi|Sashimi-Lachs|Sushi grade salmon|a rectangular block of raw sushi grade salmon|Lachs Sushi-Qualität;Sushi-Lachs;Lachs roh;Lachs für Sushi
+trout|Forelle|Trout|one whole raw rainbow trout|Forellen;Regenbogenforelle;Bachforelle;Saiblinge;Forellenfilet;Seesaibling
+smoked-trout|Räucherforelle|Smoked trout|a smoked trout fillet|Forellenfilet geräuchert;Räucherforellenfilet;geräucherte Forelle
+tuna-steak|Thunfischsteak|Tuna steak|one thick raw red tuna steak|Thunfischfilet;Thunfisch roh;Sushi-Thunfisch;Gelbflossenthun
+tuna-canned|Thunfisch aus der Dose|Canned tuna|flaked canned tuna in a small bowl|Thunfisch;Thunfisch Dose;Thunfisch in Öl;Thunfisch im eigenen Saft;Thunfischdose;Thon;Thunfisch naturell
+cod|Kabeljau|Cod|a thick raw white cod fillet|Kabeljaufilet;Dorsch;Dorschfilet;Skrei;Kabeljaufilets
+pollock|Seelachs|Pollock|a raw white pollock fillet|Seelachsfilet;Köhler;Pollack;Seelachsfilets
+haddock|Schellfisch|Haddock|a raw haddock fillet|Schellfischfilet
+hake|Seehecht|Hake|a raw hake fillet|Seehechtfilet;Hechtdorsch;Merluza
+plaice|Scholle|Plaice|one whole raw plaice with orange spots|Schollenfilet;Goldbutt;Flunder;Schollen
+sole|Seezunge|Sole|one whole raw dover sole|Seezungenfilet;Seezungen;Rotzunge
+halibut|Heilbutt|Halibut|a raw halibut steak|Heilbuttfilet;schwarzer Heilbutt;weißer Heilbutt
+turbot|Steinbutt|Turbot|a raw turbot fillet|Steinbuttfilet
+redfish|Rotbarsch|Redfish|a raw redfish fillet with red skin|Rotbarschfilet;Goldbarsch
+sea-bass|Wolfsbarsch|Sea bass|one whole raw sea bass|Loup de Mer;Seebarsch;Branzino;Wolfsbarschfilet;Lubina
+sea-bream|Dorade|Sea bream|one whole raw gilthead sea bream|Doraden;Goldbrasse;Dorade Royal;Brasse;Orata
+red-mullet|Rotbarbe|Red mullet|two whole small red mullets|Rotbarben;Meerbarbe;Triglie
+mackerel|Makrele|Mackerel|one whole raw striped mackerel|Makrelen;Makrelenfilet
+smoked-mackerel|Geräucherte Makrele|Smoked mackerel|a golden smoked mackerel fillet|Räuchermakrele;Makrele geräuchert;Pfeffermakrele
+herring|Hering|Herring|one whole raw herring|Heringe;grüner Hering;Strömling
+pickled-herring|Matjes|Matjes herring|two matjes herring fillets|Matjesfilet;Matjesfilets;Bismarckhering;Brathering;Rollmops;Rollmöpse;Salzhering;Heringsfilet eingelegt;Hering in Sahnesauce
+sardine|Sardinen|Sardines|three whole raw sardines|Sardine;Sardellen frisch;Pilchards;Sprotten frisch
+sardine-canned|Ölsardinen|Canned sardines|canned sardines in oil in a small dish|Sardinen in Öl;Sardinen Dose;Kieler Sprotten
+anchovy|Sardellen|Anchovies|a few anchovy fillets in oil on a small dish|Sardellenfilets;Anchovis;Sardelle;Acciughe;Boquerones
+pike|Hecht|Pike|a raw pike fillet|Hechtfilet
+pikeperch|Zander|Pikeperch|a raw pikeperch fillet with skin|Zanderfilet;Fogosch;Schill
+perch|Barsch|Perch|a few small raw perch fillets|Flussbarsch;Egli;Victoriabarsch;Buntbarsch
+carp|Karpfen|Carp|a raw carp piece|Spiegelkarpfen;Weihnachtskarpfen
+catfish|Wels|Catfish|a raw catfish fillet|Waller;Welsfilet;Pangasius;Pangasiusfilet
+tilapia|Tilapia|Tilapia|a raw tilapia fillet|Buntbarschfilet
+whitefish|Renke|Whitefish|a raw whitefish fillet|Felchen;Maräne;Reinanke;Coregone
+monkfish|Seeteufel|Monkfish|a raw monkfish tail|Seeteufelfilet;Lotte;Anglerfisch
+swordfish|Schwertfisch|Swordfish|a raw swordfish steak|Schwertfischsteak
+eel|Aal|Eel|a piece of smoked eel|Aal geräuchert
+white-fish-generic|Fischfilet|White fish fillet|a raw white fish fillet|Fisch;weißer Fisch;Fischfilets;Weißfisch;Fisch für Fischstäbchen
+fish-sticks|Fischstäbchen|Fish sticks|a few golden breaded fish sticks|Fischstäbchen;Fischstäbli;Backfischstäbchen;Schlemmerfilet
+salted-cod|Stockfisch|Salt cod|a piece of dried salted cod|Bacalao;Bacalhau;Baccalà
+caviar|Kaviar|Caviar|a small bowl of black caviar|Störkaviar;Kaviarersatz;Deutscher Kaviar;Seehasenrogen
+salmon-roe|Lachskaviar|Salmon roe|a small bowl of orange salmon roe|Ketakaviar;Ikura;Lachsrogen;Saiblingskaviar
+fish-roe|Fischrogen|Fish roe|a small bowl of tiny orange tobiko roe|Masago;Rogen
+shrimp|Garnelen|Shrimp|a small heap of raw peeled shrimp with tails|Garnele;Shrimps;Crevetten;Scampi;Gambas;Black Tiger;Tigergarnelen;Prawns;King Prawns;Gamberi
+shrimp-shell|Garnelen mit Schale|Shell-on shrimp|a few raw whole shrimp with shells and heads|Garnelen ungeschält;Gambas ganz;Langostinos
+shrimp-cooked|Krabben|Small cooked shrimp|a small heap of tiny cooked pink shrimp|Nordseekrabben;Krabbenfleisch;Granat;Cocktailgarnelen;Eismeergarnelen;Grönlandgarnelen;Shrimps gekocht
+crab|Krebs|Crab|one cooked whole red crab|Krabbe;Königskrabbe;Krabbenscheren;Crab;Flusskrebs
+crab-meat|Krebsfleisch|Crab meat|a small heap of white crab meat|Taschenkrebsfleisch;Crabmeat
+lobster|Hummer|Lobster|one whole cooked red lobster|Hummerschwänze;Languste;Langusten
+langoustine|Kaisergranat|Langoustine|three whole pale langoustines|Langustinen;Scampi ganz;Norwegischer Hummer;Kaisergranaten
+mussels|Miesmuscheln|Mussels|a small heap of black mussels in shells|Muscheln;Pfahlmuscheln;Moules;Miesmuschel;Blaue Muscheln
+clams|Venusmuscheln|Clams|a small heap of small clams in shells|Vongole;Venusmuschel;Clams
+oysters|Austern|Oysters|three oysters, one opened on the half shell|Auster;Felsenaustern
+scallops|Jakobsmuscheln|Scallops|three raw scallops, one in its shell|Jakobsmuschel;Jakobsmuschelfleisch;Coquilles St. Jacques
+squid|Tintenfisch|Squid|one whole raw squid and a few rings|Kalmar;Kalmare;Calamari;Tintenfischtuben
+octopus|Oktopus|Octopus|one cooked octopus tentacle|Pulpo;Krake;Octopus;Polpo
+calamari-rings|Calamari-Ringe|Calamari rings|a small heap of raw squid rings|Tintenfischringe;Kalmarringe;frittierte Calamari
+seafood-mix|Meeresfrüchte|Seafood mix|a small heap of mixed seafood: shrimp, mussels, squid rings|Meeresfrüchtemischung;Frutti di Mare;Meeresfrüchte TK;Seafood
+surimi|Surimi|Surimi|a few red and white surimi crab sticks|Krebsfleischersatz;Crabsticks;Krabbensticks;Kanikama
+fish-stock-bones|Fischkarkassen|Fish bones|a raw fish frame and head|Fischgräten;Fischabschnitte;Fischköpfe
+smoked-fish|Räucherfisch|Smoked fish|a golden smoked fish fillet|Bückling;Bücklinge;Schillerlocken;Räucherfischfilet;geräucherter Fisch;Sprotten geräuchert
+bonito-flakes|Bonitoflocken|Bonito flakes|a small heap of pink-beige bonito flakes|Katsuobushi;Thunfischflocken
+dried-shrimp|Getrocknete Garnelen|Dried shrimp|a small heap of tiny orange dried shrimp|Garnelen getrocknet;Trockengarnelen

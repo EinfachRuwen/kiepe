@@ -169,3 +169,11 @@ export async function usageOverview(env: Env) {
     users: users.results.map((r) => ({ id: r.user_id, name: r.name ?? '–', today: Number(r.today), week: Number(r.week) })),
   };
 }
+
+/** Darf ein Text-KI-Aufruf (z. B. beim Rezept-Import) heute noch laufen, ohne das Freikontingent zu gefährden? */
+export async function aiBudgetLeft(env: Env): Promise<boolean> {
+  const s = imageSettings(await getSettings(env));
+  if (s.beyondFree) return true;
+  const r = await env.DB.prepare('SELECT COALESCE(SUM(neurons), 0) AS n FROM ai_usage WHERE day = ?').bind(utcDay()).first<{ n: number }>().catch(() => null);
+  return (r?.n ?? 0) < FREE_NEURONS * SAFE_SHARE;
+}

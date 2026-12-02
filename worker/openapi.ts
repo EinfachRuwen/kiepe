@@ -68,7 +68,7 @@ const ops: Op[] = [
   ['get', '/api/recipes', 'Bibliothek: Rezepte aller Kochbücher, Kochbücher, Ordner (auch intelligente) und Tag-Farben', 'read'],
   ['post', '/api/recipes', 'Rezept anlegen. Zutaten und Schritte als Zeilen, Abschnitte als "# Name"', 'write', recipeBody],
   ['post', '/api/recipes/bulk', 'Bis zu 25 Rezepte auf einmal anlegen (Import). Doppelte per sourceUid bzw. Link+Titel: überspringen, aktualisieren oder kopieren', 'write', S({ cookbookId: s, duplicates: { type: 'string', enum: ['skip', 'update', 'copy'] }, recipes: { type: 'array', items: recipeBody } }, ['recipes'])],
-  ['post', '/api/recipes/import', 'Rezept von einer Webseite lesen (schema.org JSON-LD, Microdata oder Seitentext), ohne zu speichern', 'write', S({ url: s }, ['url'])],
+  ['post', '/api/recipes/import', 'Rezept von einer Webseite oder aus einem Social-Media-Beitrag (Instagram, TikTok, YouTube, Pinterest, Facebook, Threads, X) lesen, ohne zu speichern. Optional html = Seiteninhalt, auf dem eigenen Gerät abgerufen (wenn die Plattform Server aussperrt); ai = auto|force|off', 'write', S({ url: s, html: s, ai: { type: 'string', enum: ['auto', 'force', 'off'] } }, ['url'])],
   ['get', '/api/recipes/image-proxy', 'Bild einer fremden Seite abrufen (?url=), z. B. zum Verkleinern im Browser', 'read'],
   ['get', '/api/recipes/{id}', 'Rezept mit Rolle, Kochverlauf und öffentlichem Link', 'read'],
   ['patch', '/api/recipes/{id}', 'Rezept ändern (nur übergebene Felder), folderIds setzt die Ordner', 'write', recipeBody],

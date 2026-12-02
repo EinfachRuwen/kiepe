@@ -1,4 +1,7 @@
 import { Hono } from 'hono';
+import { importAny } from '../social';
+import type { Meter } from '../ai';
+import { recordUsage } from '../aiusage';
 import { z } from 'zod';
 import type { AppEnv, Env, SessionUser } from '../env';
 import { auth, requireScope } from '../auth';
@@ -8,7 +11,6 @@ import { HttpError, baseUrl, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
 import { addItems } from '../lists';
 import { loadCatalog } from '../catalog';
-import { importRecipe } from '../recipes';
 import { parseEntry } from '../../shared/parser';
 import { makeAheadStep } from '../../shared/recipe/steps';
 import { recipeComments, recipePhotos, syncHouseholdOf } from './extras';
@@ -117,8 +119,10 @@ recipeRoutes.post('/recipes/bulk', async (c) => {
 recipeRoutes.post('/recipes/import', async (c) => {
   const a = requireScope(c, 'write');
   await rateLimit(c.env, `recipe-import:${a.user.id}`, 60, 3600_000);
-  const b = await parseBody(c, z.object({ url: z.url({ protocol: /^https?$/ }).max(2000) }));
-  const recipe = await importRecipe(b.url);
+  const b = await parseBody(c, z.object({ url: z.url({ protocol: /^https?$/ }).max(2000), html: z.string().max(4_000_000).optional(), ai: z.enum(['auto', 'force', 'off']).optional() }));
+  const meter: Meter = { neurons: 0 };
+  let recipe;
+  try { recipe = await importAny(c.env, b.url, meter, { html: b.html, ai: b.ai }); } finally { await recordUsage(c.env, a.user.id, 'import', meter.neurons, meter.neurons ? 1 : 0); }
   const existing = await c.env.DB.prepare('SELECT r.id FROM recipes r JOIN cookbook_members m ON m.cookbook_id = r.cookbook_id AND m.user_id = ? WHERE r.source_url = ? LIMIT 1').bind(a.user.id, recipe.sourceUrl).first<{ id: string }>();
   return c.json({ recipe, existingId: existing?.id ?? null });
 });
