@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/logo.svg" alt="Kiepe: der Korb" width="120">
+</p>
+
 # Kiepe
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/EinfachRuwen/kiepe)
@@ -5,52 +9,82 @@
 **Kiepe** (die Kiepe: der geflochtene Rückentragekorb) ist eine selbst gehostete App für gemeinsame Einkaufslisten.
 Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durable Objects) und lässt sich mit einem Klick installieren.
 
-| Mobil | Vorschläge beim Tippen | Desktop |
+| Liste (hell) | Liste (dunkel) | Vorschläge beim Tippen |
 |---|---|---|
-| ![Liste mobil](docs/screenshots/mobil-liste.png) | ![Vorschläge](docs/screenshots/mobil-vorschlaege.png) | ![Desktop](docs/screenshots/desktop-liste.png) |
+| ![Liste mobil, hell](docs/screenshots/mobil-liste.png) | ![Liste mobil, dunkel](docs/screenshots/mobil-liste-dunkel.png) | ![Mengen-Vorschläge](docs/screenshots/mobil-vorschlaege.png) |
 
-## Deutsch
+| Teilen per QR-Code | Einstellungen | Desktop |
+|---|---|---|
+| ![Für Einkauf teilen](docs/screenshots/mobil-teilen.png) | ![Einstellungen](docs/screenshots/mobil-einstellungen.png) | ![Desktop](docs/screenshots/desktop-liste.png) |
 
-### Was Kiepe kann
-- **Listen teilen** mit Rollen (Besitz, Bearbeiten, Nur lesen), Einladung per Link oder E-Mail, **Echtzeit-Sync** über WebSockets (Durable Objects) mit Polling-Rückfall
-- **Gast-Links ohne Konto**: Liste für einen Einkauf freigeben (nur ansehen / abhaken / abhaken & hinzufügen), mit Ablauf (24 h, 7 Tage, 30 Tage, unbegrenzt), QR-Code und Widerruf
-- **Als Text teilen** mit einem Tipp – saubere Liste mit Mengen, nach Bereichen gruppiert
-- **Große Icon-Kacheln**: antippen = auf die Liste, nochmal antippen = gekauft; „Zuletzt verwendet“, Katalog nach Bereichen
-- **1578 Artikel** in 26 Bereichen (Lebensmittel, Drogerie, Haushalt, Baby, Tier, Baumarkt, Garten, Büro, Elektronik, Kleidung, Party …) mit fast 2000 Synonymen und Dialektformen (Semmel/Schrippe/Weckle, Paradeiser, Erdäpfel, Rüebli …)
-- **Schlaue Erkennung**: „2 kg Äpfel, 3x Milch fettarm und zwei Packungen Nudeln“ wird zu drei Artikeln mit Mengen; Tippfehler (Damerau-Levenshtein + Trigramme), Singular/Plural, Komposita („Dinkelvollkornbrot“ → Brot-Icon), lernt aus Korrekturen pro Konto
-- **Mengen-Stepper** direkt auf der Kachel (+/−), **mehrstufiges Rückgängig** (bis zu 20 Schritte pro Liste, Strg/⌘+Z)
-- Artikel-Details: Menge/Angabe, Foto, Preis, Fälligkeit, Wiederholung (z. B. alle 14 Tage), eigenes Icon und eigener Bereich
-- **Bereichs-Reihenfolge** pro Liste oder pro Geschäft (Gang-Reihenfolge deines Ladens); Kiepe **lernt sie pro Geschäft** aus der Reihenfolge, in der ihr abhakt (Geschäft oben in der Liste wählen, abschaltbar unter Einstellungen → Geschäfte)
-- **Drag & Drop**: bei „Eigene Reihenfolge“ Artikel am Griff ziehen (Maus, Touch oder Pfeiltasten), für alle live synchronisiert
-- **Benachrichtigungen**: „Ich gehe einkaufen“, „Einkauf erledigt“, „Fehlt noch was?“, eigene Nachricht – per Web Push und im Verlauf; optional täglicher E-Mail-Überblick
-- **Rezepte**: Import per Link (schema.org/Recipe), Portionen skalieren, Zutaten auf die Liste; **Essensplan** für die Woche
-- **Vorrat** (Bestand: voll/genug/wenig/leer, Leeres mit einem Tipp auf die Einkaufsliste) und **Vorlagen** (z. B. Wocheneinkauf)
+## Das kann Kiepe
+
+### Einkaufen und Teilen
+- **Gemeinsame Listen** mit Rollen (Besitz, Bearbeiten, Nur lesen), Einladung per Link oder E-Mail, **Echtzeit-Sync** über WebSockets (Durable Objects) mit Polling-Rückfall
+- **Für Einkauf teilen**: kurzer Gast-Link (24 Stunden) mit QR-Code, ein Tipp genügt. Der Gast hakt ab oder hakt ab und fügt hinzu, ganz ohne Konto. Widerruf jederzeit in den Listeneinstellungen
+- **Gast-Links** mit längerer Laufzeit (7 Tage, 30 Tage, unbegrenzt) und Rechten nach Wahl (nur ansehen / abhaken / abhaken & hinzufügen)
+- **Als Text teilen** mit einem Tipp: saubere Liste mit Mengen, nach Bereichen gruppiert
+- **Benachrichtigungen**: „Ich gehe einkaufen“, „Einkauf erledigt“, „Fehlt noch was?“, eigene Nachricht, per Web Push und im Verlauf, optional täglicher E-Mail-Überblick
+
+### Artikel und Mengen
+- **Mengen-Vorschläge** beim Hinzufügen: passende Chips wie „1 l“, „6 x 1 l“, „fettarm“ für jeden der 1578 Katalog-Artikel und für eigene Artikel, dazu Notiz/Freitext
+- **Große Icon-Kacheln**: antippen = auf die Liste, nochmal antippen = gekauft. **Mengen-Stepper** (+/−) direkt auf der Kachel, **mehrstufiges Rückgängig** (bis zu 20 Schritte, Strg/⌘+Z)
+- **1578 Artikel** in 26 Bereichen mit fast 2000 Synonymen und Dialektformen (Semmel/Schrippe/Weckle, Paradeiser, Erdäpfel, Rüebli …)
+- **Schlaue Erkennung**: „2 kg Äpfel, 3x Milch fettarm und zwei Packungen Nudeln“ wird zu drei Artikeln mit Mengen. Tippfehler (Damerau-Levenshtein + Trigramme), Singular/Plural, Komposita, lernt aus Korrekturen pro Konto
+- **Eigene Artikel** bleiben gespeichert und werden wiedergefunden
+- Artikel-Details: Menge/Angabe, Foto, Preis, Fälligkeit, Wiederholung (z. B. alle 14 Tage), eigenes Icon, eigener Bereich
+
+### Bald wieder nötig (Nachkauf)
+- Kiepe lernt aus dem eigenen **Einkaufsverlauf**, welche Artikel in welchem Rhythmus gebraucht werden (wöchentlich, im Wechsel, regelmäßig, unregelmäßig)
+- Nach einer Lernphase (mindestens 3 Wochen und 3 Käufe pro Artikel) erscheint die Zeile **„Bald wieder nötig“** direkt über der Liste. Ein Tipp legt den Artikel zurück auf die Liste
+- Was nicht mehr gekauft wird, verschwindet von selbst wieder aus den Vorschlägen
+
+### Eigene Icons
+- **Bild hochladen** in den Einstellungen (Läden & Listen): Kiepe verkleinert es im Browser auf 256 Pixel und ordnet es einem Artikel zu
+- **KI-Assistenten können Icons erstellen**: über MCP nimmt Kiepe fertige PNG/WebP/SVG-Dateien entgegen, mit Stilvorlage (`get_icon_style`), Prüfung und Größenlimits
+- Strikte Prüfung: SVG wird bereinigt (keine Skripte, keine fremden Verweise), Rasterbilder werden an ihren echten Bytes erkannt
+
+### Organisation
+- **Bereichs-Reihenfolge** pro Liste oder pro Geschäft (Gang-Reihenfolge deines Ladens). Kiepe lernt sie pro Geschäft aus der Reihenfolge, in der ihr abhakt (abschaltbar)
+- **Drag & Drop** bei eigener Reihenfolge, für alle live synchronisiert
+- **Rezepte**: Import per Link (schema.org/Recipe), Portionen skalieren, Zutaten auf die Liste. **Essensplan** für die Woche
+- **Vorrat** (voll/genug/wenig/leer, Leeres mit einem Tipp auf die Liste) und **Vorlagen** (z. B. Wocheneinkauf)
 - **Kundenkarten** (EAN-13, Code 128, QR) mit Kamera-Scan, **Strichcode-Scan** für Artikel (Open Food Facts)
-- Spracheingabe, Liste einfügen, als Text teilen, Budget & Preise, Statistik und Einkaufsverlauf
-- **PWA**: installierbar, offline nutzbar, Änderungen werden offline gesammelt und später gesendet; Desktop-Layout mit drei Spalten, Tastenkürzel, Dunkelmodus, Deutsch & Englisch
-- **Admin-Bereich**: Nutzer, Einladungen, Registrierung (Standard: **aus**), Instanzname & Akzentfarbe, E-Mail-Versand inkl. Test, Katalog-Pflege, Statistik, Protokoll, Token-Übersicht
-- **REST-API** mit persönlichen Zugangstokens (Bereiche `read`/`write`, widerrufbar), **OpenAPI** unter `/api/openapi.json`, **MCP-Server** unter `/mcp`
-- Datenexport (DSGVO), Import, Konto löschen; **Impressum und Datenschutzerklärung** als Link oder Markdown hinterlegbar (`/impressum`, `/datenschutz`)
-- **Home Assistant**: jede Liste als To-do-Liste, Sensor „offene Artikel“, Dienst `kiepe.notify` (siehe unten)
-- **Automatische Updates** für Installationen über den Deploy-Knopf (GitHub Actions, siehe [DEPLOY.md](DEPLOY.md#kiepe-aktualisieren))
+- Spracheingabe, Liste einfügen, Budget & Preise, Statistik und Einkaufsverlauf
 
-### Installation
-Siehe **[DEPLOY.md](DEPLOY.md)** – Kurzfassung: Knopf oben drücken, Formular ausfüllen, die Adresse öffnen, erstes Konto anlegen (wird Admin).
+### Technik
+- **PWA**: installierbar, offline nutzbar, Änderungen werden gesammelt und später gesendet. Desktop-Layout mit drei Spalten, Tastenkürzel, **Dunkelmodus**, Deutsch & Englisch
+- **Einstellungen** als übersichtliche Gruppen (Allgemein, Benachrichtigungen, Läden & Listen, Integrationen, Daten & Konto), mit Unterseiten und Zurück-Navigation
+- **REST-API** mit persönlichen Zugangstokens (Bereiche `read`/`write`, widerrufbar), **OpenAPI** unter `/api/openapi.json`
+- **Admin-Bereich**: Nutzer, Einladungen, Registrierung (Standard: aus), Instanzname & Akzentfarbe, E-Mail, Katalog, Statistik, Protokoll, Token
+- Datenexport (DSGVO), Import, Konto löschen. Impressum und Datenschutzerklärung hinterlegbar (`/impressum`, `/datenschutz`)
+- **Automatische Updates** für Installationen über den Deploy-Knopf (siehe [DEPLOY.md](DEPLOY.md#kiepe-aktualisieren))
 
-### Entwicklung
+## Installation
+
+Siehe **[DEPLOY.md](DEPLOY.md)**. Kurzfassung: Knopf oben drücken, Formular ausfüllen, die Adresse öffnen, erstes Konto anlegen (wird Admin).
+
+## Entwicklung
+
 ```bash
 npm install
 npm run db:migrate:local
 npm run build && npx wrangler dev   # http://localhost:8787
 npm run dev                          # Vite mit Hot Reload (Proxy auf wrangler dev)
-npm test                             # Parser-, Erkennungs-, Strichcode- und Rezept-Tests
+npm test                             # Parser-, Erkennungs-, Nachkauf-, Icon- und weitere Tests
 npm run typecheck
 ```
 Katalog ändern: `data/catalog.txt` bearbeiten, dann `npm run catalog:build && npm run icons:build`.
 
-### KI-Assistenten (MCP)
-In Kiepe unter **Einstellungen → API & MCP** ein Token erzeugen. Endpunkt: `https://DEINE-ADRESSE/mcp` (Streamable HTTP), Header `Authorization: Bearer kp_…`.
-Werkzeuge: `list_lists`, `get_list`, `create_list`, `add_items`, `remove_items`, `complete_item`, `search_catalog`, `list_recipes`, `import_recipe`, `add_recipe_to_list`, `notify_list`.
+## KI-Assistenten (MCP)
+
+In Kiepe unter **Einstellungen → Integrationen → API & MCP** ein Token erzeugen. Endpunkt: `https://DEINE-ADRESSE/mcp` (Streamable HTTP), Header `Authorization: Bearer kp_…`.
+
+Werkzeuge für Listen und Rezepte: `list_lists`, `get_list`, `create_list`, `add_items`, `remove_items`, `complete_item`, `search_catalog`, `list_recipes`, `import_recipe`, `add_recipe_to_list`, `notify_list`.
+
+Werkzeuge für Statistik und Nachkauf: `get_stats`, `get_purchase_history`, `get_repurchase_suggestions`. Damit kann eine KI die Einkaufsstatistik auswerten und den Nachkauf-Rhythmus erklären.
+
+Werkzeuge für Icons: `get_icon_style` (Stilvorlage im Kiepe-Look), `create_icon` (PNG/WebP/SVG, mit Prüfung und Größenlimit), `list_icons`, `delete_icon`. Damit kann eine KI passende Icons für eigene Artikel malen und direkt einrichten.
 
 Claude Desktop (`claude_desktop_config.json`):
 ```json
@@ -66,9 +100,9 @@ Claude Desktop (`claude_desktop_config.json`):
 ```
 Clients mit eingebauter Remote-MCP-Unterstützung (z. B. Claude Code: `claude mcp add --transport http kiepe https://DEINE-ADRESSE/mcp --header "Authorization: Bearer kp_…"`) brauchen nur URL und Header.
 
-### Siri & Kurzbefehle
+## Siri & Kurzbefehle
 
-In Kiepe unter **Einstellungen → Siri & Kurzbefehle** stehen der Link und die API-Vorlage für deine Listen zum Kopieren.
+In Kiepe unter **Einstellungen → Integrationen → Siri & Kurzbefehle** stehen der Link und die API-Vorlage für deine Listen zum Kopieren.
 
 **1. Per Link** (öffnet Kiepe, du musst im Browser angemeldet sein):
 ```
@@ -78,7 +112,7 @@ https://DEINE-ADRESSE/add?text=Milch,%20Brot%20und%20Eier        # ohne list: St
 ```
 `list` ist die ID oder der Name der Liste (Groß/klein und Umlaute egal, der Anfang des Namens reicht). Kommt der Link von einer fremden Webseite, fragt Kiepe vor dem Hinzufügen nach.
 
-**2. Im Hintergrund per API** (Siri antwortet, Kiepe bleibt zu) – mit einem Token, das Listen ändern darf:
+**2. Im Hintergrund per API** (Siri antwortet, Kiepe bleibt zu), mit einem Token, das Listen ändern darf:
 ```bash
 curl -X POST "https://DEINE-ADRESSE/api/add?format=text" \
   -H "Authorization: Bearer kp_…" -H "Content-Type: application/json" \
@@ -93,7 +127,7 @@ Ohne `format=text` kommt JSON (`list`, `added`, `message`). Optionaler Header `I
 3. Aktion **Text sprechen** mit *Inhalte der URL*.
 4. Kurzbefehl z. B. „Auf die Einkaufsliste“ nennen → „Hey Siri, auf die Einkaufsliste“.
 
-### Home Assistant
+## Home Assistant
 
 Die Custom Integration liegt in [`custom_components/kiepe`](custom_components/kiepe) (HACS-kompatibel, `hacs.json` im Repo-Root).
 
@@ -104,7 +138,7 @@ Die Custom Integration liegt in [`custom_components/kiepe`](custom_components/ki
 **Manuell**: den Ordner `custom_components/kiepe` aus diesem Repo nach `config/custom_components/kiepe` kopieren und Home Assistant neu starten.
 
 **Einrichten**
-1. In Kiepe: *Einstellungen → API & MCP* → Token erzeugen, Haken bei „darf Listen ändern“.
+1. In Kiepe: *Einstellungen → Integrationen → API & MCP* → Token erzeugen, Haken bei „darf Listen ändern“.
 2. In Home Assistant: *Einstellungen → Geräte & Dienste → Integration hinzufügen → Kiepe*, Adresse (z. B. `https://einkauf.example.org`) und Token eintragen.
 
 Ergebnis: jede Kiepe-Liste als **To-do-Liste** (`todo.…`: hinzufügen, abhaken, umbenennen, Menge als Beschreibung, Fälligkeit, löschen), ein Sensor **„Offene Artikel“** pro Liste (Attribut `items`), Abfrage alle 30 s (in den Optionen änderbar, 10–3600 s). Dienst **`kiepe.notify`** benachrichtigt die anderen Mitglieder per Push:
@@ -121,15 +155,15 @@ Neue Listen erscheinen automatisch; Artikel aus Home Assistant (z. B. per Sprach
 
 ## English
 
-**Kiepe** is a self-hosted shared shopping list app that runs entirely on Cloudflare (one Worker with static assets, D1, Durable Objects). Deploy it with the button above, open the URL and create the first account – it becomes the admin. Sign-up is closed by default; invite people by link or email.
+**Kiepe** is a self-hosted shared shopping list app that runs entirely on Cloudflare (one Worker with static assets, D1, Durable Objects). Deploy it with the button above, open the URL and create the first account, it becomes the admin. Sign-up is closed by default; invite people by link or email.
 
-Highlights: realtime shared lists, big icon tiles, 1578-item catalog (German/English, ~2000 synonyms), smart input parsing (“2 kg apples, 3x milk”), typo tolerance and per-account learning, recipes with URL import and scaling, meal plan, pantry and templates, loyalty cards with barcodes, Web Push notifications, offline-capable PWA, admin area, REST API with personal access tokens and an MCP server at `/mcp`.
+Highlights: realtime shared lists, big icon tiles, 1578-item catalog (German/English, about 2000 synonyms), smart input parsing („2 kg apples, 3x milk“), typo tolerance and per-account learning, quantity suggestions when adding items, a quantity stepper on each tile, multi-step undo, recipes with URL import and scaling, meal plan, pantry and templates, loyalty cards with barcodes, Web Push notifications, offline-capable PWA with dark mode, admin area, REST API with personal access tokens and an MCP server at `/mcp`.
 
-New: guest links without an account (view / tick off / add, with expiry, QR code and revocation), one-tap share as text, legal notice & privacy policy pages (link or Markdown), automatic updates for deploy-button copies via GitHub Actions, version and update hint in the admin area, and a Home Assistant custom integration (`custom_components/kiepe`, HACS custom repository `https://github.com/EinfachRuwen/kiepe`, type Integration) with one to-do entity and one “open items” sensor per list plus a `kiepe.notify` action.
+New in this version: quantity and note suggestions for every catalog item, **quick share for a shopping trip** (24-hour guest link with QR code, one tap, revocable), **„Needed again soon“**: Kiepe learns your repurchase rhythm from your own history (weekly, alternating, regular, irregular) and suggests items once it has seen enough, after a learning phase of at least 3 weeks and 3 purchases per item. **Custom icons**: upload a picture (shrunk to 256 px in the browser) or let an AI assistant create icons via MCP (`get_icon_style`, `create_icon`, `list_icons`, `delete_icon`, with strict validation). MCP also exposes statistics and repurchase data (`get_stats`, `get_purchase_history`, `get_repurchase_suggestions`). Grouped settings with sub-pages, light and dark.
 
-Siri & Shortcuts: open `https://YOUR-HOST/add?list=Groceries&item=Milk` (signed in) or, in the background, `POST /api/add?format=text` with `Authorization: Bearer kp_…` and JSON `{"list":"Groceries","text":"2 kg apples, milk"}` – Siri can speak the plain-text reply. Settings → Siri & Shortcuts has copyable links and step-by-step instructions. Also new: a +/− quantity stepper on each tile, multi-step undo (up to 20 steps per list, Ctrl/⌘+Z), drag & drop sorting (sort mode “Custom order”) and a per-store section order that Kiepe learns from the order you tick items off (pick the store at the top of the list).
+Siri & Shortcuts: open `https://YOUR-HOST/add?list=Groceries&item=Milk` (signed in) or, in the background, `POST /api/add?format=text` with `Authorization: Bearer kp_…` and JSON `{"list":"Groceries","text":"2 kg apples, milk"}`. Settings → Integrations has copyable links and step-by-step instructions. Home Assistant: custom integration in `custom_components/kiepe` (HACS custom repository), one to-do entity and one “open items” sensor per list plus a `kiepe.notify` action.
 
 Development: `npm install && npm run db:migrate:local && npm run build && npx wrangler dev`. Tests: `npm test`. Deployment and update guide (German): [DEPLOY.md](DEPLOY.md).
 
 ## Lizenz / License
-MIT – siehe [LICENSE](LICENSE). Icons, Schrift und Bibliotheken: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+MIT, siehe [LICENSE](LICENSE). Icons, Schrift und Bibliotheken: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
