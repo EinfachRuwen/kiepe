@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { applyUser, categoryName, errorToast, getState, addPos, iconStyle, logout, setAddPos, setIconStyle, setState, toast, useStore, type AddPos, type IconStyle } from '../store';
 import { t, getLang } from '../i18n';
-import { Button, Field, IconButton, Icon, Segmented, Switch, copyText, confirmDialog, relTime, Glyph } from '../ui';
+import { Button, Field, IconButton, Icon, Segmented, Sheet, Switch, copyText, confirmDialog, relTime, Glyph } from '../ui';
 import { del, get, patch, post } from '../api';
 import { disablePush, enablePush, pushState } from '../lib/device';
 import { navigate } from '../router';
 import { LegalLinks } from './Legal';
 import { prepareIcon } from '../lib/imageIcon';
+import { previewIconReset, runIconReset, type IconPreview } from '../lib/iconreset';
 import { APP_VERSION } from '../version';
 
 const GROUPS: [string, string, string][] = [['general', 'gear', 'group.general'], ['notify', 'bell', 'group.notify'], ['lists', 'list', 'group.lists'], ['integr', 'key', 'group.integr'], ['account', 'shield', 'group.account']];
@@ -56,6 +57,7 @@ export function Settings() {
         <Field label={t('settings.icons')}>
           <Segmented label={t('settings.icons')} value={iconStyle} options={[{ value: 'frisch', label: t('icons.frisch') }, { value: 'klassisch', label: t('icons.klassisch') }]} onChange={(v) => setIconStyle(v as IconStyle)} />
         </Field>
+        <IconReset />
         <Field label={t('settings.addPos')}>
           <Segmented label={t('settings.addPos')} value={addPos} options={[{ value: 'top', label: t('addpos.top') }, { value: 'bottom', label: t('addpos.bottom') }]} onChange={(v) => setAddPos(v as AddPos)} />
         </Field>
@@ -106,6 +108,34 @@ function Notifications({ vapid, digest, onDigest, emailEnabled }: { vapid: strin
 }
 
 interface MyIcon { id: string; label: string; forItem: string | null; bytes: number }
+/** Alte Icons zurücksetzen: erst zählen und fragen, dann ausführen (mit Rückgängig). Von Hand gewählte Icons bleiben. */
+function IconReset() {
+  const [prev, setPrev] = useState<IconPreview | null>(null);
+  const [withUncertain, setWithUncertain] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const open = async () => { setWithUncertain(false); try { setPrev(await previewIconReset()); } catch (e) { errorToast(e); } };
+  const n = prev ? prev.changeable + (withUncertain ? prev.uncertain : 0) : 0;
+  return (
+    <>
+      <p class="muted">{t('iconreset.hint')}</p>
+      <div><Button variant="quiet" onClick={open}>{t('iconreset.open')}</Button></div>
+      {prev && (
+        <Sheet open onClose={() => setPrev(null)} title={t('iconreset.title')}>
+          <p>{(prev.changeable ?? 0) + prev.uncertain === 0 ? t('iconreset.nothing') : t('iconreset.count').replace('{n}', String(n))}</p>
+          {prev.manual > 0 && <p class="muted">{t('iconreset.manual').replace('{n}', String(prev.manual))}</p>}
+          {prev.uncertain > 0 && (
+            <label class="check-row"><input type="checkbox" checked={withUncertain} onChange={(e) => setWithUncertain((e.target as HTMLInputElement).checked)} /> <span>{t('iconreset.includeUncertain').replace('{n}', String(prev.uncertain))}</span></label>
+          )}
+          <div class="sheet-actions split">
+            <Button variant="quiet" onClick={() => setPrev(null)}>{t('common.cancel')}</Button>
+            <Button variant="primary" disabled={busy || n === 0} onClick={async () => { setBusy(true); try { await runIconReset({ includeUncertain: withUncertain }); setPrev(null); } catch (e) { errorToast(e); } finally { setBusy(false); } }}>{t('iconreset.reset')}</Button>
+          </div>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
 function CustomIcons() {
   const [icons, setIcons] = useState<MyIcon[]>([]);
   const [name, setName] = useState('');

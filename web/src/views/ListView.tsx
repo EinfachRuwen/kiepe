@@ -383,7 +383,7 @@ function useLongPress(onLong: () => void) {
 
 export interface DragHandle { onPointerDown: (e: PointerEvent) => void; onPointerMove: (e: PointerEvent) => void; onPointerUp: (e: PointerEvent) => void; onKeyDown: (e: KeyboardEvent) => void; dragging: boolean }
 
-export function Tile({ item, state, onTap, onEdit, onStep, drag, dragId, disabled, extra, highlight }: { item: { icon: string | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; onStep?: (delta: number) => void; drag?: DragHandle; dragId?: string; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
+export function Tile({ item, state, onTap, onEdit, onStep, drag, dragId, disabled, extra, highlight }: { item: { icon: string | null; iconManual?: number | boolean | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; onStep?: (delta: number) => void; drag?: DragHandle; dragId?: string; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
   const lp = useLongPress(() => onEdit?.());
   const [pop, setPop] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

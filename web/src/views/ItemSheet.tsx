@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
-import { categoryName, realCatalogId, errorToast, getMatcher, learn, removeItem, updateItem, useStore, type Item } from '../store';
+import { categoryName, realCatalogId, errorToast, getMatcher, itemIcon, itemIconKind, learn, removeItem, updateItem, useStore, type Item } from '../store';
+import { runIconReset } from '../lib/iconreset';
 import { t, getLang } from '../i18n';
 import { Button, Field, Icon, IconPicker, Sheet } from '../ui';
 import { formatMoney, parseMoney, shrinkImage } from '../lib/device';
@@ -10,7 +11,8 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
   const categories = useStore((s) => s.catalog.categories);
   const [name, setName] = useState(item.name);
   const [spec, setSpec] = useState(item.spec);
-  const [icon, setIcon] = useState(item.icon ?? 'basket');
+  const [icon, setIcon] = useState(itemIcon(item) ?? 'basket');
+  const [iconChoice, setIconChoice] = useState<'manual' | 'auto' | null>(null); // null: Icon nicht angefasst, bleibt wie es ist
   const [category, setCategory] = useState(item.category ?? 'other');
   const [price, setPrice] = useState(item.priceCents ? formatMoney(item.priceCents, 'EUR', getLang()).replace(/[^\d,.]/g, '') : '');
   const [due, setDue] = useState(item.dueDate ?? '');
@@ -28,14 +30,15 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
     setBusy(true);
     try {
       const changes: Partial<Item> = {
-        name: name.trim() || item.name, spec, icon, category, priceCents: price ? parseMoney(price) : null,
+        name: name.trim() || item.name, spec, category,
+        ...(iconChoice ? { icon, iconManual: iconChoice === 'manual' } : {}), priceCents: price ? parseMoney(price) : null,
         dueDate: due || null, recurDays: recur ? Math.max(1, parseInt(recur, 10)) : null, photoId, catalogId,
         ...(kind === 'pantry' ? { stock } : {}),
       };
       await updateItem(listId, item.id, changes);
       // eigene Zuordnung merken: Icon/Bereich für freie Artikel oder neue Katalogzuordnung
       if (catalogId && catalogId !== item.catalogId) await learn(item.name, { catalogId });
-      else if (!catalogId && (icon !== item.icon || category !== item.category || name !== item.name)) await learn(item.name, { name: changes.name, icon, category });
+      else if (!catalogId && (iconChoice === 'manual' || category !== item.category || name !== item.name)) await learn(item.name, { name: changes.name, icon, category });
       onClose();
     } catch (e) { errorToast(e); } finally { setBusy(false); }
   };
@@ -69,7 +72,7 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
           </div>
           {spec && <button type="button" class="spec-clear" onClick={() => setSpec('')}>{t('item.specClear')}</button>}
         </div>
-        {pickIcon && <IconPicker value={icon} query={name} onPick={(k) => { setIcon(k); setPickIcon(false); }} />}
+        {pickIcon && <IconPicker value={icon} query={name} onPick={(k) => { setIcon(k); setIconChoice('manual'); setPickIcon(false); }} />}
         {kind === 'pantry' && (
           <Field label={t('item.stock')}>
             <div class="segmented">
@@ -105,13 +108,16 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
           <input class="input" type="search" placeholder={t('common.search')} value={rematch} onInput={(e) => setRematch((e.target as HTMLInputElement).value)} />
           <div class="rematch-list">
             {matches.map((m) => (
-              <button type="button" class={`suggest-item ${m.item.id === catalogId ? 'is-active' : ''}`} onClick={() => { setCatalogId(realCatalogId(m.item.id)); setIcon(m.item.i); setCategory(m.item.c); }}>
+              <button type="button" class={`suggest-item ${m.item.id === catalogId ? 'is-active' : ''}`} onClick={() => { setCatalogId(realCatalogId(m.item.id)); setIcon(m.item.i); setIconChoice('auto'); setCategory(m.item.c); }}>
                 <Icon name={m.item.i} size={28} /><span>{m.item.de}</span><small>{categoryName(m.item.c)}</small>
               </button>
             ))}
           </div>
           <p class="field-hint">{t('item.learn')}</p>
         </details>
+        {itemIconKind(item) !== 'auto' && (
+          <p class="field-hint"><Button variant="quiet" onClick={async () => { try { await runIconReset({ itemIds: [item.id], includeUncertain: true, includeManual: true }); onClose(); } catch (e) { errorToast(e); } }}>{t('iconreset.item')}</Button> {t('iconreset.itemHint')}</p>
+        )}
         <div class="sheet-actions split">
           <Button variant="danger" icon="trash" onClick={async () => { await removeItem(listId, item.id).catch(errorToast); onClose(); }}>{t('item.delete')}</Button>
           <Button variant="primary" disabled={busy} onClick={save}>{t('item.save')}</Button>
