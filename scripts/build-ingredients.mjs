@@ -62,6 +62,14 @@ const syn = [['id', 'name_de', 'bereich', 'anzahl_begriffe', 'begriffe']];
 for (const it of items) syn.push([it.id, it.de, it.category.de, String(it.synonyms.length + 1), [it.de, ...it.synonyms].join('; ')]);
 writeFileSync(join(out, 'zutaten-synonyme.csv'), syn.map((r) => r.map(csv).join(',')).join('\n') + '\n');
 
+// Nachschlage-Index für die App: Begriff (normalisiert) → Bild-ID. Englische Namen nur, wo frei.
+const index = {};
+for (const it of items) for (const t of [it.de, ...it.synonyms]) { const k = norm(t); if (k && !(k in index)) index[k] = it.id; }
+for (const it of items) { const k = norm(it.en); if (k && !(k in index)) index[k] = it.id; }
+writeFileSync(join(root, 'shared/recipe/ingredient-images.generated.ts'),
+  `// Automatisch erzeugt von scripts/build-ingredients.mjs aus data/ingredients/*.txt. Nicht von Hand ändern.\n` +
+  `export const INGREDIENT_TERMS: Record<string, string> = ${JSON.stringify(index)};\n`);
+
 const byCat = {};
 for (const it of items) byCat[it.category.de] = (byCat[it.category.de] ?? 0) + 1;
 const totalTerms = items.reduce((n, it) => n + 1 + it.synonyms.length, 0);
