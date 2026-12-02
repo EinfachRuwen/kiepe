@@ -10,13 +10,12 @@ import { hashPassword, verifyPassword } from '../crypto';
 import { HttpError, clientIp, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
 import { addItems, createList, logActivity, transferOwnedLists } from '../lists';
-import { importRecipe } from '../recipes';
 import { loadCatalog, catalogOverrides } from '../catalog';
-import { parseEntry, scaleEntry } from '../../shared/parser';
 import { normalize } from '../../shared/normalize';
 import { getVapidKeys, pushToUsers } from '../push';
 import { sendVerification } from './public';
 import { storeOrder, type StoreRow } from '../storeorder';
+import { ensureCookbooks, transferCookbooks } from '../recipebook';
 
 export const meRoutes = new Hono<AppEnv>();
 
@@ -137,6 +136,7 @@ meRoutes.post('/me/import', async (c) => {
       .bind(randomId(), a.user.id, String(r.title ?? 'Rezept').slice(0, 200), httpUrl(r.source_url), httpUrl(r.image_url), Math.min(99, Math.max(1, Number(r.servings) || 2)), strList(r.ingredients, 200, 300), String(r.instructions ?? '').slice(0, 20000), strList(r.tags, 20, 40), now(), now()).run();
     recipes++;
   }
+  if (recipes) await ensureCookbooks(c.env, a.user.id, a.user.lang);
   for (const k of (data.loyaltyCards ?? []).slice(0, 100)) {
     const color = /^#[0-9a-fA-F]{6}$/.test(String(k.color)) ? String(k.color) : '#2f6b4f';
     await c.env.DB.prepare('INSERT INTO loyalty_cards (id, user_id, name, code, format, color, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
@@ -157,8 +157,9 @@ meRoutes.post('/me/delete', async (c) => {
     const admins = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND disabled = 0").first<{ n: number }>();
     if ((admins?.n ?? 0) < 2) throw new HttpError(400, 'last_admin', 'Du bist der einzige Admin. Ernenne zuerst jemand anderen.');
   }
-  // gemeinsame Listen an das nächste Mitglied übergeben
+  // gemeinsame Listen und Kochbücher an das nächste Mitglied übergeben
   await transferOwnedLists(c.env, a.user.id);
+  await transferCookbooks(c.env, a.user.id);
   await c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(a.user.id).run();
   await audit(c.env, null, 'account_deleted', a.user.id, { email: a.user.email }, clientIp(c.req.raw));
   await destroySession(c);
@@ -226,130 +227,6 @@ meRoutes.delete('/learned/:term', async (c) => {
   const a = requireScope(c, 'write');
   await c.env.DB.prepare('DELETE FROM learned_terms WHERE user_id = ? AND term = ?').bind(a.user.id, normalize(c.req.param('term'))).run();
   return c.json({ ok: true });
-});
-
-// ---------- Rezepte ----------
-const recipeSchema = z.object({
-  title: z.string().trim().min(1).max(200),
-  servings: z.number().int().min(1).max(99).default(2),
-  ingredients: z.array(z.string().max(300)).max(200).default([]),
-  instructions: z.string().max(20000).default(''),
-  // nur http(s): z.url() allein ließe auch javascript:-Adressen durch (XSS über den Quellen-Link)
-  sourceUrl: z.url({ protocol: /^https?$/ }).max(1000).nullable().optional(),
-  imageUrl: z.url({ protocol: /^https?$/ }).max(1000).nullable().optional(),
-  tags: z.array(z.string().max(40)).max(20).default([]),
-});
-const serializeRecipe = (r: any) => ({ id: r.id, title: r.title, servings: r.servings, ingredients: JSON.parse(r.ingredients), instructions: r.instructions, sourceUrl: r.source_url, imageUrl: r.image_url, tags: JSON.parse(r.tags), createdAt: r.created_at, updatedAt: r.updated_at });
-
-meRoutes.get('/recipes', async (c) => {
-  const a = requireScope(c, 'read');
-  const { results } = await c.env.DB.prepare('SELECT * FROM recipes WHERE owner_id = ? ORDER BY updated_at DESC').bind(a.user.id).all();
-  return c.json({ recipes: results.map(serializeRecipe) });
-});
-
-meRoutes.post('/recipes/import', async (c) => {
-  const a = requireScope(c, 'write');
-  await rateLimit(c.env, `recipe-import:${a.user.id}`, 30, 3600_000);
-  const b = await parseBody(c, z.object({ url: z.url({ protocol: /^https?$/ }).max(1000) }));
-  return c.json({ recipe: await importRecipe(b.url) });
-});
-
-meRoutes.post('/recipes', async (c) => {
-  const a = requireScope(c, 'write');
-  const b = await parseBody(c, recipeSchema);
-  const id = randomId();
-  await c.env.DB.prepare('INSERT INTO recipes (id, owner_id, title, source_url, image_url, servings, ingredients, instructions, tags, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, a.user.id, b.title, b.sourceUrl ?? null, b.imageUrl ?? null, b.servings, JSON.stringify(b.ingredients), b.instructions, JSON.stringify(b.tags), now(), now()).run();
-  return c.json({ recipe: serializeRecipe(await c.env.DB.prepare('SELECT * FROM recipes WHERE id = ?').bind(id).first()) }, 201);
-});
-
-meRoutes.get('/recipes/:id', async (c) => {
-  const a = requireScope(c, 'read');
-  const r = await c.env.DB.prepare('SELECT * FROM recipes WHERE id = ? AND owner_id = ?').bind(c.req.param('id'), a.user.id).first();
-  if (!r) throw new HttpError(404, 'not_found', 'Rezept nicht gefunden');
-  return c.json({ recipe: serializeRecipe(r) });
-});
-
-meRoutes.patch('/recipes/:id', async (c) => {
-  const a = requireScope(c, 'write');
-  const b = await parseBody(c, recipeSchema.partial());
-  const map: Record<string, unknown> = {
-    title: b.title, servings: b.servings, ingredients: b.ingredients && JSON.stringify(b.ingredients), instructions: b.instructions,
-    source_url: b.sourceUrl, image_url: b.imageUrl, tags: b.tags && JSON.stringify(b.tags),
-  };
-  const keys = Object.keys(map).filter((k) => map[k] !== undefined);
-  const r = await c.env.DB.prepare(`UPDATE recipes SET ${[...keys.map((k) => `${k} = ?`), 'updated_at = ?'].join(', ')} WHERE id = ? AND owner_id = ?`).bind(...keys.map((k) => map[k]), now(), c.req.param('id'), a.user.id).run();
-  if (!r.meta.changes) throw new HttpError(404, 'not_found', 'Rezept nicht gefunden');
-  return c.json({ ok: true });
-});
-
-meRoutes.delete('/recipes/:id', async (c) => {
-  const a = requireScope(c, 'write');
-  await c.env.DB.prepare('DELETE FROM recipes WHERE id = ? AND owner_id = ?').bind(c.req.param('id'), a.user.id).run();
-  return c.json({ ok: true });
-});
-
-/** Zutaten (skaliert) auf eine Liste setzen */
-export async function recipeToList(env: AppEnv['Bindings'], user: any, recipeId: string, listId: string, servings?: number, only?: number[]) {
-  const r = await env.DB.prepare('SELECT * FROM recipes WHERE id = ? AND owner_id = ?').bind(recipeId, user.id).first<any>();
-  if (!r) throw new HttpError(404, 'not_found', 'Rezept nicht gefunden');
-  await requireListRole(env, user.id, listId, 'editor');
-  const { matcher } = await loadCatalog(env);
-  const factor = servings ? servings / (r.servings || 1) : 1;
-  const ingredients: string[] = JSON.parse(r.ingredients);
-  const picked = ingredients.filter((_, i) => !only || only.includes(i));
-  const items = picked.map((text) => {
-    const p = parseEntry(text, matcher);
-    const spec = [scaleEntry(p, factor), p.note].filter(Boolean).join(' · ');
-    return { name: p.name, catalogId: p.item?.id ?? null, icon: p.item?.i ?? p.hint?.i ?? null, category: p.item?.c ?? p.hint?.c ?? null, spec: [spec, `für ${r.title}`].filter(Boolean).join(' · ').slice(0, 200) };
-  });
-  return addItems(env, user, listId, items, 'recipe');
-}
-
-meRoutes.post('/recipes/:id/to-list', async (c) => {
-  const a = requireScope(c, 'write');
-  const b = await parseBody(c, z.object({ listId: z.string().max(40), servings: z.number().int().min(1).max(99).optional(), only: z.array(z.number().int().min(0)).max(200).optional() }));
-  const items = await recipeToList(c.env, a.user, c.req.param('id'), b.listId, b.servings, b.only);
-  return c.json({ added: items.length });
-});
-
-// ---------- Essensplan ----------
-meRoutes.get('/mealplan', async (c) => {
-  const a = requireScope(c, 'read');
-  const from = c.req.query('from') ?? '0000-00-00';
-  const to = c.req.query('to') ?? '9999-99-99';
-  const { results } = await c.env.DB.prepare('SELECT * FROM meal_plan WHERE user_id = ? AND day >= ? AND day <= ? ORDER BY day, slot').bind(a.user.id, from, to).all<any>();
-  return c.json({ entries: results.map((m) => ({ id: m.id, day: m.day, slot: m.slot, recipeId: m.recipe_id, title: m.title, servings: m.servings })) });
-});
-
-meRoutes.post('/mealplan', async (c) => {
-  const a = requireScope(c, 'write');
-  const b = await parseBody(c, z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), slot: z.enum(['breakfast', 'lunch', 'dinner', 'snack']).default('dinner'), recipeId: z.string().max(40).nullable().optional(), title: z.string().trim().max(200).optional(), servings: z.number().int().min(1).max(99).default(2) }));
-  let title = b.title;
-  if (b.recipeId) {
-    const r = await c.env.DB.prepare('SELECT title FROM recipes WHERE id = ? AND owner_id = ?').bind(b.recipeId, a.user.id).first<{ title: string }>();
-    if (!r) throw new HttpError(404, 'not_found', 'Rezept nicht gefunden');
-    title = title || r.title;
-  }
-  if (!title) throw new HttpError(400, 'validation', 'Titel fehlt');
-  const id = randomId();
-  await c.env.DB.prepare('INSERT INTO meal_plan (id, user_id, day, slot, recipe_id, title, servings, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, a.user.id, b.day, b.slot, b.recipeId ?? null, title, b.servings, now()).run();
-  return c.json({ id }, 201);
-});
-
-meRoutes.delete('/mealplan/:id', async (c) => {
-  const a = requireScope(c, 'write');
-  await c.env.DB.prepare('DELETE FROM meal_plan WHERE id = ? AND user_id = ?').bind(c.req.param('id'), a.user.id).run();
-  return c.json({ ok: true });
-});
-
-meRoutes.post('/mealplan/to-list', async (c) => {
-  const a = requireScope(c, 'write');
-  const b = await parseBody(c, z.object({ listId: z.string().max(40), from: z.string(), to: z.string() }));
-  const { results } = await c.env.DB.prepare('SELECT * FROM meal_plan WHERE user_id = ? AND day >= ? AND day <= ? AND recipe_id IS NOT NULL').bind(a.user.id, b.from, b.to).all<any>();
-  let added = 0;
-  for (const m of results) added += (await recipeToList(c.env, a.user, m.recipe_id, b.listId, m.servings)).length;
-  return c.json({ added, meals: results.length });
 });
 
 // ---------- Kundenkarten ----------

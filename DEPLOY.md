@@ -140,7 +140,7 @@ Auf dem iPhone muss Kiepe dafür vorher über *Teilen → Zum Home-Bildschirm* i
 
 ## Fotos in R2 (optional)
 
-Standardmäßig landen Artikelfotos verkleinert in D1 (max. 1,5 MB pro Foto). Für viele Fotos: R2 im Cloudflare-Dashboard
+Standardmäßig landen Artikelfotos und Rezeptbilder verkleinert in D1 (Artikelfotos max. 1,5 MB, Rezeptbilder werden im Browser auf etwa 100–300 KB verkleinert; 200 Rezepte mit Foto belegen rund 40 MB). Wer große Sammlungen importiert, sollte R2 nutzen. Für viele Fotos: R2 im Cloudflare-Dashboard
 aktivieren, Bucket `kiepe-photos` anlegen und in `wrangler.jsonc` den Block `"r2_buckets"` einkommentieren, dann neu deployen.
 
 ## Kiepe aktualisieren

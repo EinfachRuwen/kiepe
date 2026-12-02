@@ -3,6 +3,7 @@ import m0002 from '../migrations/0002_gastlinks_und_duplikatschutz.sql';
 import m0003 from '../migrations/0003_laden_reihenfolge_lernen.sql';
 import m0004 from '../migrations/0004_eigene_icons.sql';
 import m0005 from '../migrations/0005_icon_manuell.sql';
+import m0006 from '../migrations/0006_kochbuecher.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -50,6 +51,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0005_icon_manuell.sql',
     sql: m0005,
     applied: async (db) => /\bicon_manual\b/.test((await tableSql(db, 'list_items')) ?? ''),
+  },
+  {
+    name: '0006_kochbuecher.sql',
+    sql: m0006,
+    applied: async (db) => /\blast_cooked_at\b/.test((await tableSql(db, 'recipes')) ?? '') && /\bnote\b/.test((await tableSql(db, 'meal_plan')) ?? '') && (await tableSql(db, 'recipe_shares')) !== null,
   },
 ];
 

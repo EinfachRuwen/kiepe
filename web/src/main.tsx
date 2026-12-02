@@ -8,7 +8,16 @@ import { startServiceWorkerUpdates } from './lib/swupdate';
 import { Button, Field, Glyph, Icon, Segmented, Sheet, Spinner, Toasts } from './ui';
 import { ListView } from './views/ListView';
 import { Login, Register, Reset, Setup } from './views/Auth';
-import { Recipes, RecipeDetail, MealPlan } from './views/Recipes';
+import { RecipeLibrary } from './recipes/Library';
+import { RecipePage } from './recipes/RecipePage';
+import { RecipeEditor } from './recipes/Editor';
+import { RecipeImport } from './recipes/Import';
+import { CookModePage } from './recipes/CookMode';
+import { MealPlan } from './recipes/MealPlan';
+import { CookbookInvite } from './recipes/Books';
+import { PublicRecipe } from './recipes/PublicRecipe';
+import { TimerDock } from './recipes/TimerDock';
+import './recipes/recipes.css';
 import { Cards, Stats } from './views/Cards';
 import { Settings } from './views/Settings';
 import { Admin } from './views/Admin';
@@ -162,6 +171,9 @@ function App() {
   // Impressum und Datenschutz: immer öffentlich erreichbar
   if (path === '/impressum') return <LegalPage kind="imprint" />;
   if (path === '/datenschutz') return <LegalPage kind="privacy" />;
+  // Öffentlich geteiltes Rezept: ohne Konto lesbar
+  const pub = match('/r/:token', path);
+  if (pub) return <PublicRecipe token={pub.token} signedIn={!!me} />;
 
   if (!ready) return <div class="center-pad"><Spinner /></div>;
 
@@ -177,11 +189,21 @@ function App() {
     return <Login />;
   }
   if (path === '/login' || path === '/register') { navigate('/', true); return null; }
+  // Teilen-Ziel der installierten App: Links werden zum Rezept-Import, Text zur Liste
+  if (path === '/share') {
+    const p = new URLSearchParams(location.search);
+    const u = p.get('url') || (p.get('text') ?? '').match(/https?:\/\/\S+/)?.[0];
+    navigate(u ? `/recipes/import?url=${encodeURIComponent(u)}` : `/add?text=${encodeURIComponent([p.get('title'), p.get('text')].filter(Boolean).join('\n'))}`, true);
+    return null;
+  }
 
   let view: preact.ComponentChildren = null;
   let listId: string | null = null;
   const lm = match('/lists/:id', path);
   const rm = match('/recipes/:id', path);
+  const rem = match('/recipes/:id/edit', path);
+  const rcm = match('/recipes/:id/cook', path);
+  const inv2 = match('/kochbuch/:token', path);
   if (path === '/') {
     const target = lists.find((l) => l.id === me.default_list_id) ?? lists[0];
     if (target) { navigate(`/lists/${target.id}`, true); return null; }
@@ -190,8 +212,13 @@ function App() {
     );
   } else if (lm) { listId = lm.id; view = <ListView id={lm.id} key={lm.id} />; }
   else if (path === '/add') view = <QuickAdd />;
-  else if (path === '/recipes') view = <Recipes />;
-  else if (rm) view = <RecipeDetail id={rm.id} />;
+  else if (path === '/recipes') view = <RecipeLibrary />;
+  else if (path === '/recipes/import') view = <RecipeImport />;
+  else if (path === '/recipes/new') view = <RecipeEditor key="new" />;
+  else if (rem) view = <RecipeEditor id={rem.id} key={rem.id} />;
+  else if (rcm) return <CookModePage id={rcm.id} />;
+  else if (rm) view = <RecipePage id={rm.id} key={rm.id} />;
+  else if (inv2) view = <CookbookInvite token={inv2.token} />;
   else if (path === '/plan') view = <MealPlan />;
   else if (path === '/cards') view = <Cards />;
   else if (path === '/stats') view = <Stats />;
@@ -208,6 +235,7 @@ function App() {
         {view}
       </main>
       <BottomNav path={path} />
+      <TimerDock />
       <NewListSheet open={newList} onClose={() => setNewList(false)} />
       <Shortcuts onNew={() => setNewList(true)} />
     </div>

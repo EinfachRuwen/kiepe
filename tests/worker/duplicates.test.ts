@@ -98,7 +98,7 @@ describe.skipIf(!hasSqlite)('Migration 0002 und Reparatur bestehender Doppel', (
       await env.DB.prepare("INSERT INTO list_items (id, list_id, name, spec, status, created_at, updated_at) VALUES (?, 'l1', 'Snackbox', ?, 'open', ?, ?)").bind(id, spec, t, t).run();
     }
     const ran = await migrate(env.DB);
-    expect(ran).toEqual(['0002_gastlinks_und_duplikatschutz.sql', '0003_laden_reihenfolge_lernen.sql', '0004_eigene_icons.sql', '0005_icon_manuell.sql']);
+    expect(ran).toEqual(['0002_gastlinks_und_duplikatschutz.sql', '0003_laden_reihenfolge_lernen.sql', '0004_eigene_icons.sql', '0005_icon_manuell.sql', '0006_kochbuecher.sql']);
     const d = await listDetail(env, 'u1', 'l1');
     expect(d.items).toHaveLength(1);
     expect(d.items[0].spec).toBe('3 Stück');
