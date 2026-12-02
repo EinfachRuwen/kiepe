@@ -309,7 +309,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
 
   // ----- Kopf -----
   let y = H - M;
-  const bandH = Math.round(H * 0.385);
+  const bandH = Math.round(H * 0.3);
   const jpg = r.image ? await coverJpeg(r.image, W, bandH) : null;
   const first = infos[0].page;
   const tSize = r.title.length > 60 ? 27 : r.title.length > 40 ? 31 : r.title.length > 24 ? 36 : 42;
@@ -320,10 +320,10 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
     const img = await doc.embedJpg(jpg);
     first.drawImage(img, { x: 0, y: H - bandH, width: W, height: bandH });
     first.drawRectangle({ x: 0, y: H - bandH - 3, width: W, height: 3, color: C.accent });
-    y = H - bandH - 3 - 40;
+    y = H - bandH - 3 - 36;
   } else {
     // ruhiger Kopf ohne Foto: getönte Fläche, grüner Balken, Vollkorn-Titel
-    const panelH = 30 + 22 + titleBlock + 34;
+    const panelH = 54 + (eyebrowText ? 6 : -6) + titleBlock + 22;
     first.drawRectangle({ x: 0, y: H - panelH, width: W, height: panelH, color: C.paper });
     first.drawRectangle({ x: 0, y: H - 7, width: W, height: 7, color: C.accent });
     y = H - 30 - 24;
@@ -351,7 +351,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
   const tt = totalTime(r);
   if (tt && tt !== r.prepMin && tt !== r.cookMin) facts.push([l.total, formatMinutes(tt, o.lang)]);
   if (r.nutrition.calories && facts.length < 5) facts.push([l.energy, /\d\s*$/.test(r.nutrition.calories) ? `${r.nutrition.calories} kcal` : r.nutrition.calories]);
-  y = headBottom - (descLines.length || jpg ? 24 : 30);
+  y = headBottom - (jpg ? 24 : 22);
   if (facts.length) {
     const colGap = 30;
     const bandTop = y;
@@ -418,7 +418,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
     runs.push({ text: (fm.quantity ? ' ' : '') + bind(fm.name), fam: f.body, color: C.ink });
     if (fm.note) runs.push({ text: `, ${bind(fm.note)}`, fam: f.body, color: C.ink3 });
     const lines = wrapRuns(runs, q, textW);
-    const rowH = Math.max(withImg ? IMG + 8 : 0, lines.length * 12.8 + 9);
+    const rowH = Math.max(withImg ? IMG + 6 : 0, lines.length * 12.8 + 9);
     // Abschnittsüberschrift nicht allein am Seitenende: die erste Zeile danach bleibt mit ihr zusammen
     const p = room('L', rowH);
     const top = st.L.y;
@@ -434,30 +434,6 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
     st.L.y -= rowH;
     const nextIsRow = idx < rows.length - 1 && !rows[idx + 1].section;
     if (nextIsRow) p.drawLine({ start: { x: leftX, y: st.L.y }, end: { x: leftX + leftW, y: st.L.y }, thickness: 0.35, color: C.line });
-  }
-
-  // Nährwerte als kleine Tabelle unter den Zutaten
-  const nl = nutritionLabels(o.lang);
-  const nut = NUTRITION_KEYS.filter((k) => r.nutrition[k]);
-  if (nut.length) {
-    st.L.y -= 24;
-    const rh = 15.5;
-    room('L', 34 + Math.min(nut.length, 3) * rh);
-    let yy = st.L.y;
-    let p = pageAt(st.L.i);
-    caps(ctx, p, l.nutrition, leftX, yy - 8, 7.2, C.accent, 1.1);
-    const pw = f.body.width(l.perServing, 7.6);
-    f.body.draw(p, l.perServing, leftX + leftW - pw, yy - 8, 7.6, C.ink3);
-    yy -= 16;
-    for (const k of nut) {
-      if (yy - rh < BOTTOM) { st.L.i++; panel(st.L.i); p = pageAt(st.L.i); yy = tops(st.L.i); }
-      p.drawLine({ start: { x: leftX, y: yy }, end: { x: leftX + leftW, y: yy }, thickness: 0.35, color: C.line });
-      f.body.draw(p, nl[k], leftX, yy - 11, 8.8, C.ink2);
-      const v = String(r.nutrition[k]);
-      f.bold.draw(p, v, leftX + leftW - f.bold.width(v, 8.8), yy - 11, 8.8, C.ink);
-      yy -= rh;
-    }
-    st.L.y = yy;
   }
 
   // Schritte
@@ -488,7 +464,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
       const top = st.R.y;
       if (!numberDone) { f.title.draw(p, String(s.number), rightX, top - 19.5, 27, C.accent); numberDone = true; }
       lines.slice(from, from + take).forEach((ln, i) => drawLine(p, ln, rightX + numW, top - 11.5 - i * LH, SZ));
-      st.R.y -= take * LH;
+      st.R.y -= from + take >= lines.length ? Math.max(take * LH, 26) : take * LH;
       from += take;
       if (from < lines.length) { st.R.i++; st.R.y = tops(st.R.i); }
     }
@@ -501,7 +477,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
     const NL = 15;
     const paras = r.notes.split(/\n+/).map((s) => s.trim()).filter(Boolean);
     const lines: Line[] = [];
-    paras.forEach((para, i) => { if (i) lines.push([]); lines.push(...wrapPlain(f.body, bind(para), NS, rightW - 36, C.ink2)); });
+    paras.forEach((para, i) => { if (i) lines.push([]); lines.push(...wrapPlain(f.body, bind(para), NS, rightW - 34, C.ink2)); });
     st.R.y -= 10;
     let from = 0;
     let firstChunk = true;
@@ -511,15 +487,49 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
       const n = Math.min(avail, lines.length - from);
       const p = pageAt(st.R.i);
       const boxH = 22 + (firstChunk ? 22 : 0) + n * NL + 8;
-      p.drawRectangle({ x: rightX - 4, y: st.R.y - boxH, width: rightW + 8, height: boxH, color: C.paper });
-      p.drawRectangle({ x: rightX - 4, y: st.R.y - boxH, width: 3, height: boxH, color: C.accent });
+      p.drawRectangle({ x: rightX, y: st.R.y - boxH, width: rightW, height: boxH, color: C.paper });
+      p.drawRectangle({ x: rightX, y: st.R.y - boxH, width: 3, height: boxH, color: C.accent });
       let ty = st.R.y - 20;
-      if (firstChunk) { caps(ctx, p, l.notes, rightX + 12, ty, 7.2, C.accent, 1.1); ty -= 20; }
-      lines.slice(from, from + n).forEach((ln, i) => drawLine(p, ln, rightX + 12, ty - i * NL, NS));
+      if (firstChunk) { caps(ctx, p, l.notes, rightX + 16, ty, 7.2, C.accent, 1.1); ty -= 20; }
+      lines.slice(from, from + n).forEach((ln, i) => drawLine(p, ln, rightX + 16, ty - i * NL, NS));
       st.R.y -= boxH + 8;
       from += n;
       firstChunk = false;
       if (from < lines.length) { st.R.i++; st.R.y = tops(st.R.i); }
+    }
+  }
+  // Nährwerte als kleine Tabelle: in die Spalte, in der danach mehr Platz ist
+  const nl = nutritionLabels(o.lang);
+  const nut = NUTRITION_KEYS.filter((k) => r.nutrition[k]).map((k) => [nl[k], k === 'calories' && /^\d+([.,]\d+)?$/.test(r.nutrition[k]!) ? `${r.nutrition[k]} kcal` : String(r.nutrition[k])] as const);
+  if (nut.length) {
+    const rh = 13.5;
+    const needOf = (cc: 'L' | 'R') => (cc === 'L' ? 18 : 14) + 26 + Math.ceil(nut.length / (cc === 'L' ? 1 : 2)) * rh;
+    const slack = (cc: 'L' | 'R') => st[cc].y - BOTTOM - needOf(cc);
+    const sameOrFurther = st.L.i === st.R.i;
+    const c: 'L' | 'R' = sameOrFurther && slack('L') >= 0 && slack('L') >= slack('R') ? 'L' : sameOrFurther && slack('R') >= 0 ? 'R' : 'R';
+    const x = c === 'L' ? leftX : rightX;
+    const w = c === 'L' ? leftW : rightW;
+    const cols = c === 'L' ? 1 : 2;
+    const perCol = Math.ceil(nut.length / cols);
+    st[c].y -= c === 'L' ? 18 : 14;
+    room(c, 26 + perCol * rh);
+    let p = pageAt(st[c].i);
+    let yy = st[c].y;
+    caps(ctx, p, l.nutrition, x, yy - 8, 7.2, C.accent, 1.1);
+    const pw = f.body.width(l.perServing, 7.6);
+    f.body.draw(p, l.perServing, x + w - pw, yy - 8, 7.6, C.ink3);
+    yy -= 16;
+    const cw = (w - (cols - 1) * 24) / cols;
+    for (let col = 0; col < cols; col++) {
+      let cy = yy;
+      for (const [k, v] of nut.slice(col * perCol, (col + 1) * perCol)) {
+        if (cy - rh < BOTTOM) { st[c].i++; if (c === 'L') panel(st[c].i); p = pageAt(st[c].i); cy = tops(st[c].i); }
+        const cx = x + col * (cw + 24);
+        p.drawLine({ start: { x: cx, y: cy }, end: { x: cx + cw, y: cy }, thickness: 0.35, color: C.line });
+        f.body.draw(p, k, cx, cy - 9.6, 8.8, C.ink2);
+        f.bold.draw(p, v, cx + cw - f.bold.width(v, 8.8), cy - 9.6, 8.8, C.ink);
+        cy -= rh;
+      }
     }
   }
   return infos;
