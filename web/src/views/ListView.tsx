@@ -1,8 +1,9 @@
+import { useIngredientImage } from '../lib/ingimg';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
 import { categoryHue } from '../designs';
 import { recipesOfSpec } from '../../../shared/recipe/combine';
-import { addPos, realCatalogId, rememberOwn, addItems, bumpQuantity, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { addPos, realCatalogId, rememberOwn, addItems, bumpQuantity, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemIconKind, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
@@ -397,6 +398,7 @@ function useLongPress(onLong: () => void) {
 export interface DragHandle { onPointerDown: (e: PointerEvent) => void; onPointerMove: (e: PointerEvent) => void; onPointerUp: (e: PointerEvent) => void; onKeyDown: (e: KeyboardEvent) => void; dragging: boolean }
 
 export function Tile({ item, state, onTap, onEdit, onStep, drag, dragId, disabled, extra, highlight }: { item: { icon: string | null; iconManual?: number | boolean | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }; state: 'on' | 'off' | 'pantry'; onTap: () => void; onEdit?: () => void; onStep?: (delta: number) => void; drag?: DragHandle; dragId?: string; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean }) {
+  const ingImg = useIngredientImage();
   const lp = useLongPress(() => onEdit?.());
   const [pop, setPop] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -415,7 +417,7 @@ export function Tile({ item, state, onTap, onEdit, onStep, drag, dragId, disable
         onContextMenu={lp.onContextMenu}
         onClick={() => { if (lp.wasLong() || lp.wasMoved()) return; setPop(true); setTimeout(() => setPop(false), 260); onTap(); }}
       >
-        <Icon name={itemIcon(item)} size={52} />
+        {(() => { const photo = !item.catalogId && itemIconKind(item) === 'auto' ? ingImg(item.name) : null; return photo ? <img class="icon ing-photo" src={photo} width={60} height={60} alt="" loading="lazy" decoding="async" draggable={false} /> : <Icon name={itemIcon(item)} size={60} />; })()}
         <span class="tile-name">{itemLabel({ catalogId: item.catalogId, name: item.name })}</span>
         {item.spec && <span class="tile-spec">{item.spec}</span>}
         {item.photoId && <span class="tile-photo-dot" aria-hidden="true" />}

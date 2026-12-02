@@ -1,5 +1,5 @@
 // Rezeptseite: Skalieren (Portionen, Faktor, nach Zutat), Einheiten umrechnen, Zutaten abhaken, Schritte mit Timern.
-import { useIngredientImage } from './ingimg';
+import { useIngredientImage, IngImg } from '../lib/ingimg';
 import { sessionGet, sessionRemove, sessionSet } from '../lib/storage';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Button, Field, Glyph, IconButton, Segmented, Sheet, Spinner, confirmDialog } from '../ui';
@@ -242,7 +242,7 @@ export function IngredientList({ ings, factor, system, checked, onToggle, onScal
         const done = checked?.has(i);
         return (
           <li class={`r-ing ${done ? 'is-done' : ''}`}>
-            {(() => { const src = img(ing.name); return src ? <img class="r-ing-img" src={src} alt="" width={40} height={40} loading="lazy" decoding="async" onError={(e) => { (e.target as HTMLImageElement).style.visibility = 'hidden'; }} /> : <span class="r-ing-img" aria-hidden="true" />; })()}
+            <IngImg src={img(ing.name)} size={compact ? 40 : 52} />
             {f.quantity && onScaleBy ? <button type="button" class="r-ing-q" title={rt('scale.byIngredient')} onClick={() => onScaleBy(i)}>{f.quantity}</button> : <span class="r-ing-q">{f.quantity}</span>}
             <button type="button" class="r-ing-name" aria-pressed={!!done} onClick={() => onToggle?.(i)} disabled={!onToggle}>
               <span><LinkedText text={f.name} /></span>{inPantry?.(ing) && <span class="r-pantry"> · {rt('pantry.have')}</span>}{f.note && <em>{f.note}</em>}

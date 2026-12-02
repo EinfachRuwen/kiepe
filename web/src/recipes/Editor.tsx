@@ -1,5 +1,6 @@
 // Rezept bearbeiten oder neu anlegen. Zutaten und Schritte als Text (eine Zeile pro Eintrag, „# …“ = Abschnitt),
 // mit Live-Vorschau, wie Kiepe die Zeilen versteht.
+import { useIngredientImage, IngImg } from '../lib/ingimg';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Button, Field, Glyph, IconButton, Spinner } from '../ui';
 import { navigate } from '../router';
@@ -62,6 +63,7 @@ export function RecipeEditor({ id }: { id?: string }) {
     }
   }, [lib]);
 
+  const img = useIngredientImage();
   const ingPreview = useMemo(() => (form ? lines(form.ingText).map(parseIngredient) : []), [form?.ingText]);
   const stepCount = useMemo(() => (form ? splitSteps(form.stepText).filter((s) => !s.startsWith('#')).length : 0), [form?.stepText]);
   const timers = useMemo(() => (form ? findTimers(form.stepText).length : 0), [form?.stepText]);
@@ -125,7 +127,7 @@ export function RecipeEditor({ id }: { id?: string }) {
           {ingPreview.length > 0 && (
             <details class="r-parse" open={ingPreview.length < 25}>
               <summary>{rt('editor.understood', { n: ingPreview.filter((i) => !i.section).length })}</summary>
-              <ul>{ingPreview.map((g) => (g.section ? <li class="r-parse-sec">{g.section}</li> : <li>{(() => { const f = formatIngredient(g, { lang: lang() }); return <><span class="r-parse-q">{f.quantity || '–'}</span><span>{f.name}</span>{f.note && <em>{f.note}</em>}</>; })()}</li>))}</ul>
+              <ul>{ingPreview.map((g) => (g.section ? <li class="r-parse-sec">{g.section}</li> : <li>{(() => { const f = formatIngredient(g, { lang: lang() }); return <><IngImg src={img(g.name)} size={36} /><span class="r-parse-q">{f.quantity || '–'}</span><span>{f.name}</span>{f.note && <em>{f.note}</em>}</>; })()}</li>))}</ul>
             </details>
           )}
 

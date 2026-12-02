@@ -280,6 +280,7 @@ img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .tile-hit:disabled { cursor: default; transform: none; }
 .tile-on .tile-hit { background: var(--theme, var(--accent)); color: #fff; box-shadow: none; }
 .tile-on .tile-hit .icon { filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.15)); }
+.tile-hit .ing-photo { filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.22)); }
 .tile-pantry .tile-hit { background: var(--surface); }
 .tile.is-pop .tile-hit { animation: pop 260ms var(--ease); }
 @keyframes pop { 40% { transform: scale(0.92); } 100% { transform: scale(1); } }
