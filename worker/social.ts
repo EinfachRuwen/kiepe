@@ -6,6 +6,7 @@ import type { Env } from './env';
 import { HttpError } from './util';
 import { assertPublicUrl, fetchImage, FETCH_HEADERS } from './net';
 import { importRecipe } from './recipes';
+import { verifyAiRecipe } from '../shared/recipe/verify';
 import { hasAI, socialRecipeAi, type Meter } from './ai';
 import { aiBudgetLeft } from './aiusage';
 import { PLATFORM_NAMES, detectPlatform, finishSocial, instagramShortcode, mergeOembed, parseSocialPage, recipeFromPost, recipeQuality, youtubeId, type Platform, type SocialPost } from '../shared/recipe/social';
@@ -65,6 +66,23 @@ export async function fetchPost(platform: Platform, url: string, html?: string):
     // Einwilligungsseite in der EU überspringen
     const page = await getText(id ? `https://www.youtube.com/watch?v=${id}&hl=de` : url, { ...HTML_ACCEPT, cookie: 'CONSENT=YES+cb; SOCS=CAI' });
     if (page) take(parseSocialPage('youtube', page.text, url));
+    // oEmbed als Zusatz: Titel, Kanal und ein sicher vorhandenes Titelbild, auch wenn die Seite leer oder gesperrt ist
+    const oe = await getText(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(id ? `https://www.youtube.com/watch?v=${id}` : url)}`, { ...FETCH_HEADERS, accept: 'application/json' });
+    try {
+      const o = oe && oe.status < 400 ? JSON.parse(oe.text) : null;
+      if (o) {
+        best = best ?? { platform, url, caption: '', images: [], links: [] };
+        if (!best.title && typeof o.title === 'string') best.title = o.title;
+        if (!best.author && typeof o.author_name === 'string') best.author = o.author_name;
+        if (typeof o.thumbnail_url === 'string' && /^https:/.test(o.thumbnail_url) && !best.images.includes(o.thumbnail_url)) best.images.push(o.thumbnail_url);
+      }
+    } catch { /* kein JSON */ }
+    // maxresdefault gibt es nicht bei jedem Video: nur Bilder behalten, die antworten
+    if (best) {
+      const ok: string[] = [];
+      for (const img of best.images.slice(0, 3)) { try { const r = await fetch(img, { method: 'HEAD', redirect: 'follow' }); if (r.ok) ok.push(img); } catch { /* weg */ } }
+      best.images = ok;
+    }
   } else if (platform === 'x') {
     const oe = await getText(`https://publish.twitter.com/oembed?omit_script=1&url=${encodeURIComponent(url)}`, { ...FETCH_HEADERS, accept: 'application/json' });
     try {
@@ -112,8 +130,10 @@ export async function importAny(env: Env, url: string, meter: Meter, opt: Import
     throw new HttpError(422, 'social_blocked', `${platformName(platform)} hat den Beitrag nicht herausgegeben (privat, gelöscht oder gesperrt). Tipp: In der App „Teilen → Link kopieren“ nutzen oder die Beschreibung kopieren und „Aus Text“ wählen.`);
   }
 
-  // 1. Rezeptlink in der Beschreibung (Blog, Pinterest-Quelle): die Webseite hat meist das vollständige Rezept
-  for (const link of post.links.slice(0, 3)) {
+  // 1. Rezeptlink in der Beschreibung (Blog, Pinterest-Quelle): die Webseite hat meist das vollständige Rezept.
+  //    Steht schon ein vollständiges Rezept im Text, bleibt der Text maßgeblich. Link-Sammler, Shops und Plattformen sind keine Rezeptseiten.
+  const captionQuality = recipeQuality(recipeFromPost(post));
+  for (const link of captionQuality >= 3 ? [] : post.links.filter(isRecipeLinkCandidate).slice(0, 3)) {
     try {
       const web = await importRecipe(link);
       if (recipeQuality(web) >= 2) {
@@ -133,11 +153,20 @@ export async function importAny(env: Env, url: string, meter: Meter, opt: Import
     const image = post.caption.length < 400 && post.images[0] ? await imageAsDataUrl(post.images[0]) : null;
     try {
       const ai = await socialRecipeAi(env, { caption: post.caption, title: post.title, author: post.author, image }, meter);
-      if (recipeQuality(ai) >= q && recipeQuality(ai) > 0) { if (post.truncated) ai.warnings.push('social_truncated'); return finishSocial(ai, post); }
+      // Prüfschritt: Die KI darf nur ordnen. Steht etwas nicht im Originaltext oder fehlt etwas, gilt das Ergebnis des Text-Lesers.
+      const verdict = image ? { ok: true, problems: [] as string[] } : verifyAiRecipe(ai, `${post.title ?? ''}\n${post.caption}`, local);
+      if (!verdict.ok) { console.warn('KI-Ergebnis verworfen:', verdict.problems.slice(0, 5).join(' | ')); local.warnings.push('ai_rejected'); }
+      else if (recipeQuality(ai) >= q && recipeQuality(ai) > 0) { if (post.truncated) ai.warnings.push('social_truncated'); return finishSocial(ai, post); }
     } catch { /* KI-Fehler: Leser ohne KI */ }
   } else if (opt.ai !== 'off' && hasAI(env)) local.warnings.push('ai_budget');
   if (q === 0) local.warnings.push('no_recipe_in_caption');
   return local;
+}
+
+/** Link-Sammler, Shops, Musik und Plattformen sind keine Rezeptseiten. */
+const NOT_RECIPE_HOSTS = /(^|\.)(linktr\.ee|linktree\.com|beacons\.ai|bio\.link|lnk\.bio|taplink\.cc|campsite\.bio|solo\.to|carrd\.co|amazon\.[a-z.]+|amzn\.(to|eu)|a\.co|spotify\.com|apple\.com|patreon\.com|discord\.(gg|com)|t\.me|wa\.me|whatsapp\.com|paypal\.me|ko-fi\.com|buymeacoffee\.com|shopify\.com|etsy\.com|ebay\.[a-z.]+|bit\.ly|tinyurl\.com|ow\.ly|rb\.gy|linkedin\.com|twitch\.tv|snapchat\.com)$/i;
+export function isRecipeLinkCandidate(link: string): boolean {
+  try { const h = new URL(link).hostname; return !detectPlatform(link) && !NOT_RECIPE_HOSTS.test(h); } catch { return false; }
 }
 
 const platformName = (p: Platform) => PLATFORM_NAMES[p];
