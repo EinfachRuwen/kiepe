@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { templateForName, templateOrder } from '../../shared/storeTemplates';
+import { builtinCatalog } from '../../shared/catalog';
 import { repurchase, INSIGHT_TTL } from '../insights';
 import { memo } from '../memo';
 import { bumpRev, etagMatches, getRev, makeEtag } from '../etag';
@@ -294,8 +296,11 @@ meRoutes.post('/stores', async (c) => {
   const a = requireScope(c, 'write');
   const b = await parseBody(c, z.object({ name: z.string().trim().min(1).max(60), sectionOrder: z.array(z.string().max(40)).max(100).default([]) }));
   const id = randomId();
-  await c.env.DB.prepare('INSERT INTO stores (id, user_id, name, section_order, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, a.user.id, b.name, JSON.stringify(b.sectionOrder), now()).run();
-  return c.json({ id }, 201);
+  // ohne eigene Reihenfolge: Vorlage der erkannten Kette als Startpunkt (wird danach beim Abhaken verfeinert)
+  const tpl = b.sectionOrder.length ? null : templateForName(b.name);
+  const order = tpl ? templateOrder(tpl, builtinCatalog.categories.map((x) => x.id)) : b.sectionOrder;
+  await c.env.DB.prepare('INSERT INTO stores (id, user_id, name, section_order, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, a.user.id, b.name, JSON.stringify(order), now()).run();
+  return c.json({ id, template: tpl?.id ?? null }, 201);
 });
 meRoutes.patch('/stores/:id', async (c) => {
   const a = requireScope(c, 'write');

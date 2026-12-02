@@ -1,3 +1,4 @@
+import { STORE_TEMPLATES, templateForName, templateOrder } from '../../../shared/storeTemplates';
 import { useEffect, useState } from 'preact/hooks';
 import { safeSet } from '../lib/storage';
 import { applyUser, categoryName, errorToast, getState, addPos, iconStyle, logout, setAddPos, setIconStyle, setState, toast, useStore, type AddPos, type IconStyle } from '../store';
@@ -230,13 +231,31 @@ function Stores() {
               <IconButton icon="trash" label={t('common.delete')} onClick={async () => { await del(`/api/stores/${s.id}`); void load(); }} />
             </div>
             {open === s.id && (
+              <div class="store-detail">
+            {(
               <Switch label={t('store.learn')} hint={`${t('store.learnHint')} ${s.observations ? t('store.observations', { n: s.observations }) : t('store.notYet')}`} checked={s.learn !== false}
                 onChange={async (v) => { setStores(stores.map((x) => (x.id === s.id ? { ...x, learn: v } : x))); await patch(`/api/stores/${s.id}`, { learn: v }).catch(errorToast); void load(); }} />
             )}
-            {open === s.id && !!s.observations && (
+            {!!s.observations && (
               <div class="row-actions"><Button variant="quiet" onClick={async () => { await del(`/api/stores/${s.id}/learned`).catch(errorToast); void load(); }}>{t('store.reset')}</Button></div>
             )}
-            {open === s.id && (
+            {(
+              <Field label={t('store.template')} hint={t('store.templateHint')}>
+                <select class="input" value="" onChange={async (e) => {
+                  const tpl = STORE_TEMPLATES.find((x) => x.id === (e.target as HTMLSelectElement).value);
+                  if (!tpl) return;
+                  const o = templateOrder(tpl, categories.map((c) => c.id));
+                  setStores(stores.map((x) => (x.id === s.id ? { ...x, sectionOrder: o, learnedOrder: o, observations: 0 } : x)));
+                  await patch(`/api/stores/${s.id}`, { sectionOrder: o }).catch(errorToast);
+                  await del(`/api/stores/${s.id}/learned`).catch(() => undefined);
+                  toast(t('store.templateApplied', { name: tpl.de })); void load();
+                }}>
+                  <option value="">{t('store.templatePick')}</option>
+                  {STORE_TEMPLATES.map((x) => <option value={x.id}>{x.de} · {x.hint}</option>)}
+                </select>
+              </Field>
+            )}
+            {(
               <ol class="order-list">
                 {orderOf(s).map((c, i, arr) => (
                   <li key={c}>
@@ -247,13 +266,21 @@ function Stores() {
                 ))}
               </ol>
             )}
+              </div>
+            )}
           </li>
         ))}
       </ul>
-      <form class="row-actions" onSubmit={async (e) => { e.preventDefault(); if (!name.trim()) return; await post('/api/stores', { name: name.trim() }).catch(errorToast); setName(''); void load(); }}>
+      <form class="row-actions" onSubmit={async (e) => {
+        e.preventDefault(); if (!name.trim()) return;
+        const r = await post<{ id: string; template: string | null }>('/api/stores', { name: name.trim() }).catch(errorToast);
+        if (r) { const tpl = STORE_TEMPLATES.find((x) => x.id === r.template); if (tpl) toast(t('store.templateApplied', { name: tpl.de })); setOpen(r.id); }
+        setName(''); void load();
+      }}>
         <input class="input grow" placeholder={t('settings.newStore')} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
         <Button type="submit" icon="plus">{t('common.add')}</Button>
       </form>
+      {name.trim() && templateForName(name) && <p class="hint">{t('store.templateDetected', { name: templateForName(name)!.de })}</p>}
     </section>
   );
 }

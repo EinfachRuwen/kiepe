@@ -48,3 +48,13 @@ Jede Etappe ist ein eigener PR. Vor jedem PR: `npm run check` und Screenshots (h
   - den Kennzahlenblock als ruhige Metazeile setzen;
   - Hero ohne Verlauf mit dem Titel unter dem Foto.
 - Timer-Hinweise im Dunkelmodus der öffentlichen Seite mit zu wenig Kontrast.
+
+## Ladenvorlagen (Grundstock seit heute, Ausbau in Etappe 2)
+- **Heute schon:** Beim Anlegen erkennt Kiepe die Kette am Namen (Aldi, Lidl, Rewe, Edeka, Kaufland, dm, Bio, Getränke, Baumarkt …) und übernimmt die typische Reihenfolge. Danach lernt Kiepe beim Abhaken dazu. In jedem Geschäft lässt sich eine Vorlage nachträglich wählen.
+- **Ausbau, drei kurze Fragen beim ersten Einkauf** im Einkaufsmodus:
+  - „Wo ist der Bäcker? Am Eingang / bei den Kassen / gibt es keinen“
+  - „Kommen Getränke zuerst oder zuletzt?“
+  - „Liegt die Tiefkühlung in der Mitte oder am Ende?“
+
+  Jede Antwort verschiebt einen ganzen Block. Eine Frage pro Bildschirm, überspringbar.
+- **Neuer Einkaufsmodus:** Die Gangnummern ergeben sich aus der Reihenfolge. Ein langer Druck auf einen Gang verschiebt ihn, die Änderung gilt nur für diesen Laden.
