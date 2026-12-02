@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api, CLIENT_ID, clearQueue, del, flushQueue, get, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
 import { findOpen, isTemp, itemKey, mergeItems } from './lib/merge';
+import { safeJson, safeRemove, safeSet } from './lib/storage';
 import { bumpSpec, stepSpec } from '../../shared/quantity';
 import { listToText } from './lib/shareText';
 import { UndoStack, diffBefore, type UndoAction, type UndoEntry, type UndoItem } from './lib/undo';
@@ -17,7 +18,7 @@ import { classifyIcon, displayIcon, type IconContext, type IconKind } from '../.
 
 // ---------- Typen ----------
 export interface LegalInfo { mode: 'off' | 'url' | 'markdown'; url: string | null }
-export interface Instance { name: string; accent: string; welcomeText: string; registrationOpen: boolean; setupRequired: boolean; emailEnabled: boolean; vapidPublicKey: string; version: string; legal?: { imprint: LegalInfo; privacy: LegalInfo } }
+export interface Instance { name: string; accent: string; welcomeText: string; registrationOpen: boolean; setupRequired: boolean; emailEnabled: boolean; userDirectory?: boolean; vapidPublicKey: string; version: string; legal?: { imprint: LegalInfo; privacy: LegalInfo } }
 export interface User { id: string; email: string; name: string; role: 'admin' | 'user'; lang: Lang; theme: 'system' | 'light' | 'dark'; email_verified: number; notify_push: number; notify_digest: number; default_list_id: string | null }
 export interface ListSummary { id: string; name: string; kind: 'shopping' | 'pantry' | 'template'; theme: string; icon: string; sortMode: string; sectionOrder: string[]; storeId: string | null; budgetCents: number | null; currency: string; role: 'owner' | 'editor' | 'viewer'; openCount?: number; memberCount?: number; ownerId: string }
 export interface Item { id: string; name: string; catalogId: string | null; icon: string | null; iconManual?: number | boolean | null; category: string | null; spec: string; photoId: string | null; status: 'open' | 'done'; priceCents: number | null; stock: number | null; dueDate: string | null; recurDays: number | null; position: number; addedBy: string | null; doneBy: string | null; createdAt: number; updatedAt: number; doneAt: number | null }
@@ -38,21 +39,26 @@ interface State {
   presence: Record<string, string[]>;
   /** kurz hervorgehobener Artikel ("steht schon auf der Liste") */
   highlight: { listId: string; itemId: string; at: number } | null;
+  /** offene Einladungen zu Listen (in der App annehmen oder ablehnen) */
+  invitations: Invitation[];
 }
 
-const cachedDetails = (() => { try { return JSON.parse(localStorage.getItem('kiepe.details') ?? '{}'); } catch { return {}; } })();
-const cachedLists = (() => { try { return JSON.parse(localStorage.getItem('kiepe.lists') ?? '[]'); } catch { return []; } })();
+export interface Invitation { id: string; listId: string; listName: string; inviter: string | null; role: string; createdAt: number; expiresAt: number | null }
+
+const cachedDetails = safeJson<Record<string, ListDetail>>('kiepe.details', {});
+const cachedLists = safeJson<ListSummary[]>('kiepe.lists', []);
 
 const state: State = {
   ready: false, instance: null, me: null, lists: cachedLists, details: cachedDetails, catalog: builtinCatalog,
-  toasts: [], online: navigator.onLine, queue: queued().length, presence: {}, highlight: null,
+  toasts: [], online: navigator.onLine, queue: queued().length, presence: {}, highlight: null, invitations: [],
 };
 const subs = new Set<() => void>();
 export function getState() { return state; }
 export function setState(p: Partial<State>) {
   Object.assign(state, p);
-  if (p.details) localStorage.setItem('kiepe.details', JSON.stringify(state.details));
-  if (p.lists) localStorage.setItem('kiepe.lists', JSON.stringify(state.lists));
+  // Zwischenspeicher für offline; darf nie die eigentliche Aktion abbrechen (privater Modus in Safari)
+  if (p.details) safeSet('kiepe.details', JSON.stringify(state.details));
+  if (p.lists) safeSet('kiepe.lists', JSON.stringify(state.lists));
   subs.forEach((s) => s());
 }
 export function useStore<T>(sel: (s: State) => T): T {
@@ -167,15 +173,16 @@ export async function boot() {
     setCsrf(me.csrf);
     applyUser(me.user);
     setState({ me: me.user });
-    localStorage.setItem('kiepe.me', JSON.stringify(me.user));
-    await Promise.all([refreshLists(), loadCatalog()]);
+    safeSet('kiepe.me', JSON.stringify(me.user));
+    await Promise.all([refreshLists(), loadCatalog()]).catch(() => undefined);
     void flushQueue();
+    void refreshInvitations();
   } catch (e: any) {
-    if (e?.status === 401) { localStorage.removeItem('kiepe.me'); setState({ me: null }); }
+    if (e?.status === 401) { safeRemove('kiepe.me'); setState({ me: null }); }
     else {
       // offline: zuletzt bekannten Nutzer verwenden
-      const cached = localStorage.getItem('kiepe.me');
-      if (cached) { const u = JSON.parse(cached); applyUser(u); setState({ me: u }); }
+      const u = safeJson<User | null>('kiepe.me', null);
+      if (u) { applyUser(u); setState({ me: u }); }
     }
   }
   setState({ ready: true });
@@ -193,8 +200,26 @@ export async function afterLogin(csrf: string) {
   setCsrf(me.csrf);
   applyUser(me.user);
   setState({ me: me.user });
-  localStorage.setItem('kiepe.me', JSON.stringify(me.user));
-  await Promise.all([refreshLists(), loadCatalog()]);
+  safeSet('kiepe.me', JSON.stringify(me.user));
+  // Die Anmeldung ist geglückt – wenn das Nachladen der Listen hakt, darf das den weiteren Weg
+  // (z. B. zurück zur Einladung) nicht blockieren.
+  await Promise.all([refreshLists(), loadCatalog()]).catch(() => undefined);
+  void refreshInvitations();
+}
+
+// ---------- Einladungen ----------
+export async function refreshInvitations() {
+  try {
+    const r = await get<{ invitations: Invitation[] }>('/api/invitations');
+    setState({ invitations: r.invitations });
+  } catch { /* offline oder alte Instanz */ }
+}
+
+export async function answerInvitation(id: string, accept: boolean): Promise<string | null> {
+  const r = await post<{ listId?: string }>(`/api/invitations/${id}/${accept ? 'accept' : 'decline'}`);
+  setState({ invitations: state.invitations.filter((i) => i.id !== id) });
+  if (accept) await refreshLists().catch(() => undefined);
+  return r.listId ?? null;
 }
 
 export async function logout() {
@@ -202,12 +227,12 @@ export async function logout() {
   disconnectLive();
   clearQueue();
   undoStack.clear();
-  localStorage.removeItem('kiepe.me');
-  localStorage.removeItem('kiepe.details');
-  localStorage.removeItem('kiepe.lists');
+  safeRemove('kiepe.me');
+  safeRemove('kiepe.details');
+  safeRemove('kiepe.lists');
   // vom Service Worker zwischengespeicherte API-Antworten gehören dem bisherigen Konto
   if ('caches' in window) void caches.delete('kiepe-api').catch(() => undefined);
-  setState({ me: null, lists: [], details: {} });
+  setState({ me: null, lists: [], details: {}, invitations: [] });
 }
 
 // ---------- Listen ----------

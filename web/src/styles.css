@@ -581,3 +581,18 @@ img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .soon-again { margin: var(--s3) 0; }
 .soon-row { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .soon-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Einladungen in der App */
+.invitations { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+.invitation { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; background: var(--accent-soft); color: var(--ink); padding: var(--s3); border-radius: var(--r-md); }
+.invitation p { margin: 0; min-width: 12ch; }
+/* Personensuche beim Einladen */
+.people { list-style: none; margin: var(--s2) 0 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.people li + li { border-top: 1px solid var(--line); }
+.person { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: var(--s2) var(--s3); border: 0; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.person:hover, .person:focus-visible { background: var(--accent-soft); }
+.person .grow { display: grid; min-width: 0; }
+.person small { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person-act { color: var(--accent); font-weight: 650; font-size: var(--fs-sm); }
+.auth-choice { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+.auth-choice .hint { margin: var(--s2) 0 0; }

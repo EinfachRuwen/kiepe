@@ -198,6 +198,7 @@ function Instance() {
   return (
     <section class="form">
       <Switch label={t('admin.registration')} hint={t('admin.registrationHint')} checked={st.registration_open === 'true'} onChange={(v) => save({ registration_open: String(v) })} />
+      <Switch label={t('admin.directory')} hint={t('admin.directoryHint')} checked={st.user_directory === 'true'} onChange={(v) => save({ user_directory: String(v) })} />
       <Field label={t('admin.instanceName')}><input class="input" defaultValue={st.instance_name} onBlur={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (v && v !== st.instance_name) void save({ instance_name: v }); }} /></Field>
       <Field label={t('admin.welcome')}><textarea class="input" rows={3} defaultValue={st.welcome_text} onBlur={(e) => save({ welcome_text: (e.target as HTMLTextAreaElement).value })} /></Field>
       <Field label={t('admin.accent')}>
@@ -219,12 +220,13 @@ function Email() {
       <Field label={t('admin.emailProvider')}>
         <select class="input" value={st.email_provider} onChange={(e) => save({ email_provider: (e.target as HTMLSelectElement).value })}>
           <option value="auto">Automatisch ({s.email.provider ?? '–'})</option>
-          <option value="resend">Resend {s.email.resendConfigured ? '✓' : '(RESEND_API_KEY fehlt)'}</option>
+          <option value="resend">Resend {s.email.resendConfigured ? '✓' : getLang() === 'en' ? '(API key missing)' : '(API-Schlüssel fehlt)'}</option>
           <option value="cloudflare">Cloudflare Email {s.email.bindingConfigured ? '✓' : '(Binding fehlt)'}</option>
           <option value="webhook">Webhook / SMTP-Relay</option>
           <option value="off">{getLang() === 'en' ? 'Off' : 'Aus'}</option>
         </select>
       </Field>
+      <ResendKey email={s.email} save={save} />
       <Field label={t('admin.emailFrom')} hint={s.email.envFrom ? `EMAIL_FROM: ${s.email.envFrom}` : 'Kiepe <kiepe@deine-domain.de>'}>
         <input class="input" defaultValue={st.email_from} placeholder="Kiepe <kiepe@deine-domain.de>" onBlur={(e) => save({ email_from: (e.target as HTMLInputElement).value.trim() })} />
       </Field>
@@ -236,6 +238,22 @@ function Email() {
         <Button variant="primary" onClick={async () => { const r = await post('/api/admin/email/test', to ? { to } : {}).catch(errorToast); if (r) toast(r.sent ? `✓ ${r.provider}` : `${t('common.error')}: ${r.reason}`); }}>{t('admin.testEmail')}</Button>
       </div>
     </section>
+  );
+}
+
+/** Resend-API-Schlüssel direkt hier eintragen (statt als Secret beim Deployment). Der Schlüssel wird nie angezeigt. */
+function ResendKey({ email, save }: { email: { resendKeySource?: 'admin' | 'env' | null; resendKeyHint?: string | null; resendKeyStored?: boolean }; save: (c: Record<string, string>) => Promise<void> }) {
+  const [key, setKey] = useState('');
+  const status = email.resendKeySource === 'admin' ? t('admin.resendFromAdmin', { hint: email.resendKeyHint ?? '' })
+    : email.resendKeySource === 'env' ? t('admin.resendFromEnv', { hint: email.resendKeyHint ?? '' }) : t('admin.resendNone');
+  return (
+    <Field label={t('admin.resendKey')} hint={`${status} ${t('admin.resendKeyHint')}`}>
+      <div class="row-actions">
+        <input class="input grow mono" type="password" autocomplete="off" spellcheck={false} placeholder="re_…" value={key} onInput={(e) => setKey((e.target as HTMLInputElement).value)} />
+        <Button variant="primary" disabled={!key.trim()} onClick={async () => { await save({ resend_api_key: key.trim() }); setKey(''); }}>{t('common.save')}</Button>
+        {email.resendKeyStored && <Button variant="quiet" onClick={() => save({ resend_api_key: '' })}>{t('common.remove')}</Button>}
+      </div>
+    </Field>
   );
 }
 

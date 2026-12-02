@@ -1,6 +1,7 @@
 // Gast-Ansicht: Liste über einen Gast-Link öffnen – ohne Konto (ansehen, abhaken, optional hinzufügen).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CLIENT_ID, newIdempotencyKey } from '../api';
+import { safeGet, safeSet } from '../lib/storage';
 import { categoryName, getMatcher, realCatalogId, useStore, type Item } from '../store';
 import { parseInput } from '../../../shared/parser';
 import { t, getLang, setLang } from '../i18n';
@@ -21,13 +22,13 @@ const NAME_KEY = 'kiepe.guestName';
 export function GuestView({ token }: { token: string }) {
   const [data, setData] = useState<GuestData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
+  const [name, setName] = useState(() => safeGet(NAME_KEY) ?? '');
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const busy = useRef(0);
   const categories = useStore((s) => s.catalog.categories);
 
-  useEffect(() => { if (!localStorage.getItem('kiepe.me')) setLang(navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'de'); }, []);
+  useEffect(() => { if (!safeGet('kiepe.me')) setLang(navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'de'); }, []);
 
   const call = async (method: string, path: string, body?: unknown, extra: Record<string, string> = {}) => {
     const headers: Record<string, string> = { accept: 'application/json', 'x-guest-token': token, 'x-kiepe-client': CLIENT_ID, ...extra };
@@ -180,7 +181,7 @@ export function GuestView({ token }: { token: string }) {
         {canCheck && (
           <details class="guest-name">
             <summary>{name ? t('guest.youAre', { name }) : t('guest.setName')}</summary>
-            <input class="input" maxLength={40} value={name} placeholder={t('auth.name')} onInput={(e) => { const v = (e.target as HTMLInputElement).value; setName(v); localStorage.setItem(NAME_KEY, v); }} />
+            <input class="input" maxLength={40} value={name} placeholder={t('auth.name')} onInput={(e) => { const v = (e.target as HTMLInputElement).value; setName(v); safeSet(NAME_KEY, v); }} />
             <p class="field-hint">{t('guest.nameHint')}</p>
           </details>
         )}

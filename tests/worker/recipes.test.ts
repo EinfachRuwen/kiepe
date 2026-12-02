@@ -155,3 +155,30 @@ describe.skipIf(!hasSqlite)('Rezepte: API', () => {
 });
 
 function JEPG_BODY() { return JPEG; }
+
+describe.skipIf(!hasSqlite)('Rezepte in mehreren Kochbüchern', () => {
+  it('teilt ein Rezept live in ein zweites Kochbuch und nimmt es wieder heraus', async () => {
+    const { env } = createEnv();
+    await migrate(env.DB);
+    await env.DB.prepare("INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES ('u1', 'a@example.org', 'Ada', 'x', 'admin', 0), ('u2', 'b@example.org', 'Mama', 'x', 'user', 0)").run();
+    const tk: Record<string, string> = { u1: 'kp_ada_token_123456789', u2: 'kp_mum_token_123456789' };
+    for (const [uid, tok] of Object.entries(tk)) await env.DB.prepare("INSERT INTO api_tokens (id, user_id, name, token_hash, prefix, scopes, created_at) VALUES (?, ?, 't', ?, 'kp', 'read,write', 0)").bind(`t${uid}`, uid, await sha256(tok)).run();
+    const call = async (who: string, path: string, method = 'GET', json?: unknown) => {
+      const r = await worker.fetch(new Request(`https://kiepe.example${path}`, { method, headers: { authorization: `Bearer ${tk[who]}`, ...(json ? { 'content-type': 'application/json' } : {}) }, body: json ? JSON.stringify(json) : undefined }), env, ctx);
+      return { status: r.status, body: await r.json() as any };
+    };
+    const rec = await call('u1', '/api/recipes', 'POST', { title: 'Gulasch' });
+    const mama = await call('u1', '/api/cookbooks', 'POST', { name: 'Mit Mama' });
+    const inv = await call('u1', `/api/cookbooks/${mama.body.id}/invites`, 'POST', {});
+    await call('u2', `/api/cookbook-invites/${inv.body.url.split('/kochbuch/')[1]}/accept`, 'POST', {});
+    expect((await call('u2', '/api/recipes')).body.recipes).toHaveLength(0);
+    await call('u1', `/api/recipes/${rec.body.recipe.id}/shares`, 'PUT', { cookbookIds: [mama.body.id] });
+    const lib = await call('u2', '/api/recipes');
+    expect(lib.body.recipes.map((r: any) => [r.title, r.sharedIn])).toEqual([['Gulasch', [mama.body.id]]]);
+    await call('u1', `/api/recipes/${rec.body.recipe.id}`, 'PATCH', { title: 'Omas Gulasch' });
+    expect((await call('u2', `/api/recipes/${rec.body.recipe.id}`)).body.recipe.title).toBe('Omas Gulasch');
+    expect((await call('u1', '/api/recipes')).body.recipes).toHaveLength(1);
+    await call('u1', `/api/recipes/${rec.body.recipe.id}/shares`, 'PUT', { cookbookIds: [] });
+    expect((await call('u2', `/api/recipes/${rec.body.recipe.id}`)).status).toBe(404);
+  });
+});

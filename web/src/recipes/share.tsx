@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import qrcode from 'qrcode-generator';
 import { Button, Glyph, Sheet, Spinner, copyText, confirmDialog } from '../ui';
-import { del, post } from '../api';
+import { api, del, post } from '../api';
 import { errorToast, toast, useStore } from '../store';
 import { rt } from './i18n';
 import { lang } from './parts';
@@ -134,18 +134,27 @@ export function Qr({ text, size = 168 }: { text: string; size?: number }) {
   );
 }
 
-/** Mit bestimmten Personen teilen: Rezept in ein gemeinsames Kochbuch kopieren (z. B. „Mit Mama“). */
+/** Mit bestimmten Personen teilen: Rezept liegt live zusätzlich in gemeinsamen Kochbüchern (z. B. „Mit Mama“), keine Kopie. */
 function PeopleShare({ r }: { r: Recipe }) {
   const lib = getLibrary();
   const books = (lib?.cookbooks ?? []).filter((b) => b.id !== r.cookbookId && b.role !== 'viewer');
+  const [sel, setSel] = useState<Set<string>>(new Set(r.sharedIn ?? []));
+  const toggle = async (id: string) => {
+    const next = new Set(sel);
+    next.has(id) ? next.delete(id) : next.add(id);
+    setSel(next);
+    try { await api('PUT', `/api/recipes/${r.id}/shares`, { cookbookIds: [...next] }); void loadLibrary(true); } catch (e) { setSel(sel); errorToast(e); }
+  };
   return (
     <section class="r-publink">
       <h3><Glyph name="users" size={18} />{rt('people.title')}</h3>
       <p class="hint">{rt('people.hint')}</p>
-      <div class="row-actions wrap">
-        {books.map((b) => <Button icon="book" onClick={async () => { await post(`/api/recipes/${r.id}/duplicate`, { cookbookId: b.id }).then(() => toast(rt('people.done', { b: b.name }))).catch(errorToast); void loadLibrary(true); }}>{b.name}{b.memberCount > 1 ? ` (${b.memberCount})` : ''}</Button>)}
-        <a class="btn btn-quiet" href="/recipes"><span>{rt('people.new')}</span></a>
-      </div>
+      {books.length > 0 && (
+        <ul class="r-tolist">
+          {books.map((b) => <li><label><input type="checkbox" checked={sel.has(b.id)} onChange={() => toggle(b.id)} /><span>{b.name}</span>{b.memberCount > 1 && <em class="muted">{rt('people.members', { n: b.memberCount })}</em>}</label></li>)}
+        </ul>
+      )}
+      <a class="btn btn-quiet" href="/recipes"><span>{rt('people.new')}</span></a>
     </section>
   );
 }

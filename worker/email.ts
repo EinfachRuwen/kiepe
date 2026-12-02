@@ -61,9 +61,19 @@ ${p}${rows}${button}${foot}
 }
 
 /** Platzhalter wie „none“ oder „-“ zählen als nicht gesetzt (das Deploy-Formular verlangt evtl. einen Wert). */
-export function resendKey(env: Env): string | null {
-  const k = (env.RESEND_API_KEY ?? '').trim();
+function validKey(raw: string | undefined): string | null {
+  const k = (raw ?? '').trim();
   return k.length >= 10 && !/^(none|-|leer|empty)$/i.test(k) ? k : null;
+}
+
+/** Resend-Schlüssel: der im Admin-Bereich eingetragene hat Vorrang vor dem Secret RESEND_API_KEY. */
+export function resendKey(env: Env, settings?: Record<string, string>): string | null {
+  return validKey(settings?.resend_api_key) ?? validKey(env.RESEND_API_KEY);
+}
+
+/** Woher kommt der Resend-Schlüssel? (für die Anzeige im Admin-Bereich, ohne den Schlüssel selbst) */
+export function resendKeySource(env: Env, settings: Record<string, string>): 'admin' | 'env' | null {
+  return validKey(settings.resend_api_key) ? 'admin' : validKey(env.RESEND_API_KEY) ? 'env' : null;
 }
 
 /** Welche Versandart ist eingerichtet? */
@@ -71,7 +81,7 @@ export async function emailProvider(env: Env, settings?: Record<string, string>)
   const s = settings ?? (await getSettings(env));
   const pref = s.email_provider || 'auto';
   if (pref === 'off') return null;
-  if ((pref === 'resend' || pref === 'auto') && resendKey(env)) return 'resend';
+  if ((pref === 'resend' || pref === 'auto') && resendKey(env, s)) return 'resend';
   if ((pref === 'webhook' || pref === 'auto') && s.email_webhook_url) return 'webhook';
   if ((pref === 'cloudflare' || pref === 'auto') && env.EMAIL) return 'cloudflare';
   return null;
@@ -88,7 +98,7 @@ export async function sendMail(env: Env, m: Mail): Promise<EmailResult> {
     if (provider === 'resend') {
       const r = await fetch('https://api.resend.com/emails', {
         method: 'POST',
-        headers: { authorization: `Bearer ${resendKey(env)}`, 'content-type': 'application/json' },
+        headers: { authorization: `Bearer ${resendKey(env, s)}`, 'content-type': 'application/json' },
         body: JSON.stringify({ from, to: [m.to], subject: m.subject, html, text }),
       });
       if (!r.ok) return { sent: false, reason: `resend_${r.status}: ${(await r.text()).slice(0, 200)}` };

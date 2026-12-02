@@ -199,6 +199,30 @@ recipeRoutes.post('/recipes/:id/move', async (c) => {
   return c.json({ ok: true });
 });
 
+/** In welchen weiteren Kochbüchern liegt das Rezept? Ersetzt die Liste (live geteilt, keine Kopie). */
+recipeRoutes.get('/recipes/:id/shares', async (c) => {
+  const a = requireScope(c, 'read');
+  const { row } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'viewer');
+  const { results } = await c.env.DB.prepare('SELECT cookbook_id FROM recipe_links WHERE recipe_id = ?').bind(row.id).all<{ cookbook_id: string }>();
+  return c.json({ cookbookIds: results.map((r) => r.cookbook_id) });
+});
+recipeRoutes.put('/recipes/:id/shares', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ cookbookIds: z.array(z.string().max(40)).max(30) }));
+  const { row } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'editor');
+  const { results: current } = await c.env.DB.prepare('SELECT cookbook_id FROM recipe_links WHERE recipe_id = ?').bind(row.id).all<{ cookbook_id: string }>();
+  const want = new Set(b.cookbookIds.filter((id) => id !== row.cookbook_id));
+  const have = new Set(current.map((r) => r.cookbook_id));
+  // hinzufügen und entfernen nur in Kochbüchern, in denen man selbst bearbeiten darf
+  for (const id of new Set([...want, ...have])) if (want.has(id) !== have.has(id)) await bookRole(c.env, a.user.id, id, 'editor');
+  await c.env.DB.batch([
+    ...[...have].filter((id) => !want.has(id)).map((id) => c.env.DB.prepare('DELETE FROM recipe_links WHERE recipe_id = ? AND cookbook_id = ?').bind(row.id, id)),
+    ...[...want].filter((id) => !have.has(id)).map((id) => c.env.DB.prepare('INSERT OR IGNORE INTO recipe_links (recipe_id, cookbook_id, added_by, added_at) VALUES (?, ?, ?, ?)').bind(row.id, id, a.user.id, now())),
+    c.env.DB.prepare('UPDATE recipes SET updated_at = ? WHERE id = ?').bind(now(), row.id),
+  ]);
+  return c.json({ cookbookIds: [...want] });
+});
+
 // ---------- Bilder ----------
 recipeRoutes.get('/recipes/:id/image', async (c) => {
   const a = requireScope(c, 'read');
