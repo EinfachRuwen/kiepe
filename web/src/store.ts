@@ -542,12 +542,13 @@ export function connectLive(listId: string) {
     try {
       ws = new WebSocket(`${proto}://${location.host}/api/lists/${listId}/live`);
     } catch { startPolling(listId); return; }
-    ws.onopen = () => { retry = 0; stopPolling(); };
+    ws.onopen = () => { retry = 0; stopPolling(); lastPong = Date.now(); };
     ws.onmessage = (ev) => {
+      lastPong = Date.now();
       if (ev.data === 'pong') return;
       const msg = JSON.parse(ev.data);
       // eigenes Echo dieses Tabs ignorieren (Kennung pro Tab, nicht pro Konto: andere Geräte desselben Kontos synchronisieren mit)
-      if (msg.type === 'changed' && msg.client !== CLIENT_ID) void refreshList(listId);
+      if (msg.type === 'changed' && msg.client !== CLIENT_ID) scheduleRefresh(listId);
       if (msg.type === 'presence' || msg.type === 'hello') setState({ presence: { ...state.presence, [listId]: msg.online } });
       if (msg.type === 'notice' && msg.by !== state.me?.id) {
         const key = `notify.${msg.kind}` as any;
@@ -557,8 +558,8 @@ export function connectLive(listId: string) {
     ws.onclose = () => {
       if (wsList !== listId) return;
       startPolling(listId);
-      retry = Math.min(retry + 1, 6);
-      setTimeout(open, 1000 * 2 ** retry);
+      retry = Math.min(retry + 1, 4);
+      setTimeout(open, 1000 * 2 ** (retry - 1)); // 1, 2, 4, 8, 8 Sekunden
     };
   };
   open();
@@ -570,10 +571,32 @@ export function disconnectLive() {
 }
 function startPolling(listId: string) {
   if (pollTimer) return;
-  pollTimer = window.setInterval(() => { if (document.visibilityState === 'visible') void refreshList(listId); }, 20000);
+  pollTimer = window.setInterval(() => { if (document.visibilityState === 'visible') void refreshList(listId); }, 10000);
 }
 function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = undefined; } }
-setInterval(() => { if (ws?.readyState === 1) ws.send('ping'); }, 30000);
+// Mehrere Änderungsmeldungen kurz hintereinander (z. B. mehrere abgehakte Artikel) laden die Liste nur einmal.
+let refreshTimer: number | undefined;
+function scheduleRefresh(listId: string) {
+  if (refreshTimer) return;
+  refreshTimer = window.setTimeout(() => { refreshTimer = undefined; if (wsList === listId) void refreshList(listId); }, 120);
+}
+// Herzschlag: Mobile Browser lassen die Verbindung im Hintergrund oft unbemerkt sterben. Kommt auf ein Ping keine Antwort, neu verbinden.
+let lastPong = Date.now();
+setInterval(() => {
+  if (!ws || ws.readyState !== 1) return;
+  if (Date.now() - lastPong > 45000) { try { ws.close(); } catch { /* weg */ } return; }
+  ws.send('ping');
+}, 20000);
+// Zurück in die App oder wieder online: sofort nachladen und, falls nötig, neu verbinden.
+function resumeLive() {
+  if (!wsList || document.visibilityState !== 'visible') return;
+  const id = wsList;
+  void refreshList(id);
+  if (!ws || ws.readyState > 1 || Date.now() - lastPong > 45000) { retry = 0; wsList = ''; connectLive(id); }
+}
+document.addEventListener('visibilitychange', resumeLive);
+window.addEventListener('pageshow', resumeLive);
+window.addEventListener('online', resumeLive);
 
 // ---------- Hinweise ----------
 let toastId = 0;

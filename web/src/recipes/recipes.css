@@ -331,6 +331,9 @@ button.r-ing-q:hover { color: var(--accent); text-decoration: underline dotted; 
 .r-preview-text .r-title { font-size: clamp(1.6rem, 3vw, 2.2rem); }
 .r-preview-ings { margin: 0; padding-left: 1.1em; color: var(--ink-2); display: grid; gap: 2px; }
 .r-note-box { padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--accent-soft); }
+.r-warn-box { padding: var(--s3); border-radius: var(--r-sm); background: color-mix(in oklab, #e8a317 22%, var(--surface)); border: 2px solid #c98a0b; border-left-width: 8px; color: inherit; font-weight: 600; line-height: 1.4; }
+.r-warn-box strong { display: block; font-size: 1.1em; margin-bottom: var(--s1, 4px); color: #8a5a00; }
+@media (prefers-color-scheme: dark) { .r-warn-box strong { color: #f5c04a; } }
 .r-text-result { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--surface); }
 .r-drop { display: grid; justify-items: center; gap: var(--s2); text-align: center; padding: var(--s7) var(--s4); border: 2px dashed var(--line); border-radius: var(--r-lg); color: var(--ink-2); transition: border-color 140ms var(--ease), background-color 140ms var(--ease); }
 .r-drop.is-over { border-color: var(--accent); background: var(--accent-soft); }

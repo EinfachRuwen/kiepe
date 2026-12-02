@@ -104,7 +104,9 @@ function LinkImport({ initial }: { initial: string }) {
             <p class="r-eyebrow">{r.sourceName}</p>
             <h2 class="r-title">{r.title}</h2>
             <p class="muted">{[r.servings ? `${r.servings} ${rt('recipe.servingsShort')}` : r.yieldText, totalTime(r) ? mins(totalTime(r)) : '', rt('import.counts', { i: r.ingredients.filter((x) => !x.startsWith('#')).length, s: r.steps.filter((x) => !x.startsWith('#')).length })].filter(Boolean).join(' · ')}</p>
-            {r.warnings.includes('no_recipe_in_caption') && <p class="r-note-box">{rt('import.noRecipeInCaption')}</p>}
+            {r.warnings.includes('social_truncated') && <div class="r-warn-box" role="alert"><strong>⚠ {rt('import.truncatedTitle')}</strong>{rt('import.truncated')}</div>}
+            {r.warnings.includes('no_recipe_in_caption') && !r.warnings.includes('social_truncated') && <p class="r-note-box">{rt('import.noRecipeInCaption')}</p>}
+            {r.warnings.includes('ai_rejected') && <p class="r-note-box">{rt('import.aiRejected')}</p>}
             {r.warnings.includes('ai_budget') && <p class="r-note-box">{rt('import.aiBudget')}</p>}
             {res?.existingId && <p class="r-note-box">{rt('import.exists')} <a href={`/recipes/${res.existingId}`}>{rt('import.open')}</a></p>}
             <ul class="r-preview-ings">{r.ingredients.slice(0, 8).map((l) => <li>{l.replace(/^#\s*/, '')}</li>)}{r.ingredients.length > 8 && <li class="muted">+ {r.ingredients.length - 8}</li>}</ul>

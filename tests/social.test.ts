@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { detectPlatform, instagramShortcode, youtubeId, parseInstagram, parseTikTok, parseYouTube, parsePinterest, mergeOembed, normalizeCaption, recipeFromPost, recipeQuality, titleFromCaption, linksIn } from '../shared/recipe/social';
+import { parseSocialPage, detectPlatform, instagramShortcode, youtubeId, parseInstagram, parseTikTok, parseYouTube, parsePinterest, mergeOembed, normalizeCaption, recipeFromPost, recipeQuality, titleFromCaption, linksIn } from '../shared/recipe/social';
 
 const CAPTION_DE = `Cremige One-Pot-Pasta mit Spinat 🍝💚 in 20 Minuten!
 
@@ -132,5 +132,19 @@ describe('Social Media: Caption → Rezept ohne KI', () => {
     expect(recipeQuality(r)).toBe(0);
     expect(r.notes).toContain('So lecker');
     expect(r.imageUrl).toBe('https://scontent.cdninstagram.com/z.jpg');
+  });
+});
+
+describe('Social Media: Facebook', () => {
+  const FB = `<html><head><meta property="og:type" content="article" /><meta property="og:title" content="Leckere K&#xfc;che - 2 Minuten sp&#xe4;ter nichts mehr da: Mein..." /><meta property="og:description" content="2 Minuten sp&#xe4;ter nichts mehr da: Mein erfrischender Thunfisch&#x2011;Gurken&#x2011;Salat &#x2014; der perfekte Low&#x2011;Carb&#x2011;Hit! Knackig, s&#xfc;ndhaft cremig und in 5 Minuten fertig...." /><meta property="og:image" content="https://scontent.xx.fbcdn.net/v/cover.jpg?a=1&amp;b=2" /></head></html>`;
+  it('liest Titel, Anfangstext und Cover und merkt die Kürzung', () => {
+    const p = parseSocialPage('facebook', FB, 'https://www.facebook.com/share/1BZfSCDpZb/');
+    expect(p.caption).toContain('Thunfisch‑Gurken‑Salat');
+    expect(p.images).toEqual(['https://scontent.xx.fbcdn.net/v/cover.jpg?a=1&b=2']);
+    expect(p.truncated).toBe(true);
+  });
+  it('ein vollständiger Text gilt nicht als gekürzt', () => {
+    const full = FB.replace(/fertig\.\.\.\./, 'fertig.').replace(/(og:description" content=")/, '$1');
+    expect(parseSocialPage('facebook', full, 'https://www.facebook.com/x').truncated).toBeUndefined();
   });
 });
