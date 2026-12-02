@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { iconResponse } from './icons';
 import type { AppEnv, Env } from './env';
 import { ensureSchema, getSettings } from './db';
 import { authenticate } from './auth';
@@ -35,6 +36,7 @@ app.use('*', async (c, next) => {
 app.get('/api/health', (c) => c.json({ ok: true }));
 app.get('/api/openapi.json', (c) => c.json(openApiSpec(baseUrl(c.req.raw, c.env))));
 app.all('/mcp', mcpHandler);
+app.get('/api/icons/:id', (c) => iconResponse(c.env, c.req.param('id')));
 
 // Gast-Links: eigene Authentifizierung per Token-Header, daher vor der Sitzungs-/CSRF-Prüfung
 app.route('/api/guest', guestRoutes);
