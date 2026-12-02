@@ -67,17 +67,17 @@ export const getMatcher = () => matcher;
 export const extraIcons = new Set<string>(iconData.extra);
 /** Bild-Icons „Frisch“ (public/i/<key>.webp) mit ihrem Gegenstück im Emoji-Sprite „Klassisch“. */
 export const picIcons: Record<string, string> = picData;
+export type AddPos = 'top' | 'bottom';
+export let addPos: AddPos = (() => { try { return localStorage.getItem('kiepe.addPos') === 'bottom' ? 'bottom' : 'top'; } catch { return 'top'; } })();
+export function setAddPos(v: AddPos) { addPos = v; try { localStorage.setItem('kiepe.addPos', v); } catch { /* egal */ } setState({}); }
 export type IconStyle = 'frisch' | 'klassisch';
 export let iconStyle: IconStyle = (() => { try { return localStorage.getItem('kiepe.iconStyle') === 'klassisch' ? 'klassisch' : 'frisch'; } catch { return 'frisch'; } })();
 export function setIconStyle(v: IconStyle) { iconStyle = v; try { localStorage.setItem('kiepe.iconStyle', v); } catch { /* egal */ } setState({}); }
 export const allIcons = (): string[] => iconStyle === 'frisch' ? [...Object.keys(picData), ...iconData.main, ...iconData.extra] : [...iconData.main, ...iconData.extra];
 /** Artikel, die noch das alte Katalog-Icon tragen, zeigen in „Frisch“ das neue Bild. */
-export function itemIcon(it: { catalogId: string | null; icon: string | null; name?: string }): string | null {
-  if (iconStyle !== 'frisch' || (it.icon && picIcons[it.icon])) return it.icon;
-  const c = (it.catalogId ? matcher.get(it.catalogId) : undefined) ?? matcher.get(normalize(it.name ?? '').replace(/ /g, '-'));
-  if (c && picIcons[c.i]) return c.i;
-  const g = it.name ? matcher.guessIcon(it.name, '') : '';
-  return g && picIcons[g] ? g : it.icon;
+export function itemIcon(it: { catalogId: string | null; icon: string | null }): string | null {
+  const c = iconStyle === 'frisch' && it.catalogId ? matcher.get(it.catalogId) : undefined;
+  return c && picIcons[c.i] && (picIcons[c.i] === it.icon || !it.icon) ? c.i : it.icon;
 }
 export function catalogItem(id: string | null | undefined): CatalogItem | undefined { return id ? matcher.get(id) : undefined; }
 export function itemLabel(it: { catalogId: string | null; name: string }): string {
@@ -91,23 +91,50 @@ export function categoryName(id: string | null | undefined): string {
 }
 
 async function loadCatalog() {
+  let catalog = builtinCatalog;
   try {
     const o = await get('/api/catalog/overrides');
-    const catalog = applyOverrides(builtinCatalog, o);
-    matcher = new Matcher(catalog.items.filter((i) => !i.hidden));
+    catalog = applyOverrides(builtinCatalog, o);
     setState({ catalog });
   } catch { /* offline: eingebauter Katalog */ }
+  const baseItems = catalog.items.filter((i) => !i.hidden);
+  matcher = new Matcher(baseItems);
   try {
-    const l = await get<{ terms: Array<{ term: string; catalog_id: string | null; name: string | null; icon: string | null; category: string | null }>; usage: Record<string, number> }>('/api/learned');
+    const l = await get<{ terms: Array<{ term: string; catalog_id: string | null; name: string | null; icon: string | null; category: string | null }>; own?: Array<{ name: string; icon: string | null; category: string | null; n: number }>; usage: Record<string, number> }>('/api/learned');
     const learned: Record<string, string> = {};
     learnedNames = {};
     for (const r of l.terms) {
       if (r.catalog_id) learned[r.term] = r.catalog_id;
       else learnedNames[r.term] = { name: r.name ?? undefined, icon: r.icon ?? undefined, category: r.category ?? undefined };
     }
+    // Eigene Artikel (nicht im Katalog) bleiben dauerhaft und werden wieder vorgeschlagen, auch wenn sie gerade nicht auf der Liste stehen
+    const known = new Set<string>();
+    for (const it of baseItems) { known.add(normalize(it.de)); if (it.en) known.add(normalize(it.en)); }
+    const ownItems: CatalogItem[] = [];
+    const add = (name: string, icon?: string | null, category?: string | null) => {
+      const n = normalize(name);
+      if (!n || known.has(n)) return;
+      known.add(n);
+      ownItems.push({ id: OWN_PREFIX + n, de: name, en: name, c: category || 'other', i: icon || matcher.guessIcon(name), s: [], custom: true });
+    };
+    for (const r of Object.values(learnedNames)) if (r.name) add(r.name, r.icon, r.category);
+    for (const r of l.own ?? []) add(r.name, r.icon, r.category);
+    if (ownItems.length) matcher = new Matcher([...baseItems, ...ownItems]);
     matcher.setLearned(learned);
     matcher.setUsage(l.usage);
   } catch { /* egal */ }
+}
+/** Eigene Artikel haben eine Pseudo-ID und werden nie als Katalogartikel gespeichert. */
+export const OWN_PREFIX = 'own:';
+export const realCatalogId = (id: string | null | undefined): string | null => (id && !id.startsWith(OWN_PREFIX) ? id : null);
+/** Merkt einen frisch angelegten eigenen Artikel sofort in der Suche (ohne Neustart). */
+export function rememberOwn(name: string, icon: string, category: string) {
+  const n = normalize(name);
+  if (!n || matcher.get(OWN_PREFIX + n)) return;
+  const hit = matcher.best(name, 0.99);
+  if (hit && normalize(hit.item.de) === n) return;
+  const items = [...(matcher as any).byId.values()] as CatalogItem[];
+  matcher = new Matcher([...items, { id: OWN_PREFIX + n, de: name, en: name, c: category || 'other', i: icon || 'basket', s: [], custom: true }]);
 }
 export function learnedCustom(term: string) { return learnedNames[normalize(term)]; }
 
@@ -260,8 +287,8 @@ export function entryToInput(p: ParsedEntry): AddInput {
     return { name: custom.name ?? plain, catalogId: null, icon: custom.icon ?? matcher.guessIcon(plain), category: custom.category ?? 'other', spec: p.spec };
   }
   return {
-    name: custom?.name ?? p.name,
-    catalogId: p.item?.id ?? null,
+    name: p.item?.custom && p.item.id.startsWith(OWN_PREFIX) ? p.item.de : custom?.name ?? p.name,
+    catalogId: realCatalogId(p.item?.id),
     icon: p.item?.i ?? custom?.icon ?? p.hint?.i ?? matcher.guessIcon(p.name),
     category: p.item?.c ?? custom?.category ?? p.hint?.c ?? 'other',
     spec: p.spec,
