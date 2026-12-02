@@ -8,6 +8,7 @@ import m0007 from '../migrations/0007_rezepte_haushalt.sql';
 import m0008 from '../migrations/0008_rezept_in_mehreren_kochbuechern.sql';
 import m0009 from '../migrations/0009_einladungen_in_der_app.sql';
 import m0010 from '../migrations/0010_ki_bilder.sql';
+import m0011 from '../migrations/0011_einladungen_einheitlich.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -80,6 +81,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0010_ki_bilder.sql',
     sql: m0010,
     applied: async (db) => (await tableSql(db, 'ai_usage')) !== null,
+  },
+  {
+    name: '0011_einladungen_einheitlich.sql',
+    sql: m0011,
+    applied: async (db) => /\bhousehold_id\b/.test((await tableSql(db, 'invites')) ?? ''),
   },
 ];
 
