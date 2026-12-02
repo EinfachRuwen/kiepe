@@ -18,6 +18,11 @@ import { CookbookInvite } from './recipes/Books';
 import { PublicRecipe } from './recipes/PublicRecipe';
 import { TimerDock } from './recipes/TimerDock';
 import './recipes/recipes.css';
+import './designs/apple.css';
+import './designs/klar.css';
+import './designs/markt.css';
+import './designs/picker.css';
+import { applyDesign } from './designs';
 import { Cards, Stats } from './views/Cards';
 import { Settings } from './views/Settings';
 import { Admin } from './views/Admin';
@@ -246,6 +251,7 @@ function Root() {
   return (<div onClick={onLink as any}><App /><Toasts /></div>);
 }
 
+applyDesign();
 void boot();
 render(<Root />, document.getElementById('app')!);
 

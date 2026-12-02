@@ -45,7 +45,7 @@ export function GuestView({ token }: { token: string }) {
       const d = await call('GET', '');
       setData(d);
       setError(null);
-      document.documentElement.style.setProperty('--accent', d.instance.accent);
+      document.documentElement.style.setProperty('--brand-accent', d.instance.accent);
       document.title = `${d.list.name} · ${d.instance.name}`;
     } catch (e: any) {
       if (e.status === 404 || e.status === 410) setError(e.message || t('guest.expired'));

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { applyUser, categoryName, errorToast, getState, addPos, iconStyle, logout, setAddPos, setIconStyle, setState, toast, useStore, type AddPos, type IconStyle } from '../store';
 import { t, getLang } from '../i18n';
+import { DesignPicker } from './DesignPicker';
 import { Button, Field, IconButton, Icon, Segmented, Sheet, Switch, copyText, confirmDialog, relTime, Glyph } from '../ui';
 import { del, get, patch, post } from '../api';
 import { disablePush, enablePush, pushState } from '../lib/device';
@@ -61,6 +62,11 @@ export function Settings() {
         <Field label={t('settings.addPos')}>
           <Segmented label={t('settings.addPos')} value={addPos} options={[{ value: 'top', label: t('addpos.top') }, { value: 'bottom', label: t('addpos.bottom') }]} onChange={(v) => setAddPos(v as AddPos)} />
         </Field>
+      </section>
+      <section>
+        <h2><span class="sec-ico"><Glyph name="sparkles" size={18} /></span><span>{t('settings.design')}</span></h2>
+        <p class="hint">{t('settings.designHint')}</p>
+        <DesignPicker />
       </section>
 <Shortcuts /></div>
       <div class={'set-group-body lay-a'} id="grp-notify" hidden={!show('notify')}><h2 class="set-group-h">{t('group.notify')}</h2>

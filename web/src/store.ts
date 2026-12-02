@@ -159,7 +159,8 @@ export async function boot() {
   try {
     const instance = await get<Instance>('/api/instance');
     setState({ instance });
-    document.documentElement.style.setProperty('--accent', instance.accent);
+    // Akzentfarbe der Instanz gilt im Kiepe-Design; die anderen Designs bringen ihre eigene mit
+    document.documentElement.style.setProperty('--brand-accent', instance.accent);
   } catch { /* offline */ }
   try {
     const me = await get<{ user: User; csrf: string }>('/api/me');

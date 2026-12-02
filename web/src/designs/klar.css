@@ -1,0 +1,145 @@
+/* Design „Klar“: reduziert wie ein gut gesetzter Einkaufszettel. Schwarz auf kühlem Weiß, eine Schrift in kräftigen
+   Schnitten, feine Linien, kantige Formen. Farbe nur dort, wo sie etwas bedeutet (Listenfarbe, Fehler).
+   Gedacht für alle, die eine ruhige, sachliche Oberfläche mögen. */
+
+:root[data-design='klar'] {
+  --paper: #f5f5f3;
+  --surface: #fcfcfb;
+  --sunk: #e9e9e6;
+  --ink: #141414;
+  --ink-2: #47474a;
+  --ink-3: #6a6a6d;
+  --line: #d6d6d2;
+  --accent: #141414;
+  --accent-ink: #fcfcfb;
+  --accent-soft: #e6e6e2;
+  --wicker: #6a6a6d;
+  --wicker-dark: #47474a;
+  --danger: #c2261a;
+  --focus: #2457d6;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-img: 4px;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.08);
+  --serif: var(--font);
+}
+:root[data-design='klar'][data-theme='dark'] {
+  --paper: #111111; --surface: #191919; --sunk: #242424; --ink: #f2f2ef; --ink-2: #bdbdb8; --ink-3: #94948f; --line: #333331;
+  --accent: #f2f2ef; --accent-ink: #111111; --accent-soft: #2a2a28; --wicker: #94948f; --wicker-dark: #bdbdb8; --danger: #ff6b5a; --focus: #7aa2ff;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.5);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-design='klar'][data-theme='system'] {
+    --paper: #111111; --surface: #191919; --sunk: #242424; --ink: #f2f2ef; --ink-2: #bdbdb8; --ink-3: #94948f; --line: #333331;
+    --accent: #f2f2ef; --accent-ink: #111111; --accent-soft: #2a2a28; --wicker: #94948f; --wicker-dark: #bdbdb8; --danger: #ff6b5a; --focus: #7aa2ff;
+    --shadow: 0 1px 0 rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+}
+
+[data-design='klar'] h1 { font-weight: 800; letter-spacing: -0.035em; }
+[data-design='klar'] h2 { font-weight: 750; letter-spacing: -0.02em; }
+[data-design='klar'] a { color: var(--ink); text-decoration-thickness: 1.5px; }
+
+/* Gerüst */
+[data-design='klar'] .sidebar { background: var(--paper); border-right: 1.5px solid var(--ink); }
+[data-design='klar'] .brand { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-md); }
+[data-design='klar'] .side-h { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.6875rem; font-weight: 700; }
+[data-design='klar'] .side-link { border-radius: 2px; }
+[data-design='klar'] .side-link.is-on, [data-design='klar'] .side-lists .side-link.is-on { background: var(--ink); color: var(--paper); box-shadow: none; }
+[data-design='klar'] .side-link.is-on .count { background: transparent; color: inherit; }
+[data-design='klar'] .side-nav { border-top: 1.5px solid var(--ink); }
+[data-design='klar'] .bottomnav { background: var(--paper); border-top: 1.5px solid var(--ink); }
+[data-design='klar'] .bottomnav .is-on { color: var(--ink); font-weight: 800; }
+[data-design='klar'] .bottomnav .is-on .glyph { stroke-width: 2.4; }
+[data-design='klar'] .count { background: transparent; border: 1px solid currentColor; border-radius: 2px; color: inherit; }
+
+/* Bedienelemente: Kanten statt Kissen */
+[data-design='klar'] .btn { border-radius: 2px; border: 1.5px solid var(--ink); background: transparent; font-weight: 700; }
+[data-design='klar'] .btn:hover { background: var(--ink); color: var(--paper); }
+[data-design='klar'] .btn-primary { background: var(--ink); color: var(--paper); }
+[data-design='klar'] .btn-primary:hover { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
+[data-design='klar'] .btn-quiet { border-color: transparent; }
+[data-design='klar'] .btn-quiet:hover { background: var(--sunk); color: var(--ink); }
+[data-design='klar'] .btn-danger { border-color: var(--danger); color: var(--danger); }
+[data-design='klar'] .btn-danger:hover { background: var(--danger); color: #fff; }
+[data-design='klar'] .icon-btn { border-radius: 2px; color: var(--ink); }
+[data-design='klar'] .icon-btn.is-active { background: var(--ink); color: var(--paper); }
+[data-design='klar'] .input { border-radius: 2px; border: 0; border-bottom: 1.5px solid var(--ink-3); background: transparent; padding-inline: 2px; }
+[data-design='klar'] textarea.input { border: 1.5px solid var(--line); padding: 10px; }
+[data-design='klar'] .input:focus { border-color: var(--ink); box-shadow: none; }
+[data-design='klar'] .field-label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.6875rem; font-weight: 700; color: var(--ink-2); }
+[data-design='klar'] .segmented { background: transparent; border: 1.5px solid var(--ink); border-radius: 2px; padding: 0; gap: 0; }
+[data-design='klar'] .segmented button { border-radius: 0; color: var(--ink); font-weight: 600; }
+[data-design='klar'] .segmented button + button { border-left: 1.5px solid var(--ink); }
+[data-design='klar'] .segmented .is-on { background: var(--ink); color: var(--paper); box-shadow: none; }
+[data-design='klar'] .switch { border-radius: 2px; background: var(--sunk); box-shadow: inset 0 0 0 1.5px var(--ink); }
+[data-design='klar'] .switch::after { border-radius: 1px; box-shadow: none; background: var(--ink); }
+[data-design='klar'] .switch:checked { background: var(--ink); }
+[data-design='klar'] .switch:checked::after { background: var(--paper); }
+[data-design='klar'] .pill { border-radius: 2px; border: 1.5px solid var(--ink); background: transparent; font-weight: 600; }
+[data-design='klar'] .pill.is-on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+[data-design='klar'] .pill.is-on .count { color: inherit; background: transparent; }
+[data-design='klar'] .chip, [data-design='klar'] .banner { border-radius: 2px; }
+[data-design='klar'] .avatar { border-radius: 2px; background: var(--ink); color: var(--paper); }
+[data-design='klar'] .sheet { border-radius: 0; border-top: 2px solid var(--ink); }
+@media (min-width: 720px) { [data-design='klar'] .sheet { border-radius: 2px; border: 2px solid var(--ink); } }
+[data-design='klar'] .sheet::backdrop { background: rgb(245 245 243 / 0.72); }
+[data-design='klar'][data-theme='dark'] .sheet::backdrop { background: rgb(17 17 17 / 0.8); }
+[data-design='klar'] .sheet-head { border-bottom: 1.5px solid var(--ink); }
+[data-design='klar'] .sheet-head h2 { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-sm); }
+[data-design='klar'] .toast { border-radius: 2px; }
+
+/* Liste: Zettel mit Linien. Auf der Liste = schwarz gefüllt, zuletzt verwendet = gestrichelt */
+[data-design='klar'] .weave { height: 0; border-radius: 0; background: none; border-top: 3px solid var(--theme, var(--ink)); margin: var(--s2) 0 var(--s4); }
+[data-design='klar'] .list-title h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+[data-design='klar'] .addbar-row { border-radius: 2px; border: 1.5px solid var(--ink); box-shadow: none; }
+[data-design='klar'] .addbar-row:focus-within { box-shadow: 0 0 0 1.5px var(--ink); }
+[data-design='klar'] .suggest { border-radius: 2px; border: 1.5px solid var(--ink); }
+[data-design='klar'] .section-title { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.6875rem; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: var(--s3); }
+[data-design='klar'] .section-title::after { content: ''; flex: 1; height: 1.5px; background: var(--ink); }
+[data-design='klar'] .tiles { gap: 8px; }
+[data-design='klar'] .tile-hit { border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--surface); }
+[data-design='klar'] .tile-hit:hover { transform: none; background: var(--sunk); }
+[data-design='klar'] .tile-on .tile-hit { background: var(--ink); color: var(--paper); }
+[data-design='klar'] .tile-on .tile-hit:hover { background: color-mix(in oklab, var(--ink) 86%, var(--paper)); }
+[data-design='klar'] .tile-on .tile-more, [data-design='klar'] .tile-on .tile-step, [data-design='klar'] .tile-on .tile-grip { color: var(--paper); }
+[data-design='klar'] .tile-step { border-radius: 2px; }
+[data-design='klar'] .tile-name { font-weight: 700; letter-spacing: -0.01em; }
+[data-design='klar'] .recent .tile-hit { background: transparent; box-shadow: none; outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; }
+[data-design='klar'] .tile.is-pop .tile-hit { animation: none; }
+[data-design='klar'] .cat { border-bottom: 1.5px solid var(--ink); }
+[data-design='klar'] .list-footer { border-top: 1.5px solid var(--ink); }
+
+/* Einstellungen */
+[data-design='klar'] .settings section { border-radius: 0; border: 0; border-top: 2px solid var(--ink); box-shadow: none; background: transparent; padding-inline: 0; }
+[data-design='klar'] .settings section > h2 { border-bottom: 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-sm); }
+[data-design='klar'] .settings .sec-ico { border-radius: 2px; background: var(--ink); color: var(--paper); width: 28px; height: 28px; }
+[data-design='klar'] .set-nav-chip { border-radius: 2px; border: 1.5px solid var(--ink); color: var(--ink); background: transparent; }
+[data-design='klar'] .set-group-h { color: var(--ink); }
+
+/* Rezepte: alles in der Grotesk, Zahlen groß */
+[data-design='klar'] .r-lib-title h1, [data-design='klar'] .r-plan h1, [data-design='klar'] .r-title { font-family: var(--font); font-weight: 800; letter-spacing: -0.04em; }
+[data-design='klar'] .r-title { text-transform: none; }
+[data-design='klar'] .r-card-title { font-family: var(--font); font-weight: 750; letter-spacing: -0.02em; font-size: 1rem; }
+[data-design='klar'] .r-card-media, [data-design='klar'] .r-img { border-radius: 0; }
+[data-design='klar'] .r-mono { background: var(--sunk); color: var(--ink); }
+[data-design='klar'] .r-mono span { font-family: var(--font); font-weight: 800; }
+[data-design='klar'] .r-coll, [data-design='klar'] .r-factor button, [data-design='klar'] .r-day-add, [data-design='klar'] .r-days button { border-radius: 2px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
+[data-design='klar'] .r-coll.is-on, [data-design='klar'] .r-coll-wrap.is-on, [data-design='klar'] .r-factor button.is-on, [data-design='klar'] .r-days button.is-on { background: var(--ink); color: var(--paper); }
+[data-design='klar'] .r-coll-wrap { border-radius: 2px; }
+[data-design='klar'] .r-search { border-radius: 2px; border: 1.5px solid var(--ink); }
+[data-design='klar'] .r-tag { border-radius: 2px; }
+[data-design='klar'] .r-sec-head { border-bottom-width: 3px; }
+[data-design='klar'] .r-sec-head h2, [data-design='klar'] .r-day h2 { font-family: var(--font); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1rem; }
+[data-design='klar'] .r-step-n, [data-design='klar'] .cook-num { font-family: var(--font); font-weight: 800; color: var(--ink); letter-spacing: -0.04em; }
+[data-design='klar'] .r-times dd, [data-design='klar'] .r-nutri dd, [data-design='klar'] .r-yield, [data-design='klar'] .r-desc { font-family: var(--font); }
+[data-design='klar'] .r-times dd { font-weight: 800; }
+[data-design='klar'] .r-timer { border-radius: 2px; background: var(--ink); color: var(--paper); }
+[data-design='klar'] .r-stepper { border-radius: 2px; border: 1.5px solid var(--ink); }
+[data-design='klar'] .r-stepper button { border-radius: 0; }
+[data-design='klar'] .r-day { border-top-width: 3px; }
+[data-design='klar'] .stars .on, [data-design='klar'] .stars-edit button.on { color: var(--ink); }
+[data-design='klar'] .cook-text { font-family: var(--font); font-weight: 500; letter-spacing: -0.015em; }
+[data-design='klar'] .cook-prev, [data-design='klar'] .cook-next-btn { border-radius: 2px; border: 1.5px solid var(--ink); }
+[data-design='klar'] .cook-progress li { border-radius: 0; }
+[data-design='klar'] .cook-progress li.now, [data-design='klar'] .cook-progress li.done { background: var(--ink); }
+[data-design='klar'] .cook-step-ings button, [data-design='klar'] .titem, [data-design='klar'] .tchip, [data-design='klar'] .tbtn { border-radius: 2px; }
+[data-design='klar'] .r-drop { border-radius: 0; border-color: var(--ink); }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
+import { categoryHue } from '../designs';
 import { addPos, realCatalogId, rememberOwn, addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
@@ -536,7 +537,7 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
         <Empty icon="basket" title={t('list.empty.title')}>{t('list.empty.body')}</Empty>
       ) : (
         groups.map((g) => (
-          <div class="section" key={g.id}>
+          <div class="section" key={g.id} style={{ '--cat-h': categoryHue(g.id) } as any}>
             {g.id && <h2 class="section-title">{categoryName(g.id)}</h2>}
             <div class="tiles">
               {g.items.map((i) => (

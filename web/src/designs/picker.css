@@ -1,0 +1,11 @@
+.design-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--s3); }
+.design-opt { display: grid; gap: 4px; align-content: start; padding: 8px; border: 2px solid transparent; border-radius: calc(var(--r-md) + 4px); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.design-opt:hover { background: var(--sunk); }
+.design-opt.is-on { border-color: var(--accent); }
+.design-prev { display: grid; gap: 7px; padding: 10px 10px 0; aspect-ratio: 4 / 3; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.design-prev-title { font-weight: 800; font-size: 0.85rem; line-height: 1; }
+.design-prev-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.design-prev-tiles span { aspect-ratio: 1; }
+.design-prev-bar { align-self: end; height: 12px; margin: 0 -10px; }
+.design-name { font-weight: 700; padding-top: 4px; }
+.design-desc { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.35; }
