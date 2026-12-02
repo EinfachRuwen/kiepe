@@ -166,6 +166,7 @@ export const recipeTools: McpTool[] = [
       const meter = { neurons: 0 };
       let r;
       try { r = await importAny(c.env, String(args.url), meter); } finally { await recordUsage(c.env, a.user.id, 'import', meter.neurons, meter.neurons ? 1 : 0); }
+      if (!r.ingredients.length && !r.steps.length) throw new HttpError(422, 'no_recipe', 'Auf der Seite wurde kein Rezept (weder Zutaten noch Schritte) erkannt, deshalb wurde nichts gespeichert. Den Text selbst lesen und import_recipe_text oder create_recipe nutzen.');
       const book = args.cookbook_id ? String(args.cookbook_id) : await ensureCookbooks(c.env, a.user.id, a.user.lang);
       const id = await createRecipe(c.env, a.user.id, book, r);
       if (Array.isArray(args.folders) && args.folders.length) await setFolders(c.env, a.user.id, id, await Promise.all(args.folders.map((f: unknown) => folderByName(c.env, book, String(f)))));
