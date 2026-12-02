@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
+import { addPos, realCatalogId, rememberOwn, addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
@@ -75,7 +76,7 @@ export function ListView({ id }: { id: string }) {
       </header>
       <div class="weave" aria-hidden="true" />
       {(!online || queue > 0) && <p class="banner">{!online ? t('list.offline') : t('list.queued', { n: queue })}</p>}
-      {canEdit && <AddBar listId={id} filter={filter} setFilter={setFilter} />}
+      {canEdit && addPos === 'top' && <AddBar listId={id} filter={filter} setFilter={setFilter} />}
       <div class="list-columns">
         <section class="list-main" aria-label={t('list.onList')}>
           <OnList detail={detail} onEdit={setEditing} canEdit={canEdit} />
@@ -85,6 +86,7 @@ export function ListView({ id }: { id: string }) {
           {canEdit && <CatalogBrowser listId={id} detail={detail} filter={filter} />}
         </aside>
       </div>
+      {canEdit && addPos === 'bottom' && <AddBar listId={id} filter={filter} setFilter={setFilter} bottom />}
       {editing && <ItemSheet listId={id} item={editing} kind={list.kind} onClose={() => setEditing(null)} />}
       <ListSettings open={sheet === 'settings'} detail={detail} lists={lists} onClose={() => setSheet('')} />
       <NotifySheet open={sheet === 'notify'} listId={id} onClose={() => setSheet('')} />
@@ -134,7 +136,7 @@ export async function addAndNotify(listId: string, inputs: AddInput[]) {
 }
 
 // ---------- Eingabe ----------
-function AddBar({ listId, filter, setFilter }: { listId: string; filter: string; setFilter: (s: string) => void }) {
+function AddBar({ listId, filter, setFilter, bottom }: { listId: string; filter: string; setFilter: (s: string) => void; bottom?: boolean }) {
   const [text, setText] = useState('');
   const [active, setActive] = useState(0);
   const [listening, setListening] = useState(false);
@@ -142,6 +144,8 @@ function AddBar({ listId, filter, setFilter }: { listId: string; filter: string;
   const [scan, setScan] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const matcher = getMatcher();
+  const [just, setJust] = useState<{ name: string; category: string } | null>(null);
+  useEffect(() => { if (!just) return; const id = setTimeout(() => setJust(null), 25000); return () => clearTimeout(id); }, [just]);
 
   const parts = splitInput(text);
   const multi = parts.length > 1;
@@ -174,7 +178,9 @@ function AddBar({ listId, filter, setFilter }: { listId: string; filter: string;
     const entries = parseInput(raw, matcher);
     if (!entries.length || !once(`all:${raw.trim().toLowerCase()}`)) return;
     clearInput();
-    await addAndNotify(listId, entries.map(entryToInput)).catch(errorToast);
+    const inputs = entries.map(entryToInput);
+    if (inputs.length === 1) setJust({ name: inputs[0].name, category: inputs[0].category ?? 'other' });
+    await addAndNotify(listId, inputs).catch(errorToast);
   };
 
   const customName = query ? query.charAt(0).toUpperCase() + query.slice(1) : '';
@@ -183,17 +189,20 @@ function AddBar({ listId, filter, setFilter }: { listId: string; filter: string;
     if (!customName || !once(`custom:${customName.toLowerCase()}`)) return;
     const hint = matcher.best(customName, 0.5);
     clearInput();
+    setJust({ name: customName, category: hint?.item.c ?? 'other' });
     await addAndNotify(listId, [{ name: customName, catalogId: null, icon: hint?.item.i ?? 'basket', category: hint?.item.c ?? 'other', spec: lastParsed?.spec ?? '' }]).catch(errorToast);
     void learn(customName, { name: customName, icon: hint?.item.i ?? 'basket', category: hint?.item.c ?? 'other' });
+    rememberOwn(customName, hint?.item.i ?? 'basket', hint?.item.c ?? 'other');
   };
 
   const pick = async (item: CatalogItem) => {
     const spec = lastParsed?.spec ?? '';
     // Korrektur lernen, wenn nicht der erste Vorschlag gewählt wurde
     if (!once(`pick:${item.id}:${spec}`)) return;
-    if (query && suggestions[0] && suggestions[0].item.id !== item.id) void learn(query, { catalogId: item.id });
+    if (query && suggestions[0] && suggestions[0].item.id !== item.id && realCatalogId(item.id)) void learn(query, { catalogId: item.id });
     clearInput();
-    await addAndNotify(listId, [{ name: item.de, catalogId: item.id, icon: item.i, category: item.c, spec }]).catch(errorToast);
+    setJust({ name: item.de, category: item.c });
+    await addAndNotify(listId, [{ name: item.de, catalogId: realCatalogId(item.id), icon: item.i, category: item.c, spec }]).catch(errorToast);
     inputRef.current?.focus();
   };
 
@@ -222,7 +231,7 @@ function AddBar({ listId, filter, setFilter }: { listId: string; filter: string;
   };
 
   return (
-    <div class="addbar">
+    <div class={`addbar ${bottom ? 'addbar-bottom' : ''}`}>
       <div class="addbar-row">
         <Glyph name="plus" />
         <input
@@ -240,6 +249,7 @@ function AddBar({ listId, filter, setFilter }: { listId: string; filter: string;
         {scannerSupported() && <IconButton icon="scan" label={t('add.scan')} onClick={() => setScan(true)} />}
         <IconButton icon="paste" label={t('add.paste')} onClick={() => setPaste(true)} />
       </div>
+      {!text && just && <QuickSpec listId={listId} name={just.name} category={just.category} onDone={() => { setJust(null); inputRef.current?.focus(); }} />}
       {text && (
         <div class="suggest" role="listbox">
           {multi ? (
@@ -274,6 +284,26 @@ function AddBar({ listId, filter, setFilter }: { listId: string; filter: string;
         if (name) await submitAll(name);
         else toast(getLang() === 'en' ? `Product ${code} not found` : `Produkt ${code} nicht gefunden`);
       }} />}
+    </div>
+  );
+}
+
+/** Direkt nach dem Hinzufügen: Menge und Sorte mit einem Tipp setzen, das Eingabefeld bleibt für den nächsten Artikel bereit. */
+function QuickSpec({ listId, name, category, onDone }: { listId: string; name: string; category: string; onDone: () => void }) {
+  const item = useStore((s) => s.details[listId]?.items.find((i) => normalize(i.name) === normalize(name) && i.status === 'open'));
+  const sug = useMemo(() => suggestSpecs(name, category), [name, category]);
+  if (!item) return null;
+  const spec = item.spec ?? '';
+  const set = (v: string) => void updateItem(listId, item.id, { spec: v }).catch(errorToast);
+  return (
+    <div class="quickspec" role="group" aria-label={t('item.specSuggest')}>
+      <div class="quickspec-head"><strong>{name}</strong>{spec && <em>{spec}</em>}<button type="button" class="quickspec-done" onClick={onDone}>{t('quickspec.done')}</button></div>
+      <div class="spec-sug-row">
+        {sug.qty.slice(0, 8).map((q) => <button type="button" class={`spec-chip ${hasQty(spec, q) ? 'is-on' : ''}`} onClick={() => set(applyQty(spec, q))}>{q}</button>)}
+      </div>
+      <div class="spec-sug-row">
+        {sug.opts.slice(0, 10).map((o) => <button type="button" class={`spec-chip ${hasOpt(spec, o) ? 'is-on' : ''}`} onClick={() => set(toggleOpt(spec, o))}>{o}</button>)}
+      </div>
     </div>
   );
 }
