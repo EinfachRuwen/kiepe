@@ -1,5 +1,5 @@
 @baking|Mehl & Backzutaten|Flour & baking
-flour|Weizenmehl|Wheat flour|a small heap of white flour|Mehl;Mehl Type 405;Type 405;Weizenmehl 405;Weizenmehl Type 550;Mehl Type 550;Type 550;Auszugsmehl;Weißmehl;Universalmehl;glattes Mehl;griffiges Mehl;Haushaltsmehl;Mehl zum Bestäuben;Mehl für die Arbeitsfläche;Mehl (Type 405);Mehl (Type 550)
+flour|Weizenmehl|Wheat flour|a small heap of white flour|All purpose flour;Plain flour;Flour;Mehl;Mehl Type 405;Type 405;Weizenmehl 405;Weizenmehl Type 550;Mehl Type 550;Type 550;Auszugsmehl;Weißmehl;Universalmehl;glattes Mehl;griffiges Mehl;Haushaltsmehl;Mehl zum Bestäuben;Mehl für die Arbeitsfläche;Mehl (Type 405);Mehl (Type 550)
 pizza-flour|Pizzamehl|Pizza flour|a small heap of very fine white tipo 00 flour|Tipo 00;Mehl Tipo 00;Pizzamehl Tipo 00;Pastamehl;Manitoba-Mehl;Farina 00
 whole-wheat-flour|Weizenvollkornmehl|Whole wheat flour|a small heap of light brown whole wheat flour|Vollkornmehl;Weizenmehl Type 1050;Type 1050;Weizenmehl 1050;Ruchmehl;Halbweißmehl;Graham-Mehl
 spelt-flour|Dinkelmehl|Spelt flour|a small heap of cream colored spelt flour|Dinkelmehl Type 630;Type 630;Dinkelmehl 630;Dinkelmehl Type 1050;Dinkelvollkornmehl;Dinkel Mehl;Urdinkelmehl
