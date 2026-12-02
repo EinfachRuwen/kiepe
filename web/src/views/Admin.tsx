@@ -265,6 +265,25 @@ interface AiInfo {
   sample: { unlimited: boolean; limit: number | null; remaining: number | null; reason?: string } | null;
 }
 
+/** Testbild: zeigt das Bild oder die genaue Fehlermeldung von Workers AI. */
+function AiTest({ onDone }: { onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [out, setOut] = useState<{ img?: string; err?: string } | null>(null);
+  const run = async () => {
+    setBusy(true); setOut(null);
+    try { const r = await post<{ image: string }>('/api/ai/image', { kind: 'icon', subject: 'Apfel' }); setOut({ img: r.image }); }
+    catch (e) { setOut({ err: `${(e as any)?.status ?? ''} ${(e as any)?.code ?? ''}: ${(e as Error)?.message ?? String(e)}` }); }
+    finally { setBusy(false); onDone(); }
+  };
+  return (
+    <div class="ai-test">
+      <Button icon="sparkles" disabled={busy} onClick={run}>{busy ? t('aiimg.busy') : t('aiadmin.test')}</Button>
+      {out?.img && <img src={out.img} width={128} height={128} alt="" />}
+      {out?.err && <p class="banner" role="alert">{out.err}</p>}
+    </div>
+  );
+}
+
 /** KI-Bilder: an/aus, Limits (automatisch, fest, ohne) und Verbrauch heute. */
 function AiAdmin() {
   const [info, setInfo] = useState<AiInfo | null>(null);
@@ -311,6 +330,7 @@ function AiAdmin() {
           )}
         </>
       )}
+      {info.available && st.enabled && <AiTest onDone={load} />}
       <h3>{t('aiadmin.today')}</h3>
       <div class="meter" role="meter" aria-valuemin={0} aria-valuemax={u.freeNeurons} aria-valuenow={u.neuronsToday} aria-label={t('aiadmin.today')}>
         <div class="meter-fill" style={{ width: `${pct}%` }} />

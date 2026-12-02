@@ -1,6 +1,7 @@
 // Rezept-Extras: KI (Foto/PDF, Nährwerte, Übersetzen), weitere Fotos, Kommentare, Rezept-Feeds, Kalender-Abo, Haushalt.
 import { Hono } from 'hono';
 import { z } from 'zod';
+import type { Context } from 'hono';
 import type { AppEnv, Env } from '../env';
 import { auth, requireScope } from '../auth';
 import { rateLimit } from '../db';
@@ -65,6 +66,15 @@ extraRoutes.get('/ai/images', async (c) => {
 
 /** Bild erstellen (Icon, Rezeptfoto oder Produktfoto). Antwort: data:-URL, gespeichert wird erst beim Übernehmen. */
 extraRoutes.post('/ai/image', async (c) => {
+  try { return await aiImageRoute(c); } catch (e) {
+    // Admins sehen auch unerwartete Fehler im Klartext (sonst nur „Da ist etwas schiefgelaufen“)
+    if (e instanceof HttpError || auth(c).user.role !== 'admin') throw e;
+    console.error('KI-Bild:', e);
+    throw new HttpError(500, 'internal', `Interner Fehler: ${String((e as Error)?.message ?? e).slice(0, 300)}`);
+  }
+});
+
+async function aiImageRoute(c: Context<AppEnv>) {
   const a = requireScope(c, 'write');
   const b = await parseBody(c, z.object({ kind: z.enum(['icon', 'recipe', 'photo']), subject: z.string().trim().min(1).max(200), details: z.string().max(1000).optional() }));
   if (!hasAI(c.env)) throw new HttpError(501, 'ai_off', 'Für KI-Bilder braucht Kiepe Workers AI (Block "ai" in wrangler.jsonc).');
@@ -81,7 +91,7 @@ extraRoutes.post('/ai/image', async (c) => {
   await recordUsage(c.env, a.user.id, 'image', 0, 1);
   const m: Meter = { neurons: 0 };
   try {
-    const image = await generateImage(c.env, { kind: b.kind, subject: b.subject, details: b.details }, m);
+    const image = await generateImage(c.env, { kind: b.kind, subject: b.subject, details: b.details }, m, a.user.role === 'admin');
     return c.json({ image, quota: await imageQuota(c.env, a.user) });
   } catch (e) {
     await recordUsage(c.env, a.user.id, 'image', 0, -1);
@@ -92,7 +102,7 @@ extraRoutes.post('/ai/image', async (c) => {
     if (m.neurons > 0) await recordUsage(c.env, a.user.id, 'image', img, 0);
     if (m.neurons - img > 0) await recordUsage(c.env, a.user.id, 'prompt', m.neurons - img, 0);
   }
-});
+}
 
 // ---------- Weitere Fotos (Galerie und Schrittfotos) ----------
 export async function recipePhotos(env: Env, recipeId: string) {
