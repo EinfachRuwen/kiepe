@@ -1,6 +1,6 @@
 # Kiepe 2.0: Umsetzungsplan
 
-Vorschau: `docs/konzept/vorschau.html`. **Verbindlich für jede Oberfläche: `docs/konzept/DESIGN.md`** (Richtung, Verbote, Typografie, OKLCH-Farben, Raum, Bewegung, Bausteine, Prüfung). Prinzipien: pro Bildschirm eine Hauptaktion, Rückgängig statt Nachfragen, gute Voreinstellungen statt Einstellungen, Profi-Funktionen eine Ebene tiefer, Animationen 150 bis 250 ms (bei „Bewegung reduzieren“ aus).
+Vorschau: `docs/konzept/vorschau.html`, klickbar: `docs/konzept/prototyp.html`. Ausführliche Erklärung jeder Ansicht: `docs/konzept/KONZEPT.md`. **Verbindlich für jede Oberfläche: `docs/konzept/DESIGN.md`** (Richtung, Verbote, Typografie, OKLCH-Farben, Raum, Bewegung, Bausteine, Prüfung). Prinzipien: pro Bildschirm eine Hauptaktion, Rückgängig statt Nachfragen, gute Voreinstellungen statt Einstellungen, Profi-Funktionen eine Ebene tiefer, Animationen 150 bis 250 ms (bei „Bewegung reduzieren“ aus).
 
 Jede Etappe ist ein eigener PR. Vor jedem PR: `npm run check` und Screenshots (hell, dunkel, mobil).
 
