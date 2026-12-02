@@ -55,7 +55,7 @@ describe('parseEntry', () => {
     expect(p.item).toBeUndefined();
     const c = parseEntry('Dinkelvollkornbrötchen', m);
     expect(c.name).toBe('Dinkelvollkornbrötchen');
-    expect(c.hint?.i).toBe('bread');
+    expect(c.hint?.i).toBe('wholemeal-rolls');
     expect(parseEntry('Milhc', m).item?.id).toBe('milch');
   });
 });

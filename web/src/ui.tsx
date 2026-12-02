@@ -1,12 +1,15 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { extraIcons, allIcons, useStore, setState } from './store';
+import { extraIcons, picIcons, iconStyle, allIcons, useStore, setState } from './store';
 import { t } from './i18n';
 import { normalize } from '../../shared/normalize';
 
 /** Icon aus dem Sprite. Zusatz-Icons liegen in einem zweiten, nachgeladenen Sprite. */
 export function Icon({ name, size = 40, label }: { name: string | null | undefined; size?: number; label?: string }) {
-  const key = name || 'basket';
+  let key = name || 'basket';
+  const classic = picIcons[key];
+  if (classic && iconStyle === 'klassisch') key = classic;
+  else if (classic) return <img class="icon" src={`/i/${key}.webp`} width={size} height={size} alt={label ?? ''} loading="lazy" decoding="async" draggable={false} />;
   const file = extraIcons.has(key) ? '/icons-extra.svg' : '/icons.svg';
   return (
     <svg class="icon" width={size} height={size} aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label}>
@@ -155,7 +158,8 @@ export function IconPicker({ value, onPick, query: initial = '' }: { value: stri
   const [q, setQ] = useState(initial);
   const list = useMemo(() => {
     const n = normalize(q).replace(/ /g, '-');
-    const hits = n ? allIcons.filter((k) => k.includes(n)) : allIcons;
+    const all = allIcons();
+    const hits = n ? all.filter((k) => k.includes(n)) : all;
     return hits.slice(0, 240);
   }, [q]);
   return (

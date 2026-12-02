@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
@@ -339,7 +339,7 @@ export function Tile({ item, state, onTap, onEdit, onStep, drag, dragId, disable
         onContextMenu={lp.onContextMenu}
         onClick={() => { if (lp.wasLong()) return; setPop(true); setTimeout(() => setPop(false), 260); onTap(); }}
       >
-        <Icon name={item.icon} size={52} />
+        <Icon name={itemIcon(item)} size={52} />
         <span class="tile-name">{itemLabel({ catalogId: item.catalogId, name: item.name })}</span>
         {item.spec && <span class="tile-spec">{item.spec}</span>}
         {item.photoId && <span class="tile-photo-dot" aria-hidden="true" />}
