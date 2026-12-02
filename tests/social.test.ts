@@ -70,6 +70,19 @@ describe('Social Media: Seiten lesen', () => {
     expect(q.caption).toBe('Linsensalat Zutaten: 200 g Linsen');
     expect(q.author).toBe('@kochmitlea');
   });
+  it('Instagram-oEmbed liefert Caption, Autor und Titelbild, wenn die Seite leer bleibt', () => {
+    // Echter Abruf (02.12.2026): die Reel-Seite und /embed/captioned/ liefern nur noch die App-Hülle ohne Inhalt,
+    // die öffentliche Einbettungs-Schnittstelle antwortet weiterhin mit JSON.
+    const shell = '<html class="_9dls" lang="de"><head><title>Instagram</title></head><body></body></html>';
+    const empty = parseInstagram(shell, 'https://www.instagram.com/reel/DeG198TOPYP/');
+    expect(empty.caption).toBe('');
+    const oembed = { version: '1.0', title: 'Lemony Hummus Pasta\n\nZutaten:\n300 g Spaghetti\n1 Zitrone', author_name: 'nytcooking', author_url: 'https://www.instagram.com/nytcooking', thumbnail_url: 'https://scontent.cdninstagram.com/v/t51.82787-15/cover.jpg', type: 'video' };
+    const merged = mergeOembed(empty, oembed);
+    expect(merged.caption).toContain('Lemony Hummus Pasta');
+    expect(merged.caption).toContain('300 g Spaghetti');
+    expect(merged.author).toBe('nytcooking');
+    expect(merged.images).toEqual(['https://scontent.cdninstagram.com/v/t51.82787-15/cover.jpg']);
+  });
   it('TikTok aus den Seitendaten, ergänzt durch oEmbed', () => {
     const data = { __DEFAULT_SCOPE__: { 'webapp.video-detail': { itemInfo: { itemStruct: { desc: CAPTION_EN, author: { uniqueId: 'bakewithsam' }, video: { cover: 'https://p16.tiktokcdn.com/cover.jpg' } } } } } };
     const p = parseTikTok(`<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">${JSON.stringify(data)}</script>`, 'https://www.tiktok.com/@bakewithsam/video/1');

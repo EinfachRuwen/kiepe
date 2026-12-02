@@ -42,11 +42,17 @@ export async function fetchPost(platform: Platform, url: string, html?: string):
 
   if (platform === 'instagram') {
     const code = instagramShortcode(url);
+    // Instagram sperrt Rechenzentren bei den Seiten, die öffentliche Einbettungs-Schnittstelle (oEmbed) bleibt erreichbar:
+    // Caption als title, Titelbild als thumbnail_url. Läuft parallel, die Seiten bleiben als Ergänzung (mehr Bilder).
+    const oeP = getText(`https://www.instagram.com/api/v1/oembed/?url=${encodeURIComponent(url)}`, { ...FETCH_HEADERS, accept: 'application/json' });
     const tries = code ? [`https://www.instagram.com/p/${code}/embed/captioned/`, `https://www.instagram.com/reel/${code}/embed/captioned/`, url] : [url];
     for (const t of tries) {
       const page = await getText(t);
       if (page && page.status < 400) { take(parseSocialPage('instagram', page.text, url)); if (hasContent(best!)) break; }
     }
+    let o: any = null; try { const oe = await oeP; o = oe && oe.status < 400 ? JSON.parse(oe.text) : null; } catch { /* kein JSON */ }
+    best = mergeOembed(best ?? { platform, url, caption: '', images: [], links: [] }, o);
+    if (best && best.author && !best.author.startsWith('@')) best.author = '@' + best.author;
   } else if (platform === 'tiktok') {
     const [page, oe] = await Promise.all([getText(url), getText(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, { ...FETCH_HEADERS, accept: 'application/json' })]);
     if (page) take(parseSocialPage('tiktok', page.text, url));
