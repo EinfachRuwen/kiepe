@@ -7,8 +7,7 @@ import { addItems, createList, deleteItem, listDetail, listsForUser, notifyMembe
 import { loadCatalog } from './catalog';
 import { parseInput } from '../shared/parser';
 import { normalize } from '../shared/normalize';
-import { recipeToList } from './routes/me';
-import { importRecipe } from './recipes';
+import { recipeTools, RECIPE_INSTRUCTIONS } from './mcp-recipes';
 import { HttpError, now, randomId } from './util';
 import { ICON_STYLE, createIcon, deleteIcon, listIcons } from './icons';
 import { fullStats, purchaseHistory, repurchase } from './insights';
@@ -170,36 +169,7 @@ const tools: Tool[] = [
       return matcher.search(String(args.query), Math.min(Number(args.limit) || 10, 50)).map((r) => ({ id: r.item.id, de: r.item.de, en: r.item.en, category: r.item.c, score: Math.round(r.score * 100) / 100 }));
     },
   },
-  {
-    name: 'list_recipes',
-    description: 'Gespeicherte Rezepte des Kontos.',
-    inputSchema: { type: 'object', properties: {} },
-    scope: 'read',
-    run: async (a, _args, c) => (await c.env.DB.prepare('SELECT id, title, servings, ingredients FROM recipes WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 200').bind(a.user.id).all<any>()).results.map((r) => ({ id: r.id, title: r.title, servings: r.servings, ingredients: JSON.parse(r.ingredients) })),
-  },
-  {
-    name: 'import_recipe',
-    description: 'Rezept von einer Webseite (schema.org/Recipe) importieren und speichern.',
-    inputSchema: { type: 'object', properties: { url: str('Adresse der Rezeptseite') }, required: ['url'] },
-    scope: 'write',
-    run: async (a, args, c) => {
-      const r = await importRecipe(String(args.url));
-      const id = randomId();
-      await c.env.DB.prepare('INSERT INTO recipes (id, owner_id, title, source_url, image_url, servings, ingredients, instructions, tags, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, a.user.id, r.title, r.sourceUrl, r.imageUrl, r.servings, JSON.stringify(r.ingredients), r.instructions, JSON.stringify(r.tags), now(), now()).run();
-      return { id, title: r.title, servings: r.servings, ingredients: r.ingredients };
-    },
-  },
-  {
-    name: 'add_recipe_to_list',
-    description: 'Zutaten eines gespeicherten Rezepts (auf Portionen skaliert) auf eine Liste setzen.',
-    inputSchema: { type: 'object', properties: { recipe_id: str('ID des Rezepts'), list_id: str('ID der Liste'), servings: { type: 'number', description: 'gewünschte Portionen' } }, required: ['recipe_id', 'list_id'] },
-    scope: 'write',
-    run: async (a, args, c) => {
-      const items = await recipeToList(c.env, a.user, String(args.recipe_id), String(args.list_id), args.servings ? Number(args.servings) : undefined);
-      return { added: items.map((i) => `${i.name}${i.spec ? ` (${i.spec})` : ''}`) };
-    },
-  },
+  ...recipeTools,
   {
     name: 'notify_list',
     description: 'Mitglieder einer Liste benachrichtigen: going (ich gehe einkaufen), done (Einkauf erledigt), add_request (fehlt noch was?), message (eigener Text).',
@@ -221,8 +191,8 @@ async function handle(c: Context<AppEnv>, a: AuthInfo, req: RpcReq): Promise<unk
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'kiepe', title: 'Kiepe Einkaufslisten', version: pkg.version },
-        instructions: 'Kiepe verwaltet geteilte Einkaufslisten. Nutze list_lists, um die list_id zu finden, und add_items mit Freitext wie "2 kg Äpfel, Milch".',
+        serverInfo: { name: 'kiepe', title: 'Kiepe Einkaufslisten und Rezepte', version: pkg.version },
+        instructions: `Kiepe verwaltet geteilte Einkaufslisten und Rezepte. Nutze list_lists, um die list_id zu finden, und add_items mit Freitext wie "2 kg Äpfel, Milch". ${RECIPE_INSTRUCTIONS}`,
       });
     }
     case 'ping':

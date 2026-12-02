@@ -3,12 +3,14 @@ import { iconResponse } from './icons';
 import type { AppEnv, Env } from './env';
 import { ensureSchema, getSettings } from './db';
 import { authenticate } from './auth';
-import { HttpError, baseUrl } from './util';
+import { HttpError, baseUrl, escapeHtml } from './util';
 import { publicRoutes } from './routes/public';
 import { meRoutes } from './routes/me';
 import { listRoutes } from './routes/lists';
 import { adminRoutes } from './routes/admin';
 import { quickAddRoutes } from './routes/quickadd';
+import { recipeRoutes, publicRecipe } from './routes/recipes';
+import { photoResponse } from './photos';
 import { mcpHandler } from './mcp';
 import { guestRoutes } from './guest';
 import { openApiSpec } from './openapi';
@@ -38,11 +40,49 @@ app.get('/api/openapi.json', (c) => c.json(openApiSpec(baseUrl(c.req.raw, c.env)
 app.all('/mcp', mcpHandler);
 app.get('/api/icons/:id', (c) => iconResponse(c.env, c.req.param('id')));
 
+// Öffentliche Rezept-Links: ohne Anmeldung lesbar
+app.get('/api/public/recipes/:token', async (c) => {
+  const r = await publicRecipe(c.env, c.req.param('token'));
+  if (!r) throw new HttpError(404, 'not_found', 'Dieses Rezept ist nicht (mehr) geteilt.');
+  const { imageId: _i, ...recipe } = r;
+  c.env.DB.prepare('UPDATE recipe_shares SET views = views + 1 WHERE token = ?').bind(c.req.param('token')).run().catch(() => undefined);
+  const s = await c.env.DB.prepare("SELECT value FROM settings WHERE key = 'instance_name'").first<{ value: string }>();
+  return c.json({ recipe, instance: s?.value ?? 'Kiepe' });
+});
+app.get('/api/public/recipes/:token/image', async (c) => {
+  const r = await publicRecipe(c.env, c.req.param('token'));
+  if (!r?.imageId) throw new HttpError(404, 'not_found', 'Kein Bild');
+  return photoResponse(c.env, r.imageId, 'public, max-age=86400');
+});
+/** Vorschau in Messengern: Titel, Beschreibung und Bild als Open-Graph-Tags in die App-Seite schreiben. */
+app.get('/r/:token', async (c) => {
+  const page = await c.env.ASSETS.fetch(new Request(new URL('/', c.req.url)));
+  let html = await page.text();
+  const r = await publicRecipe(c.env, c.req.param('token')).catch(() => null);
+  if (r) {
+    const base = baseUrl(c.req.raw, c.env);
+    const img = r.imageId ? `${base}/api/public/recipes/${c.req.param('token')}/image` : r.imageUrl;
+    const desc = (r.description || r.ingredients.filter((l) => !l.startsWith('#')).slice(0, 6).join(', ')).slice(0, 200);
+    const tags = [
+      `<title>${escapeHtml(r.title)}</title>`,
+      `<meta property="og:type" content="article">`,
+      `<meta property="og:title" content="${escapeHtml(r.title)}">`,
+      `<meta property="og:description" content="${escapeHtml(desc)}">`,
+      `<meta name="description" content="${escapeHtml(desc)}">`,
+      `<meta property="og:url" content="${escapeHtml(`${base}/r/${c.req.param('token')}`)}">`,
+      img ? `<meta property="og:image" content="${escapeHtml(img)}"><meta name="twitter:card" content="summary_large_image">` : '',
+    ].join('');
+    html = html.replace(/<title>[^<]*<\/title>/, tags);
+  }
+  return c.html(html, 200, { 'cache-control': 'no-store' });
+});
+
 // Gast-Links: eigene Authentifizierung per Token-Header, daher vor der Sitzungs-/CSRF-Prüfung
 app.route('/api/guest', guestRoutes);
 app.use('/api/*', authenticate);
 app.route('/api', publicRoutes);
 app.route('/api', meRoutes);
+app.route('/api', recipeRoutes);
 app.route('/api/lists', listRoutes);
 app.route('/api', quickAddRoutes);
 app.route('/api/admin', adminRoutes);
@@ -60,7 +100,8 @@ async function daily(env: Env) {
     env.DB.prepare('DELETE FROM guest_links WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
     env.DB.prepare('DELETE FROM activity WHERE created_at < ?').bind(t - 90 * 864e5),
     env.DB.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(t - 365 * 864e5),
-    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL)').bind(t - 7 * 864e5),
+    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL) AND id NOT IN (SELECT image_id FROM recipes WHERE image_id IS NOT NULL)').bind(t - 7 * 864e5),
+    env.DB.prepare('DELETE FROM cookbook_invites WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
   ]);
   const settings = await getSettings(env);
   const url = env.PUBLIC_URL ?? '';
