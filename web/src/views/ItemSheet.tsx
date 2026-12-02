@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'preact/hooks';
-import { categoryName, errorToast, getMatcher, learn, removeItem, updateItem, useStore, type Item } from '../store';
+import { categoryName, realCatalogId, errorToast, getMatcher, learn, removeItem, updateItem, useStore, type Item } from '../store';
 import { t, getLang } from '../i18n';
 import { Button, Field, Icon, IconPicker, Sheet } from '../ui';
 import { formatMoney, parseMoney, shrinkImage } from '../lib/device';
 import { api } from '../api';
+import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
 
 export function ItemSheet({ listId, item, kind, onClose }: { listId: string; item: Item; kind: string; onClose: () => void }) {
   const categories = useStore((s) => s.catalog.categories);
@@ -20,6 +21,7 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
   const [pickIcon, setPickIcon] = useState(false);
   const [rematch, setRematch] = useState('');
   const [busy, setBusy] = useState(false);
+  const sug = useMemo(() => suggestSpecs(name || item.name, category), [name, category]);
   const matches = useMemo(() => (rematch ? getMatcher().search(rematch, 8) : []), [rematch]);
 
   const save = async () => {
@@ -55,6 +57,17 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
             <Field label={t('item.name')}><input class="input" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} /></Field>
             <Field label={t('item.spec')} hint={t('item.specHint')}><input class="input" value={spec} placeholder={t('item.specHint')} onInput={(e) => setSpec((e.target as HTMLInputElement).value)} /></Field>
           </div>
+        </div>
+        <div class="spec-sug" aria-label={t('item.specSuggest')}>
+          <div class="spec-sug-label">{t('item.specQty')}</div>
+          <div class="spec-sug-row">
+            {sug.qty.map((q) => <button type="button" class={`spec-chip ${hasQty(spec, q) ? 'is-on' : ''}`} aria-pressed={hasQty(spec, q)} onClick={() => setSpec(applyQty(spec, q))}>{q}</button>)}
+          </div>
+          <div class="spec-sug-label">{t('item.specOpts')}</div>
+          <div class="spec-sug-row">
+            {sug.opts.map((o) => <button type="button" class={`spec-chip ${hasOpt(spec, o) ? 'is-on' : ''}`} aria-pressed={hasOpt(spec, o)} onClick={() => setSpec(toggleOpt(spec, o))}>{o}</button>)}
+          </div>
+          {spec && <button type="button" class="spec-clear" onClick={() => setSpec('')}>{t('item.specClear')}</button>}
         </div>
         {pickIcon && <IconPicker value={icon} query={name} onPick={(k) => { setIcon(k); setPickIcon(false); }} />}
         {kind === 'pantry' && (
@@ -92,7 +105,7 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
           <input class="input" type="search" placeholder={t('common.search')} value={rematch} onInput={(e) => setRematch((e.target as HTMLInputElement).value)} />
           <div class="rematch-list">
             {matches.map((m) => (
-              <button type="button" class={`suggest-item ${m.item.id === catalogId ? 'is-active' : ''}`} onClick={() => { setCatalogId(m.item.id); setIcon(m.item.i); setCategory(m.item.c); }}>
+              <button type="button" class={`suggest-item ${m.item.id === catalogId ? 'is-active' : ''}`} onClick={() => { setCatalogId(realCatalogId(m.item.id)); setIcon(m.item.i); setCategory(m.item.c); }}>
                 <Icon name={m.item.i} size={28} /><span>{m.item.de}</span><small>{categoryName(m.item.c)}</small>
               </button>
             ))}
