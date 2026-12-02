@@ -61,4 +61,31 @@ describe('Nachkauf', () => {
     expect(r.suggestions.length).toBeLessThanOrEqual(5);
     for (let i = 1; i < r.suggestions.length; i++) expect(r.suggestions[i - 1].confidence).toBeGreaterThanOrEqual(r.suggestions[i].confidence);
   });
+
+  it('Weibull: enger Rhythmus wird früher fällig als ein loser mit gleichem Mittel', () => {
+    const tight = every(7, 0, 8).map(at); // exakt wöchentlich
+    const loose = [0, 3, 14, 17, 28, 35, 49, 56].map(at); // Mittel 8, stark streuend
+    expect(analyzeItem('t', 't', tight, at(49 + 6))).not.toBeNull();
+    expect(analyzeItem('l', 'l', loose, at(56 + 2))).toBeNull();
+  });
+  it('Bayes: wenige Käufe täuschen keinen sicheren Rhythmus vor', () => {
+    const few = analyzeItem('f', 'f', [0, 10, 20].map(at), at(29));
+    const many = analyzeItem('m', 'm', every(10, 0, 9).map(at), at(89));
+    expect(many).not.toBeNull();
+    if (few) expect(few.confidence).toBeLessThanOrEqual(many!.confidence);
+  });
+  it('TSB-Gate: erloschener Bedarf wird nicht mehr vorgeschlagen, auch bei seltenem Rhythmus', () => {
+    const t = every(30, 0, 6).map(at); // monatlich, zuletzt Tag 150
+    expect(analyzeItem('m', 'm', t, at(150 + 28))).not.toBeNull(); // monatlich bleibt vorschlagbar
+    expect(analyzeItem('m', 'm', t, at(150 + 200))).toBeNull(); // lange weg: erloschen
+  });
+  it('Erklärtext nennt Rhythmus und Wahrscheinlichkeit', () => {
+    const s = analyzeItem('k', 'k', every(15, 0, 5).map(at), at(60 + 15));
+    expect(s?.reason).toMatch(/etwa alle 15 Tage/);
+    expect(s?.reason).toMatch(/\d+ % fällig/);
+  });
+  it('Muster-Labels bleiben: Wochentag und abwechselnd', () => {
+    expect(analyzeItem('b', 'b', [5, 12, 26, 33, 40, 54].map(at), at(61))?.reason).toMatch(/Wochentag/);
+    expect(analyzeItem('x', 'x', [0, 7, 28, 35, 56, 63, 84].map(at), at(91))?.reason).toMatch(/kurz/);
+  });
 });

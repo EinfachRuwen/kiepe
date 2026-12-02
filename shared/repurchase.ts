@@ -1,7 +1,12 @@
 // Nachkauf-Vorschläge aus der Kaufhistorie. Reine Funktionen, keine Datenbank.
-// Ideen: Median statt Durchschnitt, Streuung (MAD), Muster (Wochentag, abwechselnd, regelmäßig, unregelmäßig),
-// neuere Abstände zählen mehr, Artikel ohne neuen Kauf werden als "nicht mehr gebraucht" abgewertet,
-// und in den ersten Wochen wird nur gelernt (keine Vorschläge).
+// Kern (seit Schritt 2, Beleg: scripts/backtest-report.md):
+//  - Weibull-Überlebenszeit: aus den Abständen werden Form k (wie regelmäßig) und Skala λ (wie oft) geschätzt.
+//    Vorgeschlagen wird, wenn der nächste Kauf mit mindestens 25 % in den nächsten 3 Tagen zu erwarten ist.
+//  - Bayes-Glättung: bei wenigen Käufen zieht der Schätzer Richtung "unregelmäßig, etwa alle 20 Tage",
+//    damit zwei, drei Zufälle keinen sicheren Rhythmus vortäuschen.
+//  - TSB-Gate: eine geglättete Kaufwahrscheinlichkeit pro Tag; erlischt sie, ist der Artikel abgewandert.
+//  - Muster-Labels (Wochentag, abwechselnd, regelmäßig) bleiben als Erklärtexte.
+//  - Die ersten Wochen wird nur gelernt (keine Vorschläge).
 const DAY = 86400000;
 
 export interface RepurchaseConfig {
@@ -11,6 +16,17 @@ export interface RepurchaseConfig {
   maxSuggestions: number;
 }
 export const DEFAULT_CFG: RepurchaseConfig = { minAccountDays: 21, minPurchases: 3, minConfidence: 0.5, maxSuggestions: 8 };
+
+/** Bayes: so viele "virtuelle" Käufe ziehen die Schätzung Richtung Prior (k=1, Abstand etwa 20 Tage). */
+export const PRIOR_STRENGTH = 1;
+export const PRIOR_INTERVAL_DAYS = 20;
+/** Vorschlag, wenn P(Kauf in den nächsten HORIZON_DAYS | noch nicht gekauft) mindestens so hoch ist. */
+export const DUE_PROBABILITY = 0.25;
+export const HORIZON_DAYS = 3;
+/** Unter dieser Überlebenswahrscheinlichkeit gilt der Artikel als abgewandert. */
+export const MIN_SURVIVAL = 0.02;
+/** Unter diesem Anteil der üblichen TSB-Kaufwahrscheinlichkeit (1 / mittlerer Abstand) gilt der Bedarf als erloschen. */
+export const MIN_ACTIVITY_RATIO = 0.1;
 
 export type Pattern = 'weekly' | 'regular' | 'alternating' | 'irregular';
 export interface Purchase { key: string; name: string; at: number }
@@ -34,6 +50,36 @@ function dayStamps(ts: number[]): number[] {
   const seen = new Set<number>(); const out: number[] = [];
   for (const t of [...ts].sort((a, b) => a - b)) { const d = Math.floor(t / DAY); if (!seen.has(d)) { seen.add(d); out.push(d * DAY + (t - d * DAY)); } }
   return out;
+}
+
+// Gamma-Funktion (Lanczos), für die Weibull-Skala.
+function gamma(z: number): number {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+  z -= 1;
+  let x = c[0];
+  for (let i = 1; i < 9; i++) x += c[i] / (z + i);
+  const t = z + 7.5;
+  return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+}
+
+/** Weibull-Parameter (Form k, Skala λ in Tagen) aus Abständen, Bayes-geglättet. */
+export function fitWeibull(iv: number[]): { k: number; lambda: number } {
+  const n = iv.length;
+  const mean = iv.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(iv.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
+  const cv = sd / Math.max(mean, 0.1);
+  const kHat = Math.min(Math.pow(Math.max(cv, 0.05), -1.086), 20);
+  const lamHat = mean / gamma(1 + 1 / kHat);
+  return { k: (n * kHat + PRIOR_STRENGTH) / (n + PRIOR_STRENGTH), lambda: (n * lamHat + PRIOR_STRENGTH * PRIOR_INTERVAL_DAYS) / (n + PRIOR_STRENGTH) };
+}
+
+/** TSB (Teunter-Syntetos-Babai): geglättete Kaufwahrscheinlichkeit pro Tag, 0..1. */
+export function activity(stamps: number[], now: number): number {
+  const bought = new Set(stamps.map((x) => Math.floor(x / DAY)));
+  let p = 0;
+  for (let d = Math.floor(stamps[0] / DAY); d <= Math.floor(now / DAY); d++) p = bought.has(d) ? 0.05 + 0.95 * p : 0.95 * p;
+  return p;
 }
 
 export function analyzeItem(name: string, key: string, times: number[], now: number, cfg = DEFAULT_CFG): Suggestion | null {
@@ -75,20 +121,26 @@ export function analyzeItem(name: string, key: string, times: number[], now: num
     if (cv > 0.7) pattern = 'irregular';
     reason = pattern === 'irregular' ? 'sehr unregelmäßig' : `etwa alle ${Math.round(m)} Tage`;
   }
-  // Vertrauen
-  const nFactor = 1 - Math.exp(-(t.length - 1) / 3);
-  const regularity = pattern === 'irregular' ? 0.25 : Math.max(0.2, 1 - Math.min(cv, 1) * 0.8);
-  const patBonus = pattern === 'weekly' ? 1.1 : pattern === 'alternating' ? 0.9 : 1;
-  // Abwanderung: lange kein Kauf, deutlich über dem Üblichen
-  const lateRatio = elapsed / (m + spread);
-  const churn = lateRatio <= 2.2 ? 1 : Math.max(0, 1 - (lateRatio - 2.2) / 1.5);
-  const confidence = Math.min(1, nFactor * regularity * patBonus) * churn;
   const expectedAt = last + m * DAY;
   const overdue = elapsed - m;
-  // fällig ab etwas vor dem erwarteten Tag
-  const dueFrom = m - Math.min(spread, 0.15 * m + 0.5);
-  if (elapsed < dueFrom) return null;
-  return { key, name, lastAt: last, expectedAt, intervalDays: Math.round(m * 10) / 10, spreadDays: Math.round(spread * 10) / 10, confidence: Math.round(confidence * 100) / 100, pattern, purchases: t.length, overdueDays: Math.round(overdue * 10) / 10, reason };
+  let confidence: number;
+  if (alt) {
+    // Abwechselnd kurz/lang: eine einzelne Weibull-Verteilung passt nicht, hier gilt der erwartete nächste Abstand.
+    const dueFrom = m - Math.min(spread, 0.15 * m + 0.5);
+    if (elapsed < dueFrom || elapsed > 2.2 * (m + spread)) return null;
+    confidence = Math.round(Math.min(1, 0.5 + 0.5 * (1 - Math.exp(-(t.length - 1) / 3))) * 100) / 100;
+  } else {
+    const { k, lambda } = fitWeibull(iv);
+    const S = Math.exp(-Math.pow(elapsed / lambda, k)); // Wahrscheinlichkeit, dass der Kauf noch nicht fällig war
+    if (S < MIN_SURVIVAL) return null; // abgewandert
+    const pDue = 1 - Math.exp(Math.pow(elapsed / lambda, k) - Math.pow((elapsed + HORIZON_DAYS) / lambda, k)); // P(Kauf in den nächsten Tagen | noch nicht gekauft)
+    if (pDue < DUE_PROBABILITY) return null;
+    const meanIv = iv.reduce((a, b) => a + b, 0) / iv.length;
+    if (activity(t, now) * meanIv < MIN_ACTIVITY_RATIO) return null; // Bedarf erloschen (relativ zum eigenen Rhythmus)
+    confidence = Math.round((0.5 + 0.5 * Math.min(1, (pDue - DUE_PROBABILITY) / 0.5)) * 100) / 100;
+    reason += `, in den nächsten ${HORIZON_DAYS} Tagen zu ${Math.round(pDue * 100)} % fällig`;
+  }
+  return { key, name, lastAt: last, expectedAt, intervalDays: Math.round(m * 10) / 10, spreadDays: Math.round(spread * 10) / 10, confidence, pattern, purchases: t.length, overdueDays: Math.round(overdue * 10) / 10, reason };
 }
 
 export function analyze(purchases: Purchase[], now: number, cfg: Partial<RepurchaseConfig> = {}): Analysis {
