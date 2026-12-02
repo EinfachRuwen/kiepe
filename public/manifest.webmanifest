@@ -1,7 +1,7 @@
 {
   "name": "Kiepe – Einkaufslisten",
   "short_name": "Kiepe",
-  "description": "Gemeinsame Einkaufslisten, selbst gehostet.",
+  "description": "Gemeinsame Einkaufslisten und Rezepte, selbst gehostet.",
   "lang": "de",
   "start_url": "/",
   "scope": "/",
@@ -28,7 +28,9 @@
   ],
   "shortcuts": [
     { "name": "Rezepte", "url": "/recipes", "icons": [{ "src": "/app-icons/icon-96.png", "sizes": "96x96" }] },
+    { "name": "Rezept hinzufügen", "url": "/recipes/import", "icons": [{ "src": "/app-icons/icon-96.png", "sizes": "96x96" }] },
+    { "name": "Essensplan", "url": "/plan", "icons": [{ "src": "/app-icons/icon-96.png", "sizes": "96x96" }] },
     { "name": "Kundenkarten", "url": "/cards", "icons": [{ "src": "/app-icons/icon-96.png", "sizes": "96x96" }] }
   ],
-  "share_target": { "action": "/", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } }
+  "share_target": { "action": "/share", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } }
 }

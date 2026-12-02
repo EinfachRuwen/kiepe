@@ -102,7 +102,7 @@ export function htmlToText(html: string): string {
 /** Bot-Schutz- und Einwilligungsseiten erkennen (statt „kein Rezept gefunden“). */
 export function isBlockedPage(html: string): boolean {
   const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '';
-  if (/just a moment|checking your browser|attention required|access denied|zugriff verweigert|bevor sie zur google|before you continue|are you a robot|captcha|security check|one more step/i.test(title)) return true;
+  if (/just a moment|one moment, please|checking your browser|attention required|access denied|zugriff verweigert|bevor sie zur google|before you continue|are you a robot|captcha|security check|one more step/i.test(title)) return true;
   return /cf-chl-|challenge-platform|__cf_chl|px-captcha|_Incapsula_Resource|datadome/i.test(html) && html.length < 60_000;
 }
 
@@ -121,6 +121,8 @@ function mainContent(html: string): string {
 
 export function parseRecipePage(html: string, url: string): PageResult {
   const page = html.slice(0, 4_000_000);
+  // Binärdaten (z. B. falsch dekodiert) gar nicht erst als Text lesen
+  if ((page.slice(0, 20000).match(/\uFFFD/g) ?? []).length > 40) return { ok: false, reason: 'no_recipe' };
   let recipe: ImportedRecipe | null = null;
   let via: 'jsonld' | 'microdata' | 'text' = 'jsonld';
   for (const block of jsonLdBlocks(page)) {

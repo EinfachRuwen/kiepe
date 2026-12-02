@@ -260,3 +260,15 @@ describe('Export', () => {
   });
 });
 
+
+import { timerLabel } from '../shared/recipe/steps';
+describe('Timer-Namen', () => {
+  it('nimmt den Text nach der Zeitangabe', () => {
+    const t = 'Die Brühe dazugeben und 10 Minuten bei geringer Hitze kochen lassen. Dann würzen.';
+    const end = t.indexOf('Minuten') + 'Minuten'.length;
+    expect(timerLabel(t, end, 'Schritt 2')).toBe('Bei geringer Hitze kochen lassen');
+    const u = 'Weitere 5 Minuten garen.';
+    expect(timerLabel(u, u.indexOf('garen') - 1, 'Schritt 3')).toBe('Schritt 3: Garen');
+    expect(timerLabel('20 Minuten.', 10, 'Schritt 1')).toBe('Schritt 1');
+  });
+});

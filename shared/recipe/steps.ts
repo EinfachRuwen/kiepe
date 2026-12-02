@@ -120,7 +120,7 @@ export function findIngredients(text: string, ingredients: Ingredient[]): Hit[] 
       for (const key of k.keys) {
         let score = 0;
         if (key === st) score = 3;
-        else if (key.length >= 4 && st.length >= 4 && key.endsWith(st)) score = 2; // „Brühe“ im Schritt, „Gemüsebrühe“ als Zutat
+        else if (key.length >= 4 && st.length >= 3 && key.endsWith(st)) score = 2; // „Brühe“ im Schritt, „Gemüsebrühe“ als Zutat
         else if (key.length >= 4 && st.endsWith(key)) score = 1.5; // „Zitronensaft“ im Schritt, „Saft“ als Zutat
         if (score && (!best || score > best.score)) best = { index: k.index, score };
       }
@@ -210,6 +210,15 @@ export function formatClock(sec: number): string {
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
+}
+
+/** Name für einen Timer aus dem Text nach der Zeitangabe („10 Minuten bei geringer Hitze kochen“ → „Bei geringer Hitze kochen“). */
+export function timerLabel(text: string, end: number, fallback: string): string {
+  const rest = text.slice(end).split(/[.;!?]|,\s(?:dann|danach|anschließend|und dann)\b/)[0].replace(/^[\s,]+|[\s,]+$/g, '');
+  const words = rest.split(/\s+/).filter(Boolean);
+  if (words.length < 1 || rest.length > 48) return fallback;
+  const label = rest.charAt(0).toUpperCase() + rest.slice(1);
+  return words.length === 1 ? `${fallback}: ${label}` : label;
 }
 
 export const isMetricUnit = (id: string | undefined) => !!unitById(id)?.metric;

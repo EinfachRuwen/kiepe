@@ -225,7 +225,7 @@ export function fromSchemaRecipe(node: any, pageUrl?: string): ImportedRecipe {
   r.title = cleanText(node.name ?? node.headline, 200);
   r.description = cleanBlock(node.description, 2000);
   const ingr = Array.isArray(node.recipeIngredient) ? node.recipeIngredient : Array.isArray(node.ingredients) ? node.ingredients : typeof node.recipeIngredient === 'string' ? node.recipeIngredient.split(/\n|,(?=\s*\d)/) : [];
-  r.ingredients = ingr.map((x: unknown) => cleanText(str(x), 300)).filter(Boolean).map(sectionize);
+  r.ingredients = ingr.map((x: unknown) => cleanText(str(x), 300).replace(/\(\(([^()]*)\)\)/g, '($1)').replace(/\(\s*\)/g, '').trim()).filter(Boolean).map(sectionize);
   stepsFromLd(node.recipeInstructions ?? node.instructions, r.steps);
   const y = yieldOf(node.recipeYield ?? node.yield);
   r.servings = y.servings;
@@ -233,19 +233,20 @@ export function fromSchemaRecipe(node: any, pageUrl?: string): ImportedRecipe {
   r.prepMin = parseDuration(str(node.prepTime));
   r.cookMin = parseDuration(str(node.cookTime));
   r.totalMin = parseDuration(str(node.totalTime));
-  if (r.totalMin && r.prepMin && r.cookMin && r.totalMin === r.prepMin + r.cookMin) r.totalMin = null;
+  if (r.totalMin && ((r.prepMin && r.cookMin && r.totalMin === r.prepMin + r.cookMin) || (!(r.prepMin && r.cookMin) && (r.totalMin === r.prepMin || r.totalMin === r.cookMin)))) r.totalMin = null;
   const abs = (u: string) => { try { return new URL(u, pageUrl).toString(); } catch { return u; } };
   r.images = imageFromLd(node.image ?? node.thumbnailUrl).map(abs).filter((u) => httpUrlOrNull(u));
   const kw = typeof node.keywords === 'string' ? node.keywords.split(',') : Array.isArray(node.keywords) ? node.keywords : [];
   const cats = [node.recipeCategory, node.recipeCuisine].flatMap((c) => (Array.isArray(c) ? c : typeof c === 'string' ? c.split(',') : []));
-  const seen = new Set<string>();
+  const author = cleanText(str(node.author), 120).toLowerCase();
+  const seen = new Set<string>(['rezept', 'rezepte', 'zutaten', 'anlässe', 'anlaesse', 'recipe', 'recipes', 'food', 'essen', 'kochen', 'backen', 'gerichte', 'cooking', author]);
   for (const t of [...cats, ...kw].map((x: unknown) => cleanText(str(x), 40)).filter(Boolean)) {
     const k = t.toLowerCase();
     if (seen.has(k) || k.length > 30 || k === r.title.toLowerCase()) continue;
     seen.add(k);
     r.tags.push(t);
   }
-  r.tags = r.tags.slice(0, 8);
+  r.tags = r.tags.slice(0, 6);
   const n = node.nutrition;
   if (n && typeof n === 'object') for (const [from, to] of LD_NUTRI) { const v = cleanText(str(n[from]), 40); if (v) r.nutrition[to] = v; }
   r.author = cleanText(str(node.author), 120);
