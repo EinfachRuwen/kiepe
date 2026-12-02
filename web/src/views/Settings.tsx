@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { applyUser, categoryName, errorToast, getState, logout, setState, toast, useStore } from '../store';
+import { applyUser, categoryName, errorToast, getState, iconStyle, logout, setIconStyle, setState, toast, useStore, type IconStyle } from '../store';
 import { t, getLang } from '../i18n';
 import { Button, Field, IconButton, Icon, Segmented, Switch, copyText, confirmDialog, relTime } from '../ui';
 import { del, get, patch, post } from '../api';
@@ -32,6 +32,9 @@ export function Settings() {
         </Field>
         <Field label={t('settings.theme')}>
           <Segmented label={t('settings.theme')} value={me.theme} options={[{ value: 'system', label: t('theme.system') }, { value: 'light', label: t('theme.light') }, { value: 'dark', label: t('theme.dark') }]} onChange={(v) => save({ theme: v }, { theme: v })} />
+        </Field>
+        <Field label={t('settings.icons')}>
+          <Segmented label={t('settings.icons')} value={iconStyle} options={[{ value: 'frisch', label: t('icons.frisch') }, { value: 'klassisch', label: t('icons.klassisch') }]} onChange={(v) => setIconStyle(v as IconStyle)} />
         </Field>
       </section>
       <Notifications vapid={instance?.vapidPublicKey ?? ''} digest={!!me.notify_digest} onDigest={(v) => save({ notifyDigest: v }, { notify_digest: +v })} emailEnabled={!!instance?.emailEnabled} />

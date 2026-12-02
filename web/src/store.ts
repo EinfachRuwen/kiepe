@@ -12,6 +12,7 @@ import type { Catalog, CatalogItem, Lang } from '../../shared/types';
 import { parseEntry, type ParsedEntry } from '../../shared/parser';
 import { getLang, setLang, t } from './i18n';
 import iconData from '../../shared/icons.json';
+import picData from '../../shared/pics.json';
 
 // ---------- Typen ----------
 export interface LegalInfo { mode: 'off' | 'url' | 'markdown'; url: string | null }
@@ -64,7 +65,17 @@ let matcher = new Matcher(builtinCatalog.items);
 let learnedNames: Record<string, { name?: string; icon?: string; category?: string }> = {};
 export const getMatcher = () => matcher;
 export const extraIcons = new Set<string>(iconData.extra);
-export const allIcons: string[] = [...iconData.main, ...iconData.extra];
+/** Bild-Icons „Frisch“ (public/i/<key>.webp) mit ihrem Gegenstück im Emoji-Sprite „Klassisch“. */
+export const picIcons: Record<string, string> = picData;
+export type IconStyle = 'frisch' | 'klassisch';
+export let iconStyle: IconStyle = (() => { try { return localStorage.getItem('kiepe.iconStyle') === 'klassisch' ? 'klassisch' : 'frisch'; } catch { return 'frisch'; } })();
+export function setIconStyle(v: IconStyle) { iconStyle = v; try { localStorage.setItem('kiepe.iconStyle', v); } catch { /* egal */ } setState({}); }
+export const allIcons = (): string[] => iconStyle === 'frisch' ? [...Object.keys(picData), ...iconData.main, ...iconData.extra] : [...iconData.main, ...iconData.extra];
+/** Artikel, die noch das alte Katalog-Icon tragen, zeigen in „Frisch“ das neue Bild. */
+export function itemIcon(it: { catalogId: string | null; icon: string | null }): string | null {
+  const c = iconStyle === 'frisch' && it.catalogId ? matcher.get(it.catalogId) : undefined;
+  return c && picIcons[c.i] && (picIcons[c.i] === it.icon || !it.icon) ? c.i : it.icon;
+}
 export function catalogItem(id: string | null | undefined): CatalogItem | undefined { return id ? matcher.get(id) : undefined; }
 export function itemLabel(it: { catalogId: string | null; name: string }): string {
   const c = catalogItem(it.catalogId);

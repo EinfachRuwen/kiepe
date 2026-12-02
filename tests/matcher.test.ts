@@ -69,7 +69,7 @@ describe('Matcher', () => {
     expect(learned.search('Sprudel', 3)[0].item.id).toBe('stilles-wasser');
   });
   it('erkennt Icons für eigene Artikel', () => {
-    expect(m.guessIcon('Bio-Heumilch')).toBe('glass-of-milk');
+    expect(m.guessIcon('Bio-Heumilch')).toBe('milk');
     expect(m.guessIcon('xyzqw')).toBe('basket');
   });
 });

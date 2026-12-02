@@ -191,6 +191,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .chip em { font-style: normal; color: var(--ink-3); }
 .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--wicker); color: #2a1d0a; font-weight: 750; flex: none; }
 .icon { flex: none; display: block; }
+img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .glyph { flex: none; }
 
 /* ---------- Dialoge ---------- */
