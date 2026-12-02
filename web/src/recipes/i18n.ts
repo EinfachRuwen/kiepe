@@ -91,7 +91,7 @@ const de = {
   'timer.showAll': 'Alle Timer zeigen', 'timer.collapse': 'Einklappen', 'timer.custom': 'Eigener Timer', 'timer.minutes': 'Minuten', 'timer.name': 'Name', 'timer.namePlaceholder': 'z. B. Nudeln', 'timer.go': 'Start',
 
   'share.title': 'Teilen', 'share.text': 'Als Text', 'share.textHint': 'Für Messenger und E-Mail, mit deinen Mengen', 'share.pdf': 'PDF', 'share.pdfHint': 'Gestaltet zum Drucken und Weitergeben',
-  'share.pdfMaking': 'PDF wird erstellt …', 'share.print': 'Drucken', 'share.printHint': 'Druckansicht im Browser', 'share.mdHint': 'Mit Kopfdaten, lässt sich wieder importieren',
+  'share.pdfMaking': 'PDF wird erstellt …', 'share.print': 'Drucken', 'share.printHint': 'Druckt genau diese PDF', 'share.mdHint': 'Mit Kopfdaten, lässt sich wieder importieren',
   'share.file': 'Kiepe-Datei', 'share.fileHint': 'Für andere Kiepe-Installationen', 'share.public': 'Öffentlicher Link', 'share.publicHint': 'Jeder mit dem Link kann das Rezept ansehen und nachkochen, auch ohne Konto. Du kannst den Link jederzeit widerrufen.',
   'share.publicOn': 'Dieses Rezept ist per Link lesbar.', 'share.makeLink': 'Link erstellen', 'share.copy': 'Kopieren', 'share.copied': 'Kopiert', 'share.copyFailed': 'Kopieren ging nicht',
   'share.mdCopied': 'Markdown kopiert', 'share.revoke': 'Link widerrufen', 'share.revokeConfirm': 'Den öffentlichen Link widerrufen? Wer ihn hat, sieht das Rezept dann nicht mehr.',
@@ -208,7 +208,7 @@ const en: Record<Key, string> = {
   'timer.showAll': 'Show all timers', 'timer.collapse': 'Collapse', 'timer.custom': 'Custom timer', 'timer.minutes': 'Minutes', 'timer.name': 'Name', 'timer.namePlaceholder': 'e.g. pasta', 'timer.go': 'Start',
 
   'share.title': 'Share', 'share.text': 'As text', 'share.textHint': 'For messengers and email, with your amounts', 'share.pdf': 'PDF', 'share.pdfHint': 'Designed for printing and passing on',
-  'share.pdfMaking': 'Making PDF …', 'share.print': 'Print', 'share.printHint': 'Browser print view', 'share.mdHint': 'With front matter, can be imported again',
+  'share.pdfMaking': 'Making PDF …', 'share.print': 'Print', 'share.printHint': 'Prints exactly this PDF', 'share.mdHint': 'With front matter, can be imported again',
   'share.file': 'Kiepe file', 'share.fileHint': 'For other Kiepe installations', 'share.public': 'Public link', 'share.publicHint': 'Anyone with the link can view and cook the recipe, no account needed. You can revoke the link at any time.',
   'share.publicOn': 'This recipe can be read via link.', 'share.makeLink': 'Create link', 'share.copy': 'Copy', 'share.copied': 'Copied', 'share.copyFailed': 'Couldn’t copy',
   'share.mdCopied': 'Markdown copied', 'share.revoke': 'Revoke link', 'share.revokeConfirm': 'Revoke the public link? People who have it won’t see the recipe any more.',

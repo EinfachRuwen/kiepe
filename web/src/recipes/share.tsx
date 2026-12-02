@@ -39,10 +39,67 @@ async function shareOrDownload(name: string, blob: Blob, title: string) {
 
 const absImage = (r: { image: string | null }) => (r.image && r.image.startsWith('/') ? location.origin + r.image : r.image);
 
-export async function makePdf(recipes: Array<Recipe | (Omit<Recipe, 'id'> & { id?: string })>, opts: { servings?: number | null; system?: UnitSystem; bookTitle?: string; links?: Record<string, string> } = {}): Promise<Blob> {
+/** US-Papierformat (Letter) für US-Einheiten bzw. US-/kanadische Browsersprache, sonst A4. */
+const paperFor = (system?: UnitSystem): 'a4' | 'letter' => (system === 'us' || /^en-(US|CA)\b/i.test(navigator.language) ? 'letter' : 'a4');
+
+export async function makePdf(recipes: Array<Recipe | (Omit<Recipe, 'id'> & { id?: string })>, opts: { servings?: number | null; system?: UnitSystem; bookTitle?: string; links?: Record<string, string>; link?: string | null } = {}): Promise<Blob> {
   const { recipePdf } = await import('./pdf');
   const instance = (document.title || 'Kiepe').split(' · ').pop();
-  return recipePdf(recipes.map((r) => ({ ...r, image: r.image, link: (r.id && opts.links?.[r.id]) || r.sourceUrl })), { servings: recipes.length === 1 ? opts.servings : null, system: opts.system, lang: lang(), bookTitle: opts.bookTitle, instance });
+  return recipePdf(recipes.map((r) => {
+    const pub = (r.id && opts.links?.[r.id]) || (recipes.length === 1 ? opts.link : null) || null;
+    return { ...r, image: r.image, link: pub || r.sourceUrl, linkPublic: !!pub };
+  }), { servings: recipes.length === 1 ? opts.servings : null, system: opts.system, lang: lang(), bookTitle: opts.bookTitle, instance, paper: paperFor(opts.system) });
+}
+
+/** Browser, in denen ein PDF im versteckten iframe nicht zuverlässig druckt: iOS, Android und Safari am Mac. */
+function needsTab(): boolean {
+  const ua = navigator.userAgent;
+  if (/iPad|iPhone|iPod|Android/.test(ua)) return true;
+  if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return true; // iPadOS
+  return /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Firefox/.test(ua);
+}
+
+/**
+ * Genau diese PDF drucken: Blob in ein verstecktes iframe laden und dessen Druckdialog öffnen.
+ * Wo das nicht geht (iOS, Safari), öffnet sich die PDF in einem neuen Tab – dort Teilen → Drucken.
+ * `tab` ist ein beim Tippen schon geöffnetes leeres Fenster, damit der Popup-Blocker nach dem Erzeugen nicht zuschlägt.
+ */
+export function printBlob(blob: Blob, name: string, tab?: Window | null): Promise<void> {
+  const url = URL.createObjectURL(blob);
+  const openTab = () => {
+    if (tab && !tab.closed) tab.location.href = url;
+    else if (!window.open(url, '_blank')) downloadBlob(name, blob);
+    setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000);
+  };
+  if (needsTab()) { openTab(); return Promise.resolve(); }
+  tab?.close();
+  return new Promise((resolve) => {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.tabIndex = -1;
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+    let done = false;
+    const cleanup = () => setTimeout(() => { frame.remove(); URL.revokeObjectURL(url); }, 120_000);
+    const finish = (ok: boolean) => { if (done) return; done = true; if (ok) cleanup(); else { frame.remove(); openTab(); } resolve(); };
+    frame.onload = () => setTimeout(() => {
+      try { frame.contentWindow!.focus(); frame.contentWindow!.print(); finish(true); } catch { finish(false); }
+    }, 350);
+    setTimeout(() => finish(false), 8000); // lädt nicht: Rückfall Tab
+    frame.src = url;
+    document.body.appendChild(frame);
+  });
+}
+
+/** PDF des Rezepts erzeugen und drucken. */
+export async function printRecipe(r: Recipe | (Omit<Recipe, 'id'> & { id?: string }), opts: { servings?: number | null; system?: UnitSystem; link?: string | null } = {}) {
+  // Fenster sofort öffnen (nur wo ein Tab gebraucht wird), sonst blockiert der Browser es nach dem asynchronen Erzeugen
+  const tab = needsTab() ? window.open('', '_blank') : null;
+  if (tab) { try { tab.document.title = r.title; tab.document.body.style.cssText = 'font:16px system-ui;padding:2rem;color:#555'; tab.document.body.textContent = rt('share.pdfMaking'); } catch { /* fremder Ursprung */ } }
+  toast(rt('share.pdfMaking'));
+  try {
+    const blob = await makePdf([r], { servings: opts.servings, system: opts.system, link: opts.link });
+    await printBlob(blob, `${slug(r.title)}.pdf`, tab);
+  } catch (e) { tab?.close(); errorToast(e); }
 }
 
 /** Sammelexport aus der Bibliothek. */
@@ -77,7 +134,7 @@ export function ShareSheet({ r, factor, servings, system, canEdit, shareUrl, onC
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: r.title, text }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
     toast((await copyText(text)) ? rt('share.copied') : rt('share.copyFailed'));
   });
-  const pdf = () => run('pdf', async () => { await shareOrDownload(`${slug(r.title)}.pdf`, await makePdf([r], { servings: r.servings ? servings : null, system, links: url ? { [r.id]: url } : undefined }), r.title); });
+  const pdf = () => run('pdf', async () => { await shareOrDownload(`${slug(r.title)}.pdf`, await makePdf([r], { servings: r.servings ? servings : null, system, link: url }), r.title); });
   const md = () => run('md', async () => {
     const m = recipeToMarkdown(r, { ...opts, image: absImage(r) });
     if (await copyText(m)) toast(rt('share.mdCopied')); else downloadBlob(`${slug(r.title)}.md`, new Blob([m], { type: 'text/markdown;charset=utf-8' }));
@@ -90,7 +147,7 @@ export function ShareSheet({ r, factor, servings, system, canEdit, shareUrl, onC
       <ul class="r-share">
         <li><button type="button" onClick={shareText} disabled={!!busy}><Glyph name="copy" /><span><strong>{rt('share.text')}</strong><small>{rt('share.textHint')}</small></span>{busy === 'text' && <Spinner />}</button></li>
         <li><button type="button" onClick={pdf} disabled={!!busy}><Glyph name="file" /><span><strong>{rt('share.pdf')}</strong><small>{rt('share.pdfHint')}</small></span>{busy === 'pdf' && <Spinner />}</button></li>
-        <li><button type="button" onClick={() => { onClose(); setTimeout(() => window.print(), 120); }}><Glyph name="printer" /><span><strong>{rt('share.print')}</strong><small>{rt('share.printHint')}</small></span></button></li>
+        <li><button type="button" onClick={() => { onClose(); void printRecipe(r, { servings: r.servings ? servings : null, system, link: url }); }}><Glyph name="printer" /><span><strong>{rt('share.print')}</strong><small>{rt('share.printHint')}</small></span></button></li>
         <li><button type="button" onClick={md} disabled={!!busy}><Glyph name="download" /><span><strong>Markdown</strong><small>{rt('share.mdHint')}</small></span></button></li>
         <li><button type="button" onClick={() => { const lib = { cookbooks: [], recipes: [r], folders: [], tagColors: [] }; void exportRecipes([r], 'json', lib as unknown as Library); }}><Glyph name="book" /><span><strong>{rt('share.file')}</strong><small>{rt('share.fileHint')}</small></span></button></li>
       </ul>
