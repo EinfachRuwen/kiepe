@@ -5,7 +5,8 @@
 Deine Idee ist gut: **realistisches Studiofoto, freigestellt**. Ein paar Präzisierungen, damit 2000 Bilder wie aus einem Guss wirken (ähnlich den Zutatenfotos bei HelloFresh, Kitchen Stories oder Cookidoo):
 
 - **Transparenter Hintergrund statt Weiß.** Kiepe hat einen Dunkelmodus und mehrere Designs. Weiße Kästchen sähen dort wie Fremdkörper aus. Am zuverlässigsten: auf reinem Weiß erzeugen und dann freistellen (Modelle mit `background: transparent` wie gpt-image können es direkt).
-- **Ein fester Blickwinkel:** leicht von oben (etwa 30°), Licht weich von links oben, ein zarter Kontaktschatten unter dem Motiv (bleibt beim Freistellen als halbtransparenter Schatten erhalten und macht es „greifbar“).
+- **Ein fester Blickwinkel:** leicht von oben (etwa 30°), Licht weich von links oben. **Kein Schatten im Bild:** Beim Freistellen bleibt er sonst als weiß-graue Fläche stehen, die im Dunkelmodus auffällt. Kiepe legt selbst einen einheitlichen, weichen Schatten per CSS darunter.
+- **Prüfen:** Jedes Bild einmal auf dunklem Hintergrund ansehen. Weiße Ränder oder Flecken neben dem Motiv sind Reste des Hintergrunds.
 - **Rohe, eingekaufte Form**, nicht das fertige Gericht. Ein bis drei Stück, eins ggf. aufgeschnitten. Pulver und Gewürze als kleines Häufchen, Flüssigkeiten in schlichtem Glas oder Schälchen, Saucen im kleinen Keramikschälchen.
 - **Keine Verpackungen, Marken, Etiketten, Text, Hände, Bretter, Teller-Deko.**
 - **Format:** 1024 × 1024, Motiv füllt etwa 75 % der Fläche, mittig, gleiche Größenwirkung (ein Pfefferkorn-Häufchen so groß wie ein Kohlkopf: Bilder werden in der App klein und einheitlich gezeigt).
@@ -34,7 +35,8 @@ Stil, für alle Bilder identisch:
 - Fotorealistisches Studio-Produktfoto, wie für ein hochwertiges Kochbuch oder eine Kochbox.
 - Hintergrund vollständig transparent (PNG mit Alphakanal). Falls das nicht geht: reines Weiß #FFFFFF ohne Verlauf.
 - Kamera leicht von oben, etwa 30 Grad, mittig, Motiv füllt etwa 75 % des quadratischen Bildes, ringsum etwas Rand.
-- Weiches, helles Studiolicht von links oben, sanfter, kurzer Kontaktschatten direkt unter dem Motiv, keine harten Schatten.
+- Weiches, helles Studiolicht von links oben. KEIN Schatten, kein Bodenschatten, keine Spiegelung: das Motiv schwebt frei.
+- Saubere, weiche Kanten ohne weißen Saum (Antialiasing gegen Transparenz, nicht gegen Weiß).
 - Natürliche, frische Farben, scharf, hohe Detailtreue, appetitlich.
 - Lebensmittel in roher, eingekaufter Form. Pulver/Gewürze/Körner als kleines Häufchen, Flüssigkeiten in schlichtem
   Klarglas oder kleinem weißen Schälchen, Saucen/Pasten in einem kleinen weißen Keramikschälchen.
