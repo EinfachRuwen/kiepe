@@ -223,7 +223,19 @@ img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .meta { color: var(--ink-3); font-size: var(--fs-sm); }
 .store-pick { width: auto; max-width: 10rem; padding-block: 6px; font-size: var(--fs-sm); }
 .live-dot { color: var(--accent); }
-.list-actions { display: flex; gap: 2px; }
+.list-actions { display: flex; gap: 2px; flex-shrink: 0; }
+/* Schmale Handys: Kopf kompakter, Titel bricht mit Auslassung um, deaktiviertes Undo ausgeblendet */
+@media (max-width: 480px) {
+  .list-head { gap: var(--s2); }
+  .list-title { gap: var(--s2); }
+  .list-title > div { min-width: 0; }
+  .list-title h1 { font-size: var(--fs-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-title .meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-actions { gap: 0; }
+  .list-actions .icon-btn { width: 38px; height: 38px; }
+  .list-actions .icon-btn:disabled { display: none; }
+  .list-actions .store-pick { max-width: 6.5rem; padding-inline: 6px; }
+}
 /* Das Geflechtband: Weidenruten im Wechsel, in der Listenfarbe gesäumt */
 .weave {
   height: 12px; margin: var(--s3) 0 var(--s4); border-radius: 4px;
@@ -542,3 +554,29 @@ img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .settings details.fold > summary > svg { color: var(--ink-3); transition: transform 0.2s var(--ease); }
 .settings details.fold[open] > summary > svg { transform: rotate(180deg); }
 .settings details.fold[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: var(--s3); }
+
+/* Entwurf Layout A (Zeilenliste mit Unterseiten) und B (Kacheln oben) */
+.set-group-body[hidden] { display: none; }
+.lay-a-list { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; max-width: 680px; margin-top: var(--s3); }
+.lay-a-row { display: flex; align-items: center; gap: var(--s3); min-height: 60px; padding: var(--s2) var(--s4); background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.lay-a-row:last-child { border-bottom: 0; }
+.lay-a-row > svg { color: var(--ink-3); transform: rotate(-90deg); }
+.lay-a-name { flex: 1; font-weight: 600; font-size: var(--fs-md); }
+.lay-a-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; background: none; border: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; padding: 0; }
+.lay-a-back > svg { transform: rotate(90deg); }
+.lay-a .set-group-h { display: none; }
+
+.quickshare { display: grid; gap: var(--s3); }
+.quickshare-body { display: grid; gap: var(--s3); justify-items: center; }
+.quickshare .guest-qr { width: min(240px, 70vw); background: #fff; padding: 10px; border-radius: 12px; }
+.quickshare .copyable { max-width: 100%; overflow-wrap: anywhere; font-size: var(--fs-xs); }
+
+.custom-icon-new { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.custom-icon-new .input { flex: 1; min-width: 140px; }
+.custom-icon-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+.custom-icon-list li { display: flex; align-items: center; gap: var(--s3); }
+.custom-icon-list img { border-radius: 8px; background: var(--sunk); object-fit: contain; }
+
+.soon-again { margin: var(--s3) 0; }
+.soon-row { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.soon-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
