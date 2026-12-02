@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { iconResponse } from './icons';
 import type { AppEnv, Env } from './env';
-import { ensureSchema, getSettings } from './db';
+import { ensureSchema, getSetting, getSettings } from './db';
 import { authenticate } from './auth';
 import { HttpError, baseUrl, escapeHtml } from './util';
 import { publicRoutes } from './routes/public';
@@ -20,6 +20,8 @@ import { mcpHandler } from './mcp';
 import { guestRoutes } from './guest';
 import { openApiSpec } from './openapi';
 import { sendMail } from './email';
+import { bumpLibraryRev, mayChangeLibrary } from './etag';
+import { blockedAt, budgetsFrom, guardDb, guardError, guardOf } from './d1guard';
 
 export { ListHub } from './hub';
 
@@ -33,7 +35,24 @@ app.onError((err, c) => {
 
 app.use('*', async (c, next) => {
   await ensureSchema(c.env);
-  await next();
+  // D1-Schutzschaltung: Stufe aus dem Isolate-Zähler (höchstens alle 60 s eine Abfrage), bei Bedarf Sparmodus / Sperre
+  const guard = guardOf(c.env.DB);
+  let level = 0;
+  if (guard) {
+    await guard.refresh();
+    const st = guard.status(budgetsFrom(await getSettings(c.env)));
+    level = st.level;
+    if (level) c.header('x-kiepe-saver', String(level));
+    const blocked = blockedAt(st.level, c.req.method, c.req.path);
+    if (blocked) { c.header('retry-after', '3600'); throw guardError(st.level, blocked); }
+  }
+  try {
+    await next();
+  } finally {
+    try { guard?.flushIfDue((p) => c.executionCtx.waitUntil(p)); } catch { guard?.flushIfDue(); }
+  }
+  // Rezept-Bibliothek: jede mögliche Änderung zählt die Revision hoch, damit GET /api/recipes per ETag 304 antworten kann
+  if (c.res.status < 400 && mayChangeLibrary(c.req.method, c.req.path)) await bumpLibraryRev(c.env).catch(() => undefined);
   c.header('x-content-type-options', 'nosniff');
   c.header('referrer-policy', 'strict-origin-when-cross-origin');
   c.header('x-frame-options', 'DENY');
@@ -51,8 +70,7 @@ app.get('/api/public/recipes/:token', async (c) => {
   if (!r) throw new HttpError(404, 'not_found', 'Dieses Rezept ist nicht (mehr) geteilt.');
   const { imageId: _i, ...recipe } = r;
   c.env.DB.prepare('UPDATE recipe_shares SET views = views + 1 WHERE token = ?').bind(c.req.param('token')).run().catch(() => undefined);
-  const s = await c.env.DB.prepare("SELECT value FROM settings WHERE key = 'instance_name'").first<{ value: string }>();
-  return c.json({ recipe, instance: s?.value ?? 'Kiepe' });
+  return c.json({ recipe, instance: (await getSetting(c.env, 'instance_name')) ?? 'Kiepe' });
 });
 app.get('/api/public/recipes/:token/image', async (c) => {
   const r = await publicRecipe(c.env, c.req.param('token'));
@@ -106,6 +124,9 @@ app.all('/api/*', (c) => c.json({ error: 'not_found', message: 'Unbekannter Endp
 /** Tägliche Aufgaben: Aufräumen und E-Mail-Tagesüberblick für Mitglieder, die ihn aktiviert haben. */
 async function daily(env: Env) {
   await ensureSchema(env);
+  const guard = guardOf(env.DB);
+  if (guard) await guard.refresh(true);
+  const critical = !!guard && guard.status(budgetsFrom(await getSettings(env))).level === 2;
   const t = Date.now();
   await env.DB.batch([
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(t),
@@ -116,9 +137,11 @@ async function daily(env: Env) {
     env.DB.prepare('DELETE FROM activity WHERE created_at < ?').bind(t - 90 * 864e5),
     env.DB.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(t - 365 * 864e5),
     env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL) AND id NOT IN (SELECT image_id FROM recipes WHERE image_id IS NOT NULL) AND id NOT IN (SELECT photo_id FROM recipe_photos)').bind(t - 7 * 864e5),
+    env.DB.prepare("DELETE FROM settings WHERE key LIKE 'rev_d1_:%' AND substr(key, 9) < ?").bind(new Date(t - 3 * 864e5).toISOString().slice(0, 10)),
     env.DB.prepare('DELETE FROM cookbook_invites WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
   ]);
   await makeAheadReminders(env).catch((e) => console.error('Vorbereiten-Erinnerung', e));
+  if (critical) return; // Tageslimit fast erreicht: Tagesüberblick-Mails entfallen heute
   const settings = await getSettings(env);
   const url = env.PUBLIC_URL ?? '';
   const { results: users } = await env.DB.prepare('SELECT id, email, name FROM users WHERE notify_digest = 1 AND disabled = 0').all<{ id: string; email: string; name: string }>();
@@ -166,8 +189,9 @@ async function makeAheadReminders(env: Env) {
 }
 
 export default {
-  fetch: app.fetch,
+  fetch: (req: Request, env: Env, ctx: ExecutionContext) => app.fetch(req, { ...env, DB: guardDb(env.DB) } satisfies Env, ctx),
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(daily(env));
+    const guarded = { ...env, DB: guardDb(env.DB) } satisfies Env;
+    ctx.waitUntil(daily(guarded).finally(() => guardOf(guarded.DB)?.flush()));
   },
 } satisfies ExportedHandler<Env>;

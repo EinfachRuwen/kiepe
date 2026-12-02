@@ -2,6 +2,12 @@
 import type { Env } from './env';
 import { normalize } from '../shared/normalize';
 import { analyze, type Purchase } from '../shared/repurchase';
+import { memo } from './memo';
+
+/** Auswertungen ändern sich nur langsam: so lange bleibt eine Berechnung pro Isolate im Speicher. */
+export const INSIGHT_TTL = 10 * 60_000;
+/** Nachkauf-Vorschläge schauen höchstens so weit zurück (die Kaufhistorie wächst unbegrenzt). */
+const REPURCHASE_DAYS = 730;
 
 async function listIdsOf(env: Env, uid: string): Promise<string[]> {
   return (await env.DB.prepare('SELECT list_id FROM list_members WHERE user_id = ?').bind(uid).all<{ list_id: string }>()).results.map((r) => r.list_id);
@@ -18,6 +24,10 @@ export async function purchaseHistory(env: Env, uid: string, days = 365, limit =
 
 export async function fullStats(env: Env, uid: string, days = 365) {
   const ids = await listIdsOf(env, uid);
+  return (await memo(env, `stats:${uid}:${ids.join(',')}:${days}`, INSIGHT_TTL, () => computeFullStats(env, ids, days))).value;
+}
+
+async function computeFullStats(env: Env, ids: string[], days: number) {
   const empty = { periodDays: days, totalPurchases: 0, distinctItems: 0, totalSpendCents: 0, topItems: [], categories: [], months: [], weekdays: [], stores: [], budgets: [], avgBasket: null as null | { itemsPerTrip: number; trips: number } };
   if (!ids.length) return empty;
   const ph = ids.map(() => '?').join(',');
@@ -50,10 +60,23 @@ export async function repurchase(env: Env, uid: string, opts: { limit?: number; 
   const ids = await listIdsOf(env, uid);
   if (!ids.length) return analyze([], Date.now());
   const ph = ids.map(() => '?').join(',');
-  const { results } = await env.DB.prepare(`SELECT name, catalog_id, purchased_at FROM purchases WHERE list_id IN (${ph}) ORDER BY purchased_at`).bind(...ids).all<{ name: string; catalog_id: string | null; purchased_at: number }>();
-  const ps: Purchase[] = results.map((r) => ({ key: r.catalog_id ?? 'own:' + normalize(r.name), name: r.name, at: r.purchased_at }));
-  // Offene Artikel nicht erneut vorschlagen
-  const open = new Set((await env.DB.prepare(`SELECT name, catalog_id FROM list_items WHERE list_id IN (${ph}) AND status = 'open'`).bind(...ids).all<{ name: string; catalog_id: string | null }>()).results.map((r) => r.catalog_id ?? 'own:' + normalize(r.name)));
-  const r = analyze(ps, opts.at ?? Date.now(), { maxSuggestions: Math.min(opts.limit ?? 8, 30), ...(opts.minConfidence ? { minConfidence: opts.minConfidence } : {}) });
-  return { ...r, suggestions: r.suggestions.filter((s) => !open.has(s.key)).map((s) => ({ ...s, lastAt: new Date(s.lastAt).toISOString(), expectedAt: new Date(s.expectedAt).toISOString() })) };
+  const at = opts.at ?? Date.now();
+  const analysisOpts = { maxSuggestions: Math.min(opts.limit ?? 8, 30), ...(opts.minConfidence ? { minConfidence: opts.minConfidence } : {}) };
+  const compute = async () => {
+    const { results } = await env.DB.prepare(`SELECT name, catalog_id, purchased_at FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? ORDER BY purchased_at`).bind(...ids, at - REPURCHASE_DAYS * 864e5).all<{ name: string; catalog_id: string | null; purchased_at: number }>();
+    const ps: Purchase[] = results.map((r) => ({ key: r.catalog_id ?? 'own:' + normalize(r.name), name: r.name, at: r.purchased_at }));
+    return analyze(ps, at, analysisOpts);
+  };
+  // Die Analyse liest die ganze Kaufhistorie: je Person nur alle paar Minuten neu rechnen (nicht bei jedem Abhaken).
+  // Tests und feste Zeitpunkte (opts.at) rechnen immer frisch.
+  const cached = opts.at ? { value: await compute(), at: Date.now() } : await memo(env, `repurchase:${uid}:${ids.join(',')}:${analysisOpts.maxSuggestions}:${opts.minConfidence ?? ''}`, INSIGHT_TTL, compute);
+  const r = cached.value;
+  // Offene Artikel nicht erneut vorschlagen, ebenso alles, was seit der Berechnung angefasst (z. B. gerade gekauft) wurde:
+  // beides läuft immer frisch, ist aber klein (Index auf Status bzw. Änderungszeit).
+  const [open, touched] = await Promise.all([
+    env.DB.prepare(`SELECT name, catalog_id FROM list_items WHERE list_id IN (${ph}) AND status = 'open'`).bind(...ids).all<{ name: string; catalog_id: string | null }>(),
+    env.DB.prepare(`SELECT name, catalog_id FROM list_items WHERE list_id IN (${ph}) AND updated_at > ?`).bind(...ids, cached.at).all<{ name: string; catalog_id: string | null }>(),
+  ]);
+  const skip = new Set([...open.results, ...touched.results].map((x) => x.catalog_id ?? 'own:' + normalize(x.name)));
+  return { ...r, suggestions: r.suggestions.filter((s) => !skip.has(s.key)).map((s) => ({ ...s, lastAt: new Date(s.lastAt).toISOString(), expectedAt: new Date(s.expectedAt).toISOString() })) };
 }

@@ -1,5 +1,7 @@
 import { Hono } from 'hono';
-import { repurchase } from '../insights';
+import { repurchase, INSIGHT_TTL } from '../insights';
+import { memo } from '../memo';
+import { bumpRev, etagMatches, getRev, makeEtag } from '../etag';
 import { createIcon, deleteIcon, listIcons } from '../icons';
 import { previewReset, resetIcons, restoreIcons } from '../iconreset';
 import { z } from 'zod';
@@ -191,18 +193,34 @@ meRoutes.get('/catalog/search', async (c) => {
 });
 
 // ---------- Gelernte Begriffe ----------
+/**
+ * Gelernte Begriffe, Nutzungszähler und eigene Artikel: wird beim Start der App geladen und liest die ganze Kauf- und
+ * Artikelhistorie. Darum mit ETag: unverändert (kein Einkauf, keine Listenänderung, nichts Neues gelernt) = 304.
+ * Der Stand setzt sich aus drei billigen Werten zusammen (letzter Kauf, letzte Listenänderung, Lern-Zähler).
+ */
 meRoutes.get('/learned', async (c) => {
   const a = requireScope(c, 'read');
+  const [lastBuy, lastList, rev] = await Promise.all([
+    c.env.DB.prepare('SELECT MAX(purchased_at) AS m FROM purchases WHERE user_id = ?').bind(a.user.id).first<{ m: number | null }>(),
+    c.env.DB.prepare('SELECT MAX(l.updated_at) AS m, COUNT(*) AS n FROM list_members m JOIN lists l ON l.id = m.list_id WHERE m.user_id = ?').bind(a.user.id).first<{ m: number | null; n: number }>(),
+    getRev(c.env, `rev_learned:${a.user.id}`),
+  ]);
+  const etag = await makeEtag('learned', a.user.id, lastBuy?.m, lastList?.m, lastList?.n, rev);
+  c.header('cache-control', 'private, no-cache');
+  if (etagMatches(c, etag)) return c.body(null, 304, { etag });
+  c.header('etag', etag);
+  const since = now() - 365 * 864e5;
   const { results } = await c.env.DB.prepare('SELECT term, catalog_id, name, icon, category, uses FROM learned_terms WHERE user_id = ? ORDER BY uses DESC LIMIT 2000').bind(a.user.id).all();
-  const usage = await c.env.DB.prepare('SELECT catalog_id, COUNT(*) AS n FROM purchases WHERE user_id = ? AND catalog_id IS NOT NULL GROUP BY catalog_id').bind(a.user.id).all<{ catalog_id: string; n: number }>();
-  // eigene Artikel, die nicht im Katalog stehen: alles, was dieses Konto je auf einer Liste hatte oder gekauft hat
+  // Nutzungszähler und eigene Artikel aus dem letzten Jahr (die Historie wächst unbegrenzt)
+  const usage = await c.env.DB.prepare('SELECT catalog_id, COUNT(*) AS n FROM purchases WHERE user_id = ? AND catalog_id IS NOT NULL AND purchased_at > ? GROUP BY catalog_id').bind(a.user.id, since).all<{ catalog_id: string; n: number }>();
+  // eigene Artikel, die nicht im Katalog stehen: alles, was dieses Konto auf einer Liste hat oder im letzten Jahr gekauft hat
   const own = await c.env.DB.prepare(
     `SELECT name, icon, category, COUNT(*) AS n FROM (
        SELECT li.name AS name, li.icon AS icon, li.category AS category FROM list_items li JOIN list_members m ON m.list_id = li.list_id WHERE m.user_id = ? AND li.catalog_id IS NULL
        UNION ALL
-       SELECT p.name AS name, NULL AS icon, p.category AS category FROM purchases p WHERE p.user_id = ? AND p.catalog_id IS NULL
+       SELECT p.name AS name, NULL AS icon, p.category AS category FROM purchases p WHERE p.user_id = ? AND p.catalog_id IS NULL AND p.purchased_at > ?
      ) GROUP BY lower(name) ORDER BY n DESC LIMIT 1500`,
-  ).bind(a.user.id, a.user.id).all<{ name: string; icon: string | null; category: string | null; n: number }>();
+  ).bind(a.user.id, a.user.id, since).all<{ name: string; icon: string | null; category: string | null; n: number }>();
   return c.json({ terms: results, own: own.results, usage: Object.fromEntries(usage.results.map((u) => [u.catalog_id, u.n])) });
 });
 
@@ -215,12 +233,14 @@ meRoutes.post('/learned', async (c) => {
     `INSERT INTO learned_terms (user_id, term, catalog_id, name, icon, category, uses, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)
      ON CONFLICT(user_id, term) DO UPDATE SET catalog_id = excluded.catalog_id, name = COALESCE(excluded.name, name), icon = COALESCE(excluded.icon, icon), category = COALESCE(excluded.category, category), uses = uses + 1, updated_at = excluded.updated_at`,
   ).bind(a.user.id, term, b.catalogId ?? null, b.name ?? null, b.icon ?? null, b.category ?? null, now()).run();
+  await bumpRev(c.env, `rev_learned:${a.user.id}`);
   return c.json({ ok: true });
 });
 
 meRoutes.delete('/learned/:term', async (c) => {
   const a = requireScope(c, 'write');
   await c.env.DB.prepare('DELETE FROM learned_terms WHERE user_id = ? AND term = ?').bind(a.user.id, normalize(c.req.param('term'))).run();
+  await bumpRev(c.env, `rev_learned:${a.user.id}`);
   return c.json({ ok: true });
 });
 
@@ -330,18 +350,21 @@ meRoutes.get('/repurchase', async (c) => {
 meRoutes.get('/stats', async (c) => {
   const a = requireScope(c, 'read');
   const uid = a.user.id;
-  const listIds = (await c.env.DB.prepare('SELECT list_id FROM list_members WHERE user_id = ?').bind(uid).all<{ list_id: string }>()).results.map((r) => r.list_id);
-  if (!listIds.length) return c.json({ top: [], months: [], categories: [], spend: [], total: 0 });
-  const ph = listIds.map(() => '?').join(',');
-  const since = now() - 365 * 864e5;
-  const [top, months, cats, spend, total] = await Promise.all([
-    c.env.DB.prepare(`SELECT name, COUNT(*) AS n, MAX(purchased_at) AS last FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY name ORDER BY n DESC LIMIT 15`).bind(...listIds, since).all(),
-    c.env.DB.prepare(`SELECT strftime('%Y-%m', purchased_at / 1000, 'unixepoch') AS month, COUNT(*) AS n, SUM(COALESCE(price_cents, 0)) AS cents FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY month ORDER BY month`).bind(...listIds, since).all(),
-    c.env.DB.prepare(`SELECT COALESCE(category, 'other') AS category, COUNT(*) AS n FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY category ORDER BY n DESC`).bind(...listIds, since).all(),
-    c.env.DB.prepare(`SELECT l.id, l.name, l.budget_cents, SUM(COALESCE(p.price_cents, 0)) AS cents FROM lists l LEFT JOIN purchases p ON p.list_id = l.id AND p.purchased_at > ? WHERE l.id IN (${ph}) GROUP BY l.id`).bind(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1), ...listIds).all(),
-    c.env.DB.prepare(`SELECT COUNT(*) AS n FROM purchases WHERE list_id IN (${ph})`).bind(...listIds).first<{ n: number }>(),
-  ]);
-  return c.json({ top: top.results, months: months.results, categories: cats.results, spend: spend.results, total: total?.n ?? 0 });
+  // Die Statistik liest die Kaufhistorie mehrfach: je Person nur alle paar Minuten neu rechnen
+  return c.json((await memo(c.env, `stats-basic:${uid}`, INSIGHT_TTL, async () => {
+    const listIds = (await c.env.DB.prepare('SELECT list_id FROM list_members WHERE user_id = ?').bind(uid).all<{ list_id: string }>()).results.map((r) => r.list_id);
+    if (!listIds.length) return { top: [], months: [], categories: [], spend: [], total: 0 };
+    const ph = listIds.map(() => '?').join(',');
+    const since = now() - 365 * 864e5;
+    const [top, months, cats, spend, total] = await Promise.all([
+      c.env.DB.prepare(`SELECT name, COUNT(*) AS n, MAX(purchased_at) AS last FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY name ORDER BY n DESC LIMIT 15`).bind(...listIds, since).all(),
+      c.env.DB.prepare(`SELECT strftime('%Y-%m', purchased_at / 1000, 'unixepoch') AS month, COUNT(*) AS n, SUM(COALESCE(price_cents, 0)) AS cents FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY month ORDER BY month`).bind(...listIds, since).all(),
+      c.env.DB.prepare(`SELECT COALESCE(category, 'other') AS category, COUNT(*) AS n FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY category ORDER BY n DESC`).bind(...listIds, since).all(),
+      c.env.DB.prepare(`SELECT l.id, l.name, l.budget_cents, SUM(COALESCE(p.price_cents, 0)) AS cents FROM lists l LEFT JOIN purchases p ON p.list_id = l.id AND p.purchased_at > ? WHERE l.id IN (${ph}) GROUP BY l.id`).bind(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1), ...listIds).all(),
+      c.env.DB.prepare(`SELECT COUNT(*) AS n FROM purchases WHERE list_id IN (${ph})`).bind(...listIds).first<{ n: number }>(),
+    ]);
+    return { top: top.results, months: months.results, categories: cats.results, spend: spend.results, total: total?.n ?? 0 };
+  })).value);
 });
 
 // ---------- API-Tokens ----------

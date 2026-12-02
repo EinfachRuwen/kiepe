@@ -3,6 +3,7 @@
  * Zeiten als Timer zum Antippen, Temperaturen und Mengen zum Umrechnen. Wischen, Pfeiltasten oder Sprache
  * („weiter“, „zurück“, „Timer“, „vorlesen“) blättern. Zum Schluss: als gekocht vermerken und bewerten.
  */
+import { useIngredientImage, IngImg } from '../lib/ingimg';
 import { sessionGet, sessionSet } from '../lib/storage';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button, Glyph, IconButton, Spinner } from '../ui';
@@ -32,6 +33,7 @@ export function CookModePage({ id }: { id: string }) {
 export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = [] }: { r: Recipe | PublicRecipe; initialFactor?: number; onExit: () => void; publicMode?: boolean; photos?: RecipeDetail['photos'] }) {
   const [prefs, setPrefs] = usePrefs();
   const ings = useMemo(() => r.ingredients.map(parseIngredient), [r.ingredients]);
+  const img = useIngredientImage();
   const steps = useMemo(() => structureSteps(r.steps), [r.steps]);
   const [servings, setServings] = useState(() => (r.servings ? Math.max(1, Math.round(r.servings * initialFactor)) : 1));
   const factor = r.servings ? servings / r.servings : initialFactor;
@@ -147,7 +149,7 @@ export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = []
               {photos?.some((p) => p.step === step.number) && <div class="cook-photos">{photos.filter((p) => p.step === step.number).map((p) => <img src={p.url} alt="" />)}</div>}
               {stepIngs.length > 0 && (
                 <ul class="cook-step-ings" aria-label={rt('cook.forThisStep')}>
-                  {stepIngs.map((i) => { const f = formatIngredient(ings[i], { factor, system: prefs.units, lang: lang() }); return <li class={mise.has(i) ? 'is-done' : ''}><button type="button" onClick={() => toggleMise(i)}>{f.quantity && <strong>{f.quantity}</strong>}<span>{f.name}</span></button></li>; })}
+                  {stepIngs.map((i) => { const f = formatIngredient(ings[i], { factor, system: prefs.units, lang: lang() }); return <li class={mise.has(i) ? 'is-done' : ''}><button type="button" onClick={() => toggleMise(i)}><IngImg src={img(ings[i].name)} size={44} />{f.quantity && <strong>{f.quantity}</strong>}<span>{f.name}</span></button></li>; })}
                 </ul>
               )}
               {nextSection && <p class="cook-next muted">{rt('cook.nextSection', { s: nextSection })}</p>}
@@ -177,6 +179,7 @@ export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = []
 
 function MiseList({ ings, factor, done, onToggle, highlight }: { ings: Ingredient[]; factor: number; done: Set<number>; onToggle: (i: number) => void; highlight?: Set<number> }) {
   const [prefs] = usePrefs();
+  const img = useIngredientImage();
   return (
     <ul class="cook-mise">
       {ings.map((g, i) => {
@@ -186,6 +189,7 @@ function MiseList({ ings, factor, done, onToggle, highlight }: { ings: Ingredien
           <li class={`${done.has(i) ? 'is-done' : ''} ${highlight?.has(i) ? 'is-now' : ''}`}>
             <label>
               <input type="checkbox" checked={done.has(i)} onChange={() => onToggle(i)} />
+              <IngImg src={img(g.name)} size={56} />
               <span class="cook-mise-q">{f.quantity}</span>
               <span class="cook-mise-n">{f.name}{f.note && <em>, {f.note}</em>}</span>
             </label>

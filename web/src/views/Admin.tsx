@@ -9,11 +9,11 @@ import { applyOverrides } from '../../../shared/overrides';
 import { Matcher } from '../../../shared/matcher';
 import { Markdown, LEGAL_PATH } from './Legal';
 
-type Tab = 'overview' | 'users' | 'invites' | 'instance' | 'email' | 'ai' | 'legal' | 'catalog' | 'audit' | 'tokens';
+type Tab = 'overview' | 'users' | 'invites' | 'instance' | 'email' | 'ai' | 'db' | 'legal' | 'catalog' | 'audit' | 'tokens';
 
 export function Admin() {
   const [tab, setTab] = useState<Tab>('overview');
-  const tabs: Tab[] = ['overview', 'users', 'invites', 'instance', 'email', 'ai', 'legal', 'catalog', 'audit', 'tokens'];
+  const tabs: Tab[] = ['overview', 'users', 'invites', 'instance', 'email', 'ai', 'db', 'legal', 'catalog', 'audit', 'tokens'];
   return (
     <div class="page admin">
       <header class="page-head"><h1>{t('admin.title')}</h1></header>
@@ -26,6 +26,7 @@ export function Admin() {
       {tab === 'instance' && <Instance />}
       {tab === 'email' && <Email />}
       {tab === 'ai' && <AiAdmin />}
+      {tab === 'db' && <DbAdmin />}
       {tab === 'legal' && <LegalAdmin />}
       {tab === 'catalog' && <CatalogAdmin />}
       {tab === 'audit' && <Audit />}
@@ -263,6 +264,44 @@ interface AiInfo {
   settings: { enabled: boolean; mode: 'auto' | 'fixed' | 'none'; share: number; perUser: number; beyondFree: boolean; adminExempt: boolean };
   usage: { freeNeurons: number; safeNeurons: number; neuronsPerImage: number; neuronsToday: number; byKind: Array<{ kind: string; calls: number; neurons: number }>; week: Array<{ day: string; neurons: number; images: number }>; users: Array<{ id: string; name: string; today: number; week: number }> };
   sample: { unlimited: boolean; limit: number | null; remaining: number | null; reason?: string } | null;
+}
+
+/** D1-Tageskontingent mit Schutzschaltung und Umzug der Fotos nach R2. */
+function DbAdmin() {
+  const [d, setD] = useState<any>(null);
+  const [st, setSt] = useState<Record<string, string> | null>(null);
+  const [mig, setMig] = useState<string>('');
+  const load = () => { get('/api/admin/d1').then(setD).catch(errorToast); get('/api/admin/settings').then((r) => setSt(r.settings)).catch(errorToast); };
+  useEffect(load, []);
+  if (!d || !st) return <Spinner />;
+  const fmt = (n: number) => (n ?? 0).toLocaleString(getLang());
+  const bar = (pct: number) => <div class="meter"><div class="meter-fill" style={{ width: `${Math.min(100, pct)}%` }} /><div class="meter-mark" style={{ left: '70%' }} /><div class="meter-mark" style={{ left: '95%' }} /></div>;
+  const save = async (k: string, v: string) => { try { await patch('/api/admin/settings', { [k]: v }); toast(t('common.saved')); load(); } catch (e) { errorToast(e); } };
+  const migrate = async () => {
+    setMig('…');
+    let total = 0;
+    try {
+      for (let i = 0; i < 200; i++) { const r = await post<any>('/api/admin/photos/migrate-r2?limit=25'); total += r.migrated ?? 0; setMig(`${total} …`); if (r.done || !r.migrated) break; }
+      setMig(t('dbadmin.migrated').replace('{n}', String(total)));
+    } catch (e) { setMig((e as Error).message); }
+  };
+  return (
+    <section class="form ai-admin">
+      <p class="hint">{t('dbadmin.hint')}</p>
+      {d.active ? (
+        <>
+          <p class="ai-now">{t(`dbadmin.mode.${d.level ?? 0}` as any)}</p>
+          <Field label={t('dbadmin.read').replace('{used}', fmt(d.rowsRead)).replace('{budget}', fmt(d.budget.read))}>{bar(d.readPercent)}</Field>
+          <Field label={t('dbadmin.write').replace('{used}', fmt(d.rowsWritten)).replace('{budget}', fmt(d.budget.write))}>{bar(d.writePercent)}</Field>
+        </>
+      ) : <p class="banner">{t('dbadmin.inactive')}</p>}
+      <Field label={t('dbadmin.readBudget')} hint={t('dbadmin.budgetHint')}><input class="input" type="number" min={0} defaultValue={st.d1_daily_read_budget ?? '4000000'} onBlur={(e) => save('d1_daily_read_budget', (e.target as HTMLInputElement).value || '0')} /></Field>
+      <Field label={t('dbadmin.writeBudget')}><input class="input" type="number" min={0} defaultValue={st.d1_daily_write_budget ?? '80000'} onBlur={(e) => save('d1_daily_write_budget', (e.target as HTMLInputElement).value || '0')} /></Field>
+      <h3>{t('dbadmin.r2')}</h3>
+      <p class="hint">{t('dbadmin.r2Hint')}</p>
+      <div class="row-actions"><Button onClick={migrate} disabled={mig.endsWith('…')}>{t('dbadmin.migrate')}</Button>{mig && <span class="muted">{mig}</span>}</div>
+    </section>
+  );
 }
 
 /** Testbild: zeigt das Bild oder die genaue Fehlermeldung von Workers AI. */

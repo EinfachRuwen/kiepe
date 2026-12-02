@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
-import { audit, getSettings, rateLimit, userCount } from '../db';
+import { audit, getSettings, rateLimit, setSetting, userCount } from '../db';
 import { hashPassword, verifyPassword } from '../crypto';
 import { createSession, destroySession, PASSWORD_MIN } from '../auth';
 import { HttpError, baseUrl, clientIp, now, randomId, sha256 } from '../util';
@@ -55,7 +55,7 @@ publicRoutes.post('/setup', async (c) => {
   const ins = await c.env.DB.prepare('INSERT INTO users (id, email, name, password_hash, role, email_verified, lang, created_at) SELECT ?, ?, ?, ?, ?, 1, ?, ? WHERE NOT EXISTS (SELECT 1 FROM users)')
     .bind(id, body.email, body.name, await hashPassword(body.password), 'admin', body.lang ?? 'de', now()).run();
   if (!ins.meta.changes) throw new HttpError(409, 'already_setup', 'Diese Instanz ist bereits eingerichtet');
-  if (body.instanceName) await c.env.DB.prepare("INSERT INTO settings (key, value) VALUES ('instance_name', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(body.instanceName).run();
+  if (body.instanceName) await setSetting(c.env, 'instance_name', body.instanceName);
   const user = await c.env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<any>();
   await createList(c.env, user, { name: body.lang === 'en' ? 'Shopping' : 'Einkauf' });
   const csrf = await createSession(c, id);

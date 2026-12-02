@@ -9,6 +9,8 @@ import { getSettings, rateLimit, requireListRole } from '../db';
 import { inviteBody, sendInvitation } from './invitations';
 import { HttpError, baseUrl, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
+import { etagMatches, libraryRev, makeEtag } from '../etag';
+import pkg from '../../package.json';
 import { addItems } from '../lists';
 import { loadCatalog } from '../catalog';
 import { parseEntry } from '../../shared/parser';
@@ -66,8 +68,17 @@ async function defaultBook(env: Env, userId: string, lang: string, requested?: s
 }
 
 // ---------- Bibliothek ----------
+/**
+ * Die ganze Bibliothek (Rezepte, Ordner, Tag-Farben) ist die teuerste Abfrage der App. Mit ETag und
+ * "private, no-cache" fragt der Browser bei jedem Aufruf nach, bekommt aber 304, solange niemand etwas
+ * geändert hat (siehe libraryRev). Dann werden keine Rezeptzeilen gelesen.
+ */
 recipeRoutes.get('/recipes', async (c) => {
   const a = requireScope(c, 'read');
+  const etag = await makeEtag('library', await libraryRev(c.env), a.user.id, a.user.lang, pkg.version);
+  c.header('cache-control', 'private, no-cache');
+  if (etagMatches(c, etag)) return c.body(null, 304, { etag });
+  c.header('etag', etag);
   return c.json(await library(c.env, a.user.id, a.user.lang));
 });
 

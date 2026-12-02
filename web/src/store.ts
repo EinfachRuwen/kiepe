@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { api, CLIENT_ID, clearQueue, del, flushQueue, get, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
+import { api, CLIENT_ID, clearQueue, del, flushQueue, get, getIfChanged, getSaverLevel, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
 import { findOpen, isTemp, itemKey, mergeItems } from './lib/merge';
 import { safeJson, safeRemove, safeSet } from './lib/storage';
 import { bumpSpec, stepSpec } from '../../shared/quantity';
@@ -280,22 +280,33 @@ async function mutation<T>(listId: string, fn: () => Promise<T>, addKeys: string
   }
 }
 
-export async function refreshList(id: string) {
+/** ETag der zuletzt geladenen Liste: damit fragt das Nachladen im Hintergrund nur nach Änderungen (304 = nichts Neues). */
+const listEtags = new Map<string, { etag: string; at: number }>();
+/** Spätestens nach dieser Zeit wird trotz ETag einmal vollständig geladen (Sicherheitsnetz, z. B. für geänderte Mitglieder). */
+const FULL_REFRESH_MS = 5 * 60_000;
+/** Lädt die Liste neu. Gibt false zurück, wenn sich (laut Server) nichts geändert hat. `poll`: Hintergrund-Abgleich mit If-None-Match. */
+export async function refreshList(id: string, opts: { poll?: boolean } = {}): Promise<boolean | undefined> {
   // Während eine eigene Änderung unterwegs ist, würde ein Server-Stand sie optisch zurückdrehen: später laden.
-  if ((inflight.get(id) ?? 0) > 0) { refreshAgain.add(id); return; }
+  if ((inflight.get(id) ?? 0) > 0) { refreshAgain.add(id); return undefined; }
   const seq = ++refreshSeq;
   latestRefresh.set(id, seq);
   const started = Date.now();
   try {
-    const d = await get<ListDetail>(`/api/lists/${id}`);
+    const known = listEtags.get(id);
+    const res = await getIfChanged<ListDetail>(`/api/lists/${id}`, opts.poll && known && started - known.at < FULL_REFRESH_MS ? known.etag : undefined);
+    if (!res.changed) return false;
+    const d = res.data;
     // veraltete Antwort (eine neuere Anfrage läuft oder eine Änderung kam dazwischen): verwerfen
-    if (latestRefresh.get(id) !== seq) return;
-    if ((inflight.get(id) ?? 0) > 0 || (lastMutation.get(id) ?? 0) > started) { refreshAgain.add(id); if (!inflight.get(id)) { refreshAgain.delete(id); void refreshList(id); } return; }
+    if (latestRefresh.get(id) !== seq) return undefined;
+    if ((inflight.get(id) ?? 0) > 0 || (lastMutation.get(id) ?? 0) > started) { refreshAgain.add(id); if (!inflight.get(id)) { refreshAgain.delete(id); void refreshList(id); } return undefined; }
+    if (res.etag) listEtags.set(id, { etag: res.etag, at: started }); else listEtags.delete(id);
     const merged: ListDetail = { ...d, items: mergeItems(d.items, state.details[id]?.items, pendingKeys(id)) };
     setState({ details: { ...state.details, [id]: merged } });
     setState({ lists: state.lists.map((l) => (l.id === id ? { ...l, ...merged.list, openCount: openCount(merged) } : l)) });
+    return true;
   } catch (e: any) {
-    if (e?.status === 404) { const { [id]: _x, ...rest } = state.details; setState({ details: rest }); await refreshLists().catch(() => undefined); }
+    if (e?.status === 404) { listEtags.delete(id); const { [id]: _x, ...rest } = state.details; setState({ details: rest }); await refreshLists().catch(() => undefined); }
+    return undefined;
   }
 }
 async function refreshAll() {
@@ -569,11 +580,23 @@ export function disconnectLive() {
   stopPolling();
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
 }
+/**
+ * Rückfall ohne WebSocket: alle 20 s nachsehen, aber nur mit If-None-Match (unverändert = 304, fast keine Datenbankzeilen)
+ * und nur bei sichtbarem Tab. Bleibt lange alles ruhig, wird seltener gefragt.
+ */
+let polling = false;
 function startPolling(listId: string) {
-  if (pollTimer) return;
-  pollTimer = window.setInterval(() => { if (document.visibilityState === 'visible') void refreshList(listId); }, 10000);
+  if (polling) return;
+  polling = true;
+  let quiet = 0;
+  const tick = async () => {
+    if (!polling) return;
+    if (document.visibilityState === 'visible') quiet = (await refreshList(listId, { poll: true })) === false ? quiet + 1 : 0;
+    if (polling) pollTimer = window.setTimeout(() => void tick(), getSaverLevel() ? 120_000 : quiet >= 6 ? 60_000 : 20_000);
+  };
+  pollTimer = window.setTimeout(() => void tick(), 20_000);
 }
-function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = undefined; } }
+function stopPolling() { polling = false; if (pollTimer) { clearTimeout(pollTimer); pollTimer = undefined; } }
 // Mehrere Änderungsmeldungen kurz hintereinander (z. B. mehrere abgehakte Artikel) laden die Liste nur einmal.
 let refreshTimer: number | undefined;
 function scheduleRefresh(listId: string) {

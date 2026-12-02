@@ -33,8 +33,14 @@ async function raw(method: string, path: string, body?: unknown, extraHeaders: R
   if (body instanceof Blob || body instanceof ArrayBuffer) payload = body as BodyInit;
   else if (body !== undefined) { headers['content-type'] = 'application/json'; payload = JSON.stringify(body); }
   if (method !== 'GET' && csrf) headers['x-csrf-token'] = csrf;
-  return fetch(path, { method, headers, body: payload, credentials: 'same-origin' });
+  const res = await fetch(path, { method, headers, body: payload, credentials: 'same-origin' });
+  // Sparmodus des Servers (Tageskontingent der Datenbank wird knapp): 0 aus, 1 sparen, 2 kritisch
+  saverLevel = Number(res.headers.get('x-kiepe-saver')) || 0;
+  return res;
 }
+let saverLevel = 0;
+/** Stufe des Server-Sparmodus aus der letzten Antwort (Hintergrund-Abgleich fragt dann seltener). */
+export const getSaverLevel = () => saverLevel;
 
 async function handle<T>(r: Response): Promise<T> {
   const data = r.status === 204 || r.status === 202 ? {} : await r.json().catch(() => ({}));
@@ -98,6 +104,17 @@ async function flushNow(): Promise<number> {
 export function clearQueue() { saveQueue([]); }
 
 export const get = <T = any>(p: string) => api<T>('GET', p);
+
+/**
+ * Bedingtes Laden: mit dem ETag des letzten Stands fragen, der Server antwortet bei Unverändertem mit 304
+ * und liest dafür kaum Zeilen aus der Datenbank (D1-Kontingent). Gedacht für das Nachladen im Hintergrund.
+ */
+export async function getIfChanged<T = any>(path: string, etag?: string | null): Promise<{ changed: false } | { changed: true; data: T; etag: string | null }> {
+  const r = await raw('GET', path, undefined, etag ? { 'if-none-match': etag } : {});
+  if (r.status === 304) return { changed: false };
+  const data = await handle<T>(r);
+  return { changed: true, data, etag: r.headers.get('etag') };
+}
 export const post = <T = any>(p: string, b?: unknown, queue = false, headers?: Record<string, string>) => api<T>('POST', p, b ?? {}, { queue, headers });
 export const patch = <T = any>(p: string, b: unknown, queue = false) => api<T>('PATCH', p, b, { queue });
 export const del = <T = any>(p: string, queue = false) => api<T>('DELETE', p, undefined, { queue });

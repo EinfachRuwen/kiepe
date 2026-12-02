@@ -4,7 +4,7 @@ import { Matcher } from '../shared/matcher';
 import type { Catalog, CatalogItem } from '../shared/types';
 import { applyOverrides, type OverrideRow, type CategoryOverrideRow } from '../shared/overrides';
 export type { OverrideRow, CategoryOverrideRow };
-import { getSetting } from './db';
+import { getSetting, invalidateSettings } from './db';
 
 interface Loaded { version: string; catalog: Catalog; byId: Map<string, CatalogItem>; matcher: Matcher }
 let cache: Loaded | null = null;
@@ -28,4 +28,5 @@ export async function loadCatalog(env: Env): Promise<Loaded> {
 
 export async function bumpCatalogVersion(env: Env) {
   await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('catalog_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(String(Date.now())).run();
+  invalidateSettings(env);
 }

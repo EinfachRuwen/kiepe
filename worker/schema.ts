@@ -9,6 +9,7 @@ import m0008 from '../migrations/0008_rezept_in_mehreren_kochbuechern.sql';
 import m0009 from '../migrations/0009_einladungen_in_der_app.sql';
 import m0010 from '../migrations/0010_ki_bilder.sql';
 import m0011 from '../migrations/0011_einladungen_einheitlich.sql';
+import m0012 from '../migrations/0012_indizes.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -26,9 +27,26 @@ export interface Migration {
   applied: (db: D1Database) => Promise<boolean>;
 }
 
+/**
+ * Abbild von sqlite_master (Typ+Name -> SQL). D1 zählt jede gelesene Zeile, und sqlite_master hat über hundert Einträge:
+ * eine einzige Abfrage statt zwei Dutzend einzelner Suchen spart beim Prüfen viele tausend gelesene Zeilen.
+ */
+let snapshot: Map<string, string> | null = null;
+
+async function schemaSnapshot(db: D1Database): Promise<Map<string, string>> {
+  if (snapshot) return snapshot;
+  const { results } = await db.prepare("SELECT type, name, sql FROM sqlite_master WHERE type IN ('table', 'index')").all<{ type: string; name: string; sql: string | null }>();
+  snapshot = new Map(results.map((r) => [`${r.type}:${r.name}`, r.sql ?? '']));
+  return snapshot;
+}
+
 async function tableSql(db: D1Database, table: string): Promise<string | null> {
-  const r = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").bind(table).first<{ sql: string }>();
-  return r?.sql ?? null;
+  return (await schemaSnapshot(db)).get(`table:${table}`) ?? null;
+}
+
+async function indexExists(db: D1Database, ...names: string[]): Promise<boolean> {
+  const s = await schemaSnapshot(db);
+  return names.every((n) => s.has(`index:${n}`));
 }
 
 export const MIGRATIONS: Migration[] = [
@@ -87,6 +105,11 @@ export const MIGRATIONS: Migration[] = [
     sql: m0011,
     applied: async (db) => /\bhousehold_id\b/.test((await tableSql(db, 'invites')) ?? ''),
   },
+  {
+    name: '0012_indizes.sql',
+    sql: m0012,
+    applied: (db) => indexExists(db, 'idx_items_list_upd', 'idx_items_photo', 'idx_recipe_photos_photo', 'idx_photos_cleanup', 'idx_photos_user', 'idx_recipes_source', 'idx_meal_recipe', 'idx_meal_day', 'idx_meal_cookbook', 'idx_stores_user', 'idx_activity_time', 'idx_idempotency_time', 'idx_cookbook_invites_book'),
+  },
 ];
 
 /** Zerlegt eine Migrationsdatei in einzelne Anweisungen (Kommentarzeilen werden entfernt). */
@@ -114,19 +137,37 @@ async function runMigration(db: D1Database, m: Migration): Promise<void> {
   if (statements.length) await db.batch(statements.map((s) => db.prepare(s)));
 }
 
-export async function migrate(db: D1Database): Promise<string[]> {
-  const ran: string[] = [];
-  for (const m of MIGRATIONS) {
-    if (await m.applied(db)) continue;
-    try {
-      await runMigration(db, m);
-    } catch (e) {
-      // Gleichzeitiger Start in zwei Isolates: die andere Instanz war schneller.
-      if (!(await m.applied(db))) throw e;
-    }
-    ran.push(m.name);
+/** Schnellweg: Ist die neueste Migration verbucht (Wrangler oder frühere Selbst-Migration), ist nichts zu tun. Kostet 1 gelesene Zeile. */
+async function upToDate(db: D1Database): Promise<boolean> {
+  try {
+    const last = MIGRATIONS[MIGRATIONS.length - 1].name;
+    return !!(await db.prepare('SELECT 1 AS ok FROM d1_migrations WHERE name = ?').bind(last).first());
+  } catch {
+    return false; // Tabelle d1_migrations gibt es noch nicht
   }
-  if (!ran.length) return ran;
+}
+
+export async function migrate(db: D1Database): Promise<string[]> {
+  if (await upToDate(db)) return [];
+  const ran: string[] = [];
+  snapshot = null;
+  try {
+    for (const m of MIGRATIONS) {
+      if (await m.applied(db)) continue;
+      try {
+        await runMigration(db, m);
+      } catch (e) {
+        // Gleichzeitiger Start in zwei Isolates: die andere Instanz war schneller.
+        snapshot = null;
+        if (!(await m.applied(db))) throw e;
+      }
+      snapshot = null;
+      ran.push(m.name);
+    }
+  } finally {
+    snapshot = null;
+  }
+  // Immer verbuchen (auch wenn nichts lief), damit der nächste Start über den Schnellweg geht.
   try {
     await db.prepare('CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)').run();
     await db.batch(MIGRATIONS.map((m) => db.prepare('INSERT OR IGNORE INTO d1_migrations (name) VALUES (?)').bind(m.name)));
