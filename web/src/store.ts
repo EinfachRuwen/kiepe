@@ -13,13 +13,14 @@ import { parseEntry, type ParsedEntry } from '../../shared/parser';
 import { getLang, setLang, t } from './i18n';
 import iconData from '../../shared/icons.json';
 import picData from '../../shared/pics.json';
+import { classifyIcon, displayIcon, type IconContext, type IconKind } from '../../shared/iconrules';
 
 // ---------- Typen ----------
 export interface LegalInfo { mode: 'off' | 'url' | 'markdown'; url: string | null }
 export interface Instance { name: string; accent: string; welcomeText: string; registrationOpen: boolean; setupRequired: boolean; emailEnabled: boolean; vapidPublicKey: string; version: string; legal?: { imprint: LegalInfo; privacy: LegalInfo } }
 export interface User { id: string; email: string; name: string; role: 'admin' | 'user'; lang: Lang; theme: 'system' | 'light' | 'dark'; email_verified: number; notify_push: number; notify_digest: number; default_list_id: string | null }
 export interface ListSummary { id: string; name: string; kind: 'shopping' | 'pantry' | 'template'; theme: string; icon: string; sortMode: string; sectionOrder: string[]; storeId: string | null; budgetCents: number | null; currency: string; role: 'owner' | 'editor' | 'viewer'; openCount?: number; memberCount?: number; ownerId: string }
-export interface Item { id: string; name: string; catalogId: string | null; icon: string | null; category: string | null; spec: string; photoId: string | null; status: 'open' | 'done'; priceCents: number | null; stock: number | null; dueDate: string | null; recurDays: number | null; position: number; addedBy: string | null; doneBy: string | null; createdAt: number; updatedAt: number; doneAt: number | null }
+export interface Item { id: string; name: string; catalogId: string | null; icon: string | null; iconManual?: number | boolean | null; category: string | null; spec: string; photoId: string | null; status: 'open' | 'done'; priceCents: number | null; stock: number | null; dueDate: string | null; recurDays: number | null; position: number; addedBy: string | null; doneBy: string | null; createdAt: number; updatedAt: number; doneAt: number | null }
 export interface Member { id: string; name: string; email: string; role: string }
 export interface ListDetail { list: ListSummary & { store: { id: string; name: string; sectionOrder: string[]; learn?: boolean; observations?: number } | null }; items: Item[]; members: Member[] }
 export interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
@@ -74,11 +75,16 @@ export type IconStyle = 'frisch' | 'klassisch';
 export let iconStyle: IconStyle = (() => { try { return localStorage.getItem('kiepe.iconStyle') === 'klassisch' ? 'klassisch' : 'frisch'; } catch { return 'frisch'; } })();
 export function setIconStyle(v: IconStyle) { iconStyle = v; try { localStorage.setItem('kiepe.iconStyle', v); } catch { /* egal */ } setState({}); }
 export const allIcons = (): string[] => iconStyle === 'frisch' ? [...Object.keys(picData), ...iconData.main, ...iconData.extra] : [...iconData.main, ...iconData.extra];
-/** Artikel, die noch das alte Katalog-Icon tragen, zeigen in „Frisch“ das neue Bild. */
-export function itemIcon(it: { catalogId: string | null; icon: string | null }): string | null {
-  const c = iconStyle === 'frisch' && it.catalogId ? matcher.get(it.catalogId) : undefined;
-  return c && picIcons[c.i] && (picIcons[c.i] === it.icon || !it.icon) ? c.i : it.icon;
+/** Kontext für die Icon-Regeln (shared/iconrules.ts): Katalog, Namens-Treffer und altes Klassisch-Icon. */
+const iconCtx: IconContext = { catalogIcon: (id) => matcher.get(id)?.i, guess: (name) => matcher.guessIcon(name), classic: (i) => picIcons[i] };
+/**
+ * Welches Icon ein Artikel zeigt: Von Hand gewählte (und eigene Bild-Icons) bleiben, alles andere folgt dem aktuellen Icon-Stil.
+ * Alter Bestand ohne Vermerk wird nach dem gespeicherten Icon eingeordnet, Unklares bleibt unverändert (Zurücksetzen fragt nach).
+ */
+export function itemIcon(it: { name?: string; catalogId: string | null; icon: string | null; iconManual?: number | boolean | null }): string | null {
+  return displayIcon({ name: it.name ?? '', catalogId: it.catalogId, icon: it.icon, iconManual: it.iconManual }, iconCtx);
 }
+export function itemIconKind(it: { name: string; catalogId: string | null; icon: string | null; iconManual?: number | boolean | null }): IconKind { return classifyIcon(it, iconCtx); }
 export function catalogItem(id: string | null | undefined): CatalogItem | undefined { return id ? matcher.get(id) : undefined; }
 export function itemLabel(it: { catalogId: string | null; name: string }): string {
   const c = catalogItem(it.catalogId);
