@@ -72,9 +72,12 @@ export let iconStyle: IconStyle = (() => { try { return localStorage.getItem('ki
 export function setIconStyle(v: IconStyle) { iconStyle = v; try { localStorage.setItem('kiepe.iconStyle', v); } catch { /* egal */ } setState({}); }
 export const allIcons = (): string[] => iconStyle === 'frisch' ? [...Object.keys(picData), ...iconData.main, ...iconData.extra] : [...iconData.main, ...iconData.extra];
 /** Artikel, die noch das alte Katalog-Icon tragen, zeigen in „Frisch“ das neue Bild. */
-export function itemIcon(it: { catalogId: string | null; icon: string | null }): string | null {
-  const c = iconStyle === 'frisch' && it.catalogId ? matcher.get(it.catalogId) : undefined;
-  return c && picIcons[c.i] && (picIcons[c.i] === it.icon || !it.icon) ? c.i : it.icon;
+export function itemIcon(it: { catalogId: string | null; icon: string | null; name?: string }): string | null {
+  if (iconStyle !== 'frisch' || (it.icon && picIcons[it.icon])) return it.icon;
+  const c = (it.catalogId ? matcher.get(it.catalogId) : undefined) ?? matcher.get(normalize(it.name ?? '').replace(/ /g, '-'));
+  if (c && picIcons[c.i]) return c.i;
+  const g = it.name ? matcher.guessIcon(it.name, '') : '';
+  return g && picIcons[g] ? g : it.icon;
 }
 export function catalogItem(id: string | null | undefined): CatalogItem | undefined { return id ? matcher.get(id) : undefined; }
 export function itemLabel(it: { catalogId: string | null; name: string }): string {
