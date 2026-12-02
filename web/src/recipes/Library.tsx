@@ -42,7 +42,7 @@ export function RecipeLibrary() {
 
   const books = lib?.cookbooks ?? [];
   const bookFilter = prefs.book !== 'all' && books.some((b) => b.id === prefs.book) ? prefs.book : 'all';
-  const inBook = useMemo(() => (lib?.recipes ?? []).filter((r) => bookFilter === 'all' || r.cookbookId === bookFilter), [lib, bookFilter]);
+  const inBook = useMemo(() => (lib?.recipes ?? []).filter((r) => bookFilter === 'all' || r.cookbookId === bookFilter || !!r.sharedIn?.includes(bookFilter)), [lib, bookFilter]);
   const folders = (lib?.folders ?? []).filter((f) => bookFilter === 'all' || f.cookbookId === bookFilter);
   const tagColor = (name: string) => lib?.tagColors.find((t) => t.name.toLowerCase() === name.toLowerCase())?.color;
 

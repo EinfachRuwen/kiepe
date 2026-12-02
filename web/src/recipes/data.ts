@@ -9,7 +9,7 @@ import { prepareImage } from './image';
 export type BookRole = 'owner' | 'editor' | 'viewer';
 export interface Recipe extends RecipeData {
   id: string; cookbookId: string; instructions: string; image: string | null; hasOwnImage: boolean;
-  cookedCount: number; lastCookedAt: number | null; createdBy: string; createdAt: number; updatedAt: number; folderIds: string[];
+  cookedCount: number; lastCookedAt: number | null; createdBy: string; createdAt: number; updatedAt: number; folderIds: string[]; sharedIn?: string[];
 }
 export interface Cookbook { id: string; name: string; color: string; ownerId: string; role: BookRole; memberCount: number; recipeCount: number }
 export interface Folder { id: string; cookbookId: string; name: string; position: number; rule: FolderRule | null; count: number }

@@ -66,7 +66,11 @@ export async function bookRole(env: Env, userId: string, cookbookId: string, min
 
 /** Rezept mit Rechteprüfung über das Kochbuch. */
 export async function recipeFor(env: Env, userId: string, recipeId: string, min: BookRole): Promise<{ row: RecipeRow; role: BookRole }> {
-  const row = await env.DB.prepare('SELECT r.*, m.role AS member_role FROM recipes r JOIN cookbook_members m ON m.cookbook_id = r.cookbook_id AND m.user_id = ? WHERE r.id = ?').bind(userId, recipeId).first<RecipeRow & { member_role: BookRole }>();
+  // Zugriff über das eigene Kochbuch des Rezepts oder über ein Kochbuch, in dem es zusätzlich liegt (beste Rolle gilt)
+  const row = await env.DB.prepare(
+    `SELECT r.*, m.role AS member_role FROM recipes r JOIN cookbook_members m ON m.user_id = ? AND (m.cookbook_id = r.cookbook_id OR m.cookbook_id IN (SELECT cookbook_id FROM recipe_links WHERE recipe_id = r.id))
+     WHERE r.id = ? ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'editor' THEN 1 ELSE 2 END LIMIT 1`,
+  ).bind(userId, recipeId).first<RecipeRow & { member_role: BookRole }>();
   if (!row) {
     // altes Rezept ohne Kochbuch: einmal einsortieren und erneut versuchen
     const legacy = await env.DB.prepare('SELECT 1 FROM recipes WHERE id = ? AND owner_id = ? AND cookbook_id IS NULL').bind(recipeId, userId).first();
@@ -82,7 +86,7 @@ export async function listCookbooks(env: Env, userId: string) {
   const { results } = await env.DB.prepare(
     `SELECT c.id, c.name, c.color, c.owner_id, m.role,
        (SELECT COUNT(*) FROM cookbook_members x WHERE x.cookbook_id = c.id) AS members,
-       (SELECT COUNT(*) FROM recipes r WHERE r.cookbook_id = c.id) AS recipes
+       (SELECT COUNT(*) FROM recipes r WHERE r.cookbook_id = c.id) + (SELECT COUNT(*) FROM recipe_links k WHERE k.cookbook_id = c.id) AS recipes
      FROM cookbooks c JOIN cookbook_members m ON m.cookbook_id = c.id WHERE m.user_id = ? ORDER BY CASE WHEN c.owner_id = ? THEN 0 ELSE 1 END, c.created_at`,
   ).bind(userId, userId).all<{ id: string; name: string; color: string; owner_id: string; role: BookRole; members: number; recipes: number }>();
   return results.map((b) => ({ id: b.id, name: b.name, color: b.color, ownerId: b.owner_id, role: b.role, memberCount: b.members, recipeCount: b.recipes }));
@@ -93,16 +97,20 @@ export async function library(env: Env, userId: string, lang = 'de') {
   await ensureCookbooks(env, userId, lang);
   const [cookbooks, recipes, folders, items, colors] = await Promise.all([
     listCookbooks(env, userId),
-    env.DB.prepare('SELECT r.* FROM recipes r JOIN cookbook_members m ON m.cookbook_id = r.cookbook_id WHERE m.user_id = ? ORDER BY r.updated_at DESC').bind(userId).all<RecipeRow>(),
+    env.DB.prepare(`SELECT r.* FROM recipes r WHERE r.cookbook_id IN (SELECT cookbook_id FROM cookbook_members WHERE user_id = ?)
+      OR r.id IN (SELECT k.recipe_id FROM recipe_links k JOIN cookbook_members m ON m.cookbook_id = k.cookbook_id WHERE m.user_id = ?) ORDER BY r.updated_at DESC`).bind(userId, userId).all<RecipeRow>(),
     env.DB.prepare('SELECT f.* FROM recipe_folders f JOIN cookbook_members m ON m.cookbook_id = f.cookbook_id WHERE m.user_id = ? ORDER BY f.position, f.name').bind(userId).all<{ id: string; cookbook_id: string; name: string; position: number; rule: string | null }>(),
     env.DB.prepare('SELECT i.folder_id, i.recipe_id FROM recipe_folder_items i JOIN recipe_folders f ON f.id = i.folder_id JOIN cookbook_members m ON m.cookbook_id = f.cookbook_id WHERE m.user_id = ?').bind(userId).all<{ folder_id: string; recipe_id: string }>(),
     env.DB.prepare('SELECT t.* FROM recipe_tag_colors t JOIN cookbook_members m ON m.cookbook_id = t.cookbook_id WHERE m.user_id = ?').bind(userId).all<{ cookbook_id: string; name: string; color: string }>(),
   ]);
+  const links = await env.DB.prepare('SELECT k.recipe_id, k.cookbook_id FROM recipe_links k JOIN cookbook_members m ON m.cookbook_id = k.cookbook_id WHERE m.user_id = ?').bind(userId).all<{ recipe_id: string; cookbook_id: string }>();
+  const sharedIn = new Map<string, string[]>();
+  for (const l of links.results) sharedIn.set(l.recipe_id, [...(sharedIn.get(l.recipe_id) ?? []), l.cookbook_id]);
   const byRecipe = new Map<string, string[]>();
   for (const i of items.results) byRecipe.set(i.recipe_id, [...(byRecipe.get(i.recipe_id) ?? []), i.folder_id]);
   return {
     cookbooks,
-    recipes: recipes.results.map((r) => serializeRecipe(r, { folderIds: byRecipe.get(r.id) })),
+    recipes: recipes.results.map((r) => ({ ...serializeRecipe(r, { folderIds: byRecipe.get(r.id) }), sharedIn: sharedIn.get(r.id) ?? [] })),
     folders: folders.results.map((f) => ({ id: f.id, cookbookId: f.cookbook_id, name: f.name, position: f.position, rule: json<Record<string, unknown> | null>(f.rule, null), count: items.results.filter((i) => i.folder_id === f.id).length })),
     tagColors: colors.results.map((c) => ({ cookbookId: c.cookbook_id, name: c.name, color: c.color })),
   };
