@@ -110,6 +110,7 @@ const de = {
   'comments.title': 'Kommentare', 'comments.placeholder': 'Tipp, Variante oder Frage …', 'comments.send': 'Senden',
   'plan.calendar': 'Kalender abonnieren', 'plan.calendarHint': 'Diesen Link in Apple Kalender, Google Kalender oder Outlook als Abo hinzufügen. Wer ihn hat, sieht deinen Essensplan.', 'plan.calendarNew': 'Neuen Link erzeugen', 'plan.calendarOff': 'Abo beenden', 'plan.prep': 'Vorbereiten',
   'offline.title': 'Offline', 'offline.hint': 'Speichert alle Rezepte samt Fotos auf diesem Gerät, damit du auch ohne Netz kochen kannst.', 'offline.go': 'Alle offline speichern', 'offline.done': '{n} Rezepte sind offline verfügbar.', 'offline.progress': '{n} von {total} …',
+  'people.title': 'Mit Personen teilen', 'people.hint': 'Kochbücher sind geteilte Rezeptsammlungen, z. B. „Mit Mama“ oder „Mit Nikita“. Lege oben bei den Rezepten ein Kochbuch an, lade die Person per Link ein und kopiere hier Rezepte hinein.', 'people.done': 'In „{b}“ kopiert', 'people.new': 'Kochbuch anlegen',
   'pub.gone': 'Dieses Rezept ist nicht mehr geteilt', 'pub.goneHint': 'Der Link wurde widerrufen oder ist falsch.', 'pub.sharedBy': 'Von {n} · {i}', 'pub.save': 'In meine Rezepte',
   'pub.saved': 'In deinen Rezepten gespeichert', 'pub.madeWith': 'Geteilt mit {i}', 'pub.login': 'Anmelden',
 };
@@ -224,6 +225,7 @@ const en: Record<Key, string> = {
   'comments.title': 'Comments', 'comments.placeholder': 'Tip, variation or question …', 'comments.send': 'Send',
   'plan.calendar': 'Subscribe in calendar', 'plan.calendarHint': 'Add this link as a subscription in Apple Calendar, Google Calendar or Outlook. Anyone with it sees your meal plan.', 'plan.calendarNew': 'Create new link', 'plan.calendarOff': 'End subscription', 'plan.prep': 'Prep ahead',
   'offline.title': 'Offline', 'offline.hint': 'Saves all recipes with photos on this device so you can cook without a connection.', 'offline.go': 'Save all offline', 'offline.done': '{n} recipes are available offline.', 'offline.progress': '{n} of {total} …',
+  'people.title': 'Share with people', 'people.hint': 'Cookbooks are shared recipe collections, e.g. “With Mum”. Create one on the recipes page, invite the person by link and copy recipes into it here.', 'people.done': 'Copied to “{b}”', 'people.new': 'Create cookbook',
   'pub.gone': 'This recipe is no longer shared', 'pub.goneHint': 'The link was revoked or is wrong.', 'pub.sharedBy': 'From {n} · {i}', 'pub.save': 'Save to my recipes',
   'pub.saved': 'Saved to your recipes', 'pub.madeWith': 'Shared with {i}', 'pub.login': 'Sign in',
 };

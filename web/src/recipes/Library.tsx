@@ -90,7 +90,7 @@ export function RecipeLibrary() {
         </div>
       </header>
 
-      {books.length > 1 || books.some((b) => b.memberCount > 1) ? (
+      {books.length > 0 ? (
         <nav class="r-books" aria-label={rt('books.title')}>
           <button type="button" class={`pill ${bookFilter === 'all' ? 'is-on theme-weide' : ''}`} onClick={() => setPrefs({ book: 'all' })}>{rt('books.all')}</button>
           {books.map((b) => (

@@ -6,7 +6,7 @@ import { del, post } from '../api';
 import { errorToast, toast, useStore } from '../store';
 import { rt } from './i18n';
 import { lang } from './parts';
-import type { Library, Recipe } from './data';
+import { getLibrary, loadLibrary, type Library, type Recipe } from './data';
 import { recipeToMarkdown, recipeToText } from '../../../shared/recipe/export';
 import type { UnitSystem } from '../../../shared/recipe/units';
 
@@ -92,6 +92,7 @@ export function ShareSheet({ r, factor, servings, system, canEdit, shareUrl, onC
         <li><button type="button" onClick={md} disabled={!!busy}><Glyph name="download" /><span><strong>Markdown</strong><small>{rt('share.mdHint')}</small></span></button></li>
         <li><button type="button" onClick={() => { const lib = { cookbooks: [], recipes: [r], folders: [], tagColors: [] }; void exportRecipes([r], 'json', lib as unknown as Library); }}><Glyph name="book" /><span><strong>{rt('share.file')}</strong><small>{rt('share.fileHint')}</small></span></button></li>
       </ul>
+      <PeopleShare r={r} />
       <section class="r-publink">
         <h3><Glyph name="globe" size={18} />{rt('share.public')}</h3>
         {url ? (
@@ -130,5 +131,21 @@ export function Qr({ text, size = 168 }: { text: string; size?: number }) {
       <rect x="-2" y="-2" width={svg.n + 4} height={svg.n + 4} fill="#fbf9f4" />
       <path d={svg.d} fill="#221c15" shape-rendering="crispEdges" />
     </svg>
+  );
+}
+
+/** Mit bestimmten Personen teilen: Rezept in ein gemeinsames Kochbuch kopieren (z. B. „Mit Mama“). */
+function PeopleShare({ r }: { r: Recipe }) {
+  const lib = getLibrary();
+  const books = (lib?.cookbooks ?? []).filter((b) => b.id !== r.cookbookId && b.role !== 'viewer');
+  return (
+    <section class="r-publink">
+      <h3><Glyph name="users" size={18} />{rt('people.title')}</h3>
+      <p class="hint">{rt('people.hint')}</p>
+      <div class="row-actions wrap">
+        {books.map((b) => <Button icon="book" onClick={async () => { await post(`/api/recipes/${r.id}/duplicate`, { cookbookId: b.id }).then(() => toast(rt('people.done', { b: b.name }))).catch(errorToast); void loadLibrary(true); }}>{b.name}{b.memberCount > 1 ? ` (${b.memberCount})` : ''}</Button>)}
+        <a class="btn btn-quiet" href="/recipes"><span>{rt('people.new')}</span></a>
+      </div>
+    </section>
   );
 }
