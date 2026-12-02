@@ -10,6 +10,8 @@ import { normalize } from '../shared/normalize';
 import { recipeToList } from './routes/me';
 import { importRecipe } from './recipes';
 import { HttpError, now, randomId } from './util';
+import { ICON_STYLE, createIcon, deleteIcon, listIcons } from './icons';
+import { fullStats, purchaseHistory, repurchase } from './insights';
 import pkg from '../package.json';
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -31,6 +33,55 @@ async function findItem(c: Context<AppEnv>, a: AuthInfo, listId: string, ref: st
 }
 
 const tools: Tool[] = [
+  {
+    name: 'get_icon_style',
+    description: 'Design-Vorlage für Kiepe-Icons (Format, Farben, Stilregeln, Beispiel-SVG). Vor create_icon aufrufen und im Kiepe-Stil zeichnen, außer die Nutzerin oder der Nutzer will ausdrücklich einen anderen Stil.',
+    inputSchema: { type: 'object', properties: {} },
+    scope: 'read',
+    run: async () => ICON_STYLE,
+  },
+  {
+    name: 'create_icon',
+    description: 'Eigenes Icon anlegen oder hochladen und einem Artikel zuordnen. Entweder svg (Text, bereinigt, höchstens 40 KB) oder png_base64/webp_base64/jpeg_base64 (höchstens 150 KB, am besten 256x256, der Server verkleinert nicht). Mit for_item (Artikelname) nutzt Kiepe das Icon künftig automatisch für diesen Artikel und setzt es bei offenen Artikeln mit gleichem Namen.',
+    inputSchema: { type: 'object', properties: { label: str('Anzeigename des Icons'), for_item: str('Artikelname, für den das Icon gilt (z. B. "Hafermilch")'), svg: str('SVG-Quelltext'), png_base64: str('PNG als Base64'), webp_base64: str('WebP als Base64'), jpeg_base64: str('JPEG als Base64') }, required: ['label'] },
+    scope: 'write',
+    run: async (a, args, c) => createIcon(c.env, a.user.id, { label: String(args.label ?? args.for_item ?? ''), forName: args.for_item ? String(args.for_item) : null, svg: args.svg ? String(args.svg) : undefined, base64: args.png_base64 || args.webp_base64 || args.jpeg_base64 ? String(args.png_base64 || args.webp_base64 || args.jpeg_base64) : undefined, source: 'mcp' }),
+  },
+  {
+    name: 'list_icons',
+    description: 'Eigene Icons des Kontos mit Zuordnung zu Artikeln.',
+    inputSchema: { type: 'object', properties: {} },
+    scope: 'read',
+    run: async (a, _args, c) => ({ icons: await listIcons(c.env, a.user.id) }),
+  },
+  {
+    name: 'delete_icon',
+    description: 'Eigenes Icon löschen (Artikel fallen auf das normale Icon zurück).',
+    inputSchema: { type: 'object', properties: { icon_id: str('ID des Icons, beginnt mit ci_') }, required: ['icon_id'] },
+    scope: 'write',
+    run: async (a, args, c) => { await deleteIcon(c.env, a.user.id, String(args.icon_id)); return { ok: true }; },
+  },
+  {
+    name: 'get_stats',
+    description: 'Statistiken über das Einkaufsverhalten: Gesamtkäufe, Ausgaben, häufigste Artikel, Bereiche, Monate, Wochentage, Läden, Budgets, Artikel pro Einkauf. Grundlage, um eine fertige Einkaufsliste zu bauen. / Shopping statistics.',
+    inputSchema: { type: 'object', properties: { days: { type: 'number', description: 'Zeitraum in Tagen (Standard 365)' } } },
+    scope: 'read',
+    run: async (a, args, c) => fullStats(c.env, a.user.id, Math.min(Math.max(Number(args.days) || 365, 7), 3650)),
+  },
+  {
+    name: 'get_purchase_history',
+    description: 'Kaufverlauf (neueste zuerst) mit Name, Angabe, Bereich, Preis, Laden und Zeit.',
+    inputSchema: { type: 'object', properties: { days: { type: 'number', description: 'Zeitraum in Tagen (Standard 90)' }, limit: { type: 'number', description: 'max. Einträge (Standard 200, höchstens 2000)' } } },
+    scope: 'read',
+    run: async (a, args, c) => ({ purchases: await purchaseHistory(c.env, a.user.id, Math.min(Math.max(Number(args.days) || 90, 1), 3650), Number(args.limit) || 200) }),
+  },
+  {
+    name: 'get_repurchase_suggestions',
+    description: 'Artikel, die voraussichtlich bald wieder gebraucht werden, mit Vertrauen (0 bis 1), Muster (weekly, regular, alternating) und Begründung. Liefert in den ersten Wochen bewusst nichts (learning=true). Offene Artikel sind ausgenommen. Gute Basis für eine fertige Einkaufsliste mit add_items.',
+    inputSchema: { type: 'object', properties: { limit: { type: 'number', description: 'max. Vorschläge (Standard 8)' }, min_confidence: { type: 'number', description: 'Mindest-Vertrauen 0 bis 1 (Standard 0,5)' } } },
+    scope: 'read',
+    run: async (a, args, c) => repurchase(c.env, a.user.id, { limit: Number(args.limit) || undefined, minConfidence: Number(args.min_confidence) || undefined }),
+  },
   {
     name: 'list_lists',
     description: 'Alle Einkaufslisten des Kontos mit Anzahl offener Artikel. / All shopping lists of the account.',

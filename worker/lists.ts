@@ -1,4 +1,5 @@
 import type { Env, SessionUser } from './env';
+import { iconMapFor } from './icons';
 import { requireListRole, type ListRole } from './db';
 import { HttpError, now, randomId } from './util';
 import { broadcast } from './hub';
@@ -205,6 +206,7 @@ async function insertItems(env: Env, actor: Actor, listId: string, items: NewIte
   const catalog = await loadCatalog(env);
   const t = now();
   const existing = await loadItems(env, listId);
+  const customIcons = await iconMapFor(env, actor.id);
   const byKey = new Map(existing.map((e) => [e.norm ?? itemKey(e.name), e]));
   const pending = new Map<string, NewItem & { name: string }>();
   const merging = source === 'recipe' || source === 'template';
@@ -226,7 +228,7 @@ async function insertItems(env: Env, actor: Actor, listId: string, items: NewIte
   for (const [key, it] of pending) {
     const name = it.name;
     const cat = it.catalogId ? catalog.byId.get(it.catalogId) : undefined;
-    const icon = it.icon ?? cat?.i ?? catalog.matcher.guessIcon(name);
+    const icon = customIcons.get(itemKey(name)) ?? it.icon ?? cat?.i ?? catalog.matcher.guessIcon(name);
     const category = it.category ?? cat?.c ?? (catalog.matcher.best(name, 0.7)?.item.c ?? 'other');
     const ex = byKey.get(key);
     let spec = it.spec ?? '';
