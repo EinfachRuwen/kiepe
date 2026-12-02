@@ -4,6 +4,8 @@ import qrcode from 'qrcode-generator';
 import { Button, Glyph, Sheet, Spinner, copyText, confirmDialog } from '../ui';
 import { api, del, post } from '../api';
 import { errorToast, toast, useStore } from '../store';
+import { PersonPicker } from '../views/InvitePeople';
+import { t } from '../i18n';
 import { rt } from './i18n';
 import { lang } from './parts';
 import { getLibrary, loadLibrary, type Library, type Recipe } from './data';
@@ -139,6 +141,7 @@ function PeopleShare({ r }: { r: Recipe }) {
   const lib = getLibrary();
   const books = (lib?.cookbooks ?? []).filter((b) => b.id !== r.cookbookId && b.role !== 'viewer');
   const [sel, setSel] = useState<Set<string>>(new Set(r.sharedIn ?? []));
+  const [busy, setBusy] = useState(false);
   const toggle = async (id: string) => {
     const next = new Set(sel);
     next.has(id) ? next.delete(id) : next.add(id);
@@ -154,7 +157,17 @@ function PeopleShare({ r }: { r: Recipe }) {
           {books.map((b) => <li><label><input type="checkbox" checked={sel.has(b.id)} onChange={() => toggle(b.id)} /><span>{b.name}</span>{b.memberCount > 1 && <em class="muted">{rt('people.members', { n: b.memberCount })}</em>}</label></li>)}
         </ul>
       )}
-      <a class="btn btn-quiet" href="/recipes"><span>{rt('people.new')}</span></a>
+      <h4>{t('share.withPerson')}</h4>
+      <p class="hint">{t('share.withPersonHint')}</p>
+      <PersonPicker busy={busy} onPick={async (p) => {
+        setBusy(true);
+        try {
+          const res = await post<{ cookbookId: string; cookbookName: string; created: boolean; invited: boolean; mailed: boolean | string; name: string | null }>(`/api/recipes/${r.id}/share-person`, p);
+          setSel(new Set([...sel, res.cookbookId]));
+          toast(t(res.invited ? 'share.withPersonInvited' : 'share.withPersonDone', { b: res.cookbookName, n: res.name ?? p.email ?? '' }));
+          void loadLibrary(true);
+        } catch (e) { errorToast(e); } finally { setBusy(false); }
+      }} />
     </section>
   );
 }

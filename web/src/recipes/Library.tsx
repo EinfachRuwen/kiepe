@@ -27,6 +27,11 @@ export function RecipeLibrary() {
   const [folderSheet, setFolderSheet] = useState<Folder | 'new' | null>(null);
   const [bookSheet, setBookSheet] = useState<string | null>(null);
   const [newBook, setNewBook] = useState(false);
+  // /recipes?book=<id> (z. B. nach dem Annehmen einer Kochbuch-Einladung): dieses Kochbuch zeigen
+  useEffect(() => {
+    const b = new URLSearchParams(location.search).get('book');
+    if (b && lib?.cookbooks.some((x) => x.id === b)) { setPrefs({ book: b }); history.replaceState(null, '', '/recipes'); }
+  }, [lib]);
   const [dragging, setDragging] = useState(false);
 
   // Link einfügen (Strg+V außerhalb von Feldern) startet den Import

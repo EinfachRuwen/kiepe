@@ -2,7 +2,8 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv, Env, SessionUser } from '../env';
 import { auth, requireScope } from '../auth';
-import { rateLimit, requireListRole } from '../db';
+import { getSettings, rateLimit, requireListRole } from '../db';
+import { inviteBody, sendInvitation } from './invitations';
 import { HttpError, baseUrl, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
 import { addItems } from '../lists';
@@ -221,6 +222,53 @@ recipeRoutes.put('/recipes/:id/shares', async (c) => {
     c.env.DB.prepare('UPDATE recipes SET updated_at = ? WHERE id = ?').bind(now(), row.id),
   ]);
   return c.json({ cookbookIds: [...want] });
+});
+
+/**
+ * Rezept mit einer bestimmten Person teilen (Personensuche oder E-Mail): Kiepe nimmt ein eigenes Kochbuch, das man
+ * schon mit ihr teilt (oder zu dem sie eingeladen ist), sonst wird „Mit <Name>“ angelegt und sie eingeladen.
+ * Das Rezept liegt dort live, keine Kopie.
+ */
+recipeRoutes.post('/recipes/:id/share-person', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, inviteBody);
+  const { row } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'editor');
+  let person: { id: string; name: string; email: string } | null = null;
+  if (b.userId) {
+    if ((await getSettings(c.env)).user_directory !== 'true') throw new HttpError(403, 'directory_off', 'Die Personensuche ist auf dieser Instanz ausgeschaltet');
+    person = await c.env.DB.prepare('SELECT id, name, email FROM users WHERE id = ? AND disabled = 0').bind(b.userId).first();
+    if (!person) throw new HttpError(404, 'user_not_found', 'Diese Person gibt es nicht (mehr)');
+  } else if (b.email) {
+    person = await c.env.DB.prepare('SELECT id, name, email FROM users WHERE lower(email) = ? AND disabled = 0').bind(b.email.toLowerCase()).first();
+  } else throw new HttpError(400, 'no_person', 'Wähle eine Person oder gib eine E-Mail-Adresse an');
+  if (person?.id === a.user.id) throw new HttpError(400, 'self', 'Das Rezept gehört schon dir');
+  const email = (person?.email ?? b.email!).toLowerCase();
+  // passendes eigenes Kochbuch: Person ist Mitglied oder eingeladen
+  let book = person ? await c.env.DB.prepare(
+    `SELECT b.id, b.name FROM cookbooks b WHERE b.owner_id = ? AND (EXISTS (SELECT 1 FROM cookbook_members m WHERE m.cookbook_id = b.id AND m.user_id = ?)
+       OR EXISTS (SELECT 1 FROM invites i WHERE i.cookbook_id = b.id AND i.invitee_id = ? AND i.revoked = 0 AND i.declined_at IS NULL AND i.uses < i.max_uses))
+     ORDER BY (SELECT COUNT(*) FROM cookbook_members m WHERE m.cookbook_id = b.id), b.created_at LIMIT 1`,
+  ).bind(a.user.id, person.id, person.id).first<{ id: string; name: string }>() : await c.env.DB.prepare(
+    `SELECT b.id, b.name FROM cookbooks b JOIN invites i ON i.cookbook_id = b.id WHERE b.owner_id = ? AND lower(i.email) = ? AND i.revoked = 0 AND i.declined_at IS NULL AND i.uses < i.max_uses LIMIT 1`,
+  ).bind(a.user.id, email).first<{ id: string; name: string }>();
+  let created = false;
+  if (!book) {
+    const first = (person?.name ?? email.split('@')[0]).split(/\s+/)[0].slice(0, 40);
+    const id = randomId();
+    await c.env.DB.batch([
+      c.env.DB.prepare('INSERT INTO cookbooks (id, owner_id, name, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a.user.id, `Mit ${first}`, 'beere', now(), now()),
+      c.env.DB.prepare("INSERT INTO cookbook_members (cookbook_id, user_id, role, joined_at) VALUES (?, ?, 'owner', ?)").bind(id, a.user.id, now()),
+    ]);
+    book = { id, name: `Mit ${first}` };
+    created = true;
+    await syncHouseholdOf(c.env, a.user.id);
+  }
+  const isIn = person && await c.env.DB.prepare('SELECT 1 FROM cookbook_members WHERE cookbook_id = ? AND user_id = ?').bind(book.id, person.id).first();
+  const invite = isIn ? null : await sendInvitation(c, 'cookbook', book.id, { userId: person && b.userId ? person.id : undefined, email: person && b.userId ? undefined : email, role: b.role });
+  if (book.id !== row.cookbook_id) {
+    await c.env.DB.prepare('INSERT OR IGNORE INTO recipe_links (recipe_id, cookbook_id, added_by, added_at) VALUES (?, ?, ?, ?)').bind(row.id, book.id, a.user.id, now()).run();
+  }
+  return c.json({ cookbookId: book.id, cookbookName: book.name, created, invited: !!invite, mailed: invite && 'mailed' in invite ? invite.mailed : false, name: person?.name ?? null });
 });
 
 // ---------- Bilder ----------

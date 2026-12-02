@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { categoryName, errorToast, refreshList, shareListText, refreshLists, toast, updateList, useStore, getState, setState, type ListDetail, type ListSummary } from '../store';
 import { t, getLang } from '../i18n';
-import { Button, Field, Glyph, Icon, IconButton, IconPicker, Segmented, Sheet, copyText, confirmDialog, relTime } from '../ui';
+import { Button, Field, Glyph, Icon, IconButton, IconPicker, Segmented, Sheet, confirmDialog, relTime } from '../ui';
 import { del, get, patch, post } from '../api';
 import { navigate } from '../router';
 import { formatMoney, parseMoney } from '../lib/device';
 import { GuestLinks } from './GuestLinks';
+import { InvitePeople } from './InvitePeople';
+import { InviteLink } from './ShareList';
 
 export const THEMES = ['weide', 'moos', 'hafer', 'beere', 'see', 'kohle', 'paprika', 'lavendel'] as const;
 const THEME_LABEL: Record<string, [string, string]> = {
@@ -13,16 +15,12 @@ const THEME_LABEL: Record<string, [string, string]> = {
   see: ['See', 'Lake'], kohle: ['Kohle', 'Charcoal'], paprika: ['Paprika', 'Paprika'], lavendel: ['Lavendel', 'Lavender'],
 };
 
-interface PendingInvite { id: string; name: string | null; email: string | null; role: string; link: boolean; usesLeft: number; expiresAt: number | null; declined: boolean }
-
 export function ListSettings({ open, detail, lists, onClose }: { open: boolean; detail: ListDetail; lists: ListSummary[]; onClose: () => void }) {
   const { list } = detail;
   const me = useStore((s) => s.me);
   const categories = useStore((s) => s.catalog.categories);
   const [name, setName] = useState(list.name);
   const [stores, setStores] = useState<Array<{ id: string; name: string; sectionOrder: string[] }>>([]);
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteResult, setInviteResult] = useState<{ url?: string; text: string } | null>(null);
   const [pickIcon, setPickIcon] = useState(false);
   const [budget, setBudget] = useState(list.budgetCents ? String(list.budgetCents / 100).replace('.', ',') : '');
   const isOwner = list.role === 'owner';
@@ -45,41 +43,6 @@ export function ListSettings({ open, detail, lists, onClose }: { open: boolean; 
   };
 
   const shareText = () => void shareListText(detail).catch(errorToast);
-
-  const instance = useStore((s) => s.instance);
-  const directory = !!instance?.userDirectory;
-  const [found, setFound] = useState<Array<{ id: string; name: string; email: string }>>([]);
-  const [pending, setPending] = useState<PendingInvite[]>([]);
-  const loadPending = () => { if (isOwner) get<{ invites: PendingInvite[] }>(`/api/lists/${list.id}/invites`).then((r) => setPending(r.invites)).catch(() => undefined); };
-  useEffect(() => { if (open) loadPending(); }, [open, list.id]);
-
-  // Personensuche (vom Admin freigeschaltet): Name oder Teil der E-Mail eingeben, Treffer antippen
-  useEffect(() => {
-    const q = inviteEmail.trim();
-    if (!directory || q.length < 2 || /^\S+@\S+\.\S+$/.test(q)) { setFound([]); return; }
-    const timer = window.setTimeout(() => {
-      get<{ users: Array<{ id: string; name: string; email: string }> }>(`/api/users/search?q=${encodeURIComponent(q)}`)
-        .then((r) => setFound(r.users.filter((u) => !detail.members.some((m) => m.id === u.id))))
-        .catch(() => setFound([]));
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [inviteEmail, directory]);
-
-  const invite = async (userId?: string) => {
-    const email = inviteEmail.trim();
-    if (!userId && email && !/^\S+@\S+\.\S+$/.test(email)) { toast(directory ? t('settings.list.pickPerson') : t('settings.list.needEmail')); return; }
-    try {
-      const r = await post<{ url?: string; mailed?: boolean | string; invited?: boolean; alreadyMember?: boolean; name?: string; pushed?: number }>(`/api/lists/${list.id}/invite`, userId ? { userId } : email ? { email } : {});
-      if (r.alreadyMember) setInviteResult({ text: t('settings.list.alreadyMember', { n: r.name ?? '' }) });
-      else if (r.invited) setInviteResult({ text: `${t('settings.list.invitedInApp', { n: r.name ?? '' })}${r.mailed === true ? ` ${t('settings.list.alsoMailed')}` : ''}` });
-      else if (r.mailed === true) setInviteResult({ text: t('settings.list.mailSent'), url: r.url });
-      else if (email) setInviteResult({ text: t('settings.list.mailFailed'), url: r.url });
-      else { await copyText(r.url!).catch(() => undefined); setInviteResult({ text: t('settings.list.linkReady'), url: r.url }); }
-      setInviteEmail('');
-      setFound([]);
-      loadPending();
-    } catch (e) { errorToast(e); }
-  };
 
   return (
     <Sheet open={open} onClose={onClose} title={t('list.settings')} wide>
@@ -155,47 +118,11 @@ export function ListSettings({ open, detail, lists, onClose }: { open: boolean; 
               </li>
             ))}
           </ul>
-          {isOwner && (
+          {isOwner && open && (
             <div class="invite-box">
               <h4>{t('settings.list.invite')}</h4>
-              <div class="row-actions">
-                <input class="input grow" type={(directory ? 'search' : 'email') as 'email'} autocomplete="off" placeholder={directory ? t('settings.list.inviteSearch') : t('settings.list.inviteEmail')}
-                  aria-label={directory ? t('settings.list.inviteSearch') : t('settings.list.inviteEmail')} value={inviteEmail}
-                  onInput={(e) => setInviteEmail((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (found.length === 1) void invite(found[0].id); else void invite(); } }} />
-                <Button variant="primary" onClick={() => invite()}>{inviteEmail ? t('settings.list.inviteSend') : t('settings.list.inviteLink')}</Button>
-              </div>
-              {found.length > 0 && (
-                <ul class="people" role="listbox" aria-label={t('settings.list.inviteSearch')}>
-                  {found.map((u) => (
-                    <li key={u.id}>
-                      <button type="button" class="person" role="option" onClick={() => invite(u.id)}>
-                        <span class="avatar" aria-hidden="true">{u.name.slice(0, 1).toUpperCase()}</span>
-                        <span class="grow"><strong>{u.name}</strong><small>{u.email}</small></span>
-                        <span class="person-act">{t('settings.list.inviteSend')}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {directory && inviteEmail.trim().length >= 2 && !found.length && !inviteEmail.includes('@') && <p class="hint">{t('settings.list.noPerson')}</p>}
-              {inviteResult && (
-                <p class="hint">{inviteResult.text}{inviteResult.url && <><br /><code class="copyable" onClick={() => copyText(inviteResult.url!).then(() => toast(t('list.copied')))}>{inviteResult.url}</code></>}</p>
-              )}
-              {pending.length > 0 && (
-                <>
-                  <h4>{t('settings.list.pending')}</h4>
-                  <ul class="members">
-                    {pending.map((p) => (
-                      <li key={p.id}>
-                        <span class="avatar" aria-hidden="true">{(p.name ?? p.email ?? '🔗').slice(0, 1).toUpperCase()}</span>
-                        <span class="grow"><strong>{p.name ?? p.email ?? t('settings.list.pendingLink')}</strong>
-                          <small>{p.declined ? t('settings.list.declined') : p.link ? t('settings.list.usesLeft', { n: p.usesLeft }) : t('settings.list.waiting')}</small></span>
-                        <IconButton icon="close" label={t('settings.list.revoke')} onClick={async () => { await del(`/api/lists/${list.id}/invites/${p.id}`).catch(errorToast); loadPending(); }} />
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
+              <InvitePeople kind="list" targetId={list.id} />
+              <InviteLink listId={list.id} listName={list.name} />
             </div>
           )}
           {isOwner && open && <GuestLinks listId={list.id} listName={list.name} />}

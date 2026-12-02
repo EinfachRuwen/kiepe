@@ -57,7 +57,7 @@ export function Setup() {
   );
 }
 
-type LoginResult = { csrf: string; invite?: { listId: string } | { error: string; message: string } };
+type LoginResult = { csrf: string; invite?: { listId?: string; path: string } | { error: string; message: string } };
 
 /** Nur Pfade dieser Instanz zulassen ("/lists/…"), keine fremden Adressen ("//evil.example", "https://…"). */
 export function safeNext(next: string | null | undefined): string {
@@ -66,7 +66,7 @@ export function safeNext(next: string | null | undefined): string {
 
 /** Wohin nach der Anmeldung? Angenommene Einladung → direkt in die Liste, sonst Hinweis und weiter wie geplant. */
 function afterInvite(r: LoginResult, fallback: string): string {
-  if (r.invite && 'listId' in r.invite) { toast(t('invite.joined')); return `/lists/${r.invite.listId}`; }
+  if (r.invite && 'path' in r.invite) { toast(t('invite.joined')); return r.invite.path; }
   if (r.invite && 'message' in r.invite) toast(r.invite.message);
   return fallback.startsWith('/invite/') && r.invite ? '/' : fallback;
 }
@@ -110,7 +110,7 @@ export function Login() {
 export function Register({ invite }: { invite?: string }) {
   const instance = useStore((s) => s.instance);
   const me = useStore((s) => s.me);
-  const [info, setInfo] = useState<{ email: string | null; listName: string | null; inviter: string | null; forAccount?: boolean } | null | 'invalid'>(invite ? null : { email: null, listName: null, inviter: null });
+  const [info, setInfo] = useState<{ email: string | null; listName: string | null; targetName?: string | null; kind?: 'list' | 'cookbook' | 'household' | null; inviter: string | null; forAccount?: boolean } | null | 'invalid'>(invite ? null : { email: null, listName: null, inviter: null });
   const { v, bind } = useForm({ name: '', email: '', password: '' });
   const login = useForm({ email: '', password: '' });
   // Wer schon ein Konto hat, meldet sich direkt hier an – die Einladung wird dabei angenommen.
@@ -125,7 +125,8 @@ export function Register({ invite }: { invite?: string }) {
   if (!info) return <Shell title="…"><Spinner /></Shell>;
 
   const title = invite ? t('invite.title', { inviter: info.inviter ?? instance?.name ?? '' }) : t('auth.register');
-  const lead = info.listName ? t('invite.list', { list: info.listName }) : undefined;
+  const tName = info.targetName ?? info.listName;
+  const lead = tName ? t(`invitations.to.${info.kind ?? 'list'}` as 'invitations.to.list', { n: tName }) : undefined;
 
   // bereits angemeldet: Einladung zu einer Liste direkt annehmen
   if (me && invite) {
@@ -134,7 +135,7 @@ export function Register({ invite }: { invite?: string }) {
         <p class="hint">{t('invite.signedInAs', { email: me.email })}</p>
         <Button variant="primary" disabled={busy} onClick={async () => {
           setBusy(true);
-          try { const r = await post<{ listId: string }>(`/api/invites/${invite}/accept`); await refreshLists().catch(() => undefined); toast(t('invite.joined')); navigate(`/lists/${r.listId}`, true); } catch (e) { errorToast(e); } finally { setBusy(false); }
+          try { const r = await post<{ path: string }>(`/api/invites/${invite}/accept`); await refreshLists().catch(() => undefined); toast(t('invite.joined')); navigate(r.path || '/', true); } catch (e) { errorToast(e); } finally { setBusy(false); }
         }}>{t('invite.accept')}</Button>
         <div class="auth-links"><a href="/">{t('invite.later')}</a></div>
       </Shell>
@@ -146,9 +147,9 @@ export function Register({ invite }: { invite?: string }) {
     e.preventDefault();
     setBusy(true);
     try {
-      const r = await post<{ csrf: string }>('/api/auth/register', { ...v, email: info.email ?? v.email, invite, lang: getLang() });
+      const r = await post<{ csrf: string; path?: string }>('/api/auth/register', { ...v, email: info.email ?? v.email, invite, lang: getLang() });
       await afterLogin(r.csrf);
-      navigate('/', true);
+      navigate(r.path || '/', true);
     } catch (err) {
       // Konto gibt es schon: gleich zur Anmeldung wechseln, E-Mail mitnehmen
       if (invite && err instanceof ApiError && err.code === 'email_taken') { login.set({ email: info.email ?? v.email, password: '' }); setMode('login'); }

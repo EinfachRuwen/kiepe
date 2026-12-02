@@ -7,8 +7,8 @@ import { createSession, destroySession, PASSWORD_MIN } from '../auth';
 import { HttpError, baseUrl, clientIp, now, randomId, sha256 } from '../util';
 import { emailProvider, sendMail } from '../email';
 import { getVapidKeys } from '../push';
-import { createList, logActivity } from '../lists';
-import { acceptListInvite, findInvite } from '../invites';
+import { createList } from '../lists';
+import { acceptInvite, findInvite, inviteTarget, targetName } from '../invites';
 import { parseBody } from '../validate';
 import pkg from '../../package.json';
 import { LEGAL_KINDS, legalEntry, publicLegal, type LegalKind } from '../legal';
@@ -66,12 +66,15 @@ publicRoutes.post('/setup', async (c) => {
 publicRoutes.get('/invites/:code', async (c) => {
   const inv = await findInvite(c.env, c.req.param('code'));
   if (!inv) throw new HttpError(404, 'invalid_invite', 'Diese Einladung ist abgelaufen oder ungültig');
-  let list: { name: string } | null = null;
+  const target = inviteTarget(inv);
+  const name = target ? await targetName(c.env, target.kind, target.id) : null;
   let inviter: { name: string } | null = null;
-  if (inv.list_id) list = await c.env.DB.prepare('SELECT name FROM lists WHERE id = ?').bind(inv.list_id).first();
   if (inv.created_by) inviter = await c.env.DB.prepare('SELECT name FROM users WHERE id = ?').bind(inv.created_by).first();
   // E-Mail nur zeigen, wenn die Einladung an eine Adresse ging (sie wird dann im Formular vorausgefüllt)
-  return c.json({ code: inv.code, email: inv.email, listName: list?.name ?? null, inviter: inviter?.name ?? null, expiresAt: inv.expires_at, forAccount: !!inv.invitee_id });
+  return c.json({
+    code: inv.code, email: inv.email, kind: target?.kind ?? null, targetName: name,
+    listName: target?.kind === 'list' ? name : null, inviter: inviter?.name ?? null, expiresAt: inv.expires_at, forAccount: !!inv.invitee_id,
+  });
 });
 
 publicRoutes.post('/auth/register', async (c) => {
@@ -91,19 +94,18 @@ publicRoutes.post('/auth/register', async (c) => {
   await c.env.DB.prepare('INSERT INTO users (id, email, name, password_hash, role, email_verified, lang, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, body.email, body.name, await hashPassword(body.password), inv?.role === 'admin' ? 'admin' : 'user', verified, body.lang ?? 'de', t).run();
   const user = await c.env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<any>();
-  if (inv) {
+  // Einladung zu Liste, Kochbuch oder Haushalt gleich annehmen (gleiche Logik wie in der App)
+  let path = '/';
+  if (inv && inviteTarget(inv)) {
+    path = (await acceptInvite(c.env, { ...user, email_verified: verified }, inv)).path;
+  } else if (inv) {
     await c.env.DB.prepare('UPDATE invites SET uses = uses + 1 WHERE id = ?').bind(inv.id).run();
-    if (inv.list_id) {
-      await c.env.DB.prepare('INSERT OR IGNORE INTO list_members (list_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)').bind(inv.list_id, id, inv.list_role ?? 'editor', t).run();
-      await c.env.DB.prepare('UPDATE users SET default_list_id = ? WHERE id = ?').bind(inv.list_id, id).run();
-      await logActivity(c.env, inv.list_id, id, 'member_joined', { name: body.name });
-    }
   }
   if (!inv?.list_id) await createList(c.env, user, { name: body.lang === 'en' ? 'Shopping' : 'Einkauf' });
   if (!verified) await sendVerification(c.env, c.req.raw, id, body.email, body.name).catch(() => undefined);
   const csrf = await createSession(c, id);
   await audit(c.env, id, 'register', id, { invite: inv?.code ?? null }, ip);
-  return c.json({ ok: true, csrf });
+  return c.json({ ok: true, csrf, path });
 });
 
 export async function sendVerification(env: AppEnv['Bindings'], req: Request, userId: string, to: string, userName: string) {
@@ -149,13 +151,14 @@ publicRoutes.post('/auth/login', async (c) => {
   await audit(c.env, user.id, 'login', user.id, undefined, ip);
   // Einladung serverseitig annehmen: klappt auch dann, wenn der Browser danach nicht mehr weiterkommt
   // (privater Modus, abgebrochene Weiterleitung). Ein Fehler hier verhindert die Anmeldung nicht.
-  let invite: { listId: string } | { error: string; message: string } | undefined;
+  let invite: { listId?: string; kind: string; path: string } | { error: string; message: string } | undefined;
   if (body.invite) {
     try {
       const inv = await findInvite(c.env, body.invite);
-      if (!inv?.list_id) throw new HttpError(404, 'invalid_invite', 'Diese Einladung ist abgelaufen oder ungültig');
+      if (!inv || !inviteTarget(inv)) throw new HttpError(404, 'invalid_invite', 'Diese Einladung ist abgelaufen oder ungültig');
       const me = await c.env.DB.prepare('SELECT id, email, name, default_list_id FROM users WHERE id = ?').bind(user.id).first<{ id: string; email: string; name: string; default_list_id: string | null }>();
-      invite = { listId: await acceptListInvite(c.env, me!, inv) };
+      const r = await acceptInvite(c.env, me!, inv);
+      invite = { kind: r.kind, path: r.path, ...(r.kind === 'list' ? { listId: r.id } : {}) };
     } catch (e) {
       invite = e instanceof HttpError ? { error: e.code, message: e.message } : { error: 'invite_failed', message: 'Die Einladung konnte nicht angenommen werden' };
     }

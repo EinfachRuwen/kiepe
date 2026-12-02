@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
 import { categoryHue } from '../designs';
 import { recipesOfSpec } from '../../../shared/recipe/combine';
-import { addPos, realCatalogId, rememberOwn, addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
+import { addPos, realCatalogId, rememberOwn, addItems, bumpQuantity, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
@@ -11,6 +11,7 @@ import { moveId, sameOrder } from '../lib/reorder';
 import { createTapGuard, type TapGuard } from '../lib/tapguard';
 import { t, getLang } from '../i18n';
 import { QuickShare } from './QuickShare';
+import { ShareList } from './ShareList';
 import { Button, Empty, Glyph, Icon, IconButton, Sheet, Spinner } from '../ui';
 import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
 import { ItemSheet } from './ItemSheet';
@@ -28,7 +29,7 @@ export function ListView({ id }: { id: string }) {
   const presence = useStore((s) => s.presence[id] ?? []);
   const me = useStore((s) => s.me);
   const [editing, setEditing] = useState<Item | null>(null);
-  const [sheet, setSheet] = useState<'' | 'settings' | 'notify' | 'activity' | 'qshare'>('');
+  const [sheet, setSheet] = useState<'' | 'settings' | 'notify' | 'activity' | 'qshare' | 'share'>('');
   const [filter, setFilter] = useState('');
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export function ListView({ id }: { id: string }) {
           {list.kind === 'shopping' && canEdit && <StorePicker detail={detail} />}
           {canEditFor(detail) && <IconButton icon="undo" label={undoSteps ? t('undo.count', { n: undoSteps }) : t('undo.empty')} disabled={!undoSteps} onClick={() => void undoAndTell(id)} />}
           {list.role === 'owner' && <IconButton icon="qr" label={t('quickshare.title')} onClick={() => setSheet('qshare')} />}
-          <IconButton icon="share" label={t('list.shareText')} onClick={() => void shareListText(detail).catch(errorToast)} />
+          <IconButton icon="share" label={t('list.share')} onClick={() => setSheet('share')} />
           {list.kind === 'shopping' && <IconButton icon="bell" label={t('list.notify')} onClick={() => setSheet('notify')} />}
           <IconButton icon="history" label={t('list.activity')} onClick={() => setSheet('activity')} />
           <IconButton icon="gear" label={t('list.settings')} onClick={() => setSheet('settings')} />
@@ -96,6 +97,7 @@ export function ListView({ id }: { id: string }) {
       {editing && <ItemSheet listId={id} item={editing} kind={list.kind} onClose={() => setEditing(null)} />}
       <ListSettings open={sheet === 'settings'} detail={detail} lists={lists} onClose={() => setSheet('')} />
       {list.role === 'owner' && <QuickShare open={sheet === 'qshare'} listId={id} listName={list.name} onClose={() => setSheet('')} />}
+      <ShareList open={sheet === 'share'} detail={detail} onClose={() => setSheet('')} onGuest={() => setSheet('qshare')} />
       <NotifySheet open={sheet === 'notify'} listId={id} onClose={() => setSheet('')} />
       <ActivitySheet open={sheet === 'activity'} listId={id} onClose={() => setSheet('')} />
     </div>

@@ -7,8 +7,8 @@ import { HttpError, baseUrl, now, randomId } from '../util';
 import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, reorderItems, setItemStatus, stepItemQuantity, type ItemRow } from '../lists';
 import { parseBody } from '../validate';
 import { GUEST_EXPIRY, createGuestLink, guestUrl, serializeGuestLink, type GuestLinkRow } from '../guest';
-import { sendMail } from '../email';
-import { inviteUserToList } from '../invites';
+import { requireInviteRights, revokeInvite, sentInvites } from '../invites';
+import { inviteBody, sendInvitation } from './invitations';
 
 export const listRoutes = new Hono<AppEnv>();
 
@@ -217,78 +217,31 @@ listRoutes.post('/:id/invite', async (c) => {
   const a = requireScope(c, 'write');
   const listId = c.req.param('id');
   await requireListRole(c.env, a.user.id, listId, 'owner');
-  const b = await parseBody(c, z.object({
-    email: z.email().max(200).optional(),
-    /** Konto aus der Personensuche (nur wenn der Admin sie eingeschaltet hat) */
-    userId: z.string().max(40).optional(),
-    role: z.enum(['editor', 'viewer']).default('editor'),
+  const b = await parseBody(c, inviteBody.extend({
     maxUses: z.number().int().min(1).max(50).default(5),
     days: z.number().int().min(1).max(60).default(14),
   }));
-  await rateLimit(c.env, `list-invite:${a.user.id}`, 60, 3600_000);
-  const list = await c.env.DB.prepare('SELECT name FROM lists WHERE id = ?').bind(listId).first<{ name: string }>();
-  const email = b.email?.trim().toLowerCase();
-  const base = baseUrl(c.req.raw, c.env);
-  // bestehendes Konto (per Suche oder bekannter E-Mail): Einladung in der App + E-Mail + Push, annehmen oder ablehnen
-  let target: { id: string; name: string; email: string } | null = null;
-  if (b.userId) {
-    if ((await getSettings(c.env)).user_directory !== 'true') throw new HttpError(403, 'directory_off', 'Die Personensuche ist auf dieser Instanz ausgeschaltet');
-    target = await c.env.DB.prepare('SELECT id, name, email FROM users WHERE id = ? AND disabled = 0').bind(b.userId).first();
-    if (!target) throw new HttpError(404, 'user_not_found', 'Diese Person gibt es nicht (mehr)');
-  } else if (email) {
-    target = await c.env.DB.prepare('SELECT id, name, email FROM users WHERE email = ? AND disabled = 0').bind(email).first();
-  }
-  if (target) {
-    if (target.id === a.user.id) throw new HttpError(400, 'self', 'Du bist schon in dieser Liste');
-    const r = await inviteUserToList(c.env, base, a.user, listId, target, b.role);
-    await audit(c.env, a.user.id, 'list_invite_created', listId, { userId: target.id });
-    return c.json(r);
-  }
+  // Person (Suche oder E-Mail): zentrale Einladung wie bei Kochbüchern und Haushalt
+  if (b.userId || b.email) return c.json(await sendInvitation(c, 'list', listId, b));
+  // sonst: Einladungslink zum Weitergeben, mehrfach nutzbar
   const code = randomId(20);
   const expires = now() + b.days * 864e5;
-  await c.env.DB.prepare('INSERT INTO invites (id, code, email, created_by, role, list_id, list_role, max_uses, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(randomId(), code, email ?? null, a.user.id, 'user', listId, b.role, email ? 1 : b.maxUses, expires, now()).run();
-  const url = `${base}/invite/${code}`;
-  let mailed: boolean | string = false;
-  if (email) {
-    const r = await sendMail(c.env, {
-      to: email,
-      subject: `${a.user.name} lädt dich zu „${list?.name}“ ein`,
-      heading: `Gemeinsam einkaufen: „${list?.name}“`,
-      paragraphs: [
-        `${a.user.name} möchte die Einkaufsliste „${list?.name}“ mit dir teilen.`,
-        'Mit der Einladung legst du ein Konto an und siehst die Liste sofort. Änderungen erscheinen bei allen in Echtzeit. Hast du schon ein Konto, melde dich auf der Einladungsseite einfach an.',
-      ],
-      action: { label: 'Einladung annehmen', url },
-      footnote: `Die Einladung gilt bis ${new Date(expires).toLocaleDateString('de-DE')}.`,
-    });
-    mailed = r.sent ? true : r.reason;
-  }
-  await audit(c.env, a.user.id, 'list_invite_created', listId, { email: email ?? null });
-  return c.json({ url, code, expiresAt: expires, mailed });
+  await c.env.DB.prepare('INSERT INTO invites (id, code, email, created_by, role, list_id, list_role, max_uses, expires_at, created_at) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(randomId(), code, a.user.id, 'user', listId, b.role, b.maxUses, expires, now()).run();
+  await audit(c.env, a.user.id, 'list_invite_created', listId, { link: true });
+  return c.json({ url: `${baseUrl(c.req.raw, c.env)}/invite/${code}`, code, expiresAt: expires, mailed: false });
 });
 
-/** Offene Einladungen dieser Liste (für die Besitzer): wer ist eingeladen, aber noch nicht dabei? */
+/** Ältere Clients: offene Einladungen dieser Liste */
 listRoutes.get('/:id/invites', async (c) => {
   const a = requireScope(c, 'read');
-  const listId = c.req.param('id');
-  await requireListRole(c.env, a.user.id, listId, 'owner');
-  const { results } = await c.env.DB.prepare(
-    `SELECT i.id, i.email, i.list_role, i.max_uses, i.uses, i.expires_at, i.created_at, i.declined_at, u.name AS invitee_name
-     FROM invites i LEFT JOIN users u ON u.id = i.invitee_id
-     WHERE i.list_id = ? AND i.revoked = 0 AND i.uses < i.max_uses AND (i.expires_at IS NULL OR i.expires_at > ?)
-       AND (i.invitee_id IS NULL OR NOT EXISTS (SELECT 1 FROM list_members m WHERE m.list_id = i.list_id AND m.user_id = i.invitee_id))
-     ORDER BY i.created_at DESC LIMIT 50`,
-  ).bind(listId, now()).all<any>();
-  return c.json({ invites: results.map((i) => ({ id: i.id, name: i.invitee_name ?? null, email: i.email ?? null, role: i.list_role ?? 'editor', link: !i.email, usesLeft: i.max_uses - i.uses, expiresAt: i.expires_at, declined: !!i.declined_at })) });
+  await requireInviteRights(c.env, 'list', c.req.param('id'), a.user.id);
+  return c.json({ invites: await sentInvites(c.env, 'list', c.req.param('id')) });
 });
 
 listRoutes.delete('/:id/invites/:inviteId', async (c) => {
   const a = requireScope(c, 'write');
-  const listId = c.req.param('id');
-  await requireListRole(c.env, a.user.id, listId, 'owner');
-  await c.env.DB.prepare('UPDATE invites SET revoked = 1 WHERE id = ? AND list_id = ?').bind(c.req.param('inviteId'), listId).run();
-  await audit(c.env, a.user.id, 'list_invite_revoked', listId, { invite: c.req.param('inviteId') });
+  await revokeInvite(c.env, a.user.id, c.req.param('inviteId'), { kind: 'list', id: c.req.param('id') });
   return c.json({ ok: true });
 });
 
