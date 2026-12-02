@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { repurchase } from '../insights';
+import { createIcon, deleteIcon, listIcons } from '../icons';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { auth, destroySession, PASSWORD_MIN, requireScope } from '../auth';
@@ -427,6 +429,18 @@ meRoutes.delete('/stores/:id', async (c) => {
 });
 
 // ---------- Statistik ----------
+meRoutes.get('/icons', async (c) => c.json({ icons: await listIcons(c.env, requireScope(c, 'read').user.id) }));
+meRoutes.post('/icons', async (c) => {
+  const a = requireScope(c, 'write');
+  await rateLimit(c.env, `icon:${a.user.id}`, 60, 3600e3);
+  const b = await parseBody(c, z.object({ label: z.string().trim().min(1).max(60), forName: z.string().trim().max(120).nullish(), svg: z.string().max(60000).optional(), base64: z.string().max(260000).optional(), mime: z.string().max(40).optional() }));
+  return c.json(await createIcon(c.env, a.user.id, { ...b, source: a.via === 'session' ? 'app' : 'api' }), 201);
+});
+meRoutes.delete('/icons/:id', async (c) => { await deleteIcon(c.env, requireScope(c, 'write').user.id, c.req.param('id')); return c.json({ ok: true }); });
+meRoutes.get('/repurchase', async (c) => {
+  const a = requireScope(c, 'read');
+  return c.json(await repurchase(c.env, a.user.id, { limit: Number(c.req.query('limit')) || undefined }));
+});
 meRoutes.get('/stats', async (c) => {
   const a = requireScope(c, 'read');
   const uid = a.user.id;
