@@ -1,7 +1,7 @@
 // Gast-Ansicht: Liste über einen Gast-Link öffnen – ohne Konto (ansehen, abhaken, optional hinzufügen).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CLIENT_ID, newIdempotencyKey } from '../api';
-import { categoryName, getMatcher, useStore, type Item } from '../store';
+import { categoryName, getMatcher, realCatalogId, useStore, type Item } from '../store';
 import { parseInput } from '../../../shared/parser';
 import { t, getLang, setLang } from '../i18n';
 import { Button, Empty, Glyph, Icon, Spinner } from '../ui';
@@ -102,7 +102,7 @@ export function GuestView({ token }: { token: string }) {
     const already = entries.filter((p) => !fresh.includes(p));
     setNote(already.length ? t('add.already', { name: already.map((p) => p.name).join(', ') }) : '');
     if (!fresh.length) return;
-    const items = fresh.map((p) => ({ name: p.item?.de ?? p.name, catalogId: p.item?.id ?? null, icon: p.item?.i ?? p.hint?.i ?? getMatcher().guessIcon(p.name), category: p.item?.c ?? p.hint?.c ?? 'other', spec: p.spec }));
+    const items = fresh.map((p) => ({ name: p.item?.de ?? p.name, catalogId: realCatalogId(p.item?.id), icon: p.item?.i ?? p.hint?.i ?? getMatcher().guessIcon(p.name), category: p.item?.c ?? p.hint?.c ?? 'other', spec: p.spec }));
     void mutate(() => call('POST', '/items', { items }, { 'idempotency-key': newIdempotencyKey() }));
   };
 
