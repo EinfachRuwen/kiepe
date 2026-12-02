@@ -1,3 +1,4 @@
+import { safeJson, safeSet } from './lib/storage';
 // Fetch-Wrapper mit CSRF-Token und Offline-Warteschlange für Änderungen.
 let csrf = '';
 
@@ -18,10 +19,10 @@ const QUEUE_KEY = 'kiepe.queue';
 const listeners = new Set<() => void>();
 
 export function queued(): Queued[] {
-  try { return JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]'); } catch { return []; }
+  return safeJson<Queued[]>(QUEUE_KEY, []);
 }
 function saveQueue(q: Queued[]) {
-  localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+  safeSet(QUEUE_KEY, JSON.stringify(q));
   listeners.forEach((l) => l());
 }
 export function onQueueChange(fn: () => void) { listeners.add(fn); return () => listeners.delete(fn); }

@@ -115,7 +115,9 @@ Cloudflare-Dashboard unter *Workers & Pages → kiepe → Settings → Variables
 1. Konto bei https://resend.com anlegen, unter *Domains* deine Domain hinzufügen und die DNS-Einträge setzen
    (liegt die Domain bei Cloudflare, geht das mit einem Klick).
 2. Unter *API Keys* einen Schlüssel mit „Sending access“ erzeugen.
-3. In Cloudflare: *Workers & Pages → kiepe → Settings → Variables and Secrets → Add* → Typ **Secret**,
+3. Am einfachsten: in Kiepe unter *Verwaltung → E-Mail → Resend-API-Schlüssel* einfügen und speichern. Der Schlüssel
+   wird danach nie wieder angezeigt (nur die letzten vier Zeichen) und hat Vorrang vor einem Secret.
+   Alternativ in Cloudflare: *Workers & Pages → kiepe → Settings → Variables and Secrets → Add* → Typ **Secret**,
    Name `RESEND_API_KEY`, Wert einfügen, speichern. (Oder `npx wrangler secret put RESEND_API_KEY`.)
 4. In Kiepe: *Verwaltung → E-Mail* → Absender eintragen (z. B. `Kiepe <kiepe@deine-domain.de>`) → **Test-E-Mail senden**.
 

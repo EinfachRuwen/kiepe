@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
-import { afterLogin, errorToast, refreshLists, useStore } from '../store';
+import { afterLogin, errorToast, refreshLists, toast, useStore } from '../store';
+import { ApiError } from '../api';
 import { t, getLang, setLang } from '../i18n';
 import { Button, Field, Spinner } from '../ui';
 import { get, post } from '../api';
@@ -27,8 +28,8 @@ function Shell({ title, children, lead }: { title: string; lead?: string; childr
 
 function useForm<T extends Record<string, string>>(init: T) {
   const [v, setV] = useState(init);
-  const bind = (k: keyof T) => ({ value: v[k], onInput: (e: Event) => setV({ ...v, [k]: (e.target as HTMLInputElement).value }) });
-  return { v, bind };
+  const bind = (k: keyof T) => ({ value: v[k], onInput: (e: Event) => setV((cur) => ({ ...cur, [k]: (e.target as HTMLInputElement).value })) });
+  return { v, bind, set: setV };
 }
 
 export function Setup() {
@@ -56,6 +57,20 @@ export function Setup() {
   );
 }
 
+type LoginResult = { csrf: string; invite?: { listId: string } | { error: string; message: string } };
+
+/** Nur Pfade dieser Instanz zulassen ("/lists/…"), keine fremden Adressen ("//evil.example", "https://…"). */
+export function safeNext(next: string | null | undefined): string {
+  return next && /^\/(?![/\\])/.test(next) ? next : '/';
+}
+
+/** Wohin nach der Anmeldung? Angenommene Einladung → direkt in die Liste, sonst Hinweis und weiter wie geplant. */
+function afterInvite(r: LoginResult, fallback: string): string {
+  if (r.invite && 'listId' in r.invite) { toast(t('invite.joined')); return `/lists/${r.invite.listId}`; }
+  if (r.invite && 'message' in r.invite) toast(r.invite.message);
+  return fallback.startsWith('/invite/') && r.invite ? '/' : fallback;
+}
+
 export function Login() {
   const instance = useStore((s) => s.instance);
   const { v, bind } = useForm({ email: '', password: '' });
@@ -66,11 +81,13 @@ export function Login() {
     setBusy(true);
     try {
       if (mode === 'forgot') { await post('/api/auth/forgot', { email: v.email }); setMode('sent'); return; }
-      const r = await post<{ csrf: string }>('/api/auth/login', v);
-      await afterLogin(r.csrf);
       // nur Pfade dieser Instanz ("/lists/…"), keine fremden Adressen ("//evil.example", "https://…")
-      const next = new URLSearchParams(location.search).get('next') ?? '/';
-      navigate(/^\/(?![/\\])/.test(next) ? next : '/', true);
+      const next = safeNext(new URLSearchParams(location.search).get('next'));
+      // kam die Person von einer Einladung, nimmt der Server sie bei der Anmeldung gleich mit an
+      const invite = /^\/invite\/([A-Za-z0-9_-]{1,64})$/.exec(next)?.[1];
+      const r = await post<LoginResult>('/api/auth/login', { ...v, invite });
+      await afterLogin(r.csrf);
+      navigate(afterInvite(r, next), true);
     } catch (err) { errorToast(err); } finally { setBusy(false); }
   };
   return (
@@ -93,24 +110,33 @@ export function Login() {
 export function Register({ invite }: { invite?: string }) {
   const instance = useStore((s) => s.instance);
   const me = useStore((s) => s.me);
-  const [info, setInfo] = useState<{ email: string | null; listName: string | null; inviter: string | null } | null | 'invalid'>(invite ? null : { email: null, listName: null, inviter: null });
+  const [info, setInfo] = useState<{ email: string | null; listName: string | null; inviter: string | null; forAccount?: boolean } | null | 'invalid'>(invite ? null : { email: null, listName: null, inviter: null });
   const { v, bind } = useForm({ name: '', email: '', password: '' });
+  const login = useForm({ email: '', password: '' });
+  // Wer schon ein Konto hat, meldet sich direkt hier an – die Einladung wird dabei angenommen.
+  const [mode, setMode] = useState<'register' | 'login'>('register');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (invite) get(`/api/invites/${invite}`).then(setInfo).catch(() => setInfo('invalid'));
+    if (invite) get(`/api/invites/${invite}`).then((r) => { setInfo(r); if (r.forAccount) setMode('login'); }).catch(() => setInfo('invalid'));
   }, [invite]);
 
-  if (info === 'invalid') return <Shell title={t('invite.invalid')}><a class="btn btn-plain" href="/">{t('auth.login')}</a></Shell>;
+  if (info === 'invalid') return <Shell title={t('invite.invalid')}><p class="hint">{t('invite.invalidHint')}</p><a class="btn btn-plain" href="/">{me ? t('invite.toApp') : t('auth.login')}</a></Shell>;
   if (!info) return <Shell title="…"><Spinner /></Shell>;
+
+  const title = invite ? t('invite.title', { inviter: info.inviter ?? instance?.name ?? '' }) : t('auth.register');
+  const lead = info.listName ? t('invite.list', { list: info.listName }) : undefined;
 
   // bereits angemeldet: Einladung zu einer Liste direkt annehmen
   if (me && invite) {
     return (
-      <Shell title={t('invite.title', { inviter: info.inviter ?? '' })} lead={info.listName ? t('invite.list', { list: info.listName }) : undefined}>
-        <Button variant="primary" onClick={async () => {
-          try { const r = await post<{ listId: string }>(`/api/invites/${invite}/accept`); await refreshLists(); navigate(`/lists/${r.listId}`, true); } catch (e) { errorToast(e); }
+      <Shell title={title} lead={lead}>
+        <p class="hint">{t('invite.signedInAs', { email: me.email })}</p>
+        <Button variant="primary" disabled={busy} onClick={async () => {
+          setBusy(true);
+          try { const r = await post<{ listId: string }>(`/api/invites/${invite}/accept`); await refreshLists().catch(() => undefined); toast(t('invite.joined')); navigate(`/lists/${r.listId}`, true); } catch (e) { errorToast(e); } finally { setBusy(false); }
         }}>{t('invite.accept')}</Button>
+        <div class="auth-links"><a href="/">{t('invite.later')}</a></div>
       </Shell>
     );
   }
@@ -123,17 +149,54 @@ export function Register({ invite }: { invite?: string }) {
       const r = await post<{ csrf: string }>('/api/auth/register', { ...v, email: info.email ?? v.email, invite, lang: getLang() });
       await afterLogin(r.csrf);
       navigate('/', true);
+    } catch (err) {
+      // Konto gibt es schon: gleich zur Anmeldung wechseln, E-Mail mitnehmen
+      if (invite && err instanceof ApiError && err.code === 'email_taken') { login.set({ email: info.email ?? v.email, password: '' }); setMode('login'); }
+      errorToast(err);
+    } finally { setBusy(false); }
+  };
+  const submitLogin = async (e: Event) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const r = await post<LoginResult>('/api/auth/login', { ...login.v, invite });
+      await afterLogin(r.csrf);
+      navigate(afterInvite(r, '/'), true);
     } catch (err) { errorToast(err); } finally { setBusy(false); }
   };
+
+  if (invite && mode === 'login') {
+    return (
+      <Shell title={title} lead={lead}>
+        <p class="hint">{t('invite.loginHint')}</p>
+        <form onSubmit={submitLogin} class="form">
+          <Field label={t('auth.email')}><input class="input" type="email" required autocomplete="username" {...login.bind('email')} /></Field>
+          <Field label={t('auth.password')}><input class="input" type="password" required autocomplete="current-password" {...login.bind('password')} /></Field>
+          <Button variant="primary" type="submit" disabled={busy}>{t('invite.loginAccept')}</Button>
+        </form>
+        <div class="auth-links">
+          <button type="button" class="link" onClick={() => setMode('register')}>{t('invite.noAccount')}</button>
+          <a href={`/login?next=${encodeURIComponent(location.pathname)}`}>{t('auth.forgot')}</a>
+        </div>
+      </Shell>
+    );
+  }
+
   return (
-    <Shell title={invite ? t('invite.title', { inviter: info.inviter ?? instance?.name ?? '' }) : t('auth.register')} lead={info.listName ? t('invite.list', { list: info.listName }) : undefined}>
+    <Shell title={title} lead={lead}>
+      {invite && (
+        <div class="auth-choice">
+          <Button variant="primary" onClick={() => setMode('login')}>{t('invite.haveAccount')}</Button>
+          <p class="hint">{t('invite.orRegister')}</p>
+        </div>
+      )}
       <form onSubmit={submit} class="form">
         <Field label={t('auth.name')}><input class="input" required autocomplete="name" {...bind('name')} /></Field>
         <Field label={t('auth.email')}><input class="input" type="email" required autocomplete="email" {...(info.email ? { value: info.email, disabled: true } : bind('email'))} /></Field>
         <Field label={t('auth.password')} hint={t('auth.pwHint')}><input class="input" type="password" required minLength={10} autocomplete="new-password" {...bind('password')} /></Field>
-        <Button variant="primary" type="submit" disabled={busy}>{invite ? t('invite.accept') : t('auth.register')}</Button>
+        <Button variant={invite ? 'plain' : 'primary'} type="submit" disabled={busy}>{invite ? t('invite.register') : t('auth.register')}</Button>
       </form>
-      <div class="auth-links"><a href={`/login?next=${encodeURIComponent(location.pathname)}`}>{t('auth.haveAccount')} {t('auth.login')}</a></div>
+      {!invite && <div class="auth-links"><a href="/login">{t('auth.haveAccount')} {t('auth.login')}</a></div>}
     </Shell>
   );
 }

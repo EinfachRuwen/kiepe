@@ -1,13 +1,13 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import './styles.css';
-import { boot, createList, errorToast, useStore, getState } from './store';
+import { answerInvitation, boot, createList, errorToast, refreshInvitations, toast, useStore, getState } from './store';
 import { t } from './i18n';
 import { match, navigate, onLink, usePath } from './router';
 import { startServiceWorkerUpdates } from './lib/swupdate';
 import { Button, Field, Glyph, Icon, Segmented, Sheet, Spinner, Toasts } from './ui';
 import { ListView } from './views/ListView';
-import { Login, Register, Reset, Setup } from './views/Auth';
+import { Login, Register, Reset, Setup, safeNext } from './views/Auth';
 import { RecipeLibrary } from './recipes/Library';
 import { RecipePage } from './recipes/RecipePage';
 import { RecipeEditor } from './recipes/Editor';
@@ -133,6 +133,41 @@ function VerifyBanner() {
   return <p class="banner">{t('verify.banner')} {!sent && <button type="button" class="link" onClick={() => post('/api/me/resend-verification').then(() => setSent(true))}>{t('verify.resend')}</button>}</p>;
 }
 
+/** Offene Einladungen zu Listen: direkt in der App annehmen oder ablehnen. */
+function InvitationsBanner() {
+  const invitations = useStore((s) => s.invitations);
+  const [busy, setBusy] = useState('');
+  // beim Zurückkehren in die App nachsehen (z. B. nach einer Push-Benachrichtigung)
+  useEffect(() => {
+    const f = () => { if (document.visibilityState === 'visible') void refreshInvitations(); };
+    document.addEventListener('visibilitychange', f);
+    const timer = window.setInterval(f, 5 * 60_000);
+    return () => { document.removeEventListener('visibilitychange', f); window.clearInterval(timer); };
+  }, []);
+  if (!invitations.length) return null;
+  const answer = async (id: string, accept: boolean) => {
+    setBusy(id);
+    try {
+      const listId = await answerInvitation(id, accept);
+      if (accept && listId) { toast(t('invite.joined')); navigate(`/lists/${listId}`); }
+    } catch (e) { errorToast(e); void refreshInvitations(); } finally { setBusy(''); }
+  };
+  return (
+    <section class="invitations" aria-label={t('invitations.title')}>
+      {invitations.map((i) => (
+        <div class="invitation" key={i.id}>
+          <Icon name="basket" size={32} />
+          <p class="grow"><strong>{i.inviter ? t('invitations.from', { n: i.inviter }) : t('invitations.title')}</strong><br />{t('invite.list', { list: i.listName })}</p>
+          <div class="row-actions">
+            <Button variant="primary" disabled={busy === i.id} onClick={() => answer(i.id, true)}>{t('invitations.accept')}</Button>
+            <Button variant="quiet" disabled={busy === i.id} onClick={() => answer(i.id, false)}>{t('invitations.decline')}</Button>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function Shortcuts({ onNew }: { onNew: () => void }) {
   const [help, setHelp] = useState(false);
   useEffect(() => {
@@ -196,7 +231,9 @@ function App() {
     if (path !== '/login') { navigate(`/login${path !== '/' ? `?next=${encodeURIComponent(path + location.search)}` : ''}`, true); return null; }
     return <Login />;
   }
-  if (path === '/login' || path === '/register') { navigate('/', true); return null; }
+  // Schon angemeldet (z. B. gerade eben): zum gemerkten Ziel weiter statt auf die Startseite.
+  // Früher landete man hier immer auf "/" und verlor dabei die Einladung, von der man kam.
+  if (path === '/login' || path === '/register') { navigate(path === '/login' ? safeNext(new URLSearchParams(location.search).get('next')) : '/', true); return null; }
   // Teilen-Ziel der installierten App: Links werden zum Rezept-Import, Text zur Liste
   if (path === '/share') {
     const p = new URLSearchParams(location.search);
@@ -242,6 +279,7 @@ function App() {
       <Sidebar path={path} onNew={() => setNewList(true)} />
       <main class="content" id="main">
         <VerifyBanner />
+        <InvitationsBanner />
         {listId && <ListSwitcher current={listId} />}
         {view}
       </main>
