@@ -32,6 +32,8 @@ async function resolveShort(url: string): Promise<string> {
   } catch { return url; }
 }
 
+const FB_UA_MOBILE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+const FB_UA_BOT = 'Twitterbot/1.0';
 const hasContent = (p: SocialPost) => p.caption.trim().length > 20 || p.links.length > 0;
 
 /** Beitrag lesen. `html` kommt optional vom Gerät der Person (wenn die Plattform Rechenzentren aussperrt). */
@@ -71,6 +73,12 @@ export async function fetchPost(platform: Platform, url: string, html?: string):
       take({ platform, url, caption: text, author: o.author_name, images: [], links: [] });
     } catch { /* weiter mit der Seite */ }
     if (!best) { const page = await getText(url); if (page) take(parseSocialPage('x', page.text, url)); }
+  } else if (platform === 'facebook') {
+    // Mit normaler Browserkennung leitet Facebook auf die Login-Seite. Handy-Browser und Link-Vorschau-Bots bekommen die og-Tags.
+    for (const ua of [FB_UA_MOBILE, FB_UA_BOT]) {
+      const page = await getText(url, { ...HTML_ACCEPT, 'user-agent': ua });
+      if (page && page.status < 400) { take(parseSocialPage('facebook', page.text, page.url)); if (hasContent(best!)) break; }
+    }
   } else {
     const page = await getText(url);
     if (page) take(parseSocialPage(platform, page.text, page.url));
@@ -119,12 +127,13 @@ export async function importAny(env: Env, url: string, meter: Meter, opt: Import
   // 2. Caption → Rezept mit Workers AI (der zuverlässigste Weg). Bei wenig Text liest die KI auch das Titelbild
   //    (Texteinblendungen). Der Leser ohne KI dient als Rückfall und als Vergleich.
   const local = recipeFromPost(post);
+  if (post.truncated) local.warnings.push('social_truncated');
   const q = recipeQuality(local);
   if (opt.ai !== 'off' && hasAI(env) && (await aiBudgetLeft(env))) {
     const image = post.caption.length < 400 && post.images[0] ? await imageAsDataUrl(post.images[0]) : null;
     try {
       const ai = await socialRecipeAi(env, { caption: post.caption, title: post.title, author: post.author, image }, meter);
-      if (recipeQuality(ai) >= q && recipeQuality(ai) > 0) return finishSocial(ai, post);
+      if (recipeQuality(ai) >= q && recipeQuality(ai) > 0) { if (post.truncated) ai.warnings.push('social_truncated'); return finishSocial(ai, post); }
     } catch { /* KI-Fehler: Leser ohne KI */ }
   } else if (opt.ai !== 'off' && hasAI(env)) local.warnings.push('ai_budget');
   if (q === 0) local.warnings.push('no_recipe_in_caption');
