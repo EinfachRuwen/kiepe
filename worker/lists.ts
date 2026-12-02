@@ -1,3 +1,4 @@
+import { combineSpecs } from '../shared/recipe/combine';
 import type { Env, SessionUser } from './env';
 import { iconMapFor } from './icons';
 import { requireListRole, type ListRole } from './db';
@@ -171,6 +172,11 @@ export async function createList(env: Env, user: SessionUser, data: { name: stri
     env.DB.prepare('INSERT INTO list_members (list_id, user_id, role, position, joined_at) VALUES (?, ?, ?, ?, ?)').bind(id, user.id, 'owner', pos?.p ?? 0, t),
   ]);
   if (!user.default_list_id) await env.DB.prepare('UPDATE users SET default_list_id = ? WHERE id = ?').bind(id, user.id).run();
+  // im Haushalt: neue Listen gleich mit allen teilen
+  const h = await env.DB.prepare('SELECT household_id FROM household_members WHERE user_id = ?').bind(user.id).first<{ household_id: string }>().catch(() => null);
+  if (h) {
+    await env.DB.prepare("INSERT OR IGNORE INTO list_members (list_id, user_id, role, joined_at) SELECT ?, user_id, 'editor', ? FROM household_members WHERE household_id = ?").bind(id, t, h.household_id).run();
+  }
   return id;
 }
 
@@ -220,7 +226,7 @@ async function insertItems(env: Env, actor: Actor, listId: string, items: NewIte
     const dup = pending.get(key);
     if (dup) {
       // derselbe Artikel zweimal in einer Anfrage: Angaben zusammenführen statt doppelt anlegen
-      if (spec && dup.spec !== spec) dup.spec = dup.spec && merging ? `${dup.spec} + ${spec}`.slice(0, 200) : spec;
+      if (spec && dup.spec !== spec) dup.spec = dup.spec && merging ? combineSpecs(dup.spec, spec) : spec;
       continue;
     }
     pending.set(key, { ...raw, name, spec });
@@ -234,7 +240,7 @@ async function insertItems(env: Env, actor: Actor, listId: string, items: NewIte
     let spec = it.spec ?? '';
     if (ex) {
       if (!spec) spec = ex.spec ?? '';
-      else if (merging && ex.status === 'open' && ex.spec && ex.spec !== spec) spec = `${ex.spec} + ${spec}`.slice(0, 200);
+      else if (merging && ex.status === 'open' && ex.spec && ex.spec !== spec) spec = combineSpecs(ex.spec, spec);
       stmts.push(env.DB.prepare(
         `UPDATE list_items SET status = 'open', spec = ?, icon = COALESCE(?, icon), category = COALESCE(?, category), catalog_id = COALESCE(?, catalog_id),
          price_cents = COALESCE(?, price_cents), due_date = ?, recur_days = COALESCE(?, recur_days), photo_id = COALESCE(?, photo_id), stock = COALESCE(?, stock),

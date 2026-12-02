@@ -1,5 +1,6 @@
 // Auswahl des Designs mit kleiner Vorschau je Design (Farben, Form, Schrift im Kleinen).
-import { DESIGNS, setDesign, useDesign, type Design } from '../designs';
+import { DESIGNS, getA11y, setA11y, setDesign, useDesign, type Design, type TextSize } from '../designs';
+import { Field, Segmented, Switch } from '../ui';
 import { t } from '../i18n';
 
 const PREVIEW: Record<Design, { bg: string; card: string; ink: string; on: string; onInk: string; r: number; font: string; bar: string }> = {
@@ -31,5 +32,19 @@ export function DesignPicker() {
         );
       })}
     </div>
+  );
+}
+
+/** Schriftgröße und hoher Kontrast für dieses Gerät. */
+export function A11yOptions() {
+  useDesign();
+  const a = getA11y();
+  return (
+    <>
+      <Field label={t('a11y.size')}>
+        <Segmented label={t('a11y.size')} value={a.size} onChange={(v) => setA11y({ size: v as TextSize })} options={[{ value: 'm', label: 'A' }, { value: 'l', label: 'A+' }, { value: 'xl', label: 'A++' }, { value: 'xxl', label: 'A+++' }]} />
+      </Field>
+      <Switch checked={a.contrast} onChange={(v) => setA11y({ contrast: v })} label={t('a11y.contrast')} hint={t('a11y.contrastHint')} />
+    </>
   );
 }

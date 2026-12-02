@@ -1,0 +1,19 @@
+/* Hoher Kontrast: in jedem Design dunklere Nebentexte, kräftigere Linien, deutlicher Fokus. Auch bei „Mehr Kontrast“ im System. */
+:root[data-contrast='high'][data-contrast][data-contrast] {
+  --ink-2: var(--ink);
+  --ink-3: color-mix(in srgb, var(--ink) 82%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 50%, var(--paper));
+}
+@media (prefers-contrast: more) {
+  :root[data-design][data-design][data-design] {
+    --ink-2: var(--ink);
+    --ink-3: color-mix(in srgb, var(--ink) 82%, var(--paper));
+    --line: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  }
+}
+:root[data-contrast='high'] :focus-visible { outline-width: 4px; outline-offset: 3px; }
+:root[data-contrast='high'] .muted, :root[data-contrast='high'] .hint, :root[data-contrast='high'] .field-hint { color: var(--ink-2); }
+:root[data-contrast='high'] .tile-hit, :root[data-contrast='high'] .input, :root[data-contrast='high'] .btn { box-shadow: inset 0 0 0 1.5px var(--line); }
+:root[data-contrast='high'] .tile-on .tile-hit, :root[data-contrast='high'] .btn-primary { box-shadow: inset 0 0 0 2px var(--ink); }
+:root[data-contrast='high'] .bottomnav { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-contrast='high'] a, :root[data-contrast='high'] .link { text-decoration: underline; }

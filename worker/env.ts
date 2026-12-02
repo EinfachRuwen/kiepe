@@ -4,6 +4,10 @@ export interface Env {
   LIST_HUB: DurableObjectNamespace;
   /** optional: R2-Bucket für Fotos */
   PHOTOS?: R2Bucket;
+  /** optional: Workers AI (Rezepte aus Fotos/PDFs, Nährwerte, Übersetzung) */
+  AI?: unknown;
+  /** optional: anderes Modell für Workers AI */
+  AI_MODEL?: string;
   /** optional: Cloudflare Email Routing "send_email"-Binding */
   EMAIL?: { send(message: unknown): Promise<void> };
   RESEND_API_KEY?: string;

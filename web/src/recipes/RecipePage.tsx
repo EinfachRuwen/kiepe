@@ -15,6 +15,11 @@ import { safeHttpUrl } from '../../../shared/safe-url';
 import type { UnitSystem } from '../../../shared/recipe/units';
 import { ShareSheet } from './share';
 import { relTime } from '../ui';
+import { usePantry, needsBuying } from './pantry';
+import { LinkedText } from './parts';
+import { aiAvailable, uploadExtraPhoto } from './data';
+import { setEditorDraft } from './Editor';
+import { useStore as useAppStore } from '../store';
 
 export interface ViewState { servings: number; factor: number; system: UnitSystem }
 
@@ -53,6 +58,18 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
   const [checked, setChecked] = useState<Set<number>>(() => new Set(JSON.parse(sessionStorage.getItem(`kiepe.mise.${r.id}`) ?? '[]')));
   const [sheet, setSheet] = useState<'list' | 'plan' | 'share' | 'more' | 'cooked' | 'scale' | 'move' | 'folders' | null>(null);
   const [scaleIng, setScaleIng] = useState<number | null>(null);
+  const inPantry = usePantry();
+  const pantryCount = ings.filter((g) => inPantry(g)).length;
+  const [ai, setAi] = useState(false);
+  useEffect(() => { void aiAvailable().then(setAi); }, []);
+  const photos = detail?.photos ?? [];
+  const me = useAppStore((s) => s.me);
+  const addPhoto = (step?: number) => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*'; input.multiple = !step;
+    input.onchange = async () => { for (const f of [...(input.files ?? [])]) await uploadExtraPhoto(r.id, f, step).catch(errorToast); reload(); };
+    input.click();
+  };
   const toggle = (i: number) => { const s = new Set(checked); s.has(i) ? s.delete(i) : s.add(i); setChecked(s); sessionStorage.setItem(`kiepe.mise.${r.id}`, JSON.stringify([...s])); };
   const tagColor = (n: string) => lib?.tagColors.find((t) => t.cookbookId === r.cookbookId && t.name.toLowerCase() === n.toLowerCase())?.color;
   const book = lib?.cookbooks.find((b) => b.id === r.cookbookId);
@@ -101,9 +118,17 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
         </div>
       </header>
 
+      {(photos.some((p) => !p.step) || canEdit) && (
+        <div class="r-gallery" aria-label={rt('photos.gallery')}>
+          {photos.filter((p) => !p.step).map((p) => <span class="r-gal-item"><a href={p.url} target="_blank" rel="noopener"><img src={p.url} alt="" loading="lazy" /></a>{canEdit && <IconButton icon="close" label={rt('common.remove')} onClick={async () => { await del(`/api/recipe-photos/${p.id}`).catch(errorToast); reload(); }} />}</span>)}
+          {canEdit && photos.length < 40 && <button type="button" class="r-gal-add" onClick={() => addPhoto()} aria-label={rt('photos.add')}><Glyph name="camera" /></button>}
+        </div>
+      )}
+
       <div class="r-body">
         <Section id="zutaten" title={rt('recipe.ingredients')} aside={<ScaleControls r={r} sc={sc} onOpen={() => setSheet('scale')} />}>
-          <IngredientList ings={ings} factor={sc.factor} system={sc.system} checked={checked} onToggle={toggle} onScaleBy={(i) => setScaleIng(i)} />
+          {pantryCount > 0 && <p class="r-pantry-sum">{rt('pantry.sum', { n: pantryCount, total: ings.filter((g) => !g.section).length })}</p>}
+          <IngredientList ings={ings} factor={sc.factor} system={sc.system} checked={checked} onToggle={toggle} onScaleBy={(i) => setScaleIng(i)} inPantry={inPantry} />
           {checked.size > 0 && <button type="button" class="link r-reset" onClick={() => { setChecked(new Set()); sessionStorage.removeItem(`kiepe.mise.${r.id}`); }}>{rt('recipe.uncheckAll')}</button>}
         </Section>
 
@@ -115,7 +140,10 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
                   {s.section && s.section !== steps[i - 1]?.section && <li class="r-step-sec" aria-hidden="true"><h3>{s.section}</h3></li>}
                   <li class="r-step">
                     <span class="r-step-n" aria-hidden="true">{s.number}</span>
-                    <p><StepText text={s.text} ingredients={ings} factor={sc.factor} system={sc.system} timerLabel={r.title} recipeId={r.id} step={s.number} /></p>
+                    <div>
+                      <p><StepText text={s.text} ingredients={ings} factor={sc.factor} system={sc.system} timerLabel={r.title} recipeId={r.id} step={s.number} />{canEdit && <button type="button" class="link r-step-add" onClick={() => addPhoto(s.number)} aria-label={rt('photos.addStep', { n: s.number })}><Glyph name="camera" size={16} /></button>}</p>
+                      {photos.some((p) => p.step === s.number) && <div class="r-step-photos">{photos.filter((p) => p.step === s.number).map((p) => <img src={p.url} alt={rt('photos.stepAlt', { n: s.number })} loading="lazy" />)}</div>}
+                    </div>
                   </li>
                 </>
               ))}
@@ -123,9 +151,12 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
           ) : <p class="muted">{rt('recipe.noSteps')}</p>}
         </Section>
 
-        {(r.notes || nut.length > 0 || src || detail?.cooks.length) ? (
+        {(true) ? (
           <div class="r-extra">
             {r.notes && <Section title={rt('recipe.notes')}><div class="r-notes">{r.notes.split(/\n{2,}/).map((p) => <p>{linkify(p)}</p>)}</div></Section>}
+            {nut.length === 0 && ai && canEdit && (
+              <p><Button icon="sparkles" onClick={async () => { const res = await post<{ nutrition: Recipe['nutrition'] }>(`/api/recipes/${r.id}/nutrition`, {}).catch(errorToast); if (res) { patchLocal(r.id, { nutrition: res.nutrition }); reload(); toast(rt('ai.nutritionDone')); } }}>{rt('ai.nutrition')}</Button></p>
+            )}
             {nut.length > 0 && (
               <Section title={rt('recipe.nutrition')}>
                 <dl class="r-nutri">{nut.map((k) => <div><dt>{nl[k]}</dt><dd>{r.nutrition[k]}</dd></div>)}</dl>
@@ -143,6 +174,7 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
                 </ul>
               </Section>
             )}
+            <Comments recipeId={r.id} comments={detail?.comments ?? []} meId={me?.id} isOwner={role === 'owner'} onChange={reload} />
             {src && <p class="r-source">{rt('recipe.source')}: <a href={src} target="_blank" rel="noopener noreferrer">{r.sourceName || hostName(src)}</a>{r.author ? ` · ${r.author}` : ''}</p>}
             {!src && r.sourceName && <p class="r-source">{rt('recipe.source')}: {r.sourceName}</p>}
           </div>
@@ -150,7 +182,7 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
         <p class="r-cooked-cta"><Button icon="check" onClick={() => setSheet('cooked')}>{rt('cooked.mark')}</Button></p>
       </div>
 
-      {sheet === 'list' && <ToListSheet r={r} ings={ings} servings={sc.servings} factor={sc.factor} onClose={() => setSheet(null)} />}
+      {sheet === 'list' && <ToListSheet r={r} ings={ings} servings={sc.servings} factor={sc.factor} inPantry={inPantry} onClose={() => setSheet(null)} />}
       {sheet === 'plan' && <PlanSheet r={r} servings={r.servings ? sc.servings : 2} onClose={() => setSheet(null)} />}
       {sheet === 'share' && <ShareSheet r={r} factor={sc.factor} servings={r.servings ? sc.servings : null} system={sc.system} canEdit={canEdit} shareUrl={detail?.shareUrl ?? null} onChanged={reload} onClose={() => setSheet(null)} />}
       {sheet === 'cooked' && <CookedSheet r={r} servings={r.servings ? sc.servings : null} onClose={() => setSheet(null)} onDone={reload} />}
@@ -165,6 +197,8 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
           <li><button type="button" onClick={async () => { const res = await post<{ id: string }>(`/api/recipes/${r.id}/duplicate`, {}).catch(errorToast); if (res) { await loadLibrary(true); navigate(`/recipes/${res.id}/edit`); } }}><Glyph name="copy" />{rt('recipe.duplicate')}</button></li>
           {canEdit && (lib?.cookbooks.length ?? 0) > 1 && <li><button type="button" onClick={() => setTimeout(() => setSheet('move'))}><Glyph name="move" />{rt('recipe.move')}</button></li>}
           <li><button type="button" onClick={() => window.print()}><Glyph name="printer" />{rt('share.print')}</button></li>
+          {ai && <li><button type="button" onClick={async () => { toast(rt('ai.translating')); const res = await post<{ recipe: any }>(`/api/recipes/${r.id}/translate`, { lang: lang() === 'de' && /\b(the|and|cup|tbsp|minutes)\b/i.test(r.steps.join(' ')) ? 'de' : lang() === 'de' ? 'en' : 'de' }).catch(errorToast); if (res) { setEditorDraft({ data: { ...res.recipe, title: res.recipe.title }, image: r.image }); navigate('/recipes/new'); } }}><Glyph name="globe" />{rt('ai.translate')}</button></li>}
+          {ai && canEdit && nut.length > 0 && <li><button type="button" onClick={async () => { const res = await post<{ nutrition: Recipe['nutrition'] }>(`/api/recipes/${r.id}/nutrition`, {}).catch(errorToast); if (res) { reload(); toast(rt('ai.nutritionDone')); } }}><Glyph name="sparkles" />{rt('ai.nutritionAgain')}</button></li>}
           {canEdit && <li><button type="button" class="danger" onClick={async () => {
             if (!confirmDialog(rt('recipe.deleteConfirm', { t: r.title }))) return;
             await del(`/api/recipes/${r.id}`).catch(errorToast);
@@ -196,7 +230,7 @@ export function ScaleControls({ r, sc, onOpen }: { r: { servings: number | null 
   );
 }
 
-export function IngredientList({ ings, factor, system, checked, onToggle, onScaleBy, compact }: { ings: Ingredient[]; factor: number; system: UnitSystem; checked?: Set<number>; onToggle?: (i: number) => void; onScaleBy?: (i: number) => void; compact?: boolean }) {
+export function IngredientList({ ings, factor, system, checked, onToggle, onScaleBy, compact, inPantry }: { ings: Ingredient[]; factor: number; system: UnitSystem; checked?: Set<number>; onToggle?: (i: number) => void; onScaleBy?: (i: number) => void; compact?: boolean; inPantry?: (g: Ingredient) => boolean }) {
   return (
     <ul class={`r-ings ${compact ? 'is-compact' : ''}`}>
       {ings.map((ing, i) => {
@@ -207,7 +241,7 @@ export function IngredientList({ ings, factor, system, checked, onToggle, onScal
           <li class={`r-ing ${done ? 'is-done' : ''}`}>
             {f.quantity && onScaleBy ? <button type="button" class="r-ing-q" title={rt('scale.byIngredient')} onClick={() => onScaleBy(i)}>{f.quantity}</button> : <span class="r-ing-q">{f.quantity}</span>}
             <button type="button" class="r-ing-name" aria-pressed={!!done} onClick={() => onToggle?.(i)} disabled={!onToggle}>
-              <span>{f.name}</span>{f.note && <em>{f.note}</em>}
+              <span><LinkedText text={f.name} /></span>{inPantry?.(ing) && <span class="r-pantry"> · {rt('pantry.have')}</span>}{f.note && <em>{f.note}</em>}
             </button>
           </li>
         );
@@ -259,11 +293,11 @@ function ScaleByIngredient({ ing, factor, system, onApply, onClose }: { ing: Ing
   );
 }
 
-function ToListSheet({ r, ings, servings, factor, onClose }: { r: Recipe; ings: Ingredient[]; servings: number; factor: number; onClose: () => void }) {
+function ToListSheet({ r, ings, servings, factor, onClose, inPantry }: { r: Recipe; ings: Ingredient[]; servings: number; factor: number; onClose: () => void; inPantry: (g: Ingredient) => boolean }) {
   const lists = useStore((s) => s.lists.filter((l) => l.kind === 'shopping' && l.role !== 'viewer'));
   const me = useStore((s) => s.me);
   const [target, setTarget] = useState(() => (me?.default_list_id && lists.some((l) => l.id === me.default_list_id) ? me.default_list_id : lists[0]?.id ?? ''));
-  const [sel, setSel] = useState<Set<number>>(() => new Set(ings.map((g, i) => (!g.section && !isStaple(g) ? i : -1)).filter((i) => i >= 0)));
+  const [sel, setSel] = useState<Set<number>>(() => new Set(ings.map((g, i) => (needsBuying(g, inPantry) ? i : -1)).filter((i) => i >= 0)));
   const [busy, setBusy] = useState(false);
   const items = ings.map((g, i) => ({ g, i })).filter((x) => !x.g.section);
   return (
@@ -280,7 +314,7 @@ function ToListSheet({ r, ings, servings, factor, onClose }: { r: Recipe; ings: 
               const f = formatIngredient(g, { factor, lang: lang() });
               return (
                 <li><label><input type="checkbox" checked={sel.has(i)} onChange={() => { const s = new Set(sel); s.has(i) ? s.delete(i) : s.add(i); setSel(s); }} />
-                  <span><strong>{f.quantity}</strong> {f.name}</span>{isStaple(g) && <em class="muted">{rt('toList.staple')}</em>}</label></li>
+                  <span><strong>{f.quantity}</strong> {f.name.replace(/\[\[|\]\]/g, '')}</span>{inPantry(g) ? <em class="muted">{rt('pantry.have')}</em> : isStaple(g) && <em class="muted">{rt('toList.staple')}</em>}</label></li>
               );
             })}
           </ul>
@@ -383,3 +417,22 @@ function FoldersSheet({ r, onClose, onDone }: { r: Recipe; onClose: () => void; 
 }
 
 export { mins };
+
+function Comments({ recipeId, comments, meId, isOwner, onChange }: { recipeId: string; comments: Array<{ id: string; text: string; at: number; userId: string | null; by: string | null }>; meId?: string; isOwner: boolean; onChange: () => void }) {
+  const [text, setText] = useState('');
+  return (
+    <Section title={rt('comments.title')}>
+      {comments.length > 0 && (
+        <ul class="r-comments">
+          {comments.map((k) => (
+            <li><small>{k.by ?? '–'} · {new Date(k.at).toLocaleDateString(lang(), { day: 'numeric', month: 'short' })}{(k.userId === meId || isOwner) && <> · <button type="button" class="link" onClick={async () => { await del(`/api/recipe-comments/${k.id}`).catch(errorToast); onChange(); }}>{rt('common.delete')}</button></>}</small><p>{k.text}</p></li>
+          ))}
+        </ul>
+      )}
+      <form class="r-comment-form" onSubmit={async (e) => { e.preventDefault(); if (!text.trim()) return; await post(`/api/recipes/${recipeId}/comments`, { text: text.trim() }).catch(errorToast); setText(''); onChange(); }}>
+        <input class="input" value={text} maxLength={2000} placeholder={rt('comments.placeholder')} aria-label={rt('comments.title')} onInput={(e) => setText((e.target as HTMLInputElement).value)} />
+        <Button type="submit" disabled={!text.trim()}>{rt('comments.send')}</Button>
+      </form>
+    </Section>
+  );
+}

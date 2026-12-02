@@ -22,7 +22,7 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname === '/mcp' || url.pathname.endsWith('/live')) return;
   if (url.pathname.startsWith('/api/')) {
     // Nur lesende Listen-/Katalogdaten für offline zwischenspeichern
-    if (!/^\/api\/(lists|me|instance|catalog|learned|recipes|cards|stores)/.test(url.pathname)) return;
+    if (!/^\/api\/(lists|me|instance|catalog|learned|recipe|cards|stores|mealplan(?!\/calendar))/.test(url.pathname) || url.pathname === '/api/recipes/image-proxy') return;
     e.respondWith(
       fetch(req).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(API_CACHE).then((c) => c.put(req, copy)); }

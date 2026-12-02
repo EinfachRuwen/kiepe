@@ -17,12 +17,15 @@ import { MealPlan } from './recipes/MealPlan';
 import { CookbookInvite } from './recipes/Books';
 import { PublicRecipe } from './recipes/PublicRecipe';
 import { TimerDock } from './recipes/TimerDock';
+import { HouseholdInvite } from './views/Household';
+import { Discover } from './recipes/Discover';
 import './recipes/recipes.css';
 import './designs/apple.css';
 import './designs/klar.css';
 import './designs/markt.css';
 import './designs/picker.css';
-import { applyDesign } from './designs';
+import './designs/a11y.css';
+import { applyA11y, applyDesign } from './designs';
 import { Cards, Stats } from './views/Cards';
 import { Settings } from './views/Settings';
 import { Admin } from './views/Admin';
@@ -209,6 +212,7 @@ function App() {
   const rem = match('/recipes/:id/edit', path);
   const rcm = match('/recipes/:id/cook', path);
   const inv2 = match('/kochbuch/:token', path);
+  const hinv = match('/haushalt/:token', path);
   if (path === '/') {
     const target = lists.find((l) => l.id === me.default_list_id) ?? lists[0];
     if (target) { navigate(`/lists/${target.id}`, true); return null; }
@@ -219,11 +223,13 @@ function App() {
   else if (path === '/add') view = <QuickAdd />;
   else if (path === '/recipes') view = <RecipeLibrary />;
   else if (path === '/recipes/import') view = <RecipeImport />;
+  else if (path === '/recipes/discover') view = <Discover />;
   else if (path === '/recipes/new') view = <RecipeEditor key="new" />;
   else if (rem) view = <RecipeEditor id={rem.id} key={rem.id} />;
   else if (rcm) return <CookModePage id={rcm.id} />;
   else if (rm) view = <RecipePage id={rm.id} key={rm.id} />;
   else if (inv2) view = <CookbookInvite token={inv2.token} />;
+  else if (hinv) view = <HouseholdInvite token={hinv.token} />;
   else if (path === '/plan') view = <MealPlan />;
   else if (path === '/cards') view = <Cards />;
   else if (path === '/stats') view = <Stats />;
@@ -252,6 +258,7 @@ function Root() {
 }
 
 applyDesign();
+applyA11y();
 void boot();
 render(<Root />, document.getElementById('app')!);
 

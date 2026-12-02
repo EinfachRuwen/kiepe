@@ -16,7 +16,7 @@ const listPatch = z.object({
   name: z.string().trim().min(1).max(60).optional(),
   theme: z.enum(THEMES).optional(),
   icon: z.string().max(60).optional(),
-  sortMode: z.enum(['section', 'alpha', 'added', 'manual']).optional(),
+  sortMode: z.enum(['section', 'alpha', 'added', 'manual', 'recipe']).optional(),
   sectionOrder: z.array(z.string().max(40)).max(100).optional(),
   storeId: z.string().max(40).nullable().optional(),
   budgetCents: z.number().int().min(0).max(100_000_000).nullable().optional(),

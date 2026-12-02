@@ -141,7 +141,8 @@ export function roundSensible(n: number): number {
   const a = Math.abs(n);
   if (a === 0) return 0;
   if (a < 1) return Math.round(n * 100) / 100;
-  if (a < 10) return Math.round(n * 10) / 10;
+  // Viertel bleiben exakt (1,25 l), sonst eine Nachkommastelle
+  if (a < 10) return Math.abs(n * 4 - Math.round(n * 4)) < 0.01 ? Math.round(n * 4) / 4 : Math.round(n * 10) / 10;
   if (a < 50) return Math.round(n);
   if (a < 250) return Math.round(n / 5) * 5;
   if (a < 1000) return Math.round(n / 10) * 10;

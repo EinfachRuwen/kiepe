@@ -60,10 +60,15 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 - **Skalieren und Umrechnen**: nach Portionen, nach Faktor oder nach einer Zutat („ich habe nur 300 g Mehl“), Brüche wie ½ und ¼, sinnvolles Runden, 1500 g → 1,5 kg, metrisch ↔ US. Deutsche Einzahl/Mehrzahl passt sich an („1 Zwiebel“ → „2 Zwiebeln“)
 - **Kochmodus**: ein Schritt pro Bildschirm in großer Schrift, Bildschirm bleibt an, Bereitstellen-Liste, Zutaten des Schritts mit Menge, Zeiten im Text sind **Timer zum Antippen** (mehrere parallel, laufen in der ganzen App weiter, klingeln mit Ton, Vibration und Mitteilung), Temperaturen und Mengen per Tipp umrechnen, Wischen und Pfeiltasten, **Vorlesen** und **Sprachsteuerung** („weiter“, „zurück“, „Timer“), zum Schluss Bewertung und Notiz
 - **Teilen**: als Text, Markdown, Kiepe-Datei, **gestaltetes PDF** (randloses Foto, zwei Spalten, QR-Code) auch als Kochbuch mit Titelblatt und Inhaltsverzeichnis, Druckansicht, **öffentlicher Link** mit Vorschau in Messengern und eigenem Kochmodus, jederzeit widerrufbar
-- **Einkaufen**: Zutaten mit einem Tipp auf die Liste, Grundzutaten wie Salz und Wasser sind abgewählt; Wochenplan mit Vorschlägen für freie Abende und Zutaten der ganzen Woche
+- **Einkaufen**: Zutaten mit einem Tipp auf die Liste; was im **Vorrat** steht oder Grundzutat ist (Salz, Wasser), ist abgewählt. Gleiche Zutaten mehrerer Rezepte werden **zusammengerechnet** („800 g + 400 g → 1,2 kg · für A, B“), die Liste lässt sich **nach Rezept gruppieren**
+- **Essensplan**: Wochenplan mit Vorschlägen für freie Abende, Zutaten der Woche auf die Liste, **Kalender-Abo** (ICS) und Push-Erinnerung am Vortag, wenn etwas Vorlauf braucht (über Nacht einweichen, auftauen, marinieren)
+- **Mit KI (Workers AI, optional)**: Rezepte aus **Fotos und PDFs** abtippen lassen, **Nährwerte schätzen**, Rezepte **übersetzen**
+- **Mehr**: weitere Fotos und **Fotos zu einzelnen Schritten** (auch im Kochmodus), **verknüpfte Rezepte** per `[[Pizzateig]]`, **Kommentare** in gemeinsamen Kochbüchern, **Entdecken** (neue Rezepte aus abonnierten Blogs per RSS/Atom), **alle Rezepte offline speichern**
 
 ### Technik
 - **PWA**: installierbar, offline nutzbar, Änderungen werden gesammelt und später gesendet. Desktop-Layout mit drei Spalten, Tastenkürzel, **Dunkelmodus**, Deutsch & Englisch
+- **Designs**: Kiepe, Apple (wie eine native iOS-/macOS-App), Klar und Markt; dazu **Schriftgröße** und **hoher Kontrast** pro Gerät
+- **Haushalt**: Wer im Haushalt ist, teilt automatisch alle Listen, Kochbücher und den Essensplan, auch alles Neue
 - **Einstellungen** als übersichtliche Gruppen (Allgemein, Benachrichtigungen, Läden & Listen, Integrationen, Daten & Konto), mit Unterseiten und Zurück-Navigation
 - **REST-API** mit persönlichen Zugangstokens (Bereiche `read`/`write`, widerrufbar), **OpenAPI** unter `/api/openapi.json`
 - **Admin-Bereich**: Nutzer, Einladungen, Registrierung (Standard: aus), Instanzname & Akzentfarbe, E-Mail, Katalog, Statistik, Protokoll, Token
@@ -79,7 +84,8 @@ Siehe **[DEPLOY.md](DEPLOY.md)**. Kurzfassung: Knopf oben drücken, Formular aus
 ```bash
 npm install
 npm run db:migrate:local
-npm run build && npx wrangler dev   # http://localhost:8787
+npm run build && npx wrangler dev   # http://localhost:8787 (Workers AI braucht dafür `wrangler login`;
+                                     # ohne Anmeldung den Block "ai" in wrangler.jsonc vorübergehend auskommentieren)
 npm run dev                          # Vite mit Hot Reload (Proxy auf wrangler dev)
 npm test                             # Parser-, Erkennungs-, Nachkauf-, Icon- und weitere Tests
 npm run typecheck

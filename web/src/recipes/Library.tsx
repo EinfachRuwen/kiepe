@@ -84,6 +84,7 @@ export function RecipeLibrary() {
           <span class="muted">{rt('lib.count', { n: inBook.length })}</span>
         </div>
         <div class="r-lib-actions">
+          <Button variant="quiet" icon="globe" onClick={() => navigate('/recipes/discover')}>{rt('discover.open')}</Button>
           <Button variant="quiet" icon="calendar" onClick={() => navigate('/plan')}>{rt('plan.short')}</Button>
           <Button variant="primary" icon="plus" onClick={() => navigate('/recipes/import')}><span class="long">{rt('lib.add')}</span><span class="short">{rt('lib.addShort')}</span></Button>
         </div>
@@ -118,6 +119,7 @@ export function RecipeLibrary() {
           <IconButton icon="rows" label={rt('lib.list')} active={prefs.view === 'list'} onClick={() => setPrefs({ view: 'list' })} />
         </div>
         <Button variant="quiet" onClick={() => setSelect(select ? null : new Set())}>{select ? rt('common.done') : rt('lib.select')}</Button>
+        <OfflineButton lib={lib} />
       </div>
 
       <nav class="r-colls" aria-label={rt('lib.collections')}>
@@ -316,4 +318,27 @@ function clean(r: FolderRule): FolderRule {
   const out: FolderRule = {};
   for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)) (out as any)[k] = v;
   return out;
+}
+
+/** Alle Rezepte samt Bildern einmal laden: Der Service Worker legt sie dabei für offline ab. */
+function OfflineButton({ lib }: { lib: Library }) {
+  const [state, setState] = useState<string | null>(null);
+  return (
+    <IconButton icon="download" label={state ?? rt('offline.go')} onClick={async () => {
+      if (state) return;
+      const all = lib.recipes;
+      let n = 0;
+      for (const r of all) {
+        setState(rt('offline.progress', { n, total: all.length }));
+        try {
+          const d = await fetch(`/api/recipes/${r.id}`, { credentials: 'same-origin' }).then((x) => x.json());
+          const urls = [r.image, ...((d.photos ?? []) as Array<{ url: string }>).map((p) => p.url)].filter((u): u is string => !!u && u.startsWith('/'));
+          await Promise.all(urls.map((u) => fetch(u, { credentials: 'same-origin' }).catch(() => undefined)));
+        } catch { /* weiter */ }
+        n++;
+      }
+      setState(null);
+      toast(rt('offline.done', { n }));
+    }} />
+  );
 }

@@ -45,3 +45,23 @@ export function categoryHue(category: string | null | undefined): number {
   for (const c of category) h = (h * 31 + c.charCodeAt(0)) % 360;
   return h;
 }
+
+// ---------- Barrierefreiheit: Schriftgröße und hoher Kontrast (pro Gerät) ----------
+export type TextSize = 'm' | 'l' | 'xl' | 'xxl';
+export const TEXT_SIZES: Record<TextSize, string> = { m: '100%', l: '112.5%', xl: '125%', xxl: '140%' };
+export function getA11y(): { size: TextSize; contrast: boolean } {
+  try { const size = localStorage.getItem('kiepe.textSize') as TextSize; return { size: size in TEXT_SIZES ? size : 'm', contrast: localStorage.getItem('kiepe.contrast') === '1' }; } catch { return { size: 'm', contrast: false }; }
+}
+export function applyA11y() {
+  const { size, contrast } = getA11y();
+  document.documentElement.style.fontSize = TEXT_SIZES[size];
+  if (contrast) document.documentElement.dataset.contrast = 'high'; else delete document.documentElement.dataset.contrast;
+}
+export function setA11y(p: { size?: TextSize; contrast?: boolean }) {
+  try {
+    if (p.size) localStorage.setItem('kiepe.textSize', p.size);
+    if (p.contrast !== undefined) localStorage.setItem('kiepe.contrast', p.contrast ? '1' : '0');
+  } catch { /* egal */ }
+  applyA11y();
+  subs.forEach((s) => s());
+}
