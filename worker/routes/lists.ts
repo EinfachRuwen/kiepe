@@ -126,7 +126,7 @@ listRoutes.patch('/:id/items/:itemId', async (c) => {
   const listId = c.req.param('id');
   const itemId = c.req.param('itemId');
   await requireListRole(c.env, a.user.id, listId, 'editor');
-  const b = await parseBody(c, itemSchema.partial().extend({ status: z.enum(['open', 'done']).optional(), position: z.number().int().optional() }));
+  const b = await parseBody(c, itemSchema.partial().extend({ status: z.enum(['open', 'done']).optional(), position: z.number().int().optional(), iconManual: z.union([z.boolean(), z.number().int().min(0).max(1)]).nullable().optional() }));
   const actor = actorFrom(c, a);
   if (b.photoId) await requireOwnPhoto(c.env, a.user.id, b.photoId, listId, itemId);
   let norm: string | undefined;
@@ -137,7 +137,7 @@ listRoutes.patch('/:id/items/:itemId', async (c) => {
   }
   if (b.status) await setItemStatus(c.env, actor, listId, itemId, b.status, { preauthorized: true });
   const map: Record<string, unknown> = {
-    name: b.name, norm, catalog_id: b.catalogId, icon: b.icon, category: b.category, spec: b.spec, price_cents: b.priceCents,
+    name: b.name, norm, catalog_id: b.catalogId, icon: b.icon, icon_manual: b.iconManual === undefined ? undefined : b.iconManual === null ? null : b.iconManual ? 1 : 0, category: b.category, spec: b.spec, price_cents: b.priceCents,
     due_date: b.dueDate, recur_days: b.recurDays, photo_id: b.photoId, stock: b.stock, position: b.position,
   };
   const keys = Object.keys(map).filter((k) => map[k] !== undefined);
