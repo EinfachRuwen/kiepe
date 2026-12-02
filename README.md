@@ -63,6 +63,7 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 - **Einkaufen**: Zutaten mit einem Tipp auf die Liste; was im **Vorrat** steht oder Grundzutat ist (Salz, Wasser), ist abgewählt. Gleiche Zutaten mehrerer Rezepte werden **zusammengerechnet** („800 g + 400 g → 1,2 kg · für A, B“), die Liste lässt sich **nach Rezept gruppieren**
 - **Essensplan**: Wochenplan mit Vorschlägen für freie Abende, Zutaten der Woche auf die Liste, **Kalender-Abo** (ICS) und Push-Erinnerung am Vortag, wenn etwas Vorlauf braucht (über Nacht einweichen, auftauen, marinieren)
 - **Mit KI (Workers AI, optional)**: Rezepte aus **Fotos und PDFs** abtippen lassen, **Nährwerte schätzen**, Rezepte **übersetzen**
+- **KI-Bilder (Workers AI, optional)**: Rezeptfotos, Artikelfotos und **Icons im Kiepe-Look** per Knopfdruck erstellen (Icons werden automatisch freigestellt). Die Limits passen sich **von selbst** an: Die Instanz bleibt deutlich unter dem täglichen Freikontingent (auch mit Rezept-Scans), und jede Person bekommt einen fairen Anteil, der kleiner wird, je mehr Leute KI-Bilder nutzen. Im Admin-Bereich ein- und ausschaltbar, mit festen Limits oder ganz ohne, Admins auf Wunsch ausgenommen, Verbrauch pro Tag und Person sichtbar
 - **Mehr**: weitere Fotos und **Fotos zu einzelnen Schritten** (auch im Kochmodus), **verknüpfte Rezepte** per `[[Pizzateig]]`, **Kommentare** in gemeinsamen Kochbüchern, **Entdecken** (neue Rezepte aus abonnierten Blogs per RSS/Atom), **alle Rezepte offline speichern**
 
 ### Technik
@@ -71,7 +72,7 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 - **Haushalt**: Wer im Haushalt ist, teilt automatisch alle Listen, Kochbücher und den Essensplan, auch alles Neue
 - **Einstellungen** als übersichtliche Gruppen (Allgemein, Benachrichtigungen, Läden & Listen, Integrationen, Daten & Konto), mit Unterseiten und Zurück-Navigation
 - **REST-API** mit persönlichen Zugangstokens (Bereiche `read`/`write`, widerrufbar), **OpenAPI** unter `/api/openapi.json`
-- **Admin-Bereich**: Nutzer, Einladungen, Registrierung (Standard: aus), Instanzname & Akzentfarbe, E-Mail, Katalog, Statistik, Protokoll, Token
+- **Admin-Bereich**: Nutzer, Einladungen, Registrierung (Standard: aus), Instanzname & Akzentfarbe, E-Mail, KI-Bilder & Verbrauch, Katalog, Statistik, Protokoll, Token
 - Datenexport (DSGVO), Import, Konto löschen. Impressum und Datenschutzerklärung hinterlegbar (`/impressum`, `/datenschutz`)
 - **Automatische Updates** für Installationen über den Deploy-Knopf (siehe [DEPLOY.md](DEPLOY.md#kiepe-aktualisieren))
 

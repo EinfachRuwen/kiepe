@@ -25,6 +25,15 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   user_directory: 'false',
   accent: '#2f6b4f',
   welcome_text: '',
+  /** KI-Bilder (Workers AI): an/aus, Limit-Modus auto|fixed|none, Anteil am Freikontingent in %, feste Bilder pro Person und Tag */
+  ai_images: 'true',
+  ai_image_limit: 'auto',
+  ai_image_share: '50',
+  ai_image_per_user: '10',
+  /** über das tägliche Freikontingent hinaus (nur mit Workers Paid sinnvoll) */
+  ai_image_beyond_free: 'false',
+  /** Admins ohne Limit */
+  ai_image_admin_exempt: 'true',
   ...LEGAL_DEFAULTS,
 };
 

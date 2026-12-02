@@ -9,6 +9,8 @@ import { parseBody } from '../validate';
 import { emailProvider, resendKey, resendKeySource, sendMail } from '../email';
 import { bumpCatalogVersion } from '../catalog';
 import { createList, transferOwnedLists } from '../lists';
+import { hasAI } from '../ai';
+import { imageQuota, imageSettings, usageOverview } from '../aiusage';
 import { buildInfo, updateAvailable, upstreamInfo, upstreamRepo } from '../version';
 
 export const adminRoutes = new Hono<AppEnv>();
@@ -181,6 +183,12 @@ adminRoutes.patch('/settings', async (c) => {
     privacy_mode: z.enum(['off', 'url', 'markdown']).optional(),
     privacy_url: z.union([z.url({ protocol: /^https?$/ }).max(500), z.literal('')]).optional(),
     privacy_md: z.string().max(50_000).optional(),
+    ai_images: z.enum(['true', 'false']).optional(),
+    ai_image_limit: z.enum(['auto', 'fixed', 'none']).optional(),
+    ai_image_share: z.string().regex(/^\d{1,2}$/).refine((v) => +v >= 5 && +v <= 80, 'zwischen 5 und 80').optional(),
+    ai_image_per_user: z.string().regex(/^\d{1,3}$/).refine((v) => +v >= 1 && +v <= 500, 'zwischen 1 und 500').optional(),
+    ai_image_beyond_free: z.enum(['true', 'false']).optional(),
+    ai_image_admin_exempt: z.enum(['true', 'false']).optional(),
   }));
   for (const [k, v] of Object.entries(b)) if (v !== undefined && k in DEFAULT_SETTINGS) await setSetting(c.env, k, v);
   // lange Rechtstexte nicht komplett ins Protokoll schreiben
@@ -246,6 +254,17 @@ adminRoutes.delete('/catalog/categories/:id', async (c) => {
   await c.env.DB.prepare('DELETE FROM category_overrides WHERE id = ?').bind(c.req.param('id')).run();
   await bumpCatalogVersion(c.env);
   return c.json({ ok: true });
+});
+
+// ---------- KI ----------
+adminRoutes.get('/ai', async (c) => {
+  const a = requireAdmin(c);
+  const s = await getSettings(c.env);
+  const usage = await usageOverview(c.env);
+  // Was eine Person ohne Admin-Rechte gerade bekäme, die heute noch nichts erstellt hat
+  const sample = hasAI(c.env) ? await imageQuota(c.env, { id: '__sample__', role: 'user' }, s) : null;
+  const mine = hasAI(c.env) ? await imageQuota(c.env, a.user, s) : null;
+  return c.json({ available: hasAI(c.env), settings: imageSettings(s), usage, sample, mine });
 });
 
 // ---------- Version & Updates ----------

@@ -7,6 +7,10 @@ import type { Env } from './env';
 import { HttpError } from './util';
 import { emptyImport, sanitizeRecipe, type ImportedRecipe, type Nutrition, type RecipeData } from '../shared/recipe/model';
 import { parseRecipeText } from '../shared/recipe/textimport';
+import { NEURONS_PER_IMAGE, textNeurons } from './aiusage';
+
+/** Zählt den Verbrauch eines Vorgangs mit (Neurons), damit die Limits für KI-Bilder ihn kennen. */
+export interface Meter { neurons: number; /** davon für Bilder */ imageNeurons?: number }
 
 const DEFAULT_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
 export const hasAI = (env: Env) => !!env.AI;
@@ -28,9 +32,14 @@ export function extractJson(res: unknown): any {
   try { return JSON.parse(s.slice(start, end + 1)); } catch { return null; }
 }
 
-async function ask(env: Env, system: string, content: unknown, maxTokens = 2500): Promise<any> {
+async function ask(env: Env, system: string, content: unknown, maxTokens = 2500, meter?: Meter): Promise<any> {
   const ai = need(env);
   const res = await ai.run(model(env), { messages: [{ role: 'system', content: system }, { role: 'user', content }], max_tokens: maxTokens, temperature: 0.1 });
+  if (meter) {
+    const parts = Array.isArray(content) ? content : [content];
+    const chars = system.length + parts.reduce((n: number, p: any) => n + (typeof p === 'string' ? p.length : typeof p?.text === 'string' ? p.text.length : 0), 0);
+    meter.neurons += textNeurons(res, chars, parts.filter((p: any) => p?.type === 'image_url').length);
+  }
   return extractJson(res);
 }
 
@@ -51,7 +60,7 @@ export function recipeFromAi(j: any): ImportedRecipe {
 }
 
 /** Bilder (data:-URLs, max. 4) und/oder Text (z. B. aus einem PDF) → Rezept. */
-export async function scanRecipe(env: Env, input: { images?: string[]; text?: string; pdf?: Uint8Array }): Promise<ImportedRecipe> {
+export async function scanRecipe(env: Env, input: { images?: string[]; text?: string; pdf?: Uint8Array }, meter?: Meter): Promise<ImportedRecipe> {
   let text = input.text ?? '';
   if (input.pdf) {
     const ai = need(env);
@@ -65,25 +74,72 @@ export async function scanRecipe(env: Env, input: { images?: string[]; text?: st
   const images = (input.images ?? []).filter((x) => /^data:image\/(jpeg|png|webp);base64,/.test(x)).slice(0, 4);
   if (!images.length && !text.trim()) throw new HttpError(400, 'empty', 'Kein Bild und kein Text');
   const content = [{ type: 'text', text: text ? `Rezepttext:\n${text}` : 'Lies das Rezept auf den Bildern.' }, ...images.map((url) => ({ type: 'image_url', image_url: { url } }))];
-  const r = recipeFromAi(await ask(env, SCAN_PROMPT, content));
+  const r = recipeFromAi(await ask(env, SCAN_PROMPT, content, 2500, meter));
   if (!r.ingredients.length && !r.steps.length) throw new HttpError(422, 'no_recipe', 'Darauf wurde kein Rezept erkannt. Ein schärferes Foto mit dem ganzen Rezept hilft.');
   return r;
 }
 
-export async function estimateNutrition(env: Env, r: Pick<RecipeData, 'title' | 'servings' | 'ingredients'>): Promise<Nutrition> {
+export async function estimateNutrition(env: Env, r: Pick<RecipeData, 'title' | 'servings' | 'ingredients'>, meter?: Meter): Promise<Nutrition> {
   const j = await ask(env, 'Du schätzt Nährwerte aus Zutatenlisten mit Standardwerten (z. B. BLS/USDA). Antworte nur mit JSON: {"calories":"480 kcal","protein":"20 g","fat":"18 g","carbs":"55 g","sugar":"8 g","fiber":"6 g","salt":"1,5 g"} – Werte pro Portion, gerundet, deutsches Zahlenformat.',
-    `Rezept: ${r.title}\nPortionen: ${r.servings ?? 1}\nZutaten:\n${r.ingredients.filter((l) => !l.startsWith('#')).join('\n')}`, 400);
+    `Rezept: ${r.title}\nPortionen: ${r.servings ?? 1}\nZutaten:\n${r.ingredients.filter((l) => !l.startsWith('#')).join('\n')}`, 400, meter);
   const out: Nutrition = {};
   for (const k of ['calories', 'protein', 'fat', 'carbs', 'sugar', 'fiber', 'salt'] as const) if (j?.[k]) out[k] = String(j[k]).slice(0, 40);
   if (!out.calories) throw new HttpError(422, 'ai_failed', 'Die Schätzung hat nicht geklappt. Versuch es noch einmal.');
   return out;
 }
 
-export async function translateRecipe(env: Env, r: RecipeData, lang: string): Promise<ImportedRecipe> {
+export async function translateRecipe(env: Env, r: RecipeData, lang: string, meter?: Meter): Promise<ImportedRecipe> {
   const target = lang === 'en' ? 'Englisch' : 'Deutsch';
   const j = await ask(env, `Übersetze das Rezept ins ${target}. Mengen und Einheiten bleiben, Einheiten in der üblichen Abkürzung der Zielsprache (EL/TL bzw. tbsp/tsp). Antworte nur mit JSON in dieser Form: ${RECIPE_JSON}`,
-    JSON.stringify({ title: r.title, description: r.description, servings: r.servings, yield: r.yieldText, prepMinutes: r.prepMin, cookMinutes: r.cookMin, ingredients: r.ingredients, steps: r.steps, notes: r.notes, tags: r.tags }), 3500);
+    JSON.stringify({ title: r.title, description: r.description, servings: r.servings, yield: r.yieldText, prepMinutes: r.prepMin, cookMinutes: r.cookMin, ingredients: r.ingredients, steps: r.steps, notes: r.notes, tags: r.tags }), 3500, meter);
   const t = recipeFromAi(j);
   if (!t.ingredients.length) throw new HttpError(422, 'ai_failed', 'Die Übersetzung hat nicht geklappt.');
   return { ...t, sourceUrl: r.sourceUrl, sourceName: r.sourceName, nutrition: r.nutrition };
+}
+
+// ---------- KI-Bilder (flux-1-schnell) ----------
+export const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+export type ImageKind = 'icon' | 'recipe' | 'photo';
+
+const STYLE: Record<ImageKind, (subject: string) => string> = {
+  // im Kiepe-Icon-Look: weiche, glänzende Cartoon-Illustration, später im Browser freigestellt
+  icon: (s) => `A single ${s}, centered, cute glossy soft 3D cartoon icon illustration, smooth gradients, gentle white highlight at the top left, warm friendly colors, isolated on a plain pure white background, no shadow, no text, no letters, no border, no frame, simple, high quality`,
+  recipe: (s) => `Professional food photography of ${s}, freshly served and appetizing, natural soft daylight, 45 degree angle, shallow depth of field, styled on a ceramic plate on a rustic wooden table, no text, no people, no hands, high detail`,
+  photo: (s) => `Realistic studio product photo of ${s}, centered, soft even studio lighting, subtle natural shadow, plain white background, sharp focus, no text, no packaging labels, high detail`,
+};
+
+/** Deutsche Beschreibung in eine knappe englische Bildbeschreibung übersetzen (Bildmodelle verstehen Englisch am besten). */
+async function englishSubject(env: Env, kind: ImageKind, subject: string, details: string, meter: Meter): Promise<string> {
+  const hint = kind === 'recipe' ? 'a dish: describe how the finished dish looks, mention 2 to 4 visible main ingredients' : 'a single object or food item: name it precisely, add color or typical form if helpful';
+  try {
+    const j = await ask(env, `You write short English subject descriptions for an image generator. The input is ${hint}. Answer only with JSON {"en":"..."} (at most 30 words, no style words, nothing unsafe).`,
+      `${subject}${details ? `\n${details}` : ''}`.slice(0, 1200), 120, meter);
+    const en = typeof j?.en === 'string' ? j.en.replace(/[\r\n"]+/g, ' ').trim().slice(0, 300) : '';
+    if (en) return en;
+  } catch { /* ohne Übersetzung weiter */ }
+  return subject;
+}
+
+/** Erstellt ein Bild und gibt es als data:-URL (JPEG) zurück. Wirft verständliche Fehler. */
+export async function generateImage(env: Env, input: { kind: ImageKind; subject: string; details?: string; seed?: number }, meter: Meter): Promise<string> {
+  const ai = need(env);
+  const subject = input.subject.replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!subject) throw new HttpError(400, 'empty', 'Beschreibung fehlt');
+  const en = await englishSubject(env, input.kind, subject, (input.details ?? '').slice(0, 1000), meter);
+  let res: any;
+  try {
+    res = await ai.run(IMAGE_MODEL, { prompt: STYLE[input.kind](en).slice(0, 2000), steps: 4, seed: input.seed ?? Math.floor(Math.random() * 2 ** 31) });
+  } catch (e) {
+    const msg = String((e as Error)?.message ?? e);
+    if (/3036|daily|allocation|quota|limit/i.test(msg)) throw new HttpError(429, 'ai_quota', 'Das KI-Kontingent dieser Kiepe ist für heute aufgebraucht. Morgen geht es wieder.');
+    if (/nsfw|safety|flagged/i.test(msg)) throw new HttpError(422, 'ai_refused', 'Dazu erstellt die KI kein Bild. Versuch eine andere Beschreibung.');
+    throw new HttpError(502, 'ai_failed', 'Das Bild konnte gerade nicht erstellt werden. Versuch es gleich noch einmal.');
+  }
+  meter.neurons += NEURONS_PER_IMAGE;
+  meter.imageNeurons = (meter.imageNeurons ?? 0) + NEURONS_PER_IMAGE;
+  const b64 = typeof res?.image === 'string' ? res.image.replace(/^data:[^,]*,/, '') : '';
+  // JPEG (/9j/), PNG (iVBOR) oder WebP (UklGR)
+  const mime = b64.startsWith('/9j/') ? 'image/jpeg' : b64.startsWith('iVBOR') ? 'image/png' : b64.startsWith('UklGR') ? 'image/webp' : null;
+  if (!mime) throw new HttpError(502, 'ai_failed', 'Die KI hat kein Bild geliefert. Versuch es noch einmal.');
+  return `data:${mime};base64,${b64}`;
 }
