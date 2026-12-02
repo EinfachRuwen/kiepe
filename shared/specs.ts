@@ -20,7 +20,25 @@ const BASE = ['bio', 'günstigste', 'Marke', 'klein', 'groß', 'dringend'];
 
 type Rule = [string, RegExp, Partial<SpecSuggestions>];
 
-const RULES: Rule[] = [
+export const RULES: Rule[] = [
+  // Gezielte Regeln für Artikel, die sonst nur den Bereichs-Fallback bekämen
+  ["drugstore,pharmacy,baby", /creme|lotion|wundschutz|sonnenmilch|salbe/i, { qty: ['1 Tube', '1 Tiegel', '1 Flasche', '2'], opts: ['sensitiv', 'ohne Parfum', 'für trockene Haut', 'für normale Haut', 'für empfindliche Haut', 'LSF 30', 'LSF 50', 'Tag', 'Nacht', 'Feuchtigkeit', 'Bio'] }],
+  ["baby", /brei|babybrei|obstbrei|gemüsebrei/i, { qty: ['1 Glas', '2 Gläser', '6 Gläser', '1 Packung'], opts: ['ab 4. Monat', 'ab 6. Monat', 'ab 8. Monat', 'ab 12. Monat', 'Karotte', 'Apfel', 'Banane', 'Getreide', 'Bio'] }],
+  ["household", /beutel|folie|backpapier|alufolie|frischhalte|gefrier|müll/i, { qty: ['1 Rolle', '1 Packung', '2 Packungen', '1 Karton'], opts: ['klein', 'mittel', 'groß', '1 l', '3 l', '5 l', '20 l', '35 l', '60 l', 'reißfest', 'Bio'] }],
+  ["household", /streichh|feuerzeug|kerze|teelicht/i, { qty: ['1 Packung', '2 Packungen', '1 Stück', '10 Stück'], opts: ['lang', 'Haushalt', 'Sturm', 'Stabkerzen', 'Teelichter', 'weiß', 'rot', 'Duft', 'unparfümiert'] }],
+  ["household,kitchen_home", /bürste|besen|schaufel|eimer|wischer|mopp|lappen|tuch|schwamm|handschuh|wc/i, { qty: ['1', '2', '1 Stück', '1 Packung'], opts: ['Ersatzbürste', 'Set', 'Kunststoff', 'Holz', 'weiß', 'schwarz', 'groß', 'klein', 'Mikrofaser', 'Gummi', 'Größe M'] }],
+  ["household", /motten|schuhcreme|schuhputz|imprägnier|insekt|ameisen|mücken|schädling/i, { qty: ['1', '2', '1 Packung', '1 Dose'], opts: ['schwarz', 'braun', 'farblos', 'Spray', 'Lavendel', 'Zeder', 'Köder', 'Stecker', 'Nachfüllung', 'Fallen'] }],
+  ["diy", /schloss|schlüssel|riegel|scharnier/i, { qty: ['1', '2', '1 Stück'], opts: ['Vorhängeschloss', 'Zylinder', 'Fahrradschloss', 'Zahlenschloss', 'Schlüssel', 'groß', 'klein', 'Metall'] }],
+  ["diy,electronics", /akkuschrauber|bohrmaschine|schrauber|säge|hammer/i, { qty: ['1', '1 Stück'], opts: ['12 V', '18 V', 'mit 2 Akkus', 'mit Koffer', 'Bit-Set', 'Bohrer', 'Ersatzakku', 'Holz', 'Metall'] }],
+  ["kitchen_home", /kaffeemaschine|wasserkocher|toaster|mixer|pürierstab|maschine/i, { qty: ['1', '1 Stück'], opts: ['Filter', 'Kapsel', 'Vollautomat', 'Siebträger', 'Thermo', '1 l', '1,7 l', 'weiß', 'schwarz', 'Edelstahl'] }],
+  ["kitchen_home", /besteck|geschirr|teller|tasse|becher|glas|gläser|vase|backform|topf|pfanne|schüssel/i, { qty: ['1', '2', '4', '6', '12', '1 Set'], opts: ['Edelstahl', 'Porzellan', 'Glas', 'weiß', 'schwarz', '4 Personen', '6 Personen', '12-teilig', 'spülmaschinenfest', 'klein', 'groß', '24 cm', '28 cm'] }],
+  ["clothing,sport_travel", /koffer|trolley|reisetasche|rucksack|tasche/i, { qty: ['1', '1 Stück'], opts: ['Handgepäck', 'groß', 'mittel', 'klein', 'Hartschale', 'Weichschale', 'schwarz', 'blau', 'mit Rollen', '20 l', '30 l'] }],
+  ["office", /stift|zirkel|lineal|radier|spitzer|kuli|marker|textmarker/i, { qty: ['1', '2', '5', '10', '12 Stück', '1 Packung'], opts: ['HB', '2B', 'schwarz', 'blau', 'rot', 'grün', 'bunt', '12er', 'Set', 'nachfüllbar', 'dünn', 'dick'] }],
+  ["garden", /vogel|futterhaus|nistkasten|insektenhotel/i, { qty: ['1', '2', '1 Stück', '1 Packung'], opts: ['Holz', 'zum Aufhängen', 'mit Ständer', 'Meisenknödel', 'Futter', 'Sonnenblumenkerne', 'Fettfutter', 'für Meisen'] }],
+  ["pharmacy", /pille|kondom|schwangerschaft|ovulation/i, { qty: ['1 Packung', '2 Packungen', '3 Packungen'], opts: ['laut Rezept', 'Monatspackung', '3-Monats-Packung', 'Notfall', 'Danach', 'Frühtest', 'extra dünn', 'XL'] }],
+  ["pharmacy", /wärme|kälte|pflaster|verband|mullbinde|wundauflage|kompresse/i, { qty: ['1 Packung', '2 Packungen', '1 Stück', '10 Stück'], opts: ['Wärmepflaster', 'Wärmekissen', 'Kältepack', 'Blasenpflaster', 'wasserfest', 'Kinder', 'sensitiv', 'Rolle', 'Strips', 'Rücken', 'Nacken', 'Gelenk', 'Heftpflaster', 'Sprühpflaster'] }],
+  ["baking_spices,breakfast,sweets,staples,fruit_veg", /nuss|nüsse|mandel|cashew|kerne|pistazie|erdnuss/i, { qty: ['100 g', '200 g', '250 g', '500 g', '1 Packung', '1 Beutel'], opts: ['geröstet', 'ungesalzen', 'gesalzen', 'ganz', 'gehackt', 'gemahlen', 'Bio', 'Natur', 'Mix', 'mit Schale'] }],
+  ["frozen", /gnocchi|nudel|pasta|spätzle|tortellini|ravioli|maultaschen/i, { qty: ['500 g', '1 Packung', '2 Packungen', '1 kg'], opts: ['frisch', 'Vollkorn', 'gefüllt', 'Käse', 'Spinat', 'Kartoffel', 'Bio', 'glutenfrei', 'Ei', 'ohne Ei', 'TK'] }],
   // Getränke
   ["beverages,alcohol", /^(mineral)?wasser|sprudel|^wasser|medium|^stilles/i, { qty: ['1 Kasten', '6 Flaschen', '1 Flasche', '2 Flaschen', '1,5 l', '1 l', '0,5 l'], opts: ['still', 'Classic', 'Medium', 'spritzig', 'mit Kohlensäure', 'ohne Kohlensäure', 'Heilwasser', 'Glasflasche', 'Mehrweg', 'Einweg', 'Bio'] }],
   ["beverages,alcohol", /saft|schorle|nektar/i, { qty: ['1 Flasche', '2 Flaschen', '1 l', '6 Flaschen', '1 Kasten'], opts: ['Apfel', 'Orange', 'Multivitamin', 'Kirsch', 'Traube', 'Johannisbeere', 'Banane', 'Direktsaft', 'Saftschorle', 'ohne Zucker', 'naturtrüb', 'Mehrweg'] }],
