@@ -46,6 +46,16 @@ genutzt; falls du per Admin oder Skript welche hinzufügst, gelten die genannten
 
 ## Schrift
 
+### Vollkorn – SIL Open Font License 1.1
+Dateien `public/fonts/vollkorn-*.woff2` (über `@fontsource-variable/vollkorn`) und `public/fonts/pdf/vollkorn-*.woff` (statische Schnitte über `@fontsource/vollkorn`, für PDFs). Die PDF-Schnitte von Schibsted Grotesk in `public/fonts/pdf/grotesk-*.woff` stammen aus `@fontsource/schibsted-grotesk` und stehen unter derselben Lizenz wie unten.
+
+```
+Copyright 2018 The Vollkorn Project Authors (https://github.com/FAlthausen/Vollkorn-Typeface)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+http://scripts.sil.org/OFL
+```
+
 ### Schibsted Grotesk – SIL Open Font License 1.1
 Dateien `public/fonts/schibsted-grotesk-*.woff2` (über `@fontsource-variable/schibsted-grotesk`).
 
@@ -163,3 +173,19 @@ Datenbank unter ODbL). Es werden keine Daten gespeichert oder mitgeliefert.
 ## Katalog
 Der Artikelkatalog (`data/catalog.txt`) wurde für Kiepe neu geschrieben (Namen, Übersetzungen, Synonyme,
 Bereiche). Es wurden keine Texte, Icons oder sonstigen Inhalte anderer Apps übernommen.
+
+## Bibliotheken für PDFs
+
+### pdf-lib und @pdf-lib/fontkit – MIT License
+Werden nur beim Erstellen eines Rezept-PDFs im Browser nachgeladen.
+
+```
+Copyright (c) 2019 Andrew Dillon (pdf-lib)
+Copyright (c) 2014 Devon Govett, 2020 Andrew Dillon (fontkit, @pdf-lib/fontkit)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```

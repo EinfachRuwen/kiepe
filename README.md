@@ -47,10 +47,20 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 ### Organisation
 - **Bereichs-Reihenfolge** pro Liste oder pro Geschäft (Gang-Reihenfolge deines Ladens). Kiepe lernt sie pro Geschäft aus der Reihenfolge, in der ihr abhakt (abschaltbar)
 - **Drag & Drop** bei eigener Reihenfolge, für alle live synchronisiert
-- **Rezepte**: Import per Link (schema.org/Recipe), Portionen skalieren, Zutaten auf die Liste. **Essensplan** für die Woche
+- **Rezepte und Kochen**: eine eigene Rezeptsammlung mit Kochmodus, siehe [unten](#rezepte-und-kochen). **Essensplan** für die Woche, auch gemeinsam
 - **Vorrat** (voll/genug/wenig/leer, Leeres mit einem Tipp auf die Liste) und **Vorlagen** (z. B. Wocheneinkauf)
 - **Kundenkarten** (EAN-13, Code 128, QR) mit Kamera-Scan, **Strichcode-Scan** für Artikel (Open Food Facts)
 - Spracheingabe, Liste einfügen, Budget & Preise, Statistik und Einkaufsverlauf
+
+### Rezepte und Kochen
+- **Import von überall**: Link einfügen (schema.org/JSON-LD, Microdata oder Seitentext, samt Titelfoto), Text einfügen (Mail, Chat, PDF), Dateien ziehen: ZIP-Exporte anderer Rezept-Apps (`.crumb`, `.paprikarecipes`, `.melarecipes`), JSON/schema.org, Markdown, Text und gespeicherte Webseiten. Ganze Sammlungen mit Hunderten Rezepten und Fotos in unter einer Minute, Doppelte werden erkannt, leere Einträge auf Wunsch neu von der Webseite geholt
+- **Schneller importieren**: Teilen-Menü der installierten App (Android), Lesezeichen-Knopf für den Desktop, Link auf die Bibliothek ziehen oder einfügen, Kurzbefehl fürs iPhone, KI-Assistenten per MCP
+- **Kochbücher**: eigene und gemeinsame Sammlungen mit Rollen (Besitz, Bearbeiten, Nur lesen) und Einladungslink mit QR-Code. Gemeinsame Kochbücher teilen auch den Essensplan
+- **Ordnen**: Ordner, intelligente Ordner mit Regeln (Tags, Zeit, Bewertung, Favoriten, Suche, „lange nicht gekocht“), farbige Tags, Favoriten, Bewertung, Kochverlauf mit Notizen, Suche über Titel, Zutaten, Tags und Notizen (Akzente egal, „Phrase“, -Ausschluss, `tag:`)
+- **Skalieren und Umrechnen**: nach Portionen, nach Faktor oder nach einer Zutat („ich habe nur 300 g Mehl“), Brüche wie ½ und ¼, sinnvolles Runden, 1500 g → 1,5 kg, metrisch ↔ US. Deutsche Einzahl/Mehrzahl passt sich an („1 Zwiebel“ → „2 Zwiebeln“)
+- **Kochmodus**: ein Schritt pro Bildschirm in großer Schrift, Bildschirm bleibt an, Bereitstellen-Liste, Zutaten des Schritts mit Menge, Zeiten im Text sind **Timer zum Antippen** (mehrere parallel, laufen in der ganzen App weiter, klingeln mit Ton, Vibration und Mitteilung), Temperaturen und Mengen per Tipp umrechnen, Wischen und Pfeiltasten, **Vorlesen** und **Sprachsteuerung** („weiter“, „zurück“, „Timer“), zum Schluss Bewertung und Notiz
+- **Teilen**: als Text, Markdown, Kiepe-Datei, **gestaltetes PDF** (randloses Foto, zwei Spalten, QR-Code) auch als Kochbuch mit Titelblatt und Inhaltsverzeichnis, Druckansicht, **öffentlicher Link** mit Vorschau in Messengern und eigenem Kochmodus, jederzeit widerrufbar
+- **Einkaufen**: Zutaten mit einem Tipp auf die Liste, Grundzutaten wie Salz und Wasser sind abgewählt; Wochenplan mit Vorschlägen für freie Abende und Zutaten der ganzen Woche
 
 ### Technik
 - **PWA**: installierbar, offline nutzbar, Änderungen werden gesammelt und später gesendet. Desktop-Layout mit drei Spalten, Tastenkürzel, **Dunkelmodus**, Deutsch & Englisch
@@ -80,7 +90,9 @@ Katalog ändern: `data/catalog.txt` bearbeiten, dann `npm run catalog:build && n
 
 In Kiepe unter **Einstellungen → Integrationen → API & MCP** ein Token erzeugen. Endpunkt: `https://DEINE-ADRESSE/mcp` (Streamable HTTP), Header `Authorization: Bearer kp_…`.
 
-Werkzeuge für Listen und Rezepte: `list_lists`, `get_list`, `create_list`, `add_items`, `remove_items`, `complete_item`, `search_catalog`, `list_recipes`, `import_recipe`, `add_recipe_to_list`, `notify_list`.
+Werkzeuge für Listen: `list_lists`, `get_list`, `create_list`, `add_items`, `remove_items`, `complete_item`, `search_catalog`, `notify_list`.
+
+Werkzeuge für Rezepte: `list_cookbooks`, `list_recipes` (Suche und Filter), `get_recipe` (auch skaliert und umgerechnet), `create_recipe`, `update_recipe`, `delete_recipe`, `import_recipe` (Webseite samt Foto), `import_recipe_text`, `add_recipe_to_list`, `export_recipe` (Markdown/Text), `share_recipe` (öffentlicher Link), `list_recipe_folders`, `create_recipe_folder`, `plan_meal`, `get_meal_plan`, `log_cooked`. Damit kann eine KI Rezepte aus Fotos, PDFs oder Kochbüchern abtippen und mit Foto anlegen, die Woche planen oder die Sammlung aufräumen.
 
 Werkzeuge für Statistik und Nachkauf: `get_stats`, `get_purchase_history`, `get_repurchase_suggestions`. Damit kann eine KI die Einkaufsstatistik auswerten und den Nachkauf-Rhythmus erklären.
 
@@ -157,7 +169,7 @@ Neue Listen erscheinen automatisch; Artikel aus Home Assistant (z. B. per Sprach
 
 **Kiepe** is a self-hosted shared shopping list app that runs entirely on Cloudflare (one Worker with static assets, D1, Durable Objects). Deploy it with the button above, open the URL and create the first account, it becomes the admin. Sign-up is closed by default; invite people by link or email.
 
-Highlights: realtime shared lists, big icon tiles, 1578-item catalog (German/English, about 2000 synonyms), smart input parsing („2 kg apples, 3x milk“), typo tolerance and per-account learning, quantity suggestions when adding items, a quantity stepper on each tile, multi-step undo, recipes with URL import and scaling, meal plan, pantry and templates, loyalty cards with barcodes, Web Push notifications, offline-capable PWA with dark mode, admin area, REST API with personal access tokens and an MCP server at `/mcp`.
+Highlights: a full recipe manager (import from links, text and other apps' ZIP exports, cookbooks shared with roles, smart folders, scaling by servings or by ingredient, metric/US conversion, a step-by-step cooking mode with tap-to-start timers, read-aloud and voice control, designed PDFs, public links), realtime shared lists, big icon tiles, 1578-item catalog (German/English, about 2000 synonyms), smart input parsing („2 kg apples, 3x milk“), typo tolerance and per-account learning, quantity suggestions when adding items, a quantity stepper on each tile, multi-step undo, recipes with URL import and scaling, meal plan, pantry and templates, loyalty cards with barcodes, Web Push notifications, offline-capable PWA with dark mode, admin area, REST API with personal access tokens and an MCP server at `/mcp`.
 
 New in this version: quantity and note suggestions for every catalog item, **quick share for a shopping trip** (24-hour guest link with QR code, one tap, revocable), **„Needed again soon“**: Kiepe learns your repurchase rhythm from your own history (weekly, alternating, regular, irregular) and suggests items once it has seen enough, after a learning phase of at least 3 weeks and 3 purchases per item. **Custom icons**: upload a picture (shrunk to 256 px in the browser) or let an AI assistant create icons via MCP (`get_icon_style`, `create_icon`, `list_icons`, `delete_icon`, with strict validation). MCP also exposes statistics and repurchase data (`get_stats`, `get_purchase_history`, `get_repurchase_suggestions`). Grouped settings with sub-pages, light and dark.
 
