@@ -4,6 +4,7 @@ import './styles.css';
 import { boot, createList, errorToast, useStore, getState } from './store';
 import { t } from './i18n';
 import { match, navigate, onLink, usePath } from './router';
+import { startServiceWorkerUpdates } from './lib/swupdate';
 import { Button, Field, Glyph, Icon, Segmented, Sheet, Spinner, Toasts } from './ui';
 import { ListView } from './views/ListView';
 import { Login, Register, Reset, Setup } from './views/Auth';
@@ -221,5 +222,15 @@ void boot();
 render(<Root />, document.getElementById('app')!);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js'); });
+  window.addEventListener('load', () => {
+    startServiceWorkerUpdates({
+      register: (u, o) => navigator.serviceWorker.register(u, o),
+      hasController: () => !!navigator.serviceWorker.controller,
+      onVisibilityChange: (cb) => document.addEventListener('visibilitychange', () => cb(document.visibilityState === 'visible')),
+      onControllerChange: (cb) => navigator.serviceWorker.addEventListener('controllerchange', cb),
+      setIntervalFn: (cb, ms) => window.setInterval(cb, ms),
+      reload: () => window.location.reload(),
+      now: () => Date.now(),
+    });
+  });
 }
