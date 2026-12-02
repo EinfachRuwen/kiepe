@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import { applyUser, categoryName, errorToast, getState, addPos, iconStyle, logout, setAddPos, setIconStyle, setState, toast, useStore, type AddPos, type IconStyle } from '../store';
 import { t, getLang } from '../i18n';
-import { Button, Field, IconButton, Icon, Segmented, Switch, copyText, confirmDialog, relTime } from '../ui';
+import { Button, Field, IconButton, Icon, Segmented, Switch, copyText, confirmDialog, relTime, Glyph } from '../ui';
 import { del, get, patch, post } from '../api';
 import { disablePush, enablePush, pushState } from '../lib/device';
 import { navigate } from '../router';
 import { LegalLinks } from './Legal';
 import { APP_VERSION } from '../version';
+
+const GROUPS: [string, string, string][] = [['general', 'gear', 'group.general'], ['notify', 'bell', 'group.notify'], ['lists', 'list', 'group.lists'], ['integr', 'key', 'group.integr'], ['account', 'shield', 'group.account']];
 
 export function Settings() {
   const me = useStore((s) => s.me)!;
@@ -23,8 +25,14 @@ export function Settings() {
   return (
     <div class="page settings">
       <header class="page-head"><h1>{t('settings.title')}</h1></header>
+      <nav class="set-nav" aria-label={t('settings.title')}>
+        {GROUPS.map(([id, glyph, key]) => (
+          <button type="button" class="set-nav-chip" key={id} onClick={() => document.getElementById('grp-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Glyph name={glyph} size={16} /><span>{t(key as Parameters<typeof t>[0])}</span></button>
+        ))}
+      </nav>
+      <div class="set-group-body" id="grp-general"><h2 class="set-group-h">{t('group.general')}</h2>
       <section>
-        <h2>{t('settings.profile')}</h2>
+        <h2><span class="sec-ico"><Glyph name="user" size={18} /></span><span>{t('settings.profile')}</span></h2>
         <Field label={t('auth.name')}><input class="input" defaultValue={me.name} onBlur={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (v && v !== me.name) void save({ name: v }, { name: v }); }} /></Field>
         <p class="muted">{me.email}</p>
         <Field label={t('settings.language')}>
@@ -40,13 +48,21 @@ export function Settings() {
           <Segmented label={t('settings.addPos')} value={addPos} options={[{ value: 'top', label: t('addpos.top') }, { value: 'bottom', label: t('addpos.bottom') }]} onChange={(v) => setAddPos(v as AddPos)} />
         </Field>
       </section>
+<Shortcuts /></div>
+      <div class="set-group-body" id="grp-notify"><h2 class="set-group-h">{t('group.notify')}</h2>
       <Notifications vapid={instance?.vapidPublicKey ?? ''} digest={!!me.notify_digest} onDigest={(v) => save({ notifyDigest: v }, { notify_digest: +v })} emailEnabled={!!instance?.emailEnabled} />
-      <Stores />
-      <ApiTokens />
-      <SiriShortcuts />
-      <Learned />
-      <Shortcuts />
-      <Account />
+      </div>
+      <div class="set-group-body" id="grp-lists"><h2 class="set-group-h">{t('group.lists')}</h2>
+        <Stores />
+        <Learned />
+      </div>
+      <div class="set-group-body" id="grp-integr"><h2 class="set-group-h">{t('group.integr')}</h2>
+        <ApiTokens />
+        <SiriShortcuts />
+      </div>
+      <div class="set-group-body" id="grp-account"><h2 class="set-group-h">{t('group.account')}</h2>
+        <Account />
+      </div>
       <footer class="settings-foot"><small class="muted">Kiepe {APP_VERSION}</small><LegalLinks /></footer>
     </div>
   );
@@ -57,7 +73,7 @@ function Notifications({ vapid, digest, onDigest, emailEnabled }: { vapid: strin
   useEffect(() => { void pushState().then(setPush); }, []);
   return (
     <section>
-      <h2>{t('settings.notifications')}</h2>
+      <h2><span class="sec-ico"><Glyph name="bell" size={18} /></span><span>{t('settings.notifications')}</span></h2>
       {state === 'unsupported' ? <p class="hint">{t('settings.pushUnsupported')}</p> : (
         <div class="switch-row">
           <span><span class="switch-label">{t('settings.push')}</span></span>
@@ -97,7 +113,7 @@ function Stores() {
   };
   return (
     <section>
-      <h2>{t('settings.stores')}</h2>
+      <h2><span class="sec-ico"><Glyph name="store" size={18} /></span><span>{t('settings.stores')}</span></h2>
       <p class="hint">{t('settings.storesHint')}</p>
       <ul class="plain-list">
         {stores.map((s) => (
@@ -146,7 +162,7 @@ function ApiTokens() {
   const cfg = JSON.stringify({ mcpServers: { kiepe: { command: 'npx', args: ['-y', 'mcp-remote', `${origin}/mcp`, '--header', 'Authorization:${KIEPE_TOKEN}'], env: { KIEPE_TOKEN: `Bearer ${fresh ?? 'kp_…'}` } } } }, null, 2);
   return (
     <section>
-      <h2>{t('settings.api')}</h2>
+      <h2><span class="sec-ico"><Glyph name="key" size={18} /></span><span>{t('settings.api')}</span></h2>
       <p class="hint">{t('settings.apiHint')}</p>
       <form class="row-actions wrap" onSubmit={async (e) => {
         e.preventDefault();
@@ -196,7 +212,7 @@ function SiriShortcuts() {
   const copy = (v: string) => copyText(v).then(() => toast(t('list.copied')));
   return (
     <section>
-      <h2>{t('siri.title')}</h2>
+      <details class="fold"><summary><h2><span class="sec-ico"><Glyph name="mic" size={18} /></span><span>{t('siri.title')}</span></h2><Glyph name="chevron" size={18} /></summary>
       <p class="hint">{t('siri.hint')}</p>
       <Field label={t('siri.list')}>
         <select class="input" value={list.id} onChange={(e) => setListId((e.target as HTMLSelectElement).value)}>
@@ -222,7 +238,7 @@ function SiriShortcuts() {
         <summary>{getLang() === 'en' ? 'Test with curl' : 'Mit curl testen'}</summary>
         <pre>{curl}</pre>
       </details>
-    </section>
+    </details></section>
   );
 }
 
@@ -233,7 +249,7 @@ function Learned() {
   if (!terms.length) return null;
   return (
     <section>
-      <h2>{t('settings.learned')}</h2>
+      <h2><span class="sec-ico"><Glyph name="history" size={18} /></span><span>{t('settings.learned')}</span></h2>
       <p class="hint">{t('settings.learnedHint')}</p>
       <ul class="plain-list">
         {terms.slice(0, 50).map((x) => (
@@ -250,7 +266,7 @@ function Learned() {
 function Shortcuts() {
   return (
     <section class="desktop-only">
-      <h2>{t('settings.shortcuts')}</h2>
+      <details class="fold"><summary><h2><span class="sec-ico"><Glyph name="keyboard" size={18} /></span><span>{t('settings.shortcuts')}</span></h2><Glyph name="chevron" size={18} /></summary>
       <dl class="shortcuts">
         <dt><kbd>/</kbd></dt><dd>{t('shortcuts.focus')}</dd>
         <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>{t('shortcuts.next')}</dd>
@@ -258,7 +274,7 @@ function Shortcuts() {
         <dt><kbd>?</kbd></dt><dd>{t('shortcuts.help')}</dd>
         <dt><kbd>Esc</kbd></dt><dd>{t('shortcuts.close')}</dd>
       </dl>
-    </section>
+    </details></section>
   );
 }
 
@@ -275,14 +291,14 @@ function Account() {
   return (
     <>
       <section>
-        <h2>{t('settings.data')}</h2>
+        <h2><span class="sec-ico"><Glyph name="download" size={18} /></span><span>{t('settings.data')}</span></h2>
         <div class="row-actions wrap">
           <a class="btn btn-plain" href="/api/me/export" download><span>{t('settings.export')}</span></a>
           <label class="btn btn-plain file-btn"><span>{t('settings.import')}</span><input type="file" accept="application/json" onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void importFile(f); }} /></label>
         </div>
       </section>
       <section>
-        <h2>{t('settings.password')}</h2>
+        <h2><span class="sec-ico"><Glyph name="shield" size={18} /></span><span>{t('settings.password')}</span></h2>
         <form class="form" onSubmit={async (e) => { e.preventDefault(); try { await post('/api/me/password', pw); setPw({ current: '', next: '' }); toast(t('common.saved')); } catch (err) { errorToast(err); } }}>
           <Field label={t('settings.currentPw')}><input class="input" type="password" autocomplete="current-password" value={pw.current} onInput={(e) => setPw({ ...pw, current: (e.target as HTMLInputElement).value })} /></Field>
           <Field label={t('auth.newPassword')} hint={t('auth.pwHint')}><input class="input" type="password" minLength={10} autocomplete="new-password" value={pw.next} onInput={(e) => setPw({ ...pw, next: (e.target as HTMLInputElement).value })} /></Field>
@@ -294,7 +310,7 @@ function Account() {
         </div>
       </section>
       <section class="danger-zone">
-        <h2>{t('settings.deleteAccount')}</h2>
+        <h2><span class="sec-ico"><Glyph name="trash" size={18} /></span><span>{t('settings.deleteAccount')}</span></h2>
         <p class="hint">{t('settings.deleteHint')}</p>
         <div class="row-actions">
           <input class="input grow" type="password" placeholder={t('auth.password')} value={delPw} onInput={(e) => setDelPw((e.target as HTMLInputElement).value)} />
