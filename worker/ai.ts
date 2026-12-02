@@ -97,6 +97,16 @@ export async function translateRecipe(env: Env, r: RecipeData, lang: string, met
   return { ...t, sourceUrl: r.sourceUrl, sourceName: r.sourceName, nutrition: r.nutrition };
 }
 
+// ---------- Rezepte aus Social-Media-Beiträgen ----------
+const SOCIAL_PROMPT = `Du machst aus Social-Media-Beiträgen (Instagram, TikTok, YouTube) ordentliche Rezepte. Antworte ausschließlich mit JSON in genau dieser Form: ${RECIPE_JSON}
+Regeln: Sprache wie im Beitrag. Hashtags, Werbung, Aufrufe („Folge mir“, „Link in Bio“) und Emojis weglassen. Titel kurz und sachlich (ohne Emojis). Zutaten mit Menge zuerst, eine pro Eintrag, Zwischenüberschriften als "# Name". Schritte als ganze Sätze, einer pro Eintrag, ohne Nummern. Steht im Text (oder auf dem Bild als Texteinblendung) keine Menge, die Zutat ohne Menge aufführen. Fehlen Schritte, aber ist der Ablauf aus dem Text klar, kurze Schritte daraus formulieren. Nichts frei erfinden, was weder im Text noch auf dem Bild steht. Kein Rezept erkennbar: leere Listen.`;
+
+export async function socialRecipeAi(env: Env, input: { caption: string; title?: string; author?: string; image?: string | null }, meter?: Meter): Promise<ImportedRecipe> {
+  const text = `${input.title ? `Titel: ${input.title}\n` : ''}${input.author ? `Von: ${input.author}\n` : ''}Beitragstext:\n${input.caption.slice(0, 12_000) || '(kein Text, nur Bild)'}`;
+  const content = input.image ? [{ type: 'text', text }, { type: 'image_url', image_url: { url: input.image } }] : text;
+  return recipeFromAi(await ask(env, SOCIAL_PROMPT, content, 2500, meter));
+}
+
 // ---------- KI-Bilder (flux-1-schnell) ----------
 export const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 export type ImageKind = 'icon' | 'recipe' | 'photo';

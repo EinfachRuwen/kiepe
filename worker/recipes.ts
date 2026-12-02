@@ -6,13 +6,16 @@ import { assertPublicUrl, FETCH_HEADERS } from './net';
 export type { ImportedRecipe };
 
 /** Lädt eine Rezeptseite und liest das Rezept aus (schema.org, Microdata, Seitentext). Bilder bleiben Adressen. */
-export async function importRecipe(url: string): Promise<ImportedRecipe> {
+export async function importRecipe(url: string, givenHtml?: string): Promise<ImportedRecipe> {
   const u = assertPublicUrl(url);
   let r: Response;
-  try {
-    r = await fetch(u.toString(), { headers: { ...FETCH_HEADERS, accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' }, redirect: 'follow' });
-  } catch {
-    throw new HttpError(422, 'fetch_failed', 'Die Seite ist gerade nicht erreichbar.');
+  if (givenHtml) r = new Response(givenHtml, { status: 200 });
+  else {
+    try {
+      r = await fetch(u.toString(), { headers: { ...FETCH_HEADERS, accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' }, redirect: 'follow' });
+    } catch {
+      throw new HttpError(422, 'fetch_failed', 'Die Seite ist gerade nicht erreichbar.');
+    }
   }
   const html = (await r.text()).slice(0, 4_000_000);
   const res = parseRecipePage(html, r.url || u.toString());

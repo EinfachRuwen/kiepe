@@ -2,7 +2,8 @@
 import type { Context } from 'hono';
 import type { AppEnv, AuthInfo } from './env';
 import { HttpError, baseUrl, now, randomId } from './util';
-import { importRecipe } from './recipes';
+import { importAny } from './social';
+import { recordUsage } from './aiusage';
 import { bookRole, createRecipe, deleteRecipe, ensureCookbooks, folderByName, library, listCookbooks, recipeFor, serializeRecipe, setFolders, updateRecipe } from './recipebook';
 import { adoptImage, recipeToList } from './routes/recipes';
 import { parseRecipeText } from '../shared/recipe/textimport';
@@ -158,11 +159,13 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'import_recipe',
-    description: 'Rezept von einer Webseite lesen und speichern (schema.org, Microdata oder Seitentext), samt Foto. Blockiert die Seite automatische Abrufe, den Text selbst lesen und create_recipe nutzen.',
-    inputSchema: { type: 'object', properties: { url: str('Adresse der Rezeptseite'), cookbook_id: str('Kochbuch (optional)'), folders: arr('Ordnernamen (optional)') }, required: ['url'] },
+    description: 'Rezept von einer Webseite oder aus einem Social-Media-Beitrag (Instagram, TikTok, YouTube, Pinterest, Facebook, Threads, X: liest die Beschreibung) lesen und speichern, samt Foto. Blockiert die Seite automatische Abrufe, den Text selbst lesen und create_recipe nutzen.',
+    inputSchema: { type: 'object', properties: { url: str('Adresse der Rezeptseite oder des Beitrags'), cookbook_id: str('Kochbuch (optional)'), folders: arr('Ordnernamen (optional)') }, required: ['url'] },
     scope: 'write',
     run: async (a, args, c) => {
-      const r = await importRecipe(String(args.url));
+      const meter = { neurons: 0 };
+      let r;
+      try { r = await importAny(c.env, String(args.url), meter); } finally { await recordUsage(c.env, a.user.id, 'import', meter.neurons, meter.neurons ? 1 : 0); }
       const book = args.cookbook_id ? String(args.cookbook_id) : await ensureCookbooks(c.env, a.user.id, a.user.lang);
       const id = await createRecipe(c.env, a.user.id, book, r);
       if (Array.isArray(args.folders) && args.folders.length) await setFolders(c.env, a.user.id, id, await Promise.all(args.folders.map((f: unknown) => folderByName(c.env, book, String(f)))));

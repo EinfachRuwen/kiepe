@@ -13,6 +13,7 @@ import { exportRecipes } from './share';
 
 /** Dateien, die per Drag & Drop auf der Bibliothek landen, wandern zur Import-Seite. */
 export let pendingFiles: File[] = [];
+export const setPendingFiles = (f: File[]) => { pendingFiles = f; };
 export const takePendingFiles = () => { const f = pendingFiles; pendingFiles = []; return f; };
 
 type Collection = { kind: 'all' } | { kind: 'fav' } | { kind: 'recent' } | { kind: 'folder'; id: string };

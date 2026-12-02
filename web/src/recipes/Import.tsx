@@ -9,11 +9,13 @@ import { aiAvailable, createRecipe, loadLibrary, uploadRecipeImage, useLibrary }
 import { prepareImage } from './image';
 import { RecipeImage, lang, mins } from './parts';
 import { setEditorDraft } from './Editor';
-import { takePendingFiles } from './Library';
+import { setPendingFiles, takePendingFiles } from './Library';
 import { parseRecipeText } from '../../../shared/recipe/textimport';
 import { importFiles, ACCEPT_FILES } from '../../../shared/recipe/files';
 import { totalTime, type ImportedRecipe } from '../../../shared/recipe/model';
 import { copyText } from '../ui';
+
+const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 
 type Tab = 'link' | 'text' | 'files' | 'scan';
 
@@ -32,7 +34,7 @@ export function RecipeImport() {
       {tab === 'link' && <LinkImport initial={sharedUrl} />}
       {tab === 'text' && <TextImport />}
       {tab === 'files' && <FileImport />}
-      {tab === 'scan' && <ScanImport />}
+      {tab === 'scan' && <ScanImport onOsta={(f) => { setPendingFiles(f); setTab('files'); }} />}
       <ImportTips />
     </div>
   );
@@ -82,9 +84,9 @@ function LinkImport({ initial }: { initial: string }) {
       {busy && <div class="r-imp-loading"><Spinner /><p>{rt('import.reading')}</p></div>}
       {err && (
         <div class="r-imp-error" role="alert">
-          <p><strong>{err.code === 'blocked' ? rt('import.blocked') : err.code === 'no_recipe' ? rt('import.noRecipe') : rt('import.failed')}</strong></p>
+          <p><strong>{err.code === 'blocked' || err.code === 'social_blocked' ? rt('import.blocked') : err.code === 'no_recipe' ? rt('import.noRecipe') : rt('import.failed')}</strong></p>
           <p>{err.message}</p>
-          {(err.code === 'blocked' || err.code === 'no_recipe') && <p>{rt('import.useText')}</p>}
+          {(err.code === 'blocked' || err.code === 'social_blocked' || err.code === 'no_recipe') && <p>{rt('import.useText')}</p>}
         </div>
       )}
       {r && (
@@ -102,6 +104,8 @@ function LinkImport({ initial }: { initial: string }) {
             <p class="r-eyebrow">{r.sourceName}</p>
             <h2 class="r-title">{r.title}</h2>
             <p class="muted">{[r.servings ? `${r.servings} ${rt('recipe.servingsShort')}` : r.yieldText, totalTime(r) ? mins(totalTime(r)) : '', rt('import.counts', { i: r.ingredients.filter((x) => !x.startsWith('#')).length, s: r.steps.filter((x) => !x.startsWith('#')).length })].filter(Boolean).join(' · ')}</p>
+            {r.warnings.includes('no_recipe_in_caption') && <p class="r-note-box">{rt('import.noRecipeInCaption')}</p>}
+            {r.warnings.includes('ai_budget') && <p class="r-note-box">{rt('import.aiBudget')}</p>}
             {res?.existingId && <p class="r-note-box">{rt('import.exists')} <a href={`/recipes/${res.existingId}`}>{rt('import.open')}</a></p>}
             <ul class="r-preview-ings">{r.ingredients.slice(0, 8).map((l) => <li>{l.replace(/^#\s*/, '')}</li>)}{r.ingredients.length > 8 && <li class="muted">+ {r.ingredients.length - 8}</li>}</ul>
             <div class="row-actions">
@@ -153,7 +157,20 @@ function FileImport() {
   const read = async (files: File[]) => {
     setReading(0); setRows(null); setSkipped([]);
     try {
-      const res = await importFiles(files, (n) => setReading(n));
+      const pdfs = files.filter(isPdf);
+      const res = await importFiles(files.filter((f) => !isPdf(f)), (n) => setReading(n));
+      // Osta-PDFs: lokal im Browser lesen (ohne KI); pdf.js wird erst jetzt geladen
+      if (pdfs.length) {
+        const { readOstaPdf } = await import('./ostapdf');
+        let notOsta = 0;
+        for (const f of pdfs) {
+          try {
+            const r = await readOstaPdf(f);
+            if (r) { res.recipes.push(r); setReading(res.recipes.length); } else { notOsta++; res.skipped.push(f.name); }
+          } catch { res.skipped.push(f.name); }
+        }
+        if (notOsta) toast(rt('import.pdfNotOsta', { n: notOsta }));
+      }
       setRows(res.recipes.map((r, key) => ({ r, key, on: !r.warnings.includes('blocked_page') && !(r.warnings.includes('empty') && !r.sourceUrl) })));
       setSkipped(res.skipped);
       if (!res.recipes.length) toast(rt('import.nothingFound'));
@@ -237,8 +254,9 @@ function FileImport() {
               <Glyph name="upload" size={34} />
               <p><strong>{rt('import.dropTitle')}</strong></p>
               <p class="muted">{rt('import.formats')}</p>
+              <p class="muted">{rt('import.ostaHint')}</p>
               <Button variant="primary" onClick={() => input.current?.click()}>{rt('import.chooseFiles')}</Button>
-              <input ref={input} type="file" multiple accept={ACCEPT_FILES} hidden onChange={(e) => { const f = [...((e.target as HTMLInputElement).files ?? [])]; if (f.length) void read(f); }} />
+              <input ref={input} type="file" multiple accept={`${ACCEPT_FILES},.pdf`} hidden onChange={(e) => { const f = [...((e.target as HTMLInputElement).files ?? [])]; if (f.length) void read(f); }} />
             </>
           )}
         </div>
@@ -318,7 +336,7 @@ export { lang };
 // ---------- Foto/PDF mit KI ----------
 const toDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); });
 
-function ScanImport() {
+function ScanImport({ onOsta }: { onOsta: (files: File[]) => void }) {
   const [ai, setAi] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -330,6 +348,8 @@ function ScanImport() {
       let body: { images?: string[]; pdf?: string } = {};
       let cover: string | null = null;
       if (pdf) {
+        // Osta-PDFs liest Kiepe selbst (ohne KI, auch viele auf einmal): weiter zum Datei-Import
+        try { const { readOstaPdf } = await import('./ostapdf'); if (await readOstaPdf(pdf)) { onOsta(files.filter(isPdf)); return; } } catch { /* normales PDF */ }
         if (pdf.size > 10_000_000) { toast(rt('ai.tooBig')); return; }
         body = { pdf: await toDataUrl(pdf) };
       } else {
