@@ -1,0 +1,39 @@
+# Kiepe 2.0: Umsetzungsplan
+
+Vorschau: `docs/konzept/vorschau.html`. Prinzipien: pro Bildschirm eine Hauptaktion, Rückgängig statt Nachfragen, gute Voreinstellungen statt Einstellungen, Profi-Funktionen eine Ebene tiefer, Animationen 150 bis 250 ms (bei „Bewegung reduzieren“ aus).
+
+Jede Etappe ist ein eigener PR. Vor jedem PR: `npm run check` und Screenshots (hell, dunkel, mobil).
+
+## Etappe 1: Look und Gefühl
+- **Icon-Stil „Fotos“** als dritte Option (`iconStyle` in `web/src/store.ts`):
+  - Katalogartikel über `shared/recipe/ingredient-image.ts` auf Zutatenfotos abbilden.
+  - Für Katalog-IDs ohne Treffer das bisherige Icon behalten.
+  - Optional: Zuordnung Katalog-ID → Foto vorberechnen in `scripts/build-ingredients.mjs`.
+- **Designtokens überarbeiten:** wärmeres Papier, Tiefen und Schatten, besserer Dunkelmodus mit eigenen Flächenfarben. Neue Typografie-Skala, Vollkorn für Titel.
+- **Korb-Fortschritt** oben in der Liste: Füllstand = abgehakte von allen Artikeln. Bei 100 % eine kurze Belohnung.
+- **Abhak-Animation:** Kachel springt, fliegt per FLIP in den Korb. `navigator.vibrate(10)`, wo vorhanden.
+- **View Transitions** (`document.startViewTransition`) für Liste ↔ Rezept und Rezeptkarte → Rezeptseite (Foto als gemeinsames Element).
+- **Wischgesten auf Kacheln und Zeilen:** rechts = erledigt, links = Details. Fallback bleibt Tippen.
+
+## Etappe 2: „Heute“ und ein Eingabefeld für alles
+- **Neue Startseite `/`:** Gericht heute aus dem Essensplan (Kochen starten, „fehlt noch“ aus Vorrat und Liste), Einkaufsstatus, „Bald wieder nötig“, laufende Timer, zuletzt importiert. Listen ziehen nach `/lists` um.
+- **Eingabefeld für alles** (`web/src/views/Omni.tsx`), Erkennung im Client:
+  - URL → Rezeptimport
+  - „?“ oder Frageform → Suche/„Was koche ich?“
+  - sonst → Artikel mit dem vorhandenen Parser
+- **Einkaufsmodus** (`/lists/:id/shop`): Vollbild, dunkel, große Zeilen nach Ladenreihenfolge, Wake Lock, Abschluss mit Summe (Preise aus den Artikeln).
+
+## Etappe 3: Neue Funktionen
+- **Kassenbon scannen:** Workers AI Vision → Positionen. Abgleich mit offenen Artikeln, abhaken, Preise lernen (Tabelle `prices`). Verbrauch über `worker/aiusage.ts`, Sparmodus beachten (`worker/d1guard.ts`).
+- **„Was kann ich kochen?“:** Rezepte nach Abdeckung durch Vorrat und Liste sortieren, Anzeige „fehlt: …“.
+- **Wochenplan per KI:** Vorschläge aus der eigenen Sammlung (Vorlieben, lange nicht gekocht, Saison, Reste), eine Bestätigung, Zutaten auf die Liste.
+- **Saisonkalender** (`data/seasons.txt`) und Reste-Ideen.
+
+## Etappe 4: Einstieg, Sicherheit, Pflege
+- **Einstieg in 3 Schritten**, illustrierte leere Zustände.
+- **Tägliche Sicherung** (Cron) als JSON nach R2, falls das Binding `PHOTOS` existiert. Wiederherstellen in Verwaltung → Datenbank.
+- **Fehlerübersicht für Admins:** Tabelle `errors` (gedrosselt, Sparmodus beachten), Ansicht in der Verwaltung.
+
+## Offene Kleinigkeiten
+- Gast-Ansicht pollt ohne ETag (`web/src/views/Guest.tsx`).
+- Kaufhistorie nie bereinigt: Aufbewahrung ca. 3 Jahre im Cron.
