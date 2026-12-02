@@ -6,6 +6,8 @@ import { Button, Field, Icon, IconPicker, Sheet } from '../ui';
 import { formatMoney, parseMoney, shrinkImage } from '../lib/device';
 import { api } from '../api';
 import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
+import { AiImageButton } from './AiImageButton';
+import { aiIconUpload } from '../lib/aiimage';
 
 export function ItemSheet({ listId, item, kind, onClose }: { listId: string; item: Item; kind: string; onClose: () => void }) {
   const categories = useStore((s) => s.catalog.categories);
@@ -51,6 +53,19 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
     } catch (e) { errorToast(e); }
   };
 
+  /** KI-Icon: freistellen, als eigenes Icon für diesen Artikelnamen speichern und gleich auswählen. */
+  const aiIcon = async ({ blob }: { blob: Blob }) => {
+    const label = (name.trim() || item.name).slice(0, 60);
+    const up = await aiIconUpload(blob);
+    const r = await api<{ id: string }>('POST', '/api/icons', { label, forName: label, base64: up.base64, mime: up.mime, ai: true });
+    setIcon(r.id); setIconChoice('manual'); setPickIcon(false);
+  };
+  const aiPhoto = async ({ blob }: { blob: Blob }) => {
+    const small = await shrinkImage(new File([blob], 'ki-foto.jpg', { type: blob.type }));
+    const r = await api<{ id: string }>('POST', '/api/photos', small, { headers: { 'content-type': small.type } });
+    setPhotoId(r.id);
+  };
+
   return (
     <Sheet open onClose={onClose} title={item.name}>
       <div class="item-sheet">
@@ -73,6 +88,7 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
           {spec && <button type="button" class="spec-clear" onClick={() => setSpec('')}>{t('item.specClear')}</button>}
         </div>
         {pickIcon && <IconPicker value={icon} query={name} onPick={(k) => { setIcon(k); setIconChoice('manual'); setPickIcon(false); }} />}
+        {pickIcon && <div class="ai-img-row"><AiImageButton kind="icon" subject={name || item.name} label={t('aiimg.icon')} onImage={aiIcon} /></div>}
         {kind === 'pantry' && (
           <Field label={t('item.stock')}>
             <div class="segmented">
@@ -97,10 +113,13 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
               <Button variant="quiet" icon="trash" onClick={() => setPhotoId(null)}>{t('item.removePhoto')}</Button>
             </div>
           ) : (
-            <label class="btn btn-plain file-btn">
-              <span>{t('item.addPhoto')}</span>
-              <input type="file" accept="image/*" capture="environment" onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void upload(f); }} />
-            </label>
+            <div class="row-actions">
+              <label class="btn btn-plain file-btn">
+                <span>{t('item.addPhoto')}</span>
+                <input type="file" accept="image/*" capture="environment" onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void upload(f); }} />
+              </label>
+              <AiImageButton kind="photo" subject={[name || item.name, spec].filter(Boolean).join(', ')} onImage={aiPhoto} />
+            </div>
           )}
         </Field>
         <details class="rematch">
