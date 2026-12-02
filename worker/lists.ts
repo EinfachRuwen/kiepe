@@ -137,6 +137,24 @@ async function loadItems(env: Env, listId: string): Promise<ItemRow[]> {
   return plan.rows;
 }
 
+/**
+ * Änderungsstand einer Liste für ETag/If-None-Match: ein paar Zeilen statt aller Artikel.
+ * Jede Änderung an Artikeln setzt updated_at des Artikels (Index idx_items_list_upd) und meist auch das der Liste;
+ * Löschungen setzen updated_at der Liste. Mitglieder (Anzahl) und das Geschäft (Reihenfolge) fließen mit ein.
+ */
+export async function listVersion(env: Env, userId: string, listId: string): Promise<Array<string | number | null>> {
+  const role = await requireListRole(env, userId, listId, 'viewer');
+  const r = await env.DB.prepare(
+    `SELECT l.updated_at AS lu, l.section_order AS so, l.sort_mode AS sm, l.name AS nm, l.theme AS th, l.icon AS ic, l.budget_cents AS bc, l.store_id AS sid,
+       (SELECT MAX(updated_at) FROM list_items WHERE list_id = l.id) AS iu,
+       (SELECT COUNT(*) FROM list_members WHERE list_id = l.id) AS mc,
+       (SELECT section_order || learn FROM stores WHERE id = l.store_id) AS st
+     FROM lists l WHERE l.id = ?`,
+  ).bind(listId).first<Record<string, string | number | null>>();
+  if (!r) throw new HttpError(404, 'not_found', 'Liste nicht gefunden');
+  return [role, r.lu, r.so, r.sm, r.nm, r.th, r.ic, r.bc, r.sid, r.iu, r.mc, r.st, userId];
+}
+
 export async function listDetail(env: Env, userId: string, listId: string) {
   const role = await requireListRole(env, userId, listId, 'viewer');
   const list = await env.DB.prepare('SELECT * FROM lists WHERE id = ?').bind(listId).first<ListRow>();
@@ -377,6 +395,8 @@ export async function deleteItem(env: Env, actor: Actor, listId: string, itemId:
   await checkRole(env, actor, listId, 'editor', opts);
   const r = await env.DB.prepare('DELETE FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).run();
   if (!r.meta.changes) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
+  // Löschen ändert kein updated_at eines Artikels: Stand der Liste hochsetzen (ETag)
+  await env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ?').bind(now(), listId).run();
   await broadcastChange(env, listId, actor);
 }
 

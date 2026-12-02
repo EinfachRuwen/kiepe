@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { iconResponse } from './icons';
 import type { AppEnv, Env } from './env';
-import { ensureSchema, getSettings } from './db';
+import { ensureSchema, getSetting, getSettings } from './db';
 import { authenticate } from './auth';
 import { HttpError, baseUrl, escapeHtml } from './util';
 import { publicRoutes } from './routes/public';
@@ -20,6 +20,7 @@ import { mcpHandler } from './mcp';
 import { guestRoutes } from './guest';
 import { openApiSpec } from './openapi';
 import { sendMail } from './email';
+import { bumpLibraryRev, mayChangeLibrary } from './etag';
 
 export { ListHub } from './hub';
 
@@ -34,6 +35,8 @@ app.onError((err, c) => {
 app.use('*', async (c, next) => {
   await ensureSchema(c.env);
   await next();
+  // Rezept-Bibliothek: jede mögliche Änderung zählt die Revision hoch, damit GET /api/recipes per ETag 304 antworten kann
+  if (c.res.status < 400 && mayChangeLibrary(c.req.method, c.req.path)) await bumpLibraryRev(c.env).catch(() => undefined);
   c.header('x-content-type-options', 'nosniff');
   c.header('referrer-policy', 'strict-origin-when-cross-origin');
   c.header('x-frame-options', 'DENY');
@@ -51,8 +54,7 @@ app.get('/api/public/recipes/:token', async (c) => {
   if (!r) throw new HttpError(404, 'not_found', 'Dieses Rezept ist nicht (mehr) geteilt.');
   const { imageId: _i, ...recipe } = r;
   c.env.DB.prepare('UPDATE recipe_shares SET views = views + 1 WHERE token = ?').bind(c.req.param('token')).run().catch(() => undefined);
-  const s = await c.env.DB.prepare("SELECT value FROM settings WHERE key = 'instance_name'").first<{ value: string }>();
-  return c.json({ recipe, instance: s?.value ?? 'Kiepe' });
+  return c.json({ recipe, instance: (await getSetting(c.env, 'instance_name')) ?? 'Kiepe' });
 });
 app.get('/api/public/recipes/:token/image', async (c) => {
   const r = await publicRecipe(c.env, c.req.param('token'));

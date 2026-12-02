@@ -4,12 +4,16 @@ import { migrate } from './schema';
 import { LEGAL_DEFAULTS } from './legal';
 
 let migrated = false;
+let migrating: Promise<void> | null = null;
 
-/** Fallback: legt das Schema beim ersten Request an bzw. zieht neue Migrationen nach (siehe worker/schema.ts). */
+/**
+ * Fallback: legt das Schema beim ersten Request an bzw. zieht neue Migrationen nach (siehe worker/schema.ts).
+ * Im Normalfall kostet das pro Isolate-Start genau eine gelesene Zeile; parallele Anfragen teilen sich denselben Lauf.
+ */
 export async function ensureSchema(env: Env): Promise<void> {
   if (migrated) return;
-  await migrate(env.DB);
-  migrated = true;
+  migrating ??= migrate(env.DB).then(() => { migrated = true; }).finally(() => { migrating = null; });
+  await migrating;
 }
 
 export const DEFAULT_SETTINGS: Record<string, string> = {
@@ -37,20 +41,36 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   ...LEGAL_DEFAULTS,
 };
 
+/**
+ * Einstellungen werden pro Isolate kurz zwischengespeichert: sie ändern sich fast nie, wurden aber bei vielen
+ * Anfragen (Katalog, Gast-Links, Startseite, E-Mail) jedes Mal komplett aus D1 gelesen (rund 30 Zeilen).
+ * Änderungen über setSetting() wirken sofort in diesem Isolate, in anderen spätestens nach SETTINGS_TTL.
+ */
+export const SETTINGS_TTL = 60_000;
+const settingsCache = new WeakMap<object, { at: number; data: Record<string, string> }>();
+
+export function invalidateSettings(env: Env): void {
+  settingsCache.delete(env.DB as object);
+}
+
 export async function getSettings(env: Env): Promise<Record<string, string>> {
+  const hit = settingsCache.get(env.DB as object);
+  if (hit && Date.now() - hit.at < SETTINGS_TTL) return { ...hit.data };
   const { results } = await env.DB.prepare('SELECT key, value FROM settings').all<{ key: string; value: string }>();
   const out = { ...DEFAULT_SETTINGS };
-  for (const r of results) out[r.key] = r.value;
-  return out;
+  // Zähler für ETags (rev_…) sind keine Einstellungen
+  for (const r of results) if (!r.key.startsWith('rev_')) out[r.key] = r.value;
+  settingsCache.set(env.DB as object, { at: Date.now(), data: out });
+  return { ...out };
 }
 
 export async function getSetting(env: Env, key: string): Promise<string | undefined> {
-  const r = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>();
-  return r?.value ?? DEFAULT_SETTINGS[key];
+  return (await getSettings(env))[key];
 }
 
 export async function setSetting(env: Env, key: string, value: string): Promise<void> {
   await env.DB.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(key, value).run();
+  invalidateSettings(env);
 }
 
 export async function audit(env: Env, userId: string | null, action: string, target?: string, detail?: unknown, ip?: string): Promise<void> {
@@ -59,16 +79,15 @@ export async function audit(env: Env, userId: string | null, action: string, tar
     .run();
 }
 
-/** Einfaches Fenster-Ratelimit in D1. Wirft 429, wenn das Limit erreicht ist. */
+/** Einfaches Fenster-Ratelimit in D1 (eine einzige Anweisung). Wirft 429, wenn das Limit erreicht ist. */
 export async function rateLimit(env: Env, key: string, limit: number, windowMs: number): Promise<void> {
   const t = now();
-  const row = await env.DB.prepare('SELECT count, reset_at FROM rate_limits WHERE key = ?').bind(key).first<{ count: number; reset_at: number }>();
-  if (!row || row.reset_at < t) {
-    await env.DB.prepare('INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, reset_at = excluded.reset_at').bind(key, t + windowMs).run();
-    return;
-  }
-  if (row.count >= limit) throw new HttpError(429, 'rate_limited', 'Zu viele Versuche. Bitte warte einen Moment.');
-  await env.DB.prepare('UPDATE rate_limits SET count = count + 1 WHERE key = ?').bind(key).run();
+  const row = await env.DB.prepare(
+    `INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?)
+     ON CONFLICT(key) DO UPDATE SET count = CASE WHEN reset_at < ? THEN 1 ELSE count + 1 END, reset_at = CASE WHEN reset_at < ? THEN excluded.reset_at ELSE reset_at END
+     RETURNING count`,
+  ).bind(key, t + windowMs, t, t).first<{ count: number }>();
+  if ((row?.count ?? 1) > limit) throw new HttpError(429, 'rate_limited', 'Zu viele Versuche. Bitte warte einen Moment.');
 }
 
 export type ListRole = 'owner' | 'editor' | 'viewer';

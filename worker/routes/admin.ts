@@ -151,7 +151,7 @@ adminRoutes.delete('/invites/:id', async (c) => {
 adminRoutes.get('/settings', async (c) => {
   const s = await getSettings(c.env);
   // Schlüssel verlassen den Server nie: nur ob einer gesetzt ist und die letzten Zeichen
-  const { vapid_keys: _v, catalog_version: _c, update_check: _u, resend_api_key: storedKey, ...rest } = s;
+  const { vapid_keys: _v, catalog_version: _c, update_check: _u, rev_library: _r, resend_api_key: storedKey, ...rest } = s;
   const keySource = resendKeySource(c.env, s);
   const key = resendKey(c.env, s);
   return c.json({

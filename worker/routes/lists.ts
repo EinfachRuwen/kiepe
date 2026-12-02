@@ -4,8 +4,9 @@ import type { AppEnv } from '../env';
 import { actorFrom, idempotencyKey, requireScope } from '../auth';
 import { audit, getSettings, rateLimit, requireListRole } from '../db';
 import { HttpError, baseUrl, now, randomId } from '../util';
-import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listsForUser, logActivity, notifyMembers, serializeItem, reorderItems, setItemStatus, stepItemQuantity, type ItemRow } from '../lists';
+import { addItems, broadcastChange, createList, deleteItem, itemKey, listDetail, listVersion, listsForUser, logActivity, notifyMembers, serializeItem, reorderItems, setItemStatus, stepItemQuantity, type ItemRow } from '../lists';
 import { parseBody } from '../validate';
+import { etagMatches, makeEtag } from '../etag';
 import { GUEST_EXPIRY, createGuestLink, guestUrl, serializeGuestLink, type GuestLinkRow } from '../guest';
 import { requireInviteRights, revokeInvite, sentInvites } from '../invites';
 import { inviteBody, sendInvitation } from './invitations';
@@ -61,9 +62,18 @@ listRoutes.post('/reorder', async (c) => {
   return c.json({ ok: true });
 });
 
+/**
+ * Liste laden. Mit ETag: Clients, die bei Abfragen im Hintergrund (ohne WebSocket) If-None-Match mitschicken,
+ * bekommen 304, solange sich nichts geändert hat. Das kostet ein paar Zeilen statt aller Artikel der Liste.
+ * Der ETag wird vor dem Laden berechnet: ist die Antwort neuer als er, lädt der nächste Abgleich einmal zu viel (sicher).
+ */
 listRoutes.get('/:id', async (c) => {
   const a = requireScope(c, 'read');
-  return c.json(await listDetail(c.env, a.user.id, c.req.param('id')));
+  const id = c.req.param('id');
+  const etag = await makeEtag('list', ...(await listVersion(c.env, a.user.id, id)));
+  if (etagMatches(c, etag)) return c.body(null, 304, { etag });
+  c.header('etag', etag);
+  return c.json(await listDetail(c.env, a.user.id, id));
 });
 
 listRoutes.patch('/:id', async (c) => {
@@ -146,6 +156,7 @@ listRoutes.patch('/:id/items/:itemId', async (c) => {
     const r = await c.env.DB.prepare(`UPDATE list_items SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ? AND list_id = ?`)
       .bind(...keys.map((k) => map[k]), now(), itemId, listId).run();
     if (!r.meta.changes) throw new HttpError(404, 'not_found', 'Artikel nicht gefunden');
+    await c.env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ?').bind(now(), listId).run();
     await broadcastChange(c.env, listId, actor);
   }
   const item = await c.env.DB.prepare('SELECT * FROM list_items WHERE id = ? AND list_id = ?').bind(itemId, listId).first<ItemRow>();
