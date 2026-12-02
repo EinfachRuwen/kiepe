@@ -617,3 +617,6 @@ img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .ai-admin .meter-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--danger, #c4452d); }
 .ai-admin .ai-now { font-weight: 600; }
 .ai-admin input[type=range] { width: 100%; accent-color: var(--accent); }
+/* Geschäfte: Zeile mit Name oben, Details darunter */
+.plain-list li:has(> .store-detail) { flex-wrap: wrap; }
+.store-detail { display: grid; gap: var(--s3); padding: var(--s2) 0 var(--s3); flex-basis: 100%; }

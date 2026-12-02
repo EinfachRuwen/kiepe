@@ -1,10 +1,13 @@
 # Kiepe 2.0: Umsetzungsplan
 
-Vorschau: `docs/konzept/vorschau.html`. Prinzipien: pro Bildschirm eine Hauptaktion, Rückgängig statt Nachfragen, gute Voreinstellungen statt Einstellungen, Profi-Funktionen eine Ebene tiefer, Animationen 150 bis 250 ms (bei „Bewegung reduzieren“ aus).
+Vorschau: `docs/konzept/vorschau.html`, klickbar: `docs/konzept/prototyp.html`. Ausführliche Erklärung jeder Ansicht: `docs/konzept/KONZEPT.md`. **Verbindlich für jede Oberfläche: `docs/konzept/DESIGN.md`** (Richtung, Verbote, Typografie, OKLCH-Farben, Raum, Bewegung, Bausteine, Prüfung). Prinzipien: pro Bildschirm eine Hauptaktion, Rückgängig statt Nachfragen, gute Voreinstellungen statt Einstellungen, Profi-Funktionen eine Ebene tiefer, Animationen 150 bis 250 ms (bei „Bewegung reduzieren“ aus).
 
 Jede Etappe ist ein eigener PR. Vor jedem PR: `npm run check` und Screenshots (hell, dunkel, mobil).
 
 ## Etappe 1: Look und Gefühl
+- **Gestaltungswerte aus `DESIGN.md` §3 bis §6** als CSS-Variablen in `web/src/styles.css`. Die alten Designs „Apple“, „Klar“ und „Markt“ bleiben nur, wenn sie sich daran anpassen lassen; sonst wird „Kiepe“ das einzige Design.
+- **Zeilen statt farbiger Kacheln als Standard.** Die Regalansicht (freigestellte Fotos auf Papier) gibt es als Umschalter. Federstrich beim Abhaken nach §6.
+- **Eingabeleiste unten angedockt** (Daumenzone).
 - **Icon-Stil „Fotos“** als dritte Option (`iconStyle` in `web/src/store.ts`):
   - Katalogartikel über `shared/recipe/ingredient-image.ts` auf Zutatenfotos abbilden.
   - Für Katalog-IDs ohne Treffer das bisherige Icon behalten.
@@ -45,3 +48,13 @@ Jede Etappe ist ein eigener PR. Vor jedem PR: `npm run check` und Screenshots (h
   - den Kennzahlenblock als ruhige Metazeile setzen;
   - Hero ohne Verlauf mit dem Titel unter dem Foto.
 - Timer-Hinweise im Dunkelmodus der öffentlichen Seite mit zu wenig Kontrast.
+
+## Ladenvorlagen (Grundstock seit heute, Ausbau in Etappe 2)
+- **Heute schon:** Beim Anlegen erkennt Kiepe die Kette am Namen (Aldi, Lidl, Rewe, Edeka, Kaufland, dm, Bio, Getränke, Baumarkt …) und übernimmt die typische Reihenfolge. Danach lernt Kiepe beim Abhaken dazu. In jedem Geschäft lässt sich eine Vorlage nachträglich wählen.
+- **Ausbau, drei kurze Fragen beim ersten Einkauf** im Einkaufsmodus:
+  - „Wo ist der Bäcker? Am Eingang / bei den Kassen / gibt es keinen“
+  - „Kommen Getränke zuerst oder zuletzt?“
+  - „Liegt die Tiefkühlung in der Mitte oder am Ende?“
+
+  Jede Antwort verschiebt einen ganzen Block. Eine Frage pro Bildschirm, überspringbar.
+- **Neuer Einkaufsmodus:** Die Gangnummern ergeben sich aus der Reihenfolge. Ein langer Druck auf einen Gang verschiebt ihn, die Änderung gilt nur für diesen Laden.

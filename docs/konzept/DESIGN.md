@@ -157,6 +157,24 @@ Neutralfarben sind warm getönt (Farbton um 75, Papier). Es gibt **eine** Akzent
 - **Fokus:** 2 px `--accent`, Abstand 2, sofort sichtbar.
 - **Browser-Standards:** Auswahlfarbe `--accent` mit 20 %, Caret `--accent`, Scrollbalken schmal in `--rule`.
 
+## 7a. Räume: jeder Bereich sieht anders aus
+
+Ein System (Farben, Raster, Bewegung), aber fünf Räume mit eigener Fläche, Struktur und Schriftstimme. Man muss auf einen Blick erkennen, ob man plant, einkauft, liest oder kocht.
+
+| Raum | Bereich | Fläche | Struktur | Stimme |
+|---|---|---|---|---|
+| Tisch | Heute, Plan | Papierweiß `oklch(98.4% .006 85)` | Ein großes Bild, ein kurzer Satz bzw. Tage als Spalte | Vollkorn für den Satz, Grotesk für Meta |
+| Regal | Einkaufsliste | Papierweiß | Raster aus freigestellten Fotos (3 Spalten, 72 px), Gänge als Haarlinien-Überschriften | Grotesk |
+| Laden | Einkaufsmodus | kühles Dunkel `oklch(17% .012 250)` | große Zeilen (76), „Gang 3“ über dem Gangnamen, Summe unten | Grotesk, Mengen 600 |
+| Buch | Rezeptbibliothek, Rezept, Import | getöntes Buchpapier `oklch(95.4% .022 84)` (Rezept), Bibliothek mit großen Covern | Fließtext, hängende Ziffern, Cover statt Zeilen | Vollkorn auch im Text, Lede kursiv |
+| Herd | Kochmodus | warmes Dunkel `oklch(19% .018 60)`, Akzent Bernstein `oklch(78% .11 75)` | ein Schritt, 32/40 Vollkorn, Timer als Baustein | nur Vollkorn |
+
+Weitere Regeln:
+- **Navigation:** Unten immer Heute, Einkauf, Rezepte, Plan (aktiver Eintrag in `ink`, Icon im Akzent).
+- **Einkaufsmodus und Kochmodus** sind Vollbild-Modi ohne Navigation, mit „Schließen“ oben links.
+- **Zeilen mit Foto** gibt es nur in der Rezept-Zutatenliste und im Einkaufsmodus.
+- **Kein Bereich übernimmt die Struktur eines anderen.**
+
 ## 8. Bildschirme
 
 1. **Heute (`/`):**
