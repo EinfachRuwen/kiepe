@@ -7,6 +7,7 @@ import { normalize } from '../../../shared/normalize';
 import { stepSpec } from '../../../shared/quantity';
 import { moveId, sameOrder } from '../lib/reorder';
 import { t, getLang } from '../i18n';
+import { QuickShare } from './QuickShare';
 import { Button, Empty, Glyph, Icon, IconButton, Sheet, Spinner } from '../ui';
 import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
 import { ItemSheet } from './ItemSheet';
@@ -24,7 +25,7 @@ export function ListView({ id }: { id: string }) {
   const presence = useStore((s) => s.presence[id] ?? []);
   const me = useStore((s) => s.me);
   const [editing, setEditing] = useState<Item | null>(null);
-  const [sheet, setSheet] = useState<'' | 'settings' | 'notify' | 'activity'>('');
+  const [sheet, setSheet] = useState<'' | 'settings' | 'notify' | 'activity' | 'qshare'>('');
   const [filter, setFilter] = useState('');
 
   useEffect(() => {
@@ -68,6 +69,7 @@ export function ListView({ id }: { id: string }) {
         <div class="list-actions">
           {list.kind === 'shopping' && canEdit && <StorePicker detail={detail} />}
           {canEditFor(detail) && <IconButton icon="undo" label={undoSteps ? t('undo.count', { n: undoSteps }) : t('undo.empty')} disabled={!undoSteps} onClick={() => void undoAndTell(id)} />}
+          {list.role === 'owner' && <IconButton icon="qr" label={t('quickshare.title')} onClick={() => setSheet('qshare')} />}
           <IconButton icon="share" label={t('list.shareText')} onClick={() => void shareListText(detail).catch(errorToast)} />
           {list.kind === 'shopping' && <IconButton icon="bell" label={t('list.notify')} onClick={() => setSheet('notify')} />}
           <IconButton icon="history" label={t('list.activity')} onClick={() => setSheet('activity')} />
@@ -80,6 +82,7 @@ export function ListView({ id }: { id: string }) {
       <div class="list-columns">
         <section class="list-main" aria-label={t('list.onList')}>
           <OnList detail={detail} onEdit={setEditing} canEdit={canEdit} />
+          {list.kind === 'shopping' && canEdit && <SoonAgain listId={id} openCount={detail.items.length} />}
           {list.kind === 'shopping' && <Recent detail={detail} onEdit={setEditing} canEdit={canEdit} />}
         </section>
         <aside class="list-aside" aria-label={t('list.catalog')}>
@@ -89,6 +92,7 @@ export function ListView({ id }: { id: string }) {
       {canEdit && addPos === 'bottom' && <AddBar listId={id} filter={filter} setFilter={setFilter} bottom />}
       {editing && <ItemSheet listId={id} item={editing} kind={list.kind} onClose={() => setEditing(null)} />}
       <ListSettings open={sheet === 'settings'} detail={detail} lists={lists} onClose={() => setSheet('')} />
+      {list.role === 'owner' && <QuickShare open={sheet === 'qshare'} listId={id} listName={list.name} onClose={() => setSheet('')} />}
       <NotifySheet open={sheet === 'notify'} listId={id} onClose={() => setSheet('')} />
       <ActivitySheet open={sheet === 'activity'} listId={id} onClose={() => setSheet('')} />
     </div>
@@ -136,6 +140,33 @@ export async function addAndNotify(listId: string, inputs: AddInput[]) {
 }
 
 // ---------- Eingabe ----------
+interface Soon { key: string; name: string; reason: string; confidence: number }
+/** Nachkauf-Vorschläge: erscheint erst nach der Lernphase und nur bei hohem Vertrauen. */
+function SoonAgain({ listId, openCount }: { listId: string; openCount: number }) {
+  const [items, setItems] = useState<Soon[]>([]);
+  useEffect(() => {
+    let live = true;
+    fetch('/api/repurchase?limit=6', { headers: { accept: 'application/json' }, credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => { if (live && r && !r.learning) setItems(r.suggestions ?? []); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [listId, openCount]);
+  if (!items.length) return null;
+  return (
+    <div class="soon-again" role="group" aria-label={t('soon.title')}>
+      <h2 class="section-title">{t('soon.title')}</h2>
+      <div class="soon-row">
+        {items.map((s) => (
+          <button type="button" class="soon-chip" key={s.key} title={s.reason} onClick={() => { setItems((x) => x.filter((y) => y.key !== s.key)); void addItems(listId, [{ name: s.name }]).catch(errorToast); }}>
+            <Glyph name="plus" size={16} /><span>{s.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AddBar({ listId, filter, setFilter, bottom }: { listId: string; filter: string; setFilter: (s: string) => void; bottom?: boolean }) {
   const [text, setText] = useState('');
   const [active, setActive] = useState(0);

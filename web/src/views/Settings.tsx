@@ -6,11 +6,18 @@ import { del, get, patch, post } from '../api';
 import { disablePush, enablePush, pushState } from '../lib/device';
 import { navigate } from '../router';
 import { LegalLinks } from './Legal';
+import { prepareIcon } from '../lib/imageIcon';
 import { APP_VERSION } from '../version';
 
 const GROUPS: [string, string, string][] = [['general', 'gear', 'group.general'], ['notify', 'bell', 'group.notify'], ['lists', 'list', 'group.lists'], ['integr', 'key', 'group.integr'], ['account', 'shield', 'group.account']];
 
 export function Settings() {
+  const fromHash = () => { const h = location.hash.slice(1); return GROUPS.some(([id]) => id === h) ? h : null; };
+  const [open, setOpen] = useState<string | null>(fromHash);
+  useEffect(() => { const f = () => setOpen(fromHash()); window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
+  const show = (id: string) => open === id;
+  const pick = (id: string) => { history.pushState(null, '', '#' + id); setOpen(id); window.scrollTo({ top: 0 }); };
+  const back = () => { if (location.hash) history.back(); else setOpen(null); window.scrollTo({ top: 0 }); };
   const me = useStore((s) => s.me)!;
   const instance = useStore((s) => s.instance);
   const save = async (changes: Record<string, unknown>, local: Record<string, unknown>) => {
@@ -25,12 +32,17 @@ export function Settings() {
   return (
     <div class="page settings">
       <header class="page-head"><h1>{t('settings.title')}</h1></header>
-      <nav class="set-nav" aria-label={t('settings.title')}>
+      {!open && (
+      <div class="lay-a-list">
         {GROUPS.map(([id, glyph, key]) => (
-          <button type="button" class="set-nav-chip" key={id} onClick={() => document.getElementById('grp-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Glyph name={glyph} size={16} /><span>{t(key as Parameters<typeof t>[0])}</span></button>
+          <button type="button" class="lay-a-row" key={id} onClick={() => pick(id)}><span class="sec-ico"><Glyph name={glyph} size={18} /></span><span class="lay-a-name">{t(key as Parameters<typeof t>[0])}</span><Glyph name="chevron" size={18} /></button>
         ))}
-      </nav>
-      <div class="set-group-body" id="grp-general"><h2 class="set-group-h">{t('group.general')}</h2>
+      </div>
+      )}
+      {open && (
+      <button type="button" class="lay-a-back" onClick={back}><Glyph name="chevron" size={18} /><span>{t('settings.title')}</span></button>
+      )}
+      <div class={'set-group-body lay-a'} id="grp-general" hidden={!show('general')}><h2 class="set-group-h">{t('group.general')}</h2>
       <section>
         <h2><span class="sec-ico"><Glyph name="user" size={18} /></span><span>{t('settings.profile')}</span></h2>
         <Field label={t('auth.name')}><input class="input" defaultValue={me.name} onBlur={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (v && v !== me.name) void save({ name: v }, { name: v }); }} /></Field>
@@ -49,21 +61,22 @@ export function Settings() {
         </Field>
       </section>
 <Shortcuts /></div>
-      <div class="set-group-body" id="grp-notify"><h2 class="set-group-h">{t('group.notify')}</h2>
+      <div class={'set-group-body lay-a'} id="grp-notify" hidden={!show('notify')}><h2 class="set-group-h">{t('group.notify')}</h2>
       <Notifications vapid={instance?.vapidPublicKey ?? ''} digest={!!me.notify_digest} onDigest={(v) => save({ notifyDigest: v }, { notify_digest: +v })} emailEnabled={!!instance?.emailEnabled} />
       </div>
-      <div class="set-group-body" id="grp-lists"><h2 class="set-group-h">{t('group.lists')}</h2>
+      <div class={'set-group-body lay-a'} id="grp-lists" hidden={!show('lists')}><h2 class="set-group-h">{t('group.lists')}</h2>
         <Stores />
+        <CustomIcons />
         <Learned />
       </div>
-      <div class="set-group-body" id="grp-integr"><h2 class="set-group-h">{t('group.integr')}</h2>
+      <div class={'set-group-body lay-a'} id="grp-integr" hidden={!show('integr')}><h2 class="set-group-h">{t('group.integr')}</h2>
         <ApiTokens />
         <SiriShortcuts />
       </div>
-      <div class="set-group-body" id="grp-account"><h2 class="set-group-h">{t('group.account')}</h2>
+      <div class={'set-group-body lay-a'} id="grp-account" hidden={!show('account')}><h2 class="set-group-h">{t('group.account')}</h2>
         <Account />
       </div>
-      <footer class="settings-foot"><small class="muted">Kiepe {APP_VERSION}</small><LegalLinks /></footer>
+      <footer class="settings-foot" hidden={!!open}><small class="muted">Kiepe {APP_VERSION}</small><LegalLinks /></footer>
     </div>
   );
 }
@@ -88,6 +101,53 @@ function Notifications({ vapid, digest, onDigest, emailEnabled }: { vapid: strin
         </div>
       )}
       {emailEnabled && <Switch label={t('settings.digest')} checked={digest} onChange={onDigest} />}
+    </section>
+  );
+}
+
+interface MyIcon { id: string; label: string; forItem: string | null; bytes: number }
+function CustomIcons() {
+  const [icons, setIcons] = useState<MyIcon[]>([]);
+  const [name, setName] = useState('');
+  const [prep, setPrep] = useState<Awaited<ReturnType<typeof prepareIcon>> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => get<{ icons: MyIcon[] }>('/api/icons').then((r) => setIcons(r.icons)).catch(() => undefined);
+  useEffect(() => { void load(); }, []);
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    try { setPrep(await prepareIcon(f)); if (!name) setName(f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 60)); } catch (e) { errorToast(e); }
+  };
+  const save = async () => {
+    if (!prep || !name.trim()) return;
+    setBusy(true);
+    try {
+      await post('/api/icons', { label: name.trim(), forName: name.trim(), svg: prep.svg, base64: prep.base64, mime: prep.mime });
+      setPrep(null); setName(''); toast(t('icons.saved')); void load();
+    } catch (e) { errorToast(e); } finally { setBusy(false); }
+  };
+  return (
+    <section>
+      <h2><span class="sec-ico"><Glyph name="plus" size={18} /></span><span>{t('icons.title')}</span></h2>
+      <p class="muted">{t('icons.hint')}</p>
+      <input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => void onFile((e.target as HTMLInputElement).files?.[0])} />
+      {prep && (
+        <div class="custom-icon-new">
+          <img src={prep.preview} width={64} height={64} alt="" />
+          <input class="input" placeholder={t('icons.forItem')} value={name} maxLength={60} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+          <Button variant="primary" disabled={busy || !name.trim()} onClick={save}>{t('icons.add')}</Button>
+        </div>
+      )}
+      {icons.length > 0 && (
+        <ul class="custom-icon-list">
+          {icons.map((i) => (
+            <li key={i.id}>
+              <img src={`/api/icons/${i.id}`} width={40} height={40} alt="" loading="lazy" />
+              <span class="grow">{i.label}<small class="muted"> {Math.round(i.bytes / 1000)} KB</small></span>
+              <Button variant="quiet" onClick={async () => { if (!confirmDialog(t('icons.confirmDelete'))) return; await del(`/api/icons/${i.id}`).catch(errorToast); void load(); }}>{t('common.delete')}</Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
