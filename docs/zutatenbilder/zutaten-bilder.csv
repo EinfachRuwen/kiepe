@@ -1,0 +1,1165 @@
+nr,id,dateiname,name_de,name_en,bereich,motiv_en
+1,onion,onion.png,Zwiebel,Onion,Vegetables,"two whole brown onions with papery skin, one halved showing rings"
+2,red-onion,red-onion.png,Rote Zwiebel,Red onion,Vegetables,"two whole red onions, one halved showing purple rings"
+3,white-onion,white-onion.png,Weiße Zwiebel,White onion,Vegetables,two whole white onions with white papery skin
+4,spanish-onion,spanish-onion.png,Gemüsezwiebel,Spanish onion,Vegetables,one very large golden onion
+5,shallot,shallot.png,Schalotte,Shallot,Vegetables,"three elongated copper shallots, one peeled"
+6,spring-onion,spring-onion.png,Frühlingszwiebel,Spring onion,Vegetables,a small bunch of fresh spring onions with green tops
+7,pearl-onion,pearl-onion.png,Perlzwiebel,Pearl onion,Vegetables,a small heap of tiny peeled white pearl onions
+8,fried-onion,fried-onion.png,Röstzwiebeln,Crispy fried onions,Vegetables,a small heap of golden crispy fried onion pieces
+9,garlic,garlic.png,Knoblauch,Garlic,Vegetables,one whole garlic bulb and three loose cloves
+10,wild-garlic,wild-garlic.png,Bärlauch,Wild garlic,Vegetables,a small bunch of fresh wild garlic leaves
+11,leek,leek.png,Lauch,Leek,Vegetables,one whole leek stalk with dark green leaves and a few sliced rings
+12,carrot,carrot.png,Karotte,Carrot,Vegetables,"three whole orange carrots, tops trimmed"
+13,bunch-carrot,bunch-carrot.png,Bundmöhren,Carrots with greens,Vegetables,a bunch of fresh carrots with green leafy tops
+14,rainbow-carrot,rainbow-carrot.png,Bunte Karotten,Rainbow carrots,Vegetables,"purple, yellow and orange carrots side by side"
+15,parsnip,parsnip.png,Pastinake,Parsnip,Vegetables,two whole cream colored parsnips
+16,parsley-root,parsley-root.png,Petersilienwurzel,Parsley root,Vegetables,two parsley roots with a few green leaves
+17,celeriac,celeriac.png,Knollensellerie,Celeriac,Vegetables,"one whole knobbly celeriac root, a wedge cut off"
+18,celery,celery.png,Staudensellerie,Celery,Vegetables,a few pale green celery stalks with leaves
+19,fennel,fennel.png,Fenchel,Fennel,Vegetables,"one whole fennel bulb with fronds, one half cut"
+20,beetroot,beetroot.png,Rote Bete,Beetroot,Vegetables,two whole beetroots and one halved showing deep red flesh
+21,golden-beet,golden-beet.png,Gelbe Bete,Golden beet,Vegetables,"two golden beets, one halved showing yellow flesh"
+22,chioggia-beet,chioggia-beet.png,Ringelbete,Chioggia beet,Vegetables,a halved chioggia beet showing pink and white rings
+23,radish,radish.png,Radieschen,Radish,Vegetables,a small bunch of red radishes with leaves
+24,white-radish,white-radish.png,Rettich,White radish,Vegetables,one long white radish with a slice
+25,daikon,daikon.png,Daikon,Daikon,Vegetables,one long thick white daikon radish
+26,black-radish,black-radish.png,Schwarzer Rettich,Black radish,Vegetables,"one round black radish, one slice showing white flesh"
+27,horseradish,horseradish.png,Meerrettich,Horseradish,Vegetables,a fresh horseradish root with a little freshly grated heap
+28,kohlrabi,kohlrabi.png,Kohlrabi,Kohlrabi,Vegetables,one pale green kohlrabi with a few leaves
+29,purple-kohlrabi,purple-kohlrabi.png,Blauer Kohlrabi,Purple kohlrabi,Vegetables,one purple kohlrabi with leaves
+30,turnip,turnip.png,Speiserübe,Turnip,Vegetables,two white and purple turnips
+31,rutabaga,rutabaga.png,Steckrübe,Rutabaga,Vegetables,"one whole rutabaga, a wedge cut showing yellow flesh"
+32,salsify,salsify.png,Schwarzwurzel,Black salsify,Vegetables,a few long thin black salsify roots
+33,jerusalem-artichoke,jerusalem-artichoke.png,Topinambur,Jerusalem artichoke,Vegetables,a small heap of knobbly topinambur tubers
+34,potato,potato.png,Kartoffel,Potato,Vegetables,"three whole yellow potatoes, one halved"
+35,new-potato,new-potato.png,Frühkartoffeln,New potatoes,Vegetables,a small heap of small thin skinned new potatoes
+36,red-potato,red-potato.png,Rote Kartoffeln,Red potatoes,Vegetables,"three red skinned potatoes, one halved"
+37,purple-potato,purple-potato.png,Blaue Kartoffeln,Purple potatoes,Vegetables,"purple potatoes, one halved showing violet flesh"
+38,sweet-potato,sweet-potato.png,Süßkartoffel,Sweet potato,Vegetables,"two whole orange sweet potatoes, one halved"
+39,purple-sweet-potato,purple-sweet-potato.png,Lila Süßkartoffel,Purple sweet potato,Vegetables,a purple sweet potato halved showing violet flesh
+40,yam,yam.png,Yamswurzel,Yam,Vegetables,one large rough brown yam tuber
+41,cassava,cassava.png,Maniok,Cassava,Vegetables,"two waxy brown cassava roots, one cut"
+42,taro,taro.png,Taro,Taro,Vegetables,"a few hairy brown taro roots, one cut"
+43,tomato,tomato.png,Tomate,Tomato,Vegetables,"three ripe red round tomatoes, one halved"
+44,cherry-tomato,cherry-tomato.png,Cherrytomaten,Cherry tomatoes,Vegetables,a small vine of red cherry tomatoes
+45,yellow-cherry-tomato,yellow-cherry-tomato.png,Gelbe Cherrytomaten,Yellow cherry tomatoes,Vegetables,a handful of yellow cherry tomatoes
+46,roma-tomato,roma-tomato.png,Romatomate,Plum tomato,Vegetables,three elongated red plum tomatoes
+47,beefsteak-tomato,beefsteak-tomato.png,Fleischtomate,Beefsteak tomato,Vegetables,one large ribbed beefsteak tomato
+48,green-tomato,green-tomato.png,Grüne Tomate,Green tomato,Vegetables,two firm unripe green tomatoes
+49,heirloom-tomato,heirloom-tomato.png,Bunte Tomaten,Heirloom tomatoes,Vegetables,"a few heirloom tomatoes in red, yellow, green and dark purple"
+50,sun-dried-tomato,sun-dried-tomato.png,Getrocknete Tomaten,Sun-dried tomatoes,Vegetables,a small heap of dried tomato halves
+51,cucumber,cucumber.png,Salatgurke,Cucumber,Vegetables,one whole cucumber and a few slices
+52,mini-cucumber,mini-cucumber.png,Minigurken,Mini cucumbers,Vegetables,three small snack cucumbers
+53,pickling-cucumber,pickling-cucumber.png,Einlegegurke,Pickling cucumber,Vegetables,a few small fresh bumpy pickling cucumbers
+54,gherkin,gherkin.png,Gewürzgurke,Pickled gherkin,Vegetables,a few pickled gherkins and slices in a small glass bowl
+55,zucchini,zucchini.png,Zucchini,Zucchini,Vegetables,"two green zucchini, one sliced into rounds"
+56,yellow-zucchini,yellow-zucchini.png,Gelbe Zucchini,Yellow zucchini,Vegetables,two yellow zucchini
+57,round-zucchini,round-zucchini.png,Rondini,Round zucchini,Vegetables,two round green zucchini
+58,eggplant,eggplant.png,Aubergine,Eggplant,Vegetables,"two glossy purple eggplants, one halved"
+59,pumpkin-hokkaido,pumpkin-hokkaido.png,Hokkaido-Kürbis,Red kuri squash,Vegetables,one whole orange hokkaido pumpkin and a wedge
+60,butternut,butternut.png,Butternut-Kürbis,Butternut squash,Vegetables,"one whole butternut squash, one half showing seeds"
+61,muscat-pumpkin,muscat-pumpkin.png,Muskatkürbis,Muscat pumpkin,Vegetables,a large wedge of ribbed muscat pumpkin
+62,spaghetti-squash,spaghetti-squash.png,Spaghettikürbis,Spaghetti squash,Vegetables,"one yellow spaghetti squash, a half showing strands"
+63,patty-pan,patty-pan.png,Patisson,Pattypan squash,Vegetables,two scalloped pattypan squashes
+64,acorn-squash,acorn-squash.png,Eichelkürbis,Acorn squash,Vegetables,one dark green ribbed acorn squash
+65,bell-pepper-red,bell-pepper-red.png,Rote Paprika,Red bell pepper,Vegetables,"two red bell peppers, one halved"
+66,bell-pepper-yellow,bell-pepper-yellow.png,Gelbe Paprika,Yellow bell pepper,Vegetables,"two yellow bell peppers, one halved"
+67,bell-pepper-green,bell-pepper-green.png,Grüne Paprika,Green bell pepper,Vegetables,"two green bell peppers, one halved"
+68,bell-pepper-orange,bell-pepper-orange.png,Orange Paprika,Orange bell pepper,Vegetables,two orange bell peppers
+69,pointed-pepper,pointed-pepper.png,Spitzpaprika,Sweet pointed pepper,Vegetables,two long red pointed sweet peppers
+70,mini-pepper,mini-pepper.png,Snackpaprika,Mini sweet peppers,Vegetables,"a handful of small red, yellow and orange snack peppers"
+71,padron,padron.png,Pimientos de Padrón,Padrón peppers,Vegetables,a small heap of small green padrón peppers
+72,chili-red,chili-red.png,Rote Chilischote,Red chili,Vegetables,three fresh red chili peppers
+73,chili-green,chili-green.png,Grüne Chilischote,Green chili,Vegetables,three fresh green chili peppers
+74,jalapeno,jalapeno.png,Jalapeño,Jalapeño,Vegetables,"three fresh green jalapeños, one sliced"
+75,pickled-jalapeno,pickled-jalapeno.png,Eingelegte Jalapeños,Pickled jalapeños,Vegetables,sliced pickled jalapeño rings in a small glass bowl
+76,birds-eye-chili,birds-eye-chili.png,Thai-Chili,Bird's eye chili,Vegetables,a small heap of tiny red and green thai chilies
+77,habanero,habanero.png,Habanero,Habanero,Vegetables,three orange lantern shaped habanero chilies
+78,pickled-pepperoni,pickled-pepperoni.png,Eingelegte Peperoni,Pickled peppers,Vegetables,a few pale green pickled pepperoni in a small glass bowl
+79,roasted-pepper,roasted-pepper.png,Geröstete Paprika,Roasted red peppers,Vegetables,strips of roasted peeled red pepper in a small glass bowl
+80,corn-cob,corn-cob.png,Maiskolben,Corn on the cob,Vegetables,"two fresh yellow corn cobs, one with husk pulled back"
+81,corn,corn.png,Mais,Sweet corn kernels,Vegetables,a small bowl of yellow sweet corn kernels
+82,baby-corn,baby-corn.png,Babymais,Baby corn,Vegetables,a handful of small baby corn cobs
+83,peas,peas.png,Erbsen,Green peas,Vegetables,a small bowl of bright green peas
+84,pea-pods,pea-pods.png,Erbsenschoten,Pea pods,Vegetables,"a few fresh green pea pods, one open showing peas"
+85,snow-peas,snow-peas.png,Zuckerschoten,Snow peas,Vegetables,a small heap of flat green snow peas
+86,sugar-snap,sugar-snap.png,Knackerbsen,Sugar snap peas,Vegetables,a small heap of plump sugar snap pea pods
+87,green-beans,green-beans.png,Grüne Bohnen,Green beans,Vegetables,a small heap of fresh green beans
+88,runner-beans,runner-beans.png,Breite Bohnen,Flat runner beans,Vegetables,a few long flat green runner beans
+89,yellow-wax-beans,yellow-wax-beans.png,Wachsbohnen,Wax beans,Vegetables,a small heap of yellow wax beans
+90,broad-beans,broad-beans.png,Dicke Bohnen,Broad beans,Vegetables,a few large green pods and shelled pale green broad beans
+91,edamame,edamame.png,Edamame,Edamame,Vegetables,a small heap of green edamame pods
+92,asparagus-white,asparagus-white.png,Weißer Spargel,White asparagus,Vegetables,a bundle of thick white asparagus spears
+93,asparagus-green,asparagus-green.png,Grüner Spargel,Green asparagus,Vegetables,a bundle of green asparagus spears
+94,wild-asparagus,wild-asparagus.png,Wilder Spargel,Wild asparagus,Vegetables,a small bundle of very thin wild asparagus
+95,broccoli,broccoli.png,Brokkoli,Broccoli,Vegetables,one whole broccoli head and a few florets
+96,broccolini,broccolini.png,Bimi,Broccolini,Vegetables,a few long stemmed tenderstem broccoli
+97,romanesco,romanesco.png,Romanesco,Romanesco,Vegetables,one green fractal romanesco head
+98,cauliflower,cauliflower.png,Blumenkohl,Cauliflower,Vegetables,one whole white cauliflower with some leaves and a few florets
+99,purple-cauliflower,purple-cauliflower.png,Bunter Blumenkohl,Colored cauliflower,Vegetables,small purple and yellow cauliflower heads
+100,white-cabbage,white-cabbage.png,Weißkohl,White cabbage,Vegetables,"one round white cabbage, a wedge cut out"
+101,red-cabbage,red-cabbage.png,Rotkohl,Red cabbage,Vegetables,"one round red cabbage, halved showing purple layers"
+102,red-cabbage-cooked,red-cabbage-cooked.png,Apfelrotkohl,Braised red cabbage,Vegetables,a small bowl of cooked braised red cabbage
+103,pointed-cabbage,pointed-cabbage.png,Spitzkohl,Pointed cabbage,Vegetables,one cone shaped pointed cabbage
+104,savoy-cabbage,savoy-cabbage.png,Wirsing,Savoy cabbage,Vegetables,one crinkly green savoy cabbage
+105,chinese-cabbage,chinese-cabbage.png,Chinakohl,Napa cabbage,Vegetables,"one long napa cabbage, halved"
+106,pak-choi,pak-choi.png,Pak Choi,Bok choy,Vegetables,two heads of bok choy
+107,kale,kale.png,Grünkohl,Kale,Vegetables,a few curly green kale leaves
+108,cavolo-nero,cavolo-nero.png,Schwarzkohl,Cavolo nero,Vegetables,a few long dark blue-green lacinato kale leaves
+109,brussels-sprouts,brussels-sprouts.png,Rosenkohl,Brussels sprouts,Vegetables,"a small heap of brussels sprouts, one halved"
+110,sauerkraut,sauerkraut.png,Sauerkraut,Sauerkraut,Vegetables,a small bowl of pale fermented sauerkraut
+111,kimchi,kimchi.png,Kimchi,Kimchi,Vegetables,a small bowl of red spicy napa cabbage kimchi
+112,spinach,spinach.png,Spinat,Spinach,Vegetables,a small heap of fresh spinach leaves
+113,baby-spinach,baby-spinach.png,Babyspinat,Baby spinach,Vegetables,a small heap of tender baby spinach leaves
+114,chard,chard.png,Mangold,Swiss chard,Vegetables,a few chard leaves with colorful red and yellow stems
+115,rocket,rocket.png,Rucola,Rocket,Vegetables,a small heap of fresh rocket leaves
+116,lettuce-iceberg,lettuce-iceberg.png,Eisbergsalat,Iceberg lettuce,Vegetables,one whole iceberg lettuce head
+117,lettuce-butter,lettuce-butter.png,Kopfsalat,Butter lettuce,Vegetables,one whole soft green butterhead lettuce
+118,romaine,romaine.png,Romanasalat,Romaine lettuce,Vegetables,one long romaine lettuce head
+119,little-gem,little-gem.png,Mini-Romana,Little gem lettuce,Vegetables,two small little gem lettuce heads
+120,lollo-rosso,lollo-rosso.png,Lollo Rosso,Lollo rosso,Vegetables,one frilly red lollo rosso lettuce
+121,oak-leaf,oak-leaf.png,Eichblattsalat,Oak leaf lettuce,Vegetables,one red oak leaf lettuce
+122,lambs-lettuce,lambs-lettuce.png,Feldsalat,Lamb's lettuce,Vegetables,a small heap of small round lamb's lettuce rosettes
+123,mixed-greens,mixed-greens.png,Salatmischung,Mixed salad leaves,Vegetables,a small heap of mixed baby salad leaves
+124,radicchio,radicchio.png,Radicchio,Radicchio,Vegetables,"one round red radicchio head, halved"
+125,endive,endive.png,Chicorée,Belgian endive,Vegetables,two pale chicory heads
+126,frisee,frisee.png,Frisée,Frisée,Vegetables,one curly frisée lettuce
+127,watercress,watercress.png,Brunnenkresse,Watercress,Vegetables,a small bunch of watercress
+128,cress,cress.png,Kresse,Garden cress,Vegetables,a small patch of fresh garden cress sprouts
+129,sprouts,sprouts.png,Sprossen,Sprouts,Vegetables,a small heap of mixed fresh sprouts
+130,bean-sprouts,bean-sprouts.png,Mungbohnensprossen,Bean sprouts,Vegetables,a small heap of white mung bean sprouts
+131,microgreens,microgreens.png,Microgreens,Microgreens,Vegetables,a small heap of tiny colorful microgreens
+132,artichoke,artichoke.png,Artischocke,Artichoke,Vegetables,one whole globe artichoke
+133,baby-artichoke,baby-artichoke.png,Mini-Artischocken,Baby artichokes,Vegetables,three small purple baby artichokes
+134,artichoke-hearts,artichoke-hearts.png,Artischockenherzen,Artichoke hearts,Vegetables,a few quartered artichoke hearts in oil in a small glass bowl
+135,okra,okra.png,Okra,Okra,Vegetables,a small heap of green okra pods
+136,cardoon,cardoon.png,Karde,Cardoon,Vegetables,a few long silver-green cardoon stalks
+137,rhubarb,rhubarb.png,Rhabarber,Rhubarb,Vegetables,a few red rhubarb stalks
+138,mushroom-button,mushroom-button.png,Champignons,Button mushrooms,Vegetables,"a small heap of white button mushrooms, one halved"
+139,mushroom-brown,mushroom-brown.png,Braune Champignons,Cremini mushrooms,Vegetables,a small heap of brown cremini mushrooms
+140,portobello,portobello.png,Portobello,Portobello mushroom,Vegetables,two large portobello mushroom caps
+141,mushroom-sliced,mushroom-sliced.png,Champignons in Scheiben,Sliced mushrooms,Vegetables,sliced white mushrooms in a small bowl
+142,oyster-mushroom,oyster-mushroom.png,Austernpilze,Oyster mushrooms,Vegetables,a cluster of grey-brown oyster mushrooms
+143,king-oyster,king-oyster.png,Kräuterseitlinge,King oyster mushrooms,Vegetables,three thick stemmed king oyster mushrooms
+144,shiitake,shiitake.png,Shiitake,Shiitake mushrooms,Vegetables,a small heap of fresh brown shiitake mushrooms
+145,dried-shiitake,dried-shiitake.png,Getrocknete Shiitake,Dried shiitake,Vegetables,a few dried shiitake mushroom caps
+146,chanterelle,chanterelle.png,Pfifferlinge,Chanterelles,Vegetables,a small heap of golden yellow chanterelles
+147,porcini,porcini.png,Steinpilze,Porcini,Vegetables,"two whole fresh porcini mushrooms, one halved"
+148,dried-porcini,dried-porcini.png,Getrocknete Steinpilze,Dried porcini,Vegetables,a small heap of dried porcini slices
+149,morel,morel.png,Morcheln,Morels,Vegetables,a few honeycomb textured morel mushrooms
+150,enoki,enoki.png,Enoki,Enoki mushrooms,Vegetables,a cluster of thin white enoki mushrooms
+151,shimeji,shimeji.png,Shimeji,Shimeji mushrooms,Vegetables,a cluster of small brown beech mushrooms
+152,maitake,maitake.png,Maitake,Maitake,Vegetables,a frilly cluster of maitake mushroom
+153,wood-ear,wood-ear.png,Mu-Err-Pilze,Wood ear mushrooms,Vegetables,"a few dark wood ear mushrooms, dried and soaked"
+154,truffle,truffle.png,Trüffel,Truffle,Vegetables,one black truffle with a few thin shavings
+155,white-truffle,white-truffle.png,Weißer Trüffel,White truffle,Vegetables,one knobbly white truffle
+156,mixed-mushrooms,mixed-mushrooms.png,Waldpilze,Wild mushroom mix,Vegetables,a small heap of mixed wild forest mushrooms
+157,olives-green,olives-green.png,Grüne Oliven,Green olives,Vegetables,a small bowl of green olives
+158,olives-black,olives-black.png,Schwarze Oliven,Black olives,Vegetables,a small bowl of black olives
+159,kalamata,kalamata.png,Kalamata-Oliven,Kalamata olives,Vegetables,a small bowl of purple-brown kalamata olives
+160,stuffed-olives,stuffed-olives.png,Gefüllte Oliven,Stuffed olives,Vegetables,a small bowl of green olives stuffed with red pepper
+161,capers,capers.png,Kapern,Capers,Vegetables,a small bowl of small green capers in brine
+162,caper-berries,caper-berries.png,Kapernäpfel,Caper berries,Vegetables,a few large caper berries with stems
+163,avocado,avocado.png,Avocado,Avocado,Vegetables,one whole avocado and one half with the pit
+164,bamboo-shoots,bamboo-shoots.png,Bambussprossen,Bamboo shoots,Vegetables,sliced pale bamboo shoots in a small bowl
+165,water-chestnuts,water-chestnuts.png,Wasserkastanien,Water chestnuts,Vegetables,a few peeled white water chestnuts in a small bowl
+166,lotus-root,lotus-root.png,Lotuswurzel,Lotus root,Vegetables,a piece of lotus root and slices showing holes
+167,burdock,burdock.png,Klettenwurzel,Burdock root,Vegetables,a long thin brown burdock root
+168,chayote,chayote.png,Chayote,Chayote,Vegetables,two pale green wrinkled chayote squashes
+169,bitter-melon,bitter-melon.png,Bittermelone,Bitter melon,Vegetables,one bumpy green bitter melon
+170,tomatillo,tomatillo.png,Tomatillo,Tomatillo,Vegetables,a few green tomatillos with papery husks
+171,plantain,plantain.png,Kochbanane,Plantain,Vegetables,two large green plantains
+172,breadfruit,breadfruit.png,Brotfrucht,Breadfruit,Vegetables,one green bumpy breadfruit
+173,jackfruit-young,jackfruit-young.png,Junge Jackfrucht,Young jackfruit,Vegetables,pieces of young green jackfruit in a small bowl
+174,nettle,nettle.png,Brennnessel,Stinging nettle,Vegetables,a few young stinging nettle tops
+175,dandelion,dandelion.png,Löwenzahn,Dandelion greens,Vegetables,a small bunch of dandelion leaves
+176,purslane,purslane.png,Portulak,Purslane,Vegetables,a small bunch of purslane
+177,samphire,samphire.png,Queller,Samphire,Vegetables,a small heap of green sea asparagus
+178,sea-buckthorn,sea-buckthorn.png,Sanddorn,Sea buckthorn,Vegetables,a sprig of orange sea buckthorn berries
+179,mixed-vegetables,mixed-vegetables.png,Gemüsemischung,Mixed vegetables,Vegetables,"a small bowl of mixed diced vegetables: carrots, peas, corn, beans"
+180,soup-greens,soup-greens.png,Suppengrün,Soup greens,Vegetables,"a bundle of carrot, leek, celeriac and parsley"
+181,mirepoix,mirepoix.png,Röstgemüse,Diced aromatics,Vegetables,"a small heap of diced onion, carrot and celery"
+182,pickled-vegetables,pickled-vegetables.png,Mixed Pickles,Mixed pickles,Vegetables,a small glass bowl of mixed pickled vegetables
+183,pickled-red-onion,pickled-red-onion.png,Eingelegte rote Zwiebeln,Pickled red onions,Vegetables,pink pickled red onion slices in a small glass bowl
+184,pickled-ginger,pickled-ginger.png,Eingelegter Ingwer,Pickled ginger,Vegetables,a small heap of thin pink pickled ginger slices
+185,seaweed-nori,seaweed-nori.png,Nori,Nori,Vegetables,a few square dark green nori sheets
+186,seaweed-wakame,seaweed-wakame.png,Wakame,Wakame,Vegetables,a small bowl of rehydrated green wakame seaweed
+187,seaweed-kombu,seaweed-kombu.png,Kombu,Kombu,Vegetables,a piece of dried dark kombu kelp
+188,seaweed-dulse,seaweed-dulse.png,Algenflocken,Seaweed flakes,Vegetables,a small heap of dark seaweed flakes
+189,pickled-beetroot,pickled-beetroot.png,Rote Bete eingelegt,Pickled beetroot,Vegetables,sliced pickled beetroot in a small glass bowl
+190,cooked-beetroot,cooked-beetroot.png,Rote Bete gekocht,Cooked beetroot,Vegetables,two peeled cooked beetroots
+191,apple,apple.png,Apfel,Apple,Fruit,"two red apples, one halved"
+192,green-apple,green-apple.png,Grüner Apfel,Green apple,Fruit,"two green apples, one halved"
+193,pear,pear.png,Birne,Pear,Fruit,"two ripe pears, one halved"
+194,nashi,nashi.png,Nashi-Birne,Nashi pear,Fruit,two round golden nashi pears
+195,quince,quince.png,Quitte,Quince,Fruit,two yellow fuzzy quinces
+196,banana,banana.png,Banane,Banana,Fruit,a small bunch of three ripe yellow bananas
+197,baby-banana,baby-banana.png,Babybananen,Baby bananas,Fruit,a small bunch of small baby bananas
+198,orange,orange.png,Orange,Orange,Fruit,"two oranges, one halved"
+199,blood-orange,blood-orange.png,Blutorange,Blood orange,Fruit,one blood orange and one half with deep red flesh
+200,mandarin,mandarin.png,Mandarine,Mandarin,Fruit,"three mandarins, one peeled"
+201,mandarin-canned,mandarin-canned.png,Mandarinen aus der Dose,Canned mandarin segments,Fruit,a small bowl of canned mandarin segments
+202,lemon,lemon.png,Zitrone,Lemon,Fruit,"two lemons, one halved"
+203,lime,lime.png,Limette,Lime,Fruit,"two limes, one halved"
+204,kaffir-lime,kaffir-lime.png,Kaffirlimette,Kaffir lime,Fruit,two bumpy kaffir limes
+205,grapefruit,grapefruit.png,Grapefruit,Grapefruit,Fruit,one grapefruit and one half with pink flesh
+206,pomelo,pomelo.png,Pomelo,Pomelo,Fruit,"one large green pomelo, a wedge peeled"
+207,kumquat,kumquat.png,Kumquat,Kumquat,Fruit,a small heap of tiny oval kumquats
+208,yuzu,yuzu.png,Yuzu,Yuzu,Fruit,two small bumpy yellow yuzu fruits
+209,bergamot,bergamot.png,Bergamotte,Bergamot,Fruit,two green-yellow bergamot fruits
+210,strawberry,strawberry.png,Erdbeeren,Strawberries,Fruit,"a small heap of fresh strawberries, one halved"
+211,wild-strawberry,wild-strawberry.png,Walderdbeeren,Wild strawberries,Fruit,a small heap of tiny wild strawberries
+212,raspberry,raspberry.png,Himbeeren,Raspberries,Fruit,a small heap of fresh red raspberries
+213,blueberry,blueberry.png,Heidelbeeren,Blueberries,Fruit,a small heap of fresh blueberries
+214,blackberry,blackberry.png,Brombeeren,Blackberries,Fruit,a small heap of fresh blackberries
+215,red-currant,red-currant.png,Rote Johannisbeeren,Red currants,Fruit,a few sprigs of red currants
+216,black-currant,black-currant.png,Schwarze Johannisbeeren,Black currants,Fruit,a few sprigs of black currants
+217,white-currant,white-currant.png,Weiße Johannisbeeren,White currants,Fruit,a few sprigs of translucent white currants
+218,gooseberry,gooseberry.png,Stachelbeeren,Gooseberries,Fruit,a small heap of green gooseberries
+219,physalis,physalis.png,Physalis,Physalis,Fruit,a few orange physalis berries with papery husks
+220,cranberry,cranberry.png,Cranberrys,Cranberries,Fruit,a small heap of fresh red cranberries
+221,dried-cranberry,dried-cranberry.png,Getrocknete Cranberrys,Dried cranberries,Fruit,a small heap of dried sweetened cranberries
+222,lingonberry,lingonberry.png,Preiselbeeren,Lingonberries,Fruit,a small heap of red lingonberries
+223,elderberry,elderberry.png,Holunderbeeren,Elderberries,Fruit,a few clusters of dark elderberries
+224,elderflower,elderflower.png,Holunderblüten,Elderflowers,Fruit,two white elderflower umbels
+225,aronia,aronia.png,Aroniabeeren,Aronia berries,Fruit,a small heap of black aronia berries
+226,mulberry,mulberry.png,Maulbeeren,Mulberries,Fruit,a small heap of dark mulberries
+227,goji,goji.png,Gojibeeren,Goji berries,Fruit,a small heap of dried red goji berries
+228,mixed-berries,mixed-berries.png,Beerenmischung,Mixed berries,Fruit,"a small heap of mixed berries: strawberries, raspberries, blueberries, blackberries"
+229,cherry,cherry.png,Kirschen,Cherries,Fruit,a small heap of red cherries with stems
+230,sour-cherry,sour-cherry.png,Sauerkirschen,Sour cherries,Fruit,a small heap of bright red sour cherries
+231,amarena,amarena.png,Amarenakirschen,Amarena cherries,Fruit,a few dark amarena cherries in syrup in a small glass bowl
+232,peach,peach.png,Pfirsich,Peach,Fruit,"two peaches, one halved with the pit"
+233,peach-canned,peach-canned.png,Pfirsiche aus der Dose,Canned peaches,Fruit,a small bowl of canned peach halves
+234,nectarine,nectarine.png,Nektarine,Nectarine,Fruit,"two nectarines, one halved"
+235,apricot,apricot.png,Aprikose,Apricot,Fruit,"three apricots, one halved"
+236,dried-apricot,dried-apricot.png,Getrocknete Aprikosen,Dried apricots,Fruit,a small heap of dried apricots
+237,plum,plum.png,Pflaume,Plum,Fruit,"a few dark purple plums, one halved"
+238,mirabelle,mirabelle.png,Mirabellen,Mirabelle plums,Fruit,a small heap of small yellow mirabelle plums
+239,greengage,greengage.png,Renekloden,Greengages,Fruit,a small heap of green round greengage plums
+240,prune,prune.png,Trockenpflaumen,Prunes,Fruit,a small heap of dark dried prunes
+241,grape-green,grape-green.png,Weiße Trauben,Green grapes,Fruit,a small bunch of green grapes
+242,grape-red,grape-red.png,Rote Trauben,Red grapes,Fruit,a small bunch of red grapes
+243,raisin,raisin.png,Rosinen,Raisins,Fruit,a small heap of dark raisins
+244,golden-raisin,golden-raisin.png,Helle Sultaninen,Golden raisins,Fruit,a small heap of golden sultanas
+245,kiwi,kiwi.png,Kiwi,Kiwi,Fruit,"two kiwis, one halved showing green flesh"
+246,gold-kiwi,gold-kiwi.png,Gelbe Kiwi,Gold kiwi,Fruit,a gold kiwi halved showing yellow flesh
+247,kiwi-berry,kiwi-berry.png,Kiwibeeren,Kiwi berries,Fruit,a small heap of tiny smooth kiwi berries
+248,pineapple,pineapple.png,Ananas,Pineapple,Fruit,one whole pineapple and a few peeled rings
+249,pineapple-canned,pineapple-canned.png,Ananas aus der Dose,Canned pineapple,Fruit,canned pineapple rings in a small bowl
+250,mango,mango.png,Mango,Mango,Fruit,one mango and one half cut in a hedgehog pattern
+251,dried-mango,dried-mango.png,Getrocknete Mango,Dried mango,Fruit,a few strips of dried mango
+252,papaya,papaya.png,Papaya,Papaya,Fruit,one papaya halved showing black seeds
+253,passion-fruit,passion-fruit.png,Maracuja,Passion fruit,Fruit,"two purple passion fruits, one halved showing pulp"
+254,melon-honeydew,melon-honeydew.png,Honigmelone,Honeydew melon,Fruit,one honeydew melon and a wedge
+255,melon-cantaloupe,melon-cantaloupe.png,Cantaloupe-Melone,Cantaloupe,Fruit,one cantaloupe halved with orange flesh
+256,watermelon,watermelon.png,Wassermelone,Watermelon,Fruit,a wedge of red watermelon and a small whole watermelon
+257,coconut,coconut.png,Kokosnuss,Coconut,Fruit,one whole coconut and one cracked half
+258,fig,fig.png,Feige,Fig,Fruit,"three fresh purple figs, one halved"
+259,dried-fig,dried-fig.png,Getrocknete Feigen,Dried figs,Fruit,a small heap of dried figs
+260,date,date.png,Datteln,Dates,Fruit,a small heap of soft brown dates
+261,pomegranate,pomegranate.png,Granatapfel,Pomegranate,Fruit,one pomegranate and one half with ruby seeds
+262,persimmon,persimmon.png,Kaki,Persimmon,Fruit,two orange persimmons
+263,lychee,lychee.png,Litschi,Lychee,Fruit,"a few lychees, one peeled"
+264,rambutan,rambutan.png,Rambutan,Rambutan,Fruit,"a few hairy red rambutans, one opened"
+265,dragon-fruit,dragon-fruit.png,Drachenfrucht,Dragon fruit,Fruit,one pink dragon fruit halved showing white flesh with seeds
+266,star-fruit,star-fruit.png,Sternfrucht,Star fruit,Fruit,one yellow star fruit and a few star slices
+267,guava,guava.png,Guave,Guava,Fruit,"two guavas, one halved with pink flesh"
+268,cherimoya,cherimoya.png,Cherimoya,Cherimoya,Fruit,one green scaly cherimoya
+269,jackfruit-ripe,jackfruit-ripe.png,Jackfrucht reif,Ripe jackfruit,Fruit,yellow ripe jackfruit pods
+270,durian,durian.png,Durian,Durian,Fruit,one spiky durian
+271,tamarind-pod,tamarind-pod.png,Tamarinde,Tamarind,Fruit,"a few brown tamarind pods, one open"
+272,medlar,medlar.png,Mispel,Medlar,Fruit,a few brown medlars
+273,sloe,sloe.png,Schlehen,Sloes,Fruit,a small heap of dark blue sloe berries
+274,rosehip,rosehip.png,Hagebutten,Rose hips,Fruit,a small heap of red rose hips
+275,chestnut,chestnut.png,Maronen,Chestnuts,Fruit,"a small heap of glossy brown sweet chestnuts, a few peeled"
+276,dried-apple,dried-apple.png,Apfelringe,Dried apple rings,Fruit,a few dried apple rings
+277,dried-fruit-mix,dried-fruit-mix.png,Trockenobst,Dried fruit mix,Fruit,a small heap of mixed dried fruit
+278,candied-peel,candied-peel.png,Zitronat,Candied lemon peel,Fruit,a small heap of candied citron peel cubes
+279,candied-orange,candied-orange.png,Orangeat,Candied orange peel,Fruit,a small heap of candied orange peel cubes
+280,fruit-cocktail,fruit-cocktail.png,Fruchtcocktail,Fruit cocktail,Fruit,a small bowl of canned mixed fruit pieces
+281,applesauce,applesauce.png,Apfelmus,Applesauce,Fruit,a small bowl of smooth applesauce
+282,plum-compote,plum-compote.png,Pflaumenmus,Plum butter,Fruit,a small glass bowl of dark plum butter
+283,fruit-puree,fruit-puree.png,Fruchtpüree,Fruit purée,Fruit,a small bowl of smooth fruit purée
+284,parsley-flat,parsley-flat.png,Glatte Petersilie,Flat-leaf parsley,Fresh herbs,a small bunch of fresh flat-leaf parsley
+285,parsley-curly,parsley-curly.png,Krause Petersilie,Curly parsley,Fresh herbs,a small bunch of fresh curly parsley
+286,chives,chives.png,Schnittlauch,Chives,Fresh herbs,a small bunch of fresh chives
+287,garlic-chives,garlic-chives.png,Schnittknoblauch,Garlic chives,Fresh herbs,a small bunch of flat garlic chives
+288,basil,basil.png,Basilikum,Basil,Fresh herbs,a small bunch of fresh basil with large leaves
+289,thai-basil,thai-basil.png,Thai-Basilikum,Thai basil,Fresh herbs,a small bunch of thai basil with purple stems
+290,holy-basil,holy-basil.png,Heiliges Basilikum,Holy basil,Fresh herbs,a small sprig of holy basil
+291,purple-basil,purple-basil.png,Rotes Basilikum,Purple basil,Fresh herbs,a small bunch of dark purple basil
+292,coriander,coriander.png,Koriander,Cilantro,Fresh herbs,a small bunch of fresh cilantro
+293,dill,dill.png,Dill,Dill,Fresh herbs,a small bunch of fresh feathery dill
+294,mint,mint.png,Minze,Mint,Fresh herbs,a small bunch of fresh mint
+295,rosemary,rosemary.png,Rosmarin,Rosemary,Fresh herbs,a few fresh rosemary sprigs
+296,thyme,thyme.png,Thymian,Thyme,Fresh herbs,a few fresh thyme sprigs
+297,lemon-thyme,lemon-thyme.png,Zitronenthymian,Lemon thyme,Fresh herbs,a few lemon thyme sprigs with variegated leaves
+298,sage,sage.png,Salbei,Sage,Fresh herbs,a small bunch of fresh sage leaves
+299,oregano-fresh,oregano-fresh.png,Frischer Oregano,Fresh oregano,Fresh herbs,a few fresh oregano sprigs
+300,marjoram-fresh,marjoram-fresh.png,Frischer Majoran,Fresh marjoram,Fresh herbs,a few fresh marjoram sprigs
+301,tarragon,tarragon.png,Estragon,Tarragon,Fresh herbs,a few fresh tarragon sprigs
+302,chervil,chervil.png,Kerbel,Chervil,Fresh herbs,a small bunch of delicate chervil
+303,lovage,lovage.png,Liebstöckel,Lovage,Fresh herbs,a small bunch of lovage leaves
+304,lemon-balm,lemon-balm.png,Zitronenmelisse,Lemon balm,Fresh herbs,a small bunch of lemon balm
+305,lemongrass,lemongrass.png,Zitronengras,Lemongrass,Fresh herbs,three lemongrass stalks
+306,kaffir-lime-leaves,kaffir-lime-leaves.png,Kaffirlimettenblätter,Kaffir lime leaves,Fresh herbs,a few glossy double kaffir lime leaves
+307,curry-leaves,curry-leaves.png,Curryblätter,Curry leaves,Fresh herbs,a sprig of fresh curry leaves
+308,bay-leaf-fresh,bay-leaf-fresh.png,Frische Lorbeerblätter,Fresh bay leaves,Fresh herbs,a small sprig of fresh green bay leaves
+309,sorrel,sorrel.png,Sauerampfer,Sorrel,Fresh herbs,a small bunch of sorrel leaves
+310,borage,borage.png,Borretsch,Borage,Fresh herbs,a few borage leaves with blue flowers
+311,savory,savory.png,Bohnenkraut,Savory,Fresh herbs,a few savory sprigs
+312,shiso,shiso.png,Shiso,Shiso,Fresh herbs,a few green and purple shiso leaves
+313,pandan,pandan.png,Pandanblätter,Pandan leaves,Fresh herbs,a few long green pandan leaves
+314,herb-mix-green-sauce,herb-mix-green-sauce.png,Frankfurter Grüne Soße Kräuter,Green sauce herbs,Fresh herbs,"a bundle of seven fresh herbs: borage, chervil, cress, parsley, burnet, sorrel, chives"
+315,mixed-herbs,mixed-herbs.png,Gemischte Kräuter,Mixed fresh herbs,Fresh herbs,a small bunch of mixed fresh herbs
+316,edible-flowers,edible-flowers.png,Essbare Blüten,Edible flowers,Fresh herbs,a small heap of colorful edible flowers
+317,rose-petals,rose-petals.png,Rosenblüten,Rose petals,Fresh herbs,a small heap of dried pink rose petals
+318,lavender,lavender.png,Lavendel,Lavender,Fresh herbs,a small bunch of lavender and a little heap of dried buds
+319,hibiscus,hibiscus.png,Hibiskusblüten,Hibiscus flowers,Fresh herbs,a small heap of dried dark red hibiscus flowers
+320,chamomile,chamomile.png,Kamille,Chamomile,Fresh herbs,a small heap of dried chamomile flowers
+321,salt,salt.png,Salz,Salt,Spices,a small heap of fine white salt
+322,sea-salt,sea-salt.png,Meersalz,Sea salt,Spices,a small heap of coarse sea salt crystals
+323,flaky-salt,flaky-salt.png,Salzflocken,Salt flakes,Spices,a small heap of pyramid shaped salt flakes
+324,himalaya-salt,himalaya-salt.png,Himalayasalz,Pink salt,Spices,a small heap of pink salt crystals
+325,black-salt,black-salt.png,Kala Namak,Black salt,Spices,a small heap of grey-pink kala namak salt
+326,smoked-salt,smoked-salt.png,Rauchsalz,Smoked salt,Spices,a small heap of brown smoked salt crystals
+327,herb-salt,herb-salt.png,Kräutersalz,Herb salt,Spices,a small heap of salt mixed with green herbs
+328,pepper-black,pepper-black.png,Schwarzer Pfeffer,Black pepper,Spices,whole black peppercorns and a small heap of ground pepper
+329,pepper-white,pepper-white.png,Weißer Pfeffer,White pepper,Spices,whole white peppercorns and a small heap of ground white pepper
+330,pepper-green,pepper-green.png,Grüner Pfeffer,Green peppercorns,Spices,a small heap of green peppercorns
+331,pink-pepper,pink-pepper.png,Rosa Pfeffer,Pink peppercorns,Spices,a small heap of pink peppercorns
+332,pepper-mix,pepper-mix.png,Bunter Pfeffer,Mixed peppercorns,Spices,"a small heap of black, white, green and pink peppercorns"
+333,long-pepper,long-pepper.png,Langer Pfeffer,Long pepper,Spices,a few dark long pepper catkins
+334,sichuan-pepper,sichuan-pepper.png,Szechuanpfeffer,Sichuan pepper,Spices,a small heap of reddish sichuan peppercorns
+335,cubeb-pepper,cubeb-pepper.png,Kubebenpfeffer,Cubeb pepper,Spices,a small heap of cubeb peppercorns with tails
+336,cayenne,cayenne.png,Cayennepfeffer,Cayenne pepper,Spices,a small heap of bright red cayenne powder
+337,chili-flakes,chili-flakes.png,Chiliflocken,Chili flakes,Spices,a small heap of red chili flakes
+338,chili-powder,chili-powder.png,Chilipulver,Chili powder,Spices,a small heap of red chili powder
+339,dried-chili,dried-chili.png,Getrocknete Chilis,Dried chilies,Spices,a few whole dried red chili peppers
+340,ancho-chili,ancho-chili.png,Ancho-Chili,Ancho chili,Spices,two large dried dark ancho chilies
+341,chipotle,chipotle.png,Chipotle,Chipotle,Spices,a few smoked chipotle chilies in adobo sauce in a small bowl
+342,gochugaru,gochugaru.png,Gochugaru,Gochugaru,Spices,a small heap of coarse bright red korean chili flakes
+343,paprika-sweet,paprika-sweet.png,Paprika edelsüß,Sweet paprika,Spices,a small heap of red sweet paprika powder
+344,paprika-hot,paprika-hot.png,Paprika scharf,Hot paprika,Spices,a small heap of deep red hot paprika powder
+345,paprika-smoked,paprika-smoked.png,Geräuchertes Paprikapulver,Smoked paprika,Spices,a small heap of dark red smoked paprika
+346,cumin,cumin.png,Kreuzkümmel,Cumin,Spices,whole cumin seeds and a small heap of ground cumin
+347,caraway,caraway.png,Kümmel,Caraway,Spices,a small heap of caraway seeds
+348,black-cumin,black-cumin.png,Schwarzkümmel,Nigella seeds,Spices,a small heap of black nigella seeds
+349,coriander-seed,coriander-seed.png,Koriandersamen,Coriander seeds,Spices,whole coriander seeds and a small heap of ground coriander
+350,fennel-seed,fennel-seed.png,Fenchelsamen,Fennel seeds,Spices,a small heap of green fennel seeds
+351,anise,anise.png,Anis,Anise seeds,Spices,a small heap of anise seeds
+352,star-anise,star-anise.png,Sternanis,Star anise,Spices,a few whole star anise pods
+353,cinnamon-stick,cinnamon-stick.png,Zimtstange,Cinnamon stick,Spices,three cinnamon sticks
+354,cinnamon,cinnamon.png,Zimt,Ground cinnamon,Spices,a small heap of ground cinnamon and one cinnamon stick
+355,cardamom,cardamom.png,Kardamom,Cardamom,Spices,green cardamom pods and a small heap of ground cardamom
+356,black-cardamom,black-cardamom.png,Schwarzer Kardamom,Black cardamom,Spices,a few large dark brown black cardamom pods
+357,clove,clove.png,Gewürznelken,Cloves,Spices,a small heap of whole cloves
+358,nutmeg,nutmeg.png,Muskatnuss,Nutmeg,Spices,two whole nutmegs and a little freshly grated nutmeg
+359,mace,mace.png,Macis,Mace,Spices,a few red-orange mace blades
+360,allspice,allspice.png,Piment,Allspice,Spices,a small heap of allspice berries
+361,juniper,juniper.png,Wacholderbeeren,Juniper berries,Spices,a small heap of dark blue juniper berries
+362,bay-leaf,bay-leaf.png,Lorbeerblätter,Bay leaves,Spices,a few dried bay leaves
+363,vanilla-bean,vanilla-bean.png,Vanilleschote,Vanilla bean,Spices,"two dark vanilla pods, one split open"
+364,vanilla-extract,vanilla-extract.png,Vanilleextrakt,Vanilla extract,Spices,a small glass bottle of dark vanilla extract
+365,vanilla-sugar,vanilla-sugar.png,Vanillezucker,Vanilla sugar,Spices,a small heap of vanilla sugar with tiny black specks
+366,ground-vanilla,ground-vanilla.png,Gemahlene Vanille,Ground vanilla,Spices,a small heap of dark ground vanilla powder
+367,turmeric,turmeric.png,Kurkuma,Turmeric,Spices,a small heap of bright yellow turmeric powder and a fresh turmeric root
+368,fresh-turmeric,fresh-turmeric.png,Kurkumawurzel,Fresh turmeric,Spices,"a few fresh orange turmeric roots, one cut"
+369,ginger,ginger.png,Ingwer,Fresh ginger,Spices,a piece of fresh ginger root with one slice
+370,ground-ginger,ground-ginger.png,Ingwerpulver,Ground ginger,Spices,a small heap of pale ground ginger
+371,galangal,galangal.png,Galgant,Galangal,Spices,a piece of pale pink galangal root
+372,candied-ginger,candied-ginger.png,Kandierter Ingwer,Candied ginger,Spices,a small heap of sugared candied ginger cubes
+373,curry-powder,curry-powder.png,Currypulver,Curry powder,Spices,a small heap of golden yellow curry powder
+374,garam-masala,garam-masala.png,Garam Masala,Garam masala,Spices,a small heap of brown garam masala spice blend
+375,curry-paste-red,curry-paste-red.png,Rote Currypaste,Red curry paste,Spices,a small bowl of red thai curry paste
+376,curry-paste-green,curry-paste-green.png,Grüne Currypaste,Green curry paste,Spices,a small bowl of green thai curry paste
+377,curry-paste-yellow,curry-paste-yellow.png,Gelbe Currypaste,Yellow curry paste,Spices,a small bowl of yellow curry paste
+378,ras-el-hanout,ras-el-hanout.png,Ras el Hanout,Ras el hanout,Spices,a small heap of reddish-brown ras el hanout spice blend
+379,baharat,baharat.png,Baharat,Baharat,Spices,a small heap of dark baharat spice blend
+380,zaatar,zaatar.png,Za'atar,Za'atar,Spices,a small heap of za'atar with sesame seeds and green thyme
+381,sumac,sumac.png,Sumach,Sumac,Spices,a small heap of deep red sumac powder
+382,dukkah,dukkah.png,Dukkah,Dukkah,Spices,a small heap of coarse dukkah nut and spice blend
+383,five-spice,five-spice.png,Fünf-Gewürze-Pulver,Chinese five spice,Spices,a small heap of brown five spice powder
+384,cajun,cajun.png,Cajun-Gewürz,Cajun seasoning,Spices,a small heap of red-orange cajun spice blend
+385,taco-seasoning,taco-seasoning.png,Taco-Gewürz,Taco seasoning,Spices,a small heap of red-brown taco spice mix
+386,bbq-rub,bbq-rub.png,BBQ-Rub,BBQ rub,Spices,a small heap of coarse red bbq dry rub
+387,gingerbread-spice,gingerbread-spice.png,Lebkuchengewürz,Gingerbread spice,Spices,a small heap of brown gingerbread spice
+388,pumpkin-spice,pumpkin-spice.png,Pumpkin Spice,Pumpkin spice,Spices,a small heap of warm brown pumpkin spice
+389,mulled-wine-spice,mulled-wine-spice.png,Glühweingewürz,Mulled wine spice,Spices,"cinnamon sticks, star anise, cloves and orange peel together"
+390,saffron,saffron.png,Safran,Saffron,Spices,a small pile of red saffron threads
+391,fenugreek,fenugreek.png,Bockshornklee,Fenugreek,Spices,a small heap of yellow fenugreek seeds
+392,mustard-seed,mustard-seed.png,Senfsaat,Mustard seeds,Spices,a small heap of yellow and brown mustard seeds
+393,celery-seed,celery-seed.png,Selleriesamen,Celery seed,Spices,a small heap of tiny brown celery seeds
+394,asafoetida,asafoetida.png,Asafoetida,Asafoetida,Spices,a small heap of pale yellow asafoetida powder
+395,amchur,amchur.png,Amchur,Amchur,Spices,a small heap of pale mango powder
+396,onion-powder,onion-powder.png,Zwiebelpulver,Onion powder,Spices,a small heap of pale onion powder
+397,garlic-powder,garlic-powder.png,Knoblauchpulver,Garlic powder,Spices,a small heap of off-white garlic powder
+398,dried-oregano,dried-oregano.png,Oregano,Dried oregano,Spices,a small heap of dried oregano
+399,dried-basil,dried-basil.png,Getrocknetes Basilikum,Dried basil,Spices,a small heap of dried basil
+400,dried-thyme,dried-thyme.png,Getrockneter Thymian,Dried thyme,Spices,a small heap of dried thyme leaves
+401,dried-marjoram,dried-marjoram.png,Majoran,Dried marjoram,Spices,a small heap of dried marjoram
+402,dried-rosemary,dried-rosemary.png,Getrockneter Rosmarin,Dried rosemary,Spices,a small heap of dried rosemary needles
+403,dried-dill,dried-dill.png,Getrockneter Dill,Dried dill,Spices,a small heap of dried dill tips
+404,dried-parsley,dried-parsley.png,Getrocknete Petersilie,Dried parsley,Spices,a small heap of dried parsley flakes
+405,dried-mint,dried-mint.png,Getrocknete Minze,Dried mint,Spices,a small heap of dried mint leaves
+406,dried-sage,dried-sage.png,Getrockneter Salbei,Dried sage,Spices,a small heap of dried rubbed sage
+407,dried-chives,dried-chives.png,Getrockneter Schnittlauch,Dried chives,Spices,a small heap of dried chopped chives
+408,italian-herbs,italian-herbs.png,Italienische Kräuter,Italian herbs,Spices,a small heap of dried italian herb mix
+409,herbes-de-provence,herbes-de-provence.png,Kräuter der Provence,Herbes de Provence,Spices,a small heap of dried herbes de provence with lavender buds
+410,bouquet-garni,bouquet-garni.png,Bouquet garni,Bouquet garni,Spices,"a tied bundle of thyme, bay leaf and parsley"
+411,mixed-spice-generic,mixed-spice-generic.png,Gewürzmischung,Spice blend,Spices,a small heap of a colorful mixed spice blend
+412,msg,msg.png,Glutamat,MSG,Spices,a small heap of white glutamate crystals
+413,citric-acid,citric-acid.png,Zitronensäure,Citric acid,Spices,a small heap of white citric acid crystals
+414,tamarind-paste,tamarind-paste.png,Tamarindenpaste,Tamarind paste,Spices,a small bowl of dark brown tamarind paste
+415,harissa,harissa.png,Harissa,Harissa,Spices,a small bowl of red harissa paste
+416,berbere,berbere.png,Berbere,Berbere,Spices,a small heap of deep red berbere spice blend
+417,shichimi,shichimi.png,Shichimi Togarashi,Shichimi togarashi,Spices,a small heap of japanese seven spice blend
+418,furikake,furikake.png,Furikake,Furikake,Spices,a small heap of furikake with sesame and seaweed
+419,everything-bagel,everything-bagel.png,Everything-Bagel-Gewürz,Everything bagel seasoning,Spices,"a small heap of sesame, poppy seeds, onion and garlic flakes"
+420,truffle-salt,truffle-salt.png,Trüffelsalz,Truffle salt,Spices,a small heap of salt with black truffle specks
+421,beef-mince,beef-mince.png,Rinderhackfleisch,Ground beef,Meat,a small mound of raw ground beef
+422,mixed-mince,mixed-mince.png,Gemischtes Hackfleisch,Mixed ground meat,Meat,a small mound of raw mixed ground beef and pork
+423,pork-mince,pork-mince.png,Schweinehackfleisch,Ground pork,Meat,a small mound of pale raw ground pork
+424,mett,mett.png,Mett,Mett,Meat,a small mound of seasoned raw pork mett with onion
+425,lamb-mince,lamb-mince.png,Lammhackfleisch,Ground lamb,Meat,a small mound of raw ground lamb
+426,veal-mince,veal-mince.png,Kalbshackfleisch,Ground veal,Meat,a small mound of pale raw ground veal
+427,sausage-meat,sausage-meat.png,Brät,Sausage meat,Meat,a small mound of fine pale raw sausage meat
+428,beef-steak,beef-steak.png,Rindersteak,Beef steak,Meat,one thick raw beef steak with marbling
+429,beef-fillet,beef-fillet.png,Rinderfilet,Beef tenderloin,Meat,a raw beef tenderloin piece and one round medallion
+430,tbone,tbone.png,T-Bone-Steak,T-bone steak,Meat,one raw t-bone steak
+431,flank-steak,flank-steak.png,Flank Steak,Flank steak,Meat,one long flat raw flank steak
+432,beef-roast,beef-roast.png,Rinderbraten,Beef roast,Meat,a large raw beef roast tied with string
+433,beef-brisket,beef-brisket.png,Rinderbrust,Beef brisket,Meat,a raw beef brisket piece with fat cap
+434,beef-stew,beef-stew.png,Rindergulasch,Beef stew meat,Meat,a small heap of raw beef cubes
+435,beef-shank,beef-shank.png,Beinscheibe,Beef shank,Meat,one raw cross cut beef shank with marrow bone
+436,beef-cheek,beef-cheek.png,Rinderbäckchen,Beef cheeks,Meat,two raw beef cheeks
+437,oxtail,oxtail.png,Ochsenschwanz,Oxtail,Meat,a few raw oxtail pieces
+438,short-ribs,short-ribs.png,Short Ribs,Short ribs,Meat,a few raw beef short ribs on the bone
+439,beef-strips,beef-strips.png,Rindergeschnetzeltes,Beef strips,Meat,a small heap of thin raw beef strips
+440,beef-generic,beef-generic.png,Rindfleisch,Beef,Meat,a raw piece of lean beef
+441,roulade-beef,roulade-beef.png,Rinderrouladen,Beef roulades,Meat,two thin raw beef slices for roulades
+442,carpaccio-beef,carpaccio-beef.png,Carpaccio,Beef carpaccio,Meat,paper thin raw beef slices fanned out
+443,bone-marrow,bone-marrow.png,Markknochen,Marrow bones,Meat,two raw beef marrow bones
+444,pork-chop,pork-chop.png,Schweinekotelett,Pork chop,Meat,one raw pork chop on the bone
+445,pork-loin,pork-loin.png,Schweinelachs,Pork loin,Meat,a raw pork loin piece
+446,pork-fillet,pork-fillet.png,Schweinefilet,Pork tenderloin,Meat,one raw pork tenderloin
+447,pork-schnitzel,pork-schnitzel.png,Schweineschnitzel,Pork schnitzel,Meat,two thin raw pork schnitzel slices
+448,pork-neck,pork-neck.png,Schweinenacken,Pork neck,Meat,a raw marbled pork neck piece
+449,pork-belly,pork-belly.png,Schweinebauch,Pork belly,Meat,a raw slab of pork belly with skin and layers
+450,pork-shoulder,pork-shoulder.png,Schweineschulter,Pork shoulder,Meat,a large raw pork shoulder piece
+451,pork-knuckle,pork-knuckle.png,Schweinshaxe,Pork knuckle,Meat,one raw pork knuckle with skin
+452,pork-ribs,pork-ribs.png,Spareribs,Pork ribs,Meat,a raw rack of pork spare ribs
+453,pork-strips,pork-strips.png,Schweinegeschnetzeltes,Pork strips,Meat,a small heap of thin raw pork strips
+454,pork-stew,pork-stew.png,Schweinegulasch,Pork stew meat,Meat,a small heap of raw pork cubes
+455,pork-generic,pork-generic.png,Schweinefleisch,Pork,Meat,a raw piece of lean pork
+456,pork-cheek,pork-cheek.png,Schweinebäckchen,Pork cheeks,Meat,a few raw pork cheeks
+457,kassler,kassler.png,Kasseler,Kassler,Meat,a smoked cured pork loin piece
+458,veal-schnitzel,veal-schnitzel.png,Kalbsschnitzel,Veal schnitzel,Meat,two thin pale raw veal escalopes
+459,veal-generic,veal-generic.png,Kalbfleisch,Veal,Meat,a raw piece of pale pink veal
+460,veal-shank,veal-shank.png,Kalbshaxe,Veal shank,Meat,a raw cross cut veal shank slice
+461,veal-fillet,veal-fillet.png,Kalbsfilet,Veal tenderloin,Meat,a raw veal fillet
+462,veal-chop,veal-chop.png,Kalbskotelett,Veal chop,Meat,one raw veal chop
+463,lamb-chop,lamb-chop.png,Lammkoteletts,Lamb chops,Meat,three raw lamb chops
+464,lamb-leg,lamb-leg.png,Lammkeule,Leg of lamb,Meat,a raw leg of lamb
+465,lamb-shoulder,lamb-shoulder.png,Lammschulter,Lamb shoulder,Meat,a raw lamb shoulder piece
+466,mutton,mutton.png,Hammelfleisch,Mutton,Meat,a raw piece of mutton
+467,goat,goat.png,Ziegenfleisch,Goat meat,Meat,a raw piece of goat meat
+468,venison,venison.png,Hirschfleisch,Venison,Meat,a raw dark red venison steak
+469,deer,deer.png,Rehfleisch,Roe deer meat,Meat,a raw piece of dark red roe venison
+470,wild-boar,wild-boar.png,Wildschwein,Wild boar,Meat,a raw piece of dark wild boar meat
+471,rabbit,rabbit.png,Kaninchen,Rabbit,Meat,a raw whole rabbit leg and saddle pieces
+472,horse,horse.png,Pferdefleisch,Horse meat,Meat,a raw dark red horse meat piece
+473,liver,liver.png,Leber,Liver,Meat,a raw piece of glossy dark red liver
+474,kidney,kidney.png,Nieren,Kidneys,Meat,two raw kidneys
+475,heart,heart.png,Herz,Heart,Meat,one raw heart
+476,tongue,tongue.png,Zunge,Tongue,Meat,one raw beef tongue
+477,tripe,tripe.png,Kutteln,Tripe,Meat,a few pieces of pale honeycomb tripe
+478,sweetbreads,sweetbreads.png,Bries,Sweetbreads,Meat,a piece of pale sweetbread
+479,bacon-slices,bacon-slices.png,Bacon,Bacon,Meat,a few raw streaky bacon slices
+480,bacon-cubes,bacon-cubes.png,Speckwürfel,Diced bacon,Meat,a small heap of diced smoked bacon
+481,pancetta,pancetta.png,Pancetta,Pancetta,Meat,a few slices of rolled pancetta
+482,guanciale,guanciale.png,Guanciale,Guanciale,Meat,a piece of guanciale and a few strips
+483,lardo,lardo.png,Lardo,Lardo,Meat,thin white slices of lardo
+484,smoked-bacon-slab,smoked-bacon-slab.png,Durchwachsener Speck,Smoked slab bacon,Meat,a piece of smoked streaky bacon
+485,chicken-breast,chicken-breast.png,Hähnchenbrust,Chicken breast,Poultry,two raw chicken breast fillets
+486,chicken-thigh,chicken-thigh.png,Hähnchenschenkel,Chicken thighs,Poultry,two raw chicken thighs with skin
+487,chicken-drumstick,chicken-drumstick.png,Hähnchenunterschenkel,Chicken drumsticks,Poultry,three raw chicken drumsticks
+488,chicken-wings,chicken-wings.png,Chicken Wings,Chicken wings,Poultry,a few raw chicken wings
+489,chicken-whole,chicken-whole.png,Hähnchen,Whole chicken,Poultry,one whole raw chicken
+490,chicken-strips,chicken-strips.png,Hähnchengeschnetzeltes,Chicken strips,Poultry,a small heap of raw chicken strips
+491,chicken-mince,chicken-mince.png,Hähnchenhackfleisch,Ground chicken,Poultry,a small mound of pale raw ground chicken
+492,chicken-liver,chicken-liver.png,Hühnerleber,Chicken liver,Poultry,a few raw chicken livers
+493,chicken-hearts,chicken-hearts.png,Hühnerherzen,Chicken hearts,Poultry,a small heap of raw chicken hearts
+494,chicken-cooked,chicken-cooked.png,Gegartes Hähnchen,Cooked chicken,Poultry,a small heap of shredded cooked chicken
+495,turkey-breast,turkey-breast.png,Putenbrust,Turkey breast,Poultry,a large raw turkey breast fillet
+496,turkey-leg,turkey-leg.png,Putenkeule,Turkey leg,Poultry,one large raw turkey drumstick
+497,turkey-strips,turkey-strips.png,Putengeschnetzeltes,Turkey strips,Poultry,a small heap of raw turkey strips
+498,turkey-whole,turkey-whole.png,Truthahn,Whole turkey,Poultry,one whole raw turkey
+499,duck-breast,duck-breast.png,Entenbrust,Duck breast,Poultry,two raw duck breasts with scored skin
+500,duck-leg,duck-leg.png,Entenkeule,Duck leg,Poultry,two raw duck legs
+501,duck-whole,duck-whole.png,Ente,Whole duck,Poultry,one whole raw duck
+502,goose,goose.png,Gans,Goose,Poultry,one whole raw goose
+503,quail,quail.png,Wachteln,Quail,Poultry,two small raw whole quails
+504,guinea-fowl,guinea-fowl.png,Perlhuhn,Guinea fowl,Poultry,one raw whole guinea fowl
+505,pheasant,pheasant.png,Fasan,Pheasant,Poultry,one raw whole pheasant
+506,pigeon,pigeon.png,Taube,Pigeon,Poultry,one small raw pigeon
+507,foie-gras,foie-gras.png,Foie gras,Foie gras,Poultry,a slice of foie gras
+508,cooked-ham,cooked-ham.png,Kochschinken,Cooked ham,Sausages & ham,a few slices of pink cooked ham
+509,raw-ham,raw-ham.png,Rohschinken,Cured ham,Sausages & ham,a few thin slices of dark red cured ham
+510,prosciutto,prosciutto.png,Prosciutto,Prosciutto,Sausages & ham,a few thin folded slices of prosciutto
+511,salami,salami.png,Salami,Salami,Sausages & ham,a salami piece and a few slices
+512,chorizo,chorizo.png,Chorizo,Chorizo,Sausages & ham,a chorizo sausage and a few slices
+513,pepperoni,pepperoni.png,Peperoni-Salami,Pepperoni,Sausages & ham,a heap of small pepperoni slices
+514,nduja,nduja.png,Nduja,Nduja,Sausages & ham,a small bowl of spreadable red nduja
+515,mortadella,mortadella.png,Mortadella,Mortadella,Sausages & ham,a few thin slices of mortadella
+516,bratwurst,bratwurst.png,Bratwurst,Bratwurst,Sausages & ham,three raw pale bratwurst sausages
+517,wiener,wiener.png,Wiener Würstchen,Frankfurters,Sausages & ham,three thin wiener sausages
+518,bockwurst,bockwurst.png,Bockwurst,Bockwurst,Sausages & ham,two thick bockwurst sausages
+519,weisswurst,weisswurst.png,Weißwurst,Weisswurst,Sausages & ham,two pale white veal sausages
+520,fleischwurst,fleischwurst.png,Fleischwurst,Bologna sausage,Sausages & ham,a ring of fleischwurst with a few slices
+521,leberkaese,leberkaese.png,Leberkäse,Leberkäse,Sausages & ham,a thick slice of leberkäse
+522,blood-sausage,blood-sausage.png,Blutwurst,Blood sausage,Sausages & ham,a blood sausage and a few slices
+523,liver-sausage,liver-sausage.png,Leberwurst,Liver sausage,Sausages & ham,a liver sausage and a small bowl of spreadable liverwurst
+524,cabanossi,cabanossi.png,Cabanossi,Kabanos,Sausages & ham,a few thin dry cabanossi sausages
+525,merguez,merguez.png,Merguez,Merguez,Sausages & ham,a few thin red merguez sausages
+526,italian-sausage,italian-sausage.png,Salsiccia,Italian sausage,Sausages & ham,a few raw salsiccia sausages
+527,mettwurst,mettwurst.png,Mettwurst,Mettwurst,Sausages & ham,a smoked mettwurst and a few slices
+528,cervelat,cervelat.png,Cervelat,Cervelat,Sausages & ham,a cervelat sausage cut open
+529,turkey-ham,turkey-ham.png,Putenbrustaufschnitt,Turkey breast slices,Sausages & ham,a few thin slices of turkey breast cold cut
+530,roast-beef-sliced,roast-beef-sliced.png,Roastbeef,Roast beef,Sausages & ham,a few thin slices of pink roast beef
+531,pastrami,pastrami.png,Pastrami,Pastrami,Sausages & ham,a few slices of pastrami with peppered edge
+532,corned-beef,corned-beef.png,Corned Beef,Corned beef,Sausages & ham,a slice of canned corned beef
+533,bresaola,bresaola.png,Bresaola,Bresaola,Sausages & ham,a few paper thin slices of deep red bresaola
+534,coppa,coppa.png,Coppa,Coppa,Sausages & ham,a few thin marbled coppa slices
+535,cold-cuts-mix,cold-cuts-mix.png,Aufschnitt,Cold cuts,Sausages & ham,a small fan of mixed cold cut slices
+536,vienna-canned,vienna-canned.png,Würstchen im Glas,Canned sausages,Sausages & ham,small sausages in brine in a small glass bowl
+537,salmon-fillet,salmon-fillet.png,Lachsfilet,Salmon fillet,Fish & seafood,two raw salmon fillets with skin
+538,smoked-salmon,smoked-salmon.png,Räucherlachs,Smoked salmon,Fish & seafood,a few thin slices of smoked salmon
+539,salmon-sashimi,salmon-sashimi.png,Sashimi-Lachs,Sushi grade salmon,Fish & seafood,a rectangular block of raw sushi grade salmon
+540,trout,trout.png,Forelle,Trout,Fish & seafood,one whole raw rainbow trout
+541,smoked-trout,smoked-trout.png,Räucherforelle,Smoked trout,Fish & seafood,a smoked trout fillet
+542,tuna-steak,tuna-steak.png,Thunfischsteak,Tuna steak,Fish & seafood,one thick raw red tuna steak
+543,tuna-canned,tuna-canned.png,Thunfisch aus der Dose,Canned tuna,Fish & seafood,flaked canned tuna in a small bowl
+544,cod,cod.png,Kabeljau,Cod,Fish & seafood,a thick raw white cod fillet
+545,pollock,pollock.png,Seelachs,Pollock,Fish & seafood,a raw white pollock fillet
+546,haddock,haddock.png,Schellfisch,Haddock,Fish & seafood,a raw haddock fillet
+547,hake,hake.png,Seehecht,Hake,Fish & seafood,a raw hake fillet
+548,plaice,plaice.png,Scholle,Plaice,Fish & seafood,one whole raw plaice with orange spots
+549,sole,sole.png,Seezunge,Sole,Fish & seafood,one whole raw dover sole
+550,halibut,halibut.png,Heilbutt,Halibut,Fish & seafood,a raw halibut steak
+551,turbot,turbot.png,Steinbutt,Turbot,Fish & seafood,a raw turbot fillet
+552,redfish,redfish.png,Rotbarsch,Redfish,Fish & seafood,a raw redfish fillet with red skin
+553,sea-bass,sea-bass.png,Wolfsbarsch,Sea bass,Fish & seafood,one whole raw sea bass
+554,sea-bream,sea-bream.png,Dorade,Sea bream,Fish & seafood,one whole raw gilthead sea bream
+555,red-mullet,red-mullet.png,Rotbarbe,Red mullet,Fish & seafood,two whole small red mullets
+556,mackerel,mackerel.png,Makrele,Mackerel,Fish & seafood,one whole raw striped mackerel
+557,smoked-mackerel,smoked-mackerel.png,Geräucherte Makrele,Smoked mackerel,Fish & seafood,a golden smoked mackerel fillet
+558,herring,herring.png,Hering,Herring,Fish & seafood,one whole raw herring
+559,pickled-herring,pickled-herring.png,Matjes,Matjes herring,Fish & seafood,two matjes herring fillets
+560,sardine,sardine.png,Sardinen,Sardines,Fish & seafood,three whole raw sardines
+561,sardine-canned,sardine-canned.png,Ölsardinen,Canned sardines,Fish & seafood,canned sardines in oil in a small dish
+562,anchovy,anchovy.png,Sardellen,Anchovies,Fish & seafood,a few anchovy fillets in oil on a small dish
+563,pike,pike.png,Hecht,Pike,Fish & seafood,a raw pike fillet
+564,pikeperch,pikeperch.png,Zander,Pikeperch,Fish & seafood,a raw pikeperch fillet with skin
+565,perch,perch.png,Barsch,Perch,Fish & seafood,a few small raw perch fillets
+566,carp,carp.png,Karpfen,Carp,Fish & seafood,a raw carp piece
+567,catfish,catfish.png,Wels,Catfish,Fish & seafood,a raw catfish fillet
+568,tilapia,tilapia.png,Tilapia,Tilapia,Fish & seafood,a raw tilapia fillet
+569,whitefish,whitefish.png,Renke,Whitefish,Fish & seafood,a raw whitefish fillet
+570,monkfish,monkfish.png,Seeteufel,Monkfish,Fish & seafood,a raw monkfish tail
+571,swordfish,swordfish.png,Schwertfisch,Swordfish,Fish & seafood,a raw swordfish steak
+572,eel,eel.png,Aal,Eel,Fish & seafood,a piece of smoked eel
+573,white-fish-generic,white-fish-generic.png,Fischfilet,White fish fillet,Fish & seafood,a raw white fish fillet
+574,fish-sticks,fish-sticks.png,Fischstäbchen,Fish sticks,Fish & seafood,a few golden breaded fish sticks
+575,salted-cod,salted-cod.png,Stockfisch,Salt cod,Fish & seafood,a piece of dried salted cod
+576,caviar,caviar.png,Kaviar,Caviar,Fish & seafood,a small bowl of black caviar
+577,salmon-roe,salmon-roe.png,Lachskaviar,Salmon roe,Fish & seafood,a small bowl of orange salmon roe
+578,fish-roe,fish-roe.png,Fischrogen,Fish roe,Fish & seafood,a small bowl of tiny orange tobiko roe
+579,shrimp,shrimp.png,Garnelen,Shrimp,Fish & seafood,a small heap of raw peeled shrimp with tails
+580,shrimp-shell,shrimp-shell.png,Garnelen mit Schale,Shell-on shrimp,Fish & seafood,a few raw whole shrimp with shells and heads
+581,shrimp-cooked,shrimp-cooked.png,Krabben,Small cooked shrimp,Fish & seafood,a small heap of tiny cooked pink shrimp
+582,crab,crab.png,Krebs,Crab,Fish & seafood,one cooked whole red crab
+583,crab-meat,crab-meat.png,Krebsfleisch,Crab meat,Fish & seafood,a small heap of white crab meat
+584,lobster,lobster.png,Hummer,Lobster,Fish & seafood,one whole cooked red lobster
+585,langoustine,langoustine.png,Kaisergranat,Langoustine,Fish & seafood,three whole pale langoustines
+586,mussels,mussels.png,Miesmuscheln,Mussels,Fish & seafood,a small heap of black mussels in shells
+587,clams,clams.png,Venusmuscheln,Clams,Fish & seafood,a small heap of small clams in shells
+588,oysters,oysters.png,Austern,Oysters,Fish & seafood,"three oysters, one opened on the half shell"
+589,scallops,scallops.png,Jakobsmuscheln,Scallops,Fish & seafood,"three raw scallops, one in its shell"
+590,squid,squid.png,Tintenfisch,Squid,Fish & seafood,one whole raw squid and a few rings
+591,octopus,octopus.png,Oktopus,Octopus,Fish & seafood,one cooked octopus tentacle
+592,calamari-rings,calamari-rings.png,Calamari-Ringe,Calamari rings,Fish & seafood,a small heap of raw squid rings
+593,seafood-mix,seafood-mix.png,Meeresfrüchte,Seafood mix,Fish & seafood,"a small heap of mixed seafood: shrimp, mussels, squid rings"
+594,surimi,surimi.png,Surimi,Surimi,Fish & seafood,a few red and white surimi crab sticks
+595,fish-stock-bones,fish-stock-bones.png,Fischkarkassen,Fish bones,Fish & seafood,a raw fish frame and head
+596,smoked-fish,smoked-fish.png,Räucherfisch,Smoked fish,Fish & seafood,a golden smoked fish fillet
+597,bonito-flakes,bonito-flakes.png,Bonitoflocken,Bonito flakes,Fish & seafood,a small heap of pink-beige bonito flakes
+598,dried-shrimp,dried-shrimp.png,Getrocknete Garnelen,Dried shrimp,Fish & seafood,a small heap of tiny orange dried shrimp
+599,egg,egg.png,Ei,Egg,Dairy & eggs,two brown eggs and one cracked egg in a small bowl
+600,egg-white,egg-white.png,Eiweiß,Egg white,Dairy & eggs,a small glass bowl of egg whites
+601,egg-yolk,egg-yolk.png,Eigelb,Egg yolk,Dairy & eggs,two bright egg yolks in a small bowl
+602,quail-egg,quail-egg.png,Wachteleier,Quail eggs,Dairy & eggs,"a few speckled quail eggs, one cracked"
+603,duck-egg,duck-egg.png,Enteneier,Duck eggs,Dairy & eggs,two large pale duck eggs
+604,boiled-egg,boiled-egg.png,Gekochtes Ei,Boiled egg,Dairy & eggs,one boiled egg halved showing yolk
+605,milk,milk.png,Milch,Milk,Dairy & eggs,a glass of milk next to a small plain glass milk bottle
+606,buttermilk,buttermilk.png,Buttermilch,Buttermilk,Dairy & eggs,a glass of thick buttermilk
+607,cream,cream.png,Sahne,Cream,Dairy & eggs,a small glass jug of fresh cream
+608,whipped-cream,whipped-cream.png,Geschlagene Sahne,Whipped cream,Dairy & eggs,a small bowl of fluffy whipped cream
+609,sour-cream,sour-cream.png,Saure Sahne,Sour cream,Dairy & eggs,a small bowl of sour cream
+610,creme-fraiche,creme-fraiche.png,Crème fraîche,Crème fraîche,Dairy & eggs,a small bowl of thick crème fraîche
+611,mascarpone,mascarpone.png,Mascarpone,Mascarpone,Dairy & eggs,a small bowl of thick white mascarpone
+612,quark,quark.png,Quark,Quark,Dairy & eggs,a small bowl of white quark
+613,yogurt,yogurt.png,Joghurt,Yogurt,Dairy & eggs,a small bowl of plain white yogurt
+614,greek-yogurt,greek-yogurt.png,Griechischer Joghurt,Greek yogurt,Dairy & eggs,a small bowl of thick strained greek yogurt
+615,skyr,skyr.png,Skyr,Skyr,Dairy & eggs,a small bowl of thick skyr
+616,kefir,kefir.png,Kefir,Kefir,Dairy & eggs,a glass of kefir
+617,butter,butter.png,Butter,Butter,Dairy & eggs,a block of butter partly unwrapped with a slice cut
+618,salted-butter,salted-butter.png,Gesalzene Butter,Salted butter,Dairy & eggs,a block of salted butter with visible salt crystals
+619,clarified-butter,clarified-butter.png,Butterschmalz,Clarified butter,Dairy & eggs,a small glass jar of golden clarified butter
+620,herb-butter,herb-butter.png,Kräuterbutter,Herb butter,Dairy & eggs,a few slices of herb butter with green herbs
+621,margarine,margarine.png,Margarine,Margarine,Dairy & eggs,a small tub of margarine opened
+622,condensed-milk,condensed-milk.png,Kondensmilch,Evaporated milk,Dairy & eggs,a small glass jug of creamy evaporated milk
+623,sweetened-condensed-milk,sweetened-condensed-milk.png,Gezuckerte Kondensmilch,Sweetened condensed milk,Dairy & eggs,thick sweetened condensed milk in a small bowl
+624,dulce-de-leche,dulce-de-leche.png,Dulce de Leche,Dulce de leche,Dairy & eggs,a small bowl of thick caramel dulce de leche
+625,milk-powder,milk-powder.png,Milchpulver,Milk powder,Dairy & eggs,a small heap of white milk powder
+626,cheese-grated,cheese-grated.png,Geriebener Käse,Grated cheese,Cheese,a small heap of grated yellow cheese
+627,gouda,gouda.png,Gouda,Gouda,Cheese,a wedge of yellow gouda
+628,emmental,emmental.png,Emmentaler,Emmental,Cheese,a wedge of emmental with holes
+629,gruyere,gruyere.png,Gruyère,Gruyère,Cheese,a wedge of gruyère
+630,bergkaese,bergkaese.png,Bergkäse,Alpine cheese,Cheese,a wedge of aged alpine mountain cheese
+631,raclette,raclette.png,Raclettekäse,Raclette cheese,Cheese,a few slices of raclette cheese
+632,cheddar,cheddar.png,Cheddar,Cheddar,Cheese,a wedge of orange cheddar
+633,parmesan,parmesan.png,Parmesan,Parmesan,Cheese,a wedge of parmesan and a small heap of grated parmesan
+634,grana-padano,grana-padano.png,Grana Padano,Grana Padano,Cheese,a wedge of grana padano
+635,pecorino,pecorino.png,Pecorino,Pecorino,Cheese,a wedge of pecorino romano
+636,manchego,manchego.png,Manchego,Manchego,Cheese,a wedge of manchego with zigzag rind
+637,mozzarella,mozzarella.png,Mozzarella,Mozzarella,Cheese,"a ball of fresh mozzarella, one slice cut"
+638,mozzarella-grated,mozzarella-grated.png,Geriebener Mozzarella,Shredded mozzarella,Cheese,a small heap of shredded mozzarella
+639,burrata,burrata.png,Burrata,Burrata,Cheese,one burrata cut open showing creamy center
+640,feta,feta.png,Feta,Feta,Cheese,a block of white feta and a few crumbles
+641,halloumi,halloumi.png,Halloumi,Halloumi,Cheese,a block of halloumi and two grilled slices
+642,ricotta,ricotta.png,Ricotta,Ricotta,Cheese,a small bowl of fresh white ricotta
+643,cottage-cheese,cottage-cheese.png,Hüttenkäse,Cottage cheese,Cheese,a small bowl of cottage cheese
+644,cream-cheese,cream-cheese.png,Frischkäse,Cream cheese,Cheese,a small bowl of smooth white cream cheese
+645,herb-cream-cheese,herb-cream-cheese.png,Kräuterfrischkäse,Herb cream cheese,Cheese,a small bowl of cream cheese with herbs
+646,goat-cheese,goat-cheese.png,Ziegenkäse,Goat cheese,Cheese,"a log of fresh goat cheese, one slice cut"
+647,camembert,camembert.png,Camembert,Camembert,Cheese,one round camembert cut showing creamy inside
+648,brie,brie.png,Brie,Brie,Cheese,a wedge of brie
+649,blue-cheese,blue-cheese.png,Blauschimmelkäse,Blue cheese,Cheese,a wedge of blue veined cheese
+650,gorgonzola,gorgonzola.png,Gorgonzola,Gorgonzola,Cheese,a creamy wedge of gorgonzola
+651,taleggio,taleggio.png,Taleggio,Taleggio,Cheese,a square of taleggio with orange rind
+652,tilsiter,tilsiter.png,Tilsiter,Tilsiter,Cheese,a wedge of pale yellow tilsiter
+653,butter-cheese,butter-cheese.png,Butterkäse,Butterkäse,Cheese,a few slices of soft pale butterkäse
+654,edam,edam.png,Edamer,Edam,Cheese,a red waxed edam ball and a wedge
+655,provolone,provolone.png,Provolone,Provolone,Cheese,a pear shaped provolone with slices
+656,smoked-cheese,smoked-cheese.png,Räucherkäse,Smoked cheese,Cheese,a slice of brown smoked cheese
+657,sliced-cheese,sliced-cheese.png,Käsescheiben,Cheese slices,Cheese,a few square cheese slices
+658,processed-cheese,processed-cheese.png,Schmelzkäse,Processed cheese,Cheese,a small bowl of spreadable processed cheese
+659,harzer,harzer.png,Harzer Käse,Harzer cheese,Cheese,a few small rounds of harzer sour milk cheese
+660,paneer,paneer.png,Paneer,Paneer,Cheese,a few cubes of white paneer
+661,queso-fresco,queso-fresco.png,Queso fresco,Queso fresco,Cheese,a crumbled white queso fresco
+662,vegan-cheese,vegan-cheese.png,Veganer Käse,Vegan cheese,Cheese,a small heap of shredded vegan cheese
+663,cheese-sauce,cheese-sauce.png,Käsesoße,Cheese sauce,Cheese,a small bowl of thick yellow cheese sauce
+664,fondue-cheese,fondue-cheese.png,Fonduekäse,Fondue cheese,Cheese,a small pot of melted cheese fondue
+665,flour,flour.png,Weizenmehl,Wheat flour,Flour & baking,a small heap of white flour
+666,pizza-flour,pizza-flour.png,Pizzamehl,Pizza flour,Flour & baking,a small heap of very fine white tipo 00 flour
+667,whole-wheat-flour,whole-wheat-flour.png,Weizenvollkornmehl,Whole wheat flour,Flour & baking,a small heap of light brown whole wheat flour
+668,spelt-flour,spelt-flour.png,Dinkelmehl,Spelt flour,Flour & baking,a small heap of cream colored spelt flour
+669,rye-flour,rye-flour.png,Roggenmehl,Rye flour,Flour & baking,a small heap of grey-brown rye flour
+670,semolina,semolina.png,Hartweizengrieß,Durum semolina,Flour & baking,a small heap of yellow durum semolina
+671,wheat-semolina,wheat-semolina.png,Weichweizengrieß,Semolina,Flour & baking,a small heap of pale fine semolina
+672,cornmeal,cornmeal.png,Maisgrieß,Polenta,Flour & baking,a small heap of yellow polenta
+673,corn-starch,corn-starch.png,Speisestärke,Corn starch,Flour & baking,a small heap of pure white corn starch powder
+674,potato-starch,potato-starch.png,Kartoffelstärke,Potato starch,Flour & baking,a small heap of white potato starch
+675,rice-flour,rice-flour.png,Reismehl,Rice flour,Flour & baking,a small heap of white rice flour
+676,buckwheat-flour,buckwheat-flour.png,Buchweizenmehl,Buckwheat flour,Flour & baking,a small heap of grey buckwheat flour
+677,chickpea-flour,chickpea-flour.png,Kichererbsenmehl,Chickpea flour,Flour & baking,a small heap of pale yellow chickpea flour
+678,almond-flour,almond-flour.png,Gemahlene Mandeln,Ground almonds,Flour & baking,a small heap of ground almonds
+679,hazelnut-ground,hazelnut-ground.png,Gemahlene Haselnüsse,Ground hazelnuts,Flour & baking,a small heap of ground hazelnuts
+680,coconut-flour,coconut-flour.png,Kokosmehl,Coconut flour,Flour & baking,a small heap of fine coconut flour
+681,oat-flour,oat-flour.png,Hafermehl,Oat flour,Flour & baking,a small heap of oat flour
+682,gluten-free-flour,gluten-free-flour.png,Glutenfreies Mehl,Gluten-free flour,Flour & baking,a small heap of white gluten-free flour blend
+683,self-raising-flour,self-raising-flour.png,Backmischung,Baking mix,Flour & baking,a small heap of flour with baking powder
+684,yeast-fresh,yeast-fresh.png,Frische Hefe,Fresh yeast,Flour & baking,"a cube of fresh yeast, one piece crumbled"
+685,yeast-dry,yeast-dry.png,Trockenhefe,Dry yeast,Flour & baking,a small heap of dry yeast granules
+686,sourdough,sourdough.png,Sauerteig,Sourdough starter,Flour & baking,a small glass jar of bubbly sourdough starter
+687,baking-powder,baking-powder.png,Backpulver,Baking powder,Flour & baking,a small heap of white baking powder
+688,baking-soda,baking-soda.png,Natron,Baking soda,Flour & baking,a small heap of white baking soda
+689,hartshorn,hartshorn.png,Hirschhornsalz,Baker's ammonia,Flour & baking,a small heap of white crystalline hartshorn salt
+690,potash,potash.png,Pottasche,Potash,Flour & baking,a small heap of white potash powder
+691,gelatin-sheet,gelatin-sheet.png,Blattgelatine,Gelatin sheets,Flour & baking,a few clear gelatin sheets
+692,gelatin-powder,gelatin-powder.png,Gemahlene Gelatine,Powdered gelatin,Flour & baking,a small heap of gelatin powder
+693,agar,agar.png,Agar-Agar,Agar agar,Flour & baking,a small heap of white agar agar powder
+694,pectin,pectin.png,Gelierzucker,Jam sugar,Flour & baking,a small heap of jam sugar crystals
+695,cream-stabilizer,cream-stabilizer.png,Sahnesteif,Cream stabilizer,Flour & baking,a small heap of white cream stabilizer powder
+696,pudding-powder,pudding-powder.png,Puddingpulver,Custard powder,Flour & baking,a small heap of yellow vanilla pudding powder
+697,cake-glaze,cake-glaze.png,Tortenguss,Cake glaze,Flour & baking,a small heap of glaze powder next to a clear glossy glaze
+698,food-coloring,food-coloring.png,Lebensmittelfarbe,Food coloring,Flour & baking,"a few small drops of red, blue, yellow and green food coloring"
+699,sprinkles,sprinkles.png,Streusel bunt,Sprinkles,Flour & baking,a small heap of colorful sprinkles
+700,sugar-pearls,sugar-pearls.png,Hagelzucker,Pearl sugar,Flour & baking,a small heap of white pearl sugar
+701,edible-gold,edible-gold.png,Blattgold,Edible gold,Flour & baking,a few flakes of edible gold leaf
+702,fondant,fondant.png,Fondant,Fondant,Flour & baking,a block of white rolled fondant
+703,marzipan,marzipan.png,Marzipan,Marzipan,Flour & baking,a block of marzipan and a slice
+704,persipan,persipan.png,Persipan,Persipan,Flour & baking,a block of persipan
+705,nougat,nougat.png,Nougat,Nougat,Flour & baking,a block of soft brown nut nougat
+706,icing,icing.png,Zuckerguss,Icing,Flour & baking,a small bowl of thick white icing
+707,breadcrumbs,breadcrumbs.png,Semmelbrösel,Breadcrumbs,Flour & baking,a small heap of golden breadcrumbs
+708,panko,panko.png,Panko,Panko,Flour & baking,a small heap of coarse white panko flakes
+709,croutons,croutons.png,Croûtons,Croutons,Flour & baking,a small heap of golden toasted bread cubes
+710,wafer-paper,wafer-paper.png,Backoblaten,Wafer paper,Flour & baking,a few round white wafers
+711,rice-long,rice-long.png,Langkornreis,Long grain rice,"Grains, rice & legumes",a small heap of uncooked white long grain rice
+712,basmati,basmati.png,Basmatireis,Basmati rice,"Grains, rice & legumes",a small heap of slender uncooked basmati grains
+713,jasmine-rice,jasmine-rice.png,Jasminreis,Jasmine rice,"Grains, rice & legumes",a small heap of uncooked jasmine rice
+714,risotto-rice,risotto-rice.png,Risottoreis,Risotto rice,"Grains, rice & legumes",a small heap of plump uncooked risotto rice
+715,rice-pudding-rice,rice-pudding-rice.png,Milchreis,Pudding rice,"Grains, rice & legumes",a small heap of round short grain pudding rice
+716,sushi-rice,sushi-rice.png,Sushireis,Sushi rice,"Grains, rice & legumes",a small heap of short glossy sushi rice
+717,sticky-rice,sticky-rice.png,Klebreis,Glutinous rice,"Grains, rice & legumes",a small heap of opaque white glutinous rice
+718,brown-rice,brown-rice.png,Vollkornreis,Brown rice,"Grains, rice & legumes",a small heap of uncooked brown rice
+719,wild-rice,wild-rice.png,Wildreis,Wild rice,"Grains, rice & legumes",a small heap of long black wild rice
+720,red-rice,red-rice.png,Roter Reis,Red rice,"Grains, rice & legumes",a small heap of red rice
+721,black-rice,black-rice.png,Schwarzer Reis,Black rice,"Grains, rice & legumes",a small heap of black venere rice
+722,cooked-rice,cooked-rice.png,Gekochter Reis,Cooked rice,"Grains, rice & legumes",a small bowl of fluffy cooked white rice
+723,paella-rice,paella-rice.png,Paellareis,Paella rice,"Grains, rice & legumes",a small heap of round bomba rice
+724,quinoa,quinoa.png,Quinoa,Quinoa,"Grains, rice & legumes","a small heap of white, red and black quinoa"
+725,bulgur,bulgur.png,Bulgur,Bulgur,"Grains, rice & legumes",a small heap of golden bulgur
+726,couscous,couscous.png,Couscous,Couscous,"Grains, rice & legumes",a small heap of fine yellow couscous
+727,pearl-couscous,pearl-couscous.png,Perlcouscous,Pearl couscous,"Grains, rice & legumes",a small heap of round pearl couscous
+728,millet,millet.png,Hirse,Millet,"Grains, rice & legumes",a small heap of tiny yellow millet
+729,buckwheat,buckwheat.png,Buchweizen,Buckwheat,"Grains, rice & legumes",a small heap of buckwheat groats
+730,pearl-barley,pearl-barley.png,Graupen,Pearl barley,"Grains, rice & legumes",a small heap of pearl barley
+731,spelt-grain,spelt-grain.png,Dinkel,Spelt grains,"Grains, rice & legumes",a small heap of whole spelt grains
+732,farro,farro.png,Farro,Farro,"Grains, rice & legumes",a small heap of farro grains
+733,amaranth,amaranth.png,Amaranth,Amaranth,"Grains, rice & legumes",a small heap of tiny amaranth seeds and popped amaranth
+734,oats,oats.png,Haferflocken,Rolled oats,"Grains, rice & legumes",a small heap of rolled oats
+735,steel-cut-oats,steel-cut-oats.png,Hafergrütze,Steel cut oats,"Grains, rice & legumes",a small heap of steel cut oat groats
+736,muesli,muesli.png,Müsli,Muesli,"Grains, rice & legumes","a small heap of muesli with oats, nuts and raisins"
+737,cornflakes,cornflakes.png,Cornflakes,Corn flakes,"Grains, rice & legumes",a small heap of golden corn flakes
+738,puffed-rice,puffed-rice.png,Puffreis,Puffed rice,"Grains, rice & legumes",a small heap of puffed rice
+739,popcorn-kernels,popcorn-kernels.png,Popcornmais,Popcorn kernels,"Grains, rice & legumes",a small heap of popcorn kernels and a few popped
+740,lentils-red,lentils-red.png,Rote Linsen,Red lentils,"Grains, rice & legumes",a small heap of orange red lentils
+741,lentils-brown,lentils-brown.png,Braune Linsen,Brown lentils,"Grains, rice & legumes",a small heap of brown lentils
+742,lentils-green,lentils-green.png,Grüne Linsen,Green lentils,"Grains, rice & legumes",a small heap of small green puy lentils
+743,lentils-beluga,lentils-beluga.png,Belugalinsen,Black beluga lentils,"Grains, rice & legumes",a small heap of shiny black beluga lentils
+744,lentils-yellow,lentils-yellow.png,Gelbe Linsen,Yellow lentils,"Grains, rice & legumes",a small heap of yellow lentils
+745,split-peas,split-peas.png,Schälerbsen,Split peas,"Grains, rice & legumes",a small heap of yellow split peas
+746,chickpeas,chickpeas.png,Kichererbsen,Chickpeas,"Grains, rice & legumes",a small bowl of cooked chickpeas
+747,kidney-beans,kidney-beans.png,Kidneybohnen,Kidney beans,"Grains, rice & legumes",a small bowl of dark red kidney beans
+748,white-beans,white-beans.png,Weiße Bohnen,White beans,"Grains, rice & legumes",a small bowl of cooked white cannellini beans
+749,black-beans,black-beans.png,Schwarze Bohnen,Black beans,"Grains, rice & legumes",a small bowl of cooked black beans
+750,pinto-beans,pinto-beans.png,Pintobohnen,Pinto beans,"Grains, rice & legumes",a small bowl of speckled pinto beans
+751,mung-beans,mung-beans.png,Mungbohnen,Mung beans,"Grains, rice & legumes",a small heap of small green mung beans
+752,adzuki-beans,adzuki-beans.png,Adzukibohnen,Adzuki beans,"Grains, rice & legumes",a small heap of small red adzuki beans
+753,soybeans,soybeans.png,Sojabohnen,Soybeans,"Grains, rice & legumes",a small heap of dried yellow soybeans
+754,baked-beans,baked-beans.png,Baked Beans,Baked beans,"Grains, rice & legumes",a small bowl of beans in tomato sauce
+755,refried-beans,refried-beans.png,Bohnenmus,Refried beans,"Grains, rice & legumes",a small bowl of refried bean paste
+756,lupin,lupin.png,Lupinen,Lupin beans,"Grains, rice & legumes",a small bowl of yellow lupin beans
+757,mixed-beans,mixed-beans.png,Bohnenmix,Mixed beans,"Grains, rice & legumes",a small bowl of mixed beans
+758,spaghetti,spaghetti.png,Spaghetti,Spaghetti,Pasta,a small bundle of dry spaghetti
+759,linguine,linguine.png,Linguine,Linguine,Pasta,a small bundle of dry linguine
+760,tagliatelle,tagliatelle.png,Tagliatelle,Tagliatelle,Pasta,a few nests of dry tagliatelle
+761,pappardelle,pappardelle.png,Pappardelle,Pappardelle,Pasta,a few nests of wide pappardelle
+762,penne,penne.png,Penne,Penne,Pasta,a small heap of dry penne rigate
+763,rigatoni,rigatoni.png,Rigatoni,Rigatoni,Pasta,a small heap of dry rigatoni
+764,fusilli,fusilli.png,Fusilli,Fusilli,Pasta,a small heap of dry spiral fusilli
+765,farfalle,farfalle.png,Farfalle,Farfalle,Pasta,a small heap of dry bow tie pasta
+766,orecchiette,orecchiette.png,Orecchiette,Orecchiette,Pasta,a small heap of dry ear shaped orecchiette
+767,conchiglie,conchiglie.png,Conchiglie,Shell pasta,Pasta,a small heap of dry shell pasta
+768,macaroni,macaroni.png,Hörnchennudeln,Elbow macaroni,Pasta,a small heap of dry elbow macaroni
+769,orzo,orzo.png,Kritharaki,Orzo,Pasta,a small heap of rice shaped orzo pasta
+770,small-soup-pasta,small-soup-pasta.png,Suppennudeln,Soup noodles,Pasta,a small heap of tiny dry soup pasta
+771,egg-noodles,egg-noodles.png,Eiernudeln,Egg noodles,Pasta,a small heap of dry yellow egg noodles
+772,spaetzle,spaetzle.png,Spätzle,Spätzle,Pasta,a small heap of golden spätzle
+773,lasagne,lasagne.png,Lasagneplatten,Lasagna sheets,Pasta,a few dry lasagna sheets
+774,cannelloni,cannelloni.png,Cannelloni,Cannelloni,Pasta,a few dry cannelloni tubes
+775,fresh-pasta,fresh-pasta.png,Frische Pasta,Fresh pasta,Pasta,a few nests of fresh egg pasta dusted with flour
+776,tortellini,tortellini.png,Tortellini,Tortellini,Pasta,a small heap of filled tortellini
+777,ravioli,ravioli.png,Ravioli,Ravioli,Pasta,a few square filled ravioli
+778,maultaschen,maultaschen.png,Maultaschen,Maultaschen,Pasta,three large swabian filled pasta pockets
+779,gnocchi,gnocchi.png,Gnocchi,Gnocchi,Pasta,a small heap of potato gnocchi
+780,schupfnudeln,schupfnudeln.png,Schupfnudeln,Potato noodles,Pasta,a small heap of finger shaped potato noodles
+781,glass-noodles,glass-noodles.png,Glasnudeln,Glass noodles,Pasta,a small bundle of dry translucent glass noodles
+782,rice-noodles,rice-noodles.png,Reisnudeln,Rice noodles,Pasta,a small bundle of flat dry rice noodles
+783,udon,udon.png,Udon,Udon,Pasta,a small heap of thick white udon noodles
+784,soba,soba.png,Soba,Soba,Pasta,a small bundle of dry grey-brown soba noodles
+785,ramen-noodles,ramen-noodles.png,Ramen-Nudeln,Ramen noodles,Pasta,a block of wavy dried ramen noodles
+786,wonton-wrappers,wonton-wrappers.png,Wan-Tan-Blätter,Wonton wrappers,Pasta,a small stack of square wonton wrappers
+787,rice-paper,rice-paper.png,Reispapier,Rice paper,Pasta,a few round rice paper sheets
+788,spring-roll-wrappers,spring-roll-wrappers.png,Frühlingsrollenblätter,Spring roll wrappers,Pasta,a small stack of square spring roll wrappers
+789,gluten-free-pasta,gluten-free-pasta.png,Glutenfreie Nudeln,Gluten-free pasta,Pasta,a small heap of pale corn pasta
+790,zoodles,zoodles.png,Zucchininudeln,Zucchini noodles,Pasta,a small heap of spiralized zucchini noodles
+791,shirataki,shirataki.png,Shirataki,Shirataki noodles,Pasta,a small heap of translucent shirataki noodles
+792,almonds,almonds.png,Mandeln,Almonds,Nuts & seeds,a small heap of whole brown almonds
+793,blanched-almonds,blanched-almonds.png,Blanchierte Mandeln,Blanched almonds,Nuts & seeds,a small heap of white blanched almonds
+794,sliced-almonds,sliced-almonds.png,Mandelblättchen,Sliced almonds,Nuts & seeds,a small heap of thin almond flakes
+795,slivered-almonds,slivered-almonds.png,Mandelstifte,Slivered almonds,Nuts & seeds,a small heap of almond slivers
+796,hazelnuts,hazelnuts.png,Haselnüsse,Hazelnuts,Nuts & seeds,"a small heap of hazelnuts, a few in shell"
+797,hazelnut-chopped,hazelnut-chopped.png,Gehackte Haselnüsse,Chopped hazelnuts,Nuts & seeds,a small heap of chopped hazelnuts
+798,walnuts,walnuts.png,Walnüsse,Walnuts,Nuts & seeds,a small heap of walnut halves and one whole walnut
+799,pecans,pecans.png,Pekannüsse,Pecans,Nuts & seeds,a small heap of pecan halves
+800,cashews,cashews.png,Cashewkerne,Cashews,Nuts & seeds,a small heap of cashew nuts
+801,pistachios,pistachios.png,Pistazien,Pistachios,Nuts & seeds,"a small heap of pistachios, some shelled showing green"
+802,peanuts,peanuts.png,Erdnüsse,Peanuts,Nuts & seeds,a small heap of roasted peanuts and a few in shell
+803,macadamia,macadamia.png,Macadamianüsse,Macadamia nuts,Nuts & seeds,a small heap of round macadamia nuts
+804,brazil-nuts,brazil-nuts.png,Paranüsse,Brazil nuts,Nuts & seeds,a small heap of brazil nuts
+805,pine-nuts,pine-nuts.png,Pinienkerne,Pine nuts,Nuts & seeds,a small heap of pale pine nuts
+806,mixed-nuts,mixed-nuts.png,Nussmischung,Mixed nuts,Nuts & seeds,a small heap of mixed nuts
+807,coconut-flakes,coconut-flakes.png,Kokosraspeln,Desiccated coconut,Nuts & seeds,a small heap of fine white desiccated coconut
+808,coconut-chips,coconut-chips.png,Kokoschips,Coconut chips,Nuts & seeds,a small heap of toasted coconut chips
+809,sesame,sesame.png,Sesam,Sesame seeds,Nuts & seeds,a small heap of white sesame seeds
+810,black-sesame,black-sesame.png,Schwarzer Sesam,Black sesame,Nuts & seeds,a small heap of black sesame seeds
+811,sunflower-seeds,sunflower-seeds.png,Sonnenblumenkerne,Sunflower seeds,Nuts & seeds,a small heap of hulled sunflower seeds
+812,pumpkin-seeds,pumpkin-seeds.png,Kürbiskerne,Pumpkin seeds,Nuts & seeds,a small heap of green pumpkin seeds
+813,flaxseed,flaxseed.png,Leinsamen,Flaxseed,Nuts & seeds,a small heap of brown flax seeds
+814,chia,chia.png,Chiasamen,Chia seeds,Nuts & seeds,a small heap of tiny grey chia seeds
+815,poppy-seeds,poppy-seeds.png,Mohn,Poppy seeds,Nuts & seeds,a small heap of blue-grey poppy seeds
+816,hemp-seeds,hemp-seeds.png,Hanfsamen,Hemp seeds,Nuts & seeds,a small heap of hulled hemp seeds
+817,psyllium,psyllium.png,Flohsamenschalen,Psyllium husk,Nuts & seeds,a small heap of fine psyllium husk
+818,pine-kernel-mix,pine-kernel-mix.png,Salatkerne,Salad seed mix,Nuts & seeds,a small heap of mixed seeds for salad
+819,tahini,tahini.png,Tahini,Tahini,Nuts & seeds,a small bowl of beige tahini paste
+820,peanut-butter,peanut-butter.png,Erdnussbutter,Peanut butter,Nuts & seeds,a small bowl of creamy peanut butter
+821,almond-butter,almond-butter.png,Mandelmus,Almond butter,Nuts & seeds,a small bowl of almond butter
+822,nut-butter,nut-butter.png,Nussmus,Nut butter,Nuts & seeds,a small bowl of hazelnut butter
+823,hazelnut-spread,hazelnut-spread.png,Nuss-Nougat-Creme,Hazelnut spread,Nuts & seeds,a small bowl of chocolate hazelnut spread
+824,pistachio-cream,pistachio-cream.png,Pistaziencreme,Pistachio cream,Nuts & seeds,a small bowl of green pistachio cream
+825,praline-paste,praline-paste.png,Krokant,Brittle,Nuts & seeds,a small heap of golden nut brittle pieces
+826,olive-oil,olive-oil.png,Olivenöl,Olive oil,"Oils, fats & vinegar",a small glass bottle of golden green olive oil with a little in a dish
+827,vegetable-oil,vegetable-oil.png,Pflanzenöl,Vegetable oil,"Oils, fats & vinegar",a small plain glass bottle of light yellow oil
+828,sesame-oil,sesame-oil.png,Sesamöl,Sesame oil,"Oils, fats & vinegar",a small glass bottle of dark amber toasted sesame oil
+829,coconut-oil,coconut-oil.png,Kokosöl,Coconut oil,"Oils, fats & vinegar",a small glass jar of solid white coconut oil
+830,pumpkin-seed-oil,pumpkin-seed-oil.png,Kürbiskernöl,Pumpkin seed oil,"Oils, fats & vinegar",a small glass bottle of dark green pumpkin seed oil
+831,walnut-oil,walnut-oil.png,Walnussöl,Walnut oil,"Oils, fats & vinegar",a small glass bottle of golden walnut oil
+832,linseed-oil,linseed-oil.png,Leinöl,Linseed oil,"Oils, fats & vinegar",a small glass bottle of golden linseed oil
+833,truffle-oil,truffle-oil.png,Trüffelöl,Truffle oil,"Oils, fats & vinegar",a small glass bottle of truffle oil
+834,chili-oil,chili-oil.png,Chiliöl,Chili oil,"Oils, fats & vinegar",a small glass bowl of red chili oil with flakes
+835,avocado-oil,avocado-oil.png,Avocadoöl,Avocado oil,"Oils, fats & vinegar",a small glass bottle of green avocado oil
+836,lard,lard.png,Schweineschmalz,Lard,"Oils, fats & vinegar",a small bowl of white lard
+837,beef-tallow,beef-tallow.png,Rindertalg,Beef tallow,"Oils, fats & vinegar",a small block of white beef tallow
+838,cooking-spray,cooking-spray.png,Backtrennspray,Cooking spray,"Oils, fats & vinegar",a small heap of butter and flour for greasing a pan
+839,vinegar-white,vinegar-white.png,Weißweinessig,White wine vinegar,"Oils, fats & vinegar",a small glass bottle of clear white wine vinegar
+840,vinegar-red,vinegar-red.png,Rotweinessig,Red wine vinegar,"Oils, fats & vinegar",a small glass bottle of red wine vinegar
+841,balsamic,balsamic.png,Balsamico,Balsamic vinegar,"Oils, fats & vinegar",a small glass bottle of dark balsamic vinegar with a little in a dish
+842,balsamic-white,balsamic-white.png,Heller Balsamico,White balsamic,"Oils, fats & vinegar",a small glass bottle of golden white balsamic vinegar
+843,balsamic-glaze,balsamic-glaze.png,Balsamico-Creme,Balsamic glaze,"Oils, fats & vinegar",a drizzle of thick balsamic glaze in a small dish
+844,apple-cider-vinegar,apple-cider-vinegar.png,Apfelessig,Apple cider vinegar,"Oils, fats & vinegar",a small glass bottle of golden apple cider vinegar
+845,rice-vinegar,rice-vinegar.png,Reisessig,Rice vinegar,"Oils, fats & vinegar",a small glass bottle of pale rice vinegar
+846,sherry-vinegar,sherry-vinegar.png,Sherryessig,Sherry vinegar,"Oils, fats & vinegar",a small glass bottle of amber sherry vinegar
+847,malt-vinegar,malt-vinegar.png,Malzessig,Malt vinegar,"Oils, fats & vinegar",a small glass bottle of brown malt vinegar
+848,soy-sauce,soy-sauce.png,Sojasauce,Soy sauce,Sauces & condiments,a small glass bottle of dark soy sauce with a little in a dish
+849,dark-soy,dark-soy.png,Dunkle Sojasauce,Dark soy sauce,Sauces & condiments,a small dish of thick dark soy sauce
+850,fish-sauce,fish-sauce.png,Fischsauce,Fish sauce,Sauces & condiments,a small glass bottle of amber fish sauce
+851,oyster-sauce,oyster-sauce.png,Austernsauce,Oyster sauce,Sauces & condiments,a small dish of thick dark oyster sauce
+852,hoisin,hoisin.png,Hoisinsauce,Hoisin sauce,Sauces & condiments,a small dish of thick reddish-brown hoisin sauce
+853,teriyaki,teriyaki.png,Teriyakisauce,Teriyaki sauce,Sauces & condiments,a small dish of glossy teriyaki sauce
+854,sweet-chili,sweet-chili.png,Süß-sauer-Chilisauce,Sweet chili sauce,Sauces & condiments,a small dish of sweet chili sauce with chili flakes
+855,sriracha,sriracha.png,Sriracha,Sriracha,Sauces & condiments,a small dish of bright red sriracha sauce
+856,hot-sauce,hot-sauce.png,Scharfe Sauce,Hot sauce,Sauces & condiments,a small dish of thin red hot sauce
+857,sambal,sambal.png,Sambal Oelek,Sambal oelek,Sauces & condiments,a small bowl of coarse red sambal oelek
+858,gochujang,gochujang.png,Gochujang,Gochujang,Sauces & condiments,a small bowl of thick deep red gochujang paste
+859,doenjang,doenjang.png,Doenjang,Doenjang,Sauces & condiments,a small bowl of brown korean soybean paste
+860,miso,miso.png,Miso,Miso,Sauces & condiments,a small bowl of light miso paste
+861,doubanjiang,doubanjiang.png,Doubanjiang,Doubanjiang,Sauces & condiments,a small bowl of red chili bean paste
+862,black-bean-sauce,black-bean-sauce.png,Schwarze Bohnensauce,Black bean sauce,Sauces & condiments,a small bowl of black bean sauce with fermented beans
+863,xo-sauce,xo-sauce.png,XO-Sauce,XO sauce,Sauces & condiments,a small bowl of XO sauce
+864,ponzu,ponzu.png,Ponzu,Ponzu,Sauces & condiments,a small dish of thin citrus soy ponzu
+865,mirin,mirin.png,Mirin,Mirin,Sauces & condiments,a small glass bottle of golden mirin
+866,rice-wine,rice-wine.png,Reiswein,Shaoxing wine,Sauces & condiments,a small glass bottle of amber shaoxing rice wine
+867,sake,sake.png,Sake,Sake,Sauces & condiments,a small ceramic cup of clear sake
+868,worcestershire,worcestershire.png,Worcestershiresauce,Worcestershire sauce,Sauces & condiments,a small dish of dark thin worcestershire sauce
+869,maggi,maggi.png,Flüssigwürze,Liquid seasoning,Sauces & condiments,a few dark drops of liquid seasoning in a small spoon
+870,ketchup,ketchup.png,Ketchup,Ketchup,Sauces & condiments,a small dish of red tomato ketchup
+871,mayonnaise,mayonnaise.png,Mayonnaise,Mayonnaise,Sauces & condiments,a small bowl of creamy mayonnaise
+872,aioli,aioli.png,Aioli,Aioli,Sauces & condiments,a small bowl of garlic aioli
+873,remoulade,remoulade.png,Remoulade,Remoulade,Sauces & condiments,a small bowl of remoulade with herbs and pickles
+874,mustard,mustard.png,Senf,Mustard,Sauces & condiments,a small bowl of medium hot yellow mustard
+875,dijon,dijon.png,Dijonsenf,Dijon mustard,Sauces & condiments,a small bowl of smooth pale dijon mustard
+876,grainy-mustard,grainy-mustard.png,Körniger Senf,Wholegrain mustard,Sauces & condiments,a small bowl of wholegrain mustard
+877,sweet-mustard,sweet-mustard.png,Süßer Senf,Sweet mustard,Sauces & condiments,a small bowl of brown bavarian sweet mustard
+878,bbq-sauce,bbq-sauce.png,Barbecuesauce,Barbecue sauce,Sauces & condiments,a small dish of dark smoky bbq sauce
+879,curry-ketchup,curry-ketchup.png,Currysauce,Curry sauce,Sauces & condiments,a small dish of reddish curry ketchup sauce
+880,tomato-paste,tomato-paste.png,Tomatenmark,Tomato paste,Sauces & condiments,a small bowl of thick red tomato paste
+881,passata,passata.png,Passierte Tomaten,Passata,Sauces & condiments,a small bowl of smooth tomato passata
+882,canned-tomatoes,canned-tomatoes.png,Dosentomaten,Canned tomatoes,Sauces & condiments,a small bowl of whole peeled canned tomatoes in juice
+883,tomato-sauce,tomato-sauce.png,Tomatensoße,Tomato sauce,Sauces & condiments,a small bowl of red tomato sauce with basil
+884,pesto,pesto.png,Pesto,Basil pesto,Sauces & condiments,a small bowl of green basil pesto
+885,pesto-red,pesto-red.png,Rotes Pesto,Red pesto,Sauces & condiments,a small bowl of red sun-dried tomato pesto
+886,tapenade,tapenade.png,Tapenade,Tapenade,Sauces & condiments,a small bowl of dark olive tapenade
+887,ajvar,ajvar.png,Ajvar,Ajvar,Sauces & condiments,a small bowl of red roasted pepper ajvar
+888,hummus,hummus.png,Hummus,Hummus,Sauces & condiments,a small bowl of hummus with olive oil and paprika
+889,baba-ganoush,baba-ganoush.png,Baba Ganoush,Baba ganoush,Sauces & condiments,a small bowl of smoky eggplant dip
+890,tzatziki,tzatziki.png,Tzatziki,Tzatziki,Sauces & condiments,a small bowl of tzatziki with cucumber
+891,guacamole,guacamole.png,Guacamole,Guacamole,Sauces & condiments,a small bowl of chunky guacamole
+892,salsa,salsa.png,Salsa,Salsa,Sauces & condiments,a small bowl of chunky tomato salsa
+893,chimichurri,chimichurri.png,Chimichurri,Chimichurri,Sauces & condiments,a small bowl of green chimichurri
+894,salsa-verde,salsa-verde.png,Grüne Soße,Green herb sauce,Sauces & condiments,a small bowl of green herb sauce
+895,hollandaise,hollandaise.png,Sauce Hollandaise,Hollandaise sauce,Sauces & condiments,a small bowl of pale yellow hollandaise sauce
+896,bechamel,bechamel.png,Béchamelsauce,Béchamel sauce,Sauces & condiments,a small bowl of white béchamel sauce
+897,gravy,gravy.png,Bratensoße,Gravy,Sauces & condiments,a small bowl of brown gravy
+898,demi-glace,demi-glace.png,Demi-glace,Demi-glace,Sauces & condiments,a small bowl of glossy dark demi-glace
+899,stock-chicken,stock-chicken.png,Hühnerbrühe,Chicken stock,Sauces & condiments,a small bowl of clear golden chicken broth
+900,stock-beef,stock-beef.png,Rinderbrühe,Beef stock,Sauces & condiments,a small bowl of clear brown beef broth
+901,stock-vegetable,stock-vegetable.png,Gemüsebrühe,Vegetable stock,Sauces & condiments,a small bowl of clear vegetable broth
+902,stock-fish,stock-fish.png,Fischfond,Fish stock,Sauces & condiments,a small bowl of pale fish stock
+903,stock-cube,stock-cube.png,Brühwürfel,Stock cube,Sauces & condiments,"two stock cubes, one unwrapped"
+904,dashi,dashi.png,Dashi,Dashi,Sauces & condiments,a small bowl of clear golden dashi broth
+905,salad-dressing,salad-dressing.png,Salatdressing,Salad dressing,Sauces & condiments,a small dish of creamy salad dressing
+906,horseradish-cream,horseradish-cream.png,Sahnemeerrettich,Creamed horseradish,Sauces & condiments,a small bowl of creamy white horseradish sauce
+907,wasabi,wasabi.png,Wasabi,Wasabi,Sauces & condiments,a small dollop of green wasabi paste
+908,cranberry-sauce,cranberry-sauce.png,Preiselbeeren aus dem Glas,Cranberry sauce,Sauces & condiments,a small bowl of lingonberry sauce
+909,mint-sauce,mint-sauce.png,Minzsauce,Mint sauce,Sauces & condiments,a small dish of green mint sauce
+910,chutney,chutney.png,Chutney,Chutney,Sauces & condiments,a small bowl of chunky mango chutney
+911,relish,relish.png,Relish,Relish,Sauces & condiments,a small bowl of green pickle relish
+912,burger-sauce,burger-sauce.png,Burgersauce,Burger sauce,Sauces & condiments,a small dish of pink burger sauce
+913,garlic-sauce,garlic-sauce.png,Knoblauchsoße,Garlic sauce,Sauces & condiments,a small bowl of white garlic yogurt sauce
+914,tahini-sauce,tahini-sauce.png,Tahinisauce,Tahini sauce,Sauces & condiments,a small bowl of creamy tahini sauce
+915,peanut-sauce,peanut-sauce.png,Erdnusssauce,Peanut sauce,Sauces & condiments,a small bowl of satay peanut sauce
+916,coconut-milk,coconut-milk.png,Kokosmilch,Coconut milk,Sauces & condiments,a small bowl of creamy white coconut milk
+917,coconut-cream,coconut-cream.png,Kokoscreme,Coconut cream,Sauces & condiments,a small bowl of thick coconut cream
+918,liquid-smoke,liquid-smoke.png,Flüssigrauch,Liquid smoke,Sauces & condiments,a small glass bottle of dark liquid smoke
+919,nutritional-yeast,nutritional-yeast.png,Hefeflocken,Nutritional yeast,Sauces & condiments,a small heap of yellow nutritional yeast flakes
+920,yeast-extract,yeast-extract.png,Hefeextrakt,Yeast extract,Sauces & condiments,a small dish of dark yeast extract spread
+921,anchovy-paste,anchovy-paste.png,Sardellenpaste,Anchovy paste,Sauces & condiments,a small dish of anchovy paste
+922,garlic-paste,garlic-paste.png,Knoblauchpaste,Garlic paste,Sauces & condiments,a small bowl of garlic paste
+923,ginger-paste,ginger-paste.png,Ingwerpaste,Ginger paste,Sauces & condiments,a small bowl of ginger paste
+924,lemon-juice,lemon-juice.png,Zitronensaft,Lemon juice,Sauces & condiments,a small glass of fresh lemon juice with a lemon half
+925,lime-juice,lime-juice.png,Limettensaft,Lime juice,Sauces & condiments,a small glass of lime juice with a lime half
+926,orange-juice,orange-juice.png,Orangensaft,Orange juice,Sauces & condiments,a glass of orange juice with an orange half
+927,apple-juice,apple-juice.png,Apfelsaft,Apple juice,Sauces & condiments,a glass of golden apple juice
+928,grape-juice,grape-juice.png,Traubensaft,Grape juice,Sauces & condiments,a glass of red grape juice
+929,tomato-juice,tomato-juice.png,Tomatensaft,Tomato juice,Sauces & condiments,a glass of red tomato juice
+930,fruit-juice,fruit-juice.png,Fruchtsaft,Fruit juice,Sauces & condiments,a glass of mixed fruit juice
+931,syrup-fruit,syrup-fruit.png,Fruchtsirup,Fruit syrup,Sauces & condiments,a small glass bottle of red fruit syrup
+932,rose-water,rose-water.png,Rosenwasser,Rose water,Sauces & condiments,a small glass bottle of rose water
+933,bitter-almond,bitter-almond.png,Bittermandelaroma,Bitter almond extract,Sauces & condiments,a small glass vial of almond extract
+934,sugar,sugar.png,Zucker,Sugar,"Sugar, sweets & chocolate",a small heap of white granulated sugar
+935,caster-sugar,caster-sugar.png,Feinster Zucker,Caster sugar,"Sugar, sweets & chocolate",a small heap of superfine white sugar
+936,powdered-sugar,powdered-sugar.png,Puderzucker,Powdered sugar,"Sugar, sweets & chocolate",a small heap of fluffy white powdered sugar
+937,brown-sugar,brown-sugar.png,Brauner Zucker,Brown sugar,"Sugar, sweets & chocolate",a small heap of light brown sugar
+938,coconut-sugar,coconut-sugar.png,Kokosblütenzucker,Coconut sugar,"Sugar, sweets & chocolate",a small heap of caramel brown coconut sugar
+939,rock-candy,rock-candy.png,Kandiszucker,Rock candy,"Sugar, sweets & chocolate",a small heap of brown rock sugar crystals
+940,honey,honey.png,Honig,Honey,"Sugar, sweets & chocolate",a small glass jar of golden honey with a honey dipper
+941,maple-syrup,maple-syrup.png,Ahornsirup,Maple syrup,"Sugar, sweets & chocolate",a small glass bottle of amber maple syrup
+942,agave,agave.png,Agavendicksaft,Agave syrup,"Sugar, sweets & chocolate",a small glass bottle of golden agave syrup
+943,date-syrup,date-syrup.png,Dattelsirup,Date syrup,"Sugar, sweets & chocolate",a small dish of dark date syrup
+944,golden-syrup,golden-syrup.png,Zuckerrübensirup,Sugar beet syrup,"Sugar, sweets & chocolate",a small dish of dark sugar beet syrup
+945,rice-syrup,rice-syrup.png,Reissirup,Rice syrup,"Sugar, sweets & chocolate",a small dish of pale rice syrup
+946,caramel-sauce,caramel-sauce.png,Karamellsauce,Caramel sauce,"Sugar, sweets & chocolate",a small dish of glossy caramel sauce
+947,chocolate-sauce,chocolate-sauce.png,Schokoladensauce,Chocolate sauce,"Sugar, sweets & chocolate",a small dish of glossy chocolate sauce
+948,sweetener,sweetener.png,Süßstoff,Sweetener,"Sugar, sweets & chocolate",a small heap of white sweetener granules
+949,dark-chocolate,dark-chocolate.png,Zartbitterschokolade,Dark chocolate,"Sugar, sweets & chocolate",a few pieces of dark chocolate bar broken
+950,milk-chocolate,milk-chocolate.png,Vollmilchschokolade,Milk chocolate,"Sugar, sweets & chocolate",a few pieces of milk chocolate bar
+951,white-chocolate,white-chocolate.png,Weiße Schokolade,White chocolate,"Sugar, sweets & chocolate",a few pieces of white chocolate
+952,couverture,couverture.png,Kuvertüre,Couverture,"Sugar, sweets & chocolate",a small heap of chocolate couverture drops
+953,chocolate-chips,chocolate-chips.png,Schokotropfen,Chocolate chips,"Sugar, sweets & chocolate",a small heap of dark chocolate chips
+954,cocoa,cocoa.png,Kakaopulver,Cocoa powder,"Sugar, sweets & chocolate",a small heap of dark brown cocoa powder
+955,cocoa-nibs,cocoa-nibs.png,Kakaonibs,Cocoa nibs,"Sugar, sweets & chocolate",a small heap of dark cocoa nibs
+956,drinking-chocolate,drinking-chocolate.png,Trinkschokolade,Drinking chocolate,"Sugar, sweets & chocolate",a small heap of sweetened chocolate drink powder
+957,cocoa-butter,cocoa-butter.png,Kakaobutter,Cocoa butter,"Sugar, sweets & chocolate",a few pale cocoa butter buttons
+958,jam,jam.png,Konfitüre,Jam,"Sugar, sweets & chocolate",a small glass jar of red strawberry jam
+959,apricot-jam,apricot-jam.png,Aprikosenkonfitüre,Apricot jam,"Sugar, sweets & chocolate",a small glass jar of orange apricot jam
+960,marmalade,marmalade.png,Orangenmarmelade,Orange marmalade,"Sugar, sweets & chocolate",a small glass jar of orange marmalade with peel
+961,lemon-curd,lemon-curd.png,Lemon Curd,Lemon curd,"Sugar, sweets & chocolate",a small glass jar of yellow lemon curd
+962,meringue,meringue.png,Baiser,Meringue,"Sugar, sweets & chocolate",a few white meringue kisses
+963,ladyfingers,ladyfingers.png,Löffelbiskuits,Ladyfingers,"Sugar, sweets & chocolate",a few sugared ladyfinger biscuits
+964,biscuits,biscuits.png,Butterkekse,Butter biscuits,"Sugar, sweets & chocolate",a few rectangular butter biscuits
+965,digestive,digestive.png,Vollkornkekse,Digestive biscuits,"Sugar, sweets & chocolate",a few round digestive biscuits
+966,oreo,oreo.png,Schokokekse,Chocolate cookies,"Sugar, sweets & chocolate",a few dark chocolate sandwich cookies
+967,amaretti,amaretti.png,Amarettini,Amaretti,"Sugar, sweets & chocolate",a few small round amaretti biscuits
+968,speculoos,speculoos.png,Spekulatius,Speculoos,"Sugar, sweets & chocolate",a few speculoos biscuits
+969,gingerbread,gingerbread.png,Lebkuchen,Gingerbread,"Sugar, sweets & chocolate",a few gingerbread pieces
+970,wafers,wafers.png,Waffeln,Wafers,"Sugar, sweets & chocolate",a few crispy wafer cookies
+971,marshmallows,marshmallows.png,Marshmallows,Marshmallows,"Sugar, sweets & chocolate",a small heap of white and pink marshmallows
+972,gummy,gummy.png,Fruchtgummi,Gummy candy,"Sugar, sweets & chocolate",a small heap of colorful gummy bears
+973,caramel-candy,caramel-candy.png,Karamellbonbons,Caramel candies,"Sugar, sweets & chocolate",a few wrapped-free caramel toffees
+974,candy-canes,candy-canes.png,Zuckerstangen,Candy canes,"Sugar, sweets & chocolate",two red and white candy canes
+975,licorice,licorice.png,Lakritz,Licorice,"Sugar, sweets & chocolate",a few black licorice pieces
+976,chocolate-bar-snack,chocolate-bar-snack.png,Schokoriegel,Chocolate bars,"Sugar, sweets & chocolate",a few chopped chocolate candy bar pieces
+977,pralines,pralines.png,Pralinen,Pralines,"Sugar, sweets & chocolate",a few assorted chocolate pralines
+978,ice-cream,ice-cream.png,Vanilleeis,Vanilla ice cream,"Sugar, sweets & chocolate",a scoop of vanilla ice cream in a small bowl
+979,bread,bread.png,Brot,Bread,Bread & dough,a round loaf of rustic bread with a few slices
+980,whole-grain-bread,whole-grain-bread.png,Vollkornbrot,Whole grain bread,Bread & dough,a few dense slices of seeded whole grain bread
+981,toast,toast.png,Toastbrot,Sandwich bread,Bread & dough,a few slices of white toast bread
+982,baguette,baguette.png,Baguette,Baguette,Bread & dough,a long crusty baguette with a few slices
+983,ciabatta,ciabatta.png,Ciabatta,Ciabatta,Bread & dough,one flat ciabatta loaf
+984,bread-rolls,bread-rolls.png,Brötchen,Bread rolls,Bread & dough,three crusty white bread rolls
+985,pretzel,pretzel.png,Brezel,Pretzel,Bread & dough,one soft pretzel with coarse salt
+986,croissant,croissant.png,Croissant,Croissant,Bread & dough,two golden croissants
+987,brioche,brioche.png,Brioche,Brioche,Bread & dough,a brioche loaf with a slice
+988,burger-buns,burger-buns.png,Burgerbrötchen,Burger buns,Bread & dough,two sesame burger buns
+989,pita,pita.png,Pitabrot,Pita,Bread & dough,a few round pita breads
+990,naan,naan.png,Naan,Naan,Bread & dough,two naan breads with charred spots
+991,tortilla,tortilla.png,Tortillas,Tortillas,Bread & dough,a small stack of flour tortillas
+992,taco-shells,taco-shells.png,Taco-Schalen,Taco shells,Bread & dough,three crispy corn taco shells
+993,tortilla-chips,tortilla-chips.png,Tortillachips,Tortilla chips,Bread & dough,a small heap of triangular tortilla chips
+994,bagel,bagel.png,Bagel,Bagel,Bread & dough,"two bagels, one sliced"
+995,english-muffin,english-muffin.png,Toastbrötchen,English muffin,Bread & dough,"two english muffins, one split"
+996,crispbread,crispbread.png,Knäckebrot,Crispbread,Bread & dough,a few rectangular rye crispbreads
+997,crackers,crackers.png,Cracker,Crackers,Bread & dough,a small heap of crackers
+998,rusk,rusk.png,Zwieback,Rusk,Bread & dough,a few slices of golden rusk
+999,pizza-dough,pizza-dough.png,Pizzateig,Pizza dough,Bread & dough,a ball of fresh pizza dough
+1000,puff-pastry,puff-pastry.png,Blätterteig,Puff pastry,Bread & dough,a sheet of puff pastry partly unrolled
+1001,shortcrust,shortcrust.png,Mürbeteig,Shortcrust pastry,Bread & dough,a sheet of shortcrust pastry partly unrolled
+1002,yeast-dough,yeast-dough.png,Hefeteig,Yeast dough,Bread & dough,a ball of risen yeast dough
+1003,filo,filo.png,Filoteig,Filo pastry,Bread & dough,a few thin sheets of filo pastry
+1004,croissant-dough,croissant-dough.png,Croissantteig,Croissant dough,Bread & dough,a roll of croissant dough
+1005,pie-crust,pie-crust.png,Tortenboden,Sponge cake base,Bread & dough,a round sponge cake base
+1006,waffle-batter,waffle-batter.png,Waffelteig,Waffle batter,Bread & dough,a small bowl of waffle batter
+1007,water,water.png,Wasser,Water,Pantry & convenience,a clear glass of water
+1008,sparkling-water,sparkling-water.png,Mineralwasser,Sparkling water,Pantry & convenience,a glass of sparkling water with bubbles
+1009,ice-cubes,ice-cubes.png,Eiswürfel,Ice cubes,Pantry & convenience,a small heap of clear ice cubes
+1010,tofu,tofu.png,Tofu,Tofu,Pantry & convenience,a white block of firm tofu with a few cubes
+1011,silken-tofu,silken-tofu.png,Seidentofu,Silken tofu,Pantry & convenience,a soft block of silken tofu
+1012,smoked-tofu,smoked-tofu.png,Räuchertofu,Smoked tofu,Pantry & convenience,a brown block of smoked tofu
+1013,fried-tofu,fried-tofu.png,Frittierter Tofu,Fried tofu,Pantry & convenience,a few golden fried tofu puffs
+1014,tempeh,tempeh.png,Tempeh,Tempeh,Pantry & convenience,a block of tempeh showing fermented soybeans
+1015,seitan,seitan.png,Seitan,Seitan,Pantry & convenience,a block of brown seitan
+1016,soy-granules,soy-granules.png,Sojagranulat,Textured soy protein,Pantry & convenience,a small heap of dry soy granules
+1017,plant-mince,plant-mince.png,Veganes Hack,Plant-based mince,Pantry & convenience,a small mound of plant-based mince
+1018,plant-burger,plant-burger.png,Veggie-Burger,Plant-based patty,Pantry & convenience,one raw plant-based burger patty
+1019,plant-chicken,plant-chicken.png,Veganes Hähnchen,Plant-based chicken,Pantry & convenience,a small heap of plant-based chicken pieces
+1020,plant-sausage,plant-sausage.png,Vegane Wurst,Vegan sausages,Pantry & convenience,a few plant-based sausages
+1021,plant-milk,plant-milk.png,Pflanzendrink,Plant milk,Pantry & convenience,a glass of oat milk
+1022,plant-cream,plant-cream.png,Pflanzliche Sahne,Plant-based cream,Pantry & convenience,a small jug of plant-based cream
+1023,plant-yogurt,plant-yogurt.png,Pflanzenjoghurt,Plant-based yogurt,Pantry & convenience,a small bowl of plant-based yogurt
+1024,aquafaba,aquafaba.png,Aquafaba,Aquafaba,Pantry & convenience,a small glass bowl of chickpea water whipped to foam
+1025,egg-replacer,egg-replacer.png,Ei-Ersatz,Egg replacer,Pantry & convenience,a small heap of egg replacer powder
+1026,canned-corn-beans,canned-corn-beans.png,Kidneybohnen und Mais,Corn and beans mix,Pantry & convenience,a small bowl of corn and kidney beans
+1027,mashed-potato-flakes,mashed-potato-flakes.png,Kartoffelpüree-Flocken,Instant mashed potato,Pantry & convenience,a small heap of instant mashed potato flakes
+1028,dumplings,dumplings.png,Klöße,Potato dumplings,Pantry & convenience,two round potato dumplings
+1029,fries,fries.png,Pommes frites,French fries,Pantry & convenience,a small heap of golden french fries
+1030,hash-browns,hash-browns.png,Rösti,Hash browns,Pantry & convenience,a few golden hash brown patties
+1031,croquettes,croquettes.png,Kroketten,Croquettes,Pantry & convenience,a few golden potato croquettes
+1032,chips,chips.png,Kartoffelchips,Potato chips,Pantry & convenience,a small heap of potato chips
+1033,pickled-items,pickled-items.png,Eingelegtes,Pickles,Pantry & convenience,a small glass bowl of mixed pickles
+1034,dried-tomato-oil,dried-tomato-oil.png,Antipasti-Gemüse,Grilled antipasti vegetables,Pantry & convenience,a small bowl of grilled vegetables in oil
+1035,soup-canned,soup-canned.png,Fertigsuppe,Canned soup,Pantry & convenience,a small bowl of creamy canned soup
+1036,ravioli-canned,ravioli-canned.png,Ravioli aus der Dose,Canned ravioli,Pantry & convenience,a small bowl of ravioli in tomato sauce
+1037,frozen-spinach,frozen-spinach.png,Rahmspinat,Creamed spinach,Pantry & convenience,a small bowl of creamed spinach
+1038,gnocchi-sauce,gnocchi-sauce.png,Fertigsauce,Ready-made sauce,Pantry & convenience,a small bowl of ready-made cream sauce
+1039,gravy-thickener,gravy-thickener.png,Soßenbinder,Gravy thickener,Pantry & convenience,a small heap of brown gravy granules
+1040,white-wine,white-wine.png,Weißwein,White wine,Drinks & alcohol for cooking,a glass of white wine
+1041,red-wine,red-wine.png,Rotwein,Red wine,Drinks & alcohol for cooking,a glass of red wine
+1042,rose-wine,rose-wine.png,Roséwein,Rosé wine,Drinks & alcohol for cooking,a glass of pink rosé wine
+1043,sparkling-wine,sparkling-wine.png,Sekt,Sparkling wine,Drinks & alcohol for cooking,a flute of sparkling wine
+1044,port,port.png,Portwein,Port,Drinks & alcohol for cooking,a small glass of dark port wine
+1045,sherry,sherry.png,Sherry,Sherry,Drinks & alcohol for cooking,a small glass of amber sherry
+1046,beer,beer.png,Bier,Beer,Drinks & alcohol for cooking,a glass of golden beer
+1047,dark-beer,dark-beer.png,Dunkles Bier,Dark beer,Drinks & alcohol for cooking,a glass of dark beer
+1048,cider,cider.png,Cidre,Cider,Drinks & alcohol for cooking,a glass of golden cider
+1049,rum,rum.png,Rum,Rum,Drinks & alcohol for cooking,a small glass of dark rum
+1050,brandy,brandy.png,Weinbrand,Brandy,Drinks & alcohol for cooking,a small snifter of brandy
+1051,whisky,whisky.png,Whisky,Whisky,Drinks & alcohol for cooking,a small glass of whisky
+1052,vodka,vodka.png,Wodka,Vodka,Drinks & alcohol for cooking,a small glass of clear vodka
+1053,gin,gin.png,Gin,Gin,Drinks & alcohol for cooking,a small glass of clear gin with juniper berries
+1054,liqueur-orange,liqueur-orange.png,Orangenlikör,Orange liqueur,Drinks & alcohol for cooking,a small glass of orange liqueur
+1055,liqueur-almond,liqueur-almond.png,Amaretto,Amaretto,Drinks & alcohol for cooking,a small glass of amber amaretto
+1056,liqueur-coffee,liqueur-coffee.png,Kaffeelikör,Coffee liqueur,Drinks & alcohol for cooking,a small glass of dark coffee liqueur
+1057,liqueur-cream,liqueur-cream.png,Eierlikör,Egg liqueur,Drinks & alcohol for cooking,a small glass of thick yellow egg liqueur
+1058,kirsch,kirsch.png,Kirschwasser,Kirsch,Drinks & alcohol for cooking,a small glass of clear kirsch
+1059,limoncello,limoncello.png,Limoncello,Limoncello,Drinks & alcohol for cooking,a small glass of yellow limoncello
+1060,coffee,coffee.png,Kaffee,Coffee,Drinks & alcohol for cooking,a cup of black coffee
+1061,espresso,espresso.png,Espresso,Espresso,Drinks & alcohol for cooking,a small cup of espresso with crema
+1062,coffee-beans,coffee-beans.png,Kaffeebohnen,Coffee beans,Drinks & alcohol for cooking,a small heap of roasted coffee beans
+1063,tea-black,tea-black.png,Schwarzer Tee,Black tea,Drinks & alcohol for cooking,a small heap of loose black tea leaves
+1064,tea-green,tea-green.png,Grüner Tee,Green tea,Drinks & alcohol for cooking,a small heap of loose green tea leaves
+1065,matcha,matcha.png,Matcha,Matcha,Drinks & alcohol for cooking,a small heap of bright green matcha powder
+1066,chai,chai.png,Chai,Chai,Drinks & alcohol for cooking,a small heap of loose chai tea with spices
+1067,cola,cola.png,Cola,Cola,Drinks & alcohol for cooking,a glass of cola with ice
+1068,lemonade,lemonade.png,Limonade,Lemonade,Drinks & alcohol for cooking,a glass of cloudy lemonade
+1069,onion-rings,onion-rings.png,Zwiebelringe,Onion rings,Vegetables,a small heap of raw onion rings
+1070,diced-onion,diced-onion.png,Zwiebelwürfel,Diced onion,Vegetables,a small heap of finely diced onion
+1071,garlic-chopped,garlic-chopped.png,Gehackter Knoblauch,Minced garlic,Vegetables,a small heap of finely minced garlic
+1072,black-garlic,black-garlic.png,Schwarzer Knoblauch,Black garlic,Vegetables,a bulb of black garlic with a few black cloves
+1073,garlic-young,garlic-young.png,Junger Knoblauch,Young garlic,Vegetables,a whole fresh young garlic with green stem
+1074,garlic-scapes,garlic-scapes.png,Knoblauchtriebe,Garlic scapes,Vegetables,a few curly green garlic scapes
+1075,fried-garlic,fried-garlic.png,Röstknoblauch,Fried garlic,Vegetables,a small heap of golden fried garlic chips
+1076,carrot-sticks,carrot-sticks.png,Karottensticks,Carrot sticks,Vegetables,a small heap of carrot batons
+1077,grated-carrot,grated-carrot.png,Geraspelte Karotten,Grated carrot,Vegetables,a small heap of grated carrot
+1078,celery-leaves,celery-leaves.png,Sellerieblätter,Celery leaves,Vegetables,a small heap of fresh celery leaves
+1079,fennel-fronds,fennel-fronds.png,Fenchelgrün,Fennel fronds,Vegetables,a small heap of feathery fennel fronds
+1080,radish-sprouts,radish-sprouts.png,Rettichsprossen,Radish sprouts,Vegetables,a small heap of pink radish sprouts
+1081,watermelon-radish,watermelon-radish.png,Rosa Rettich,Watermelon radish,Vegetables,a watermelon radish halved showing bright pink flesh
+1082,red-kale,red-kale.png,Roter Grünkohl,Red kale,Vegetables,a few curly purple kale leaves
+1083,kale-baby,kale-baby.png,Babykale,Baby kale,Vegetables,a small heap of tender baby kale leaves
+1084,collard-greens,collard-greens.png,Blattkohl,Collard greens,Vegetables,a few large flat collard leaves
+1085,turnip-greens,turnip-greens.png,Stielmus,Turnip greens,Vegetables,a small bunch of turnip greens
+1086,mustard-greens,mustard-greens.png,Senfblätter,Mustard greens,Vegetables,a few ruffled mustard green leaves
+1087,choy-sum,choy-sum.png,Choy Sum,Choy sum,Vegetables,a small bunch of choy sum with yellow flowers
+1088,gai-lan,gai-lan.png,Gai Lan,Chinese broccoli,Vegetables,a small bunch of gai lan stems
+1089,water-spinach,water-spinach.png,Wasserspinat,Water spinach,Vegetables,a small bunch of water spinach
+1090,tatsoi,tatsoi.png,Tatsoi,Tatsoi,Vegetables,a rosette of dark green tatsoi
+1091,mangold-baby,mangold-baby.png,Babymangold,Baby chard,Vegetables,a small heap of small chard leaves
+1092,beet-greens,beet-greens.png,Rote-Bete-Blätter,Beet greens,Vegetables,a few beet leaves with red stems
+1093,pea-shoots,pea-shoots.png,Erbsensprossen,Pea shoots,Vegetables,a small heap of tender pea shoots
+1094,sunflower-sprouts,sunflower-sprouts.png,Sonnenblumensprossen,Sunflower sprouts,Vegetables,a small heap of sunflower microgreens
+1095,iceplant,iceplant.png,Eiskraut,Ice plant,Vegetables,a few sparkly ice plant leaves
+1096,agretti,agretti.png,Mönchsbart,Agretti,Vegetables,a small bunch of thin agretti
+1097,puntarelle,puntarelle.png,Puntarelle,Puntarelle,Vegetables,a few puntarelle shoots
+1098,cima-di-rapa,cima-di-rapa.png,Cima di Rapa,Broccoli rabe,Vegetables,a small bunch of broccoli rabe
+1099,trevisano,trevisano.png,Radicchio Trevisano,Radicchio treviso,Vegetables,a long red radicchio treviso
+1100,pumpkin-flowers,pumpkin-flowers.png,Zucchiniblüten,Zucchini flowers,Vegetables,a few orange zucchini blossoms
+1101,green-asparagus-tips,green-asparagus-tips.png,Spargelspitzen,Asparagus tips,Vegetables,a small heap of green asparagus tips
+1102,asparagus-peel,asparagus-peel.png,Spargelschalen,Asparagus peels,Vegetables,a small heap of white asparagus peelings
+1103,corn-husks,corn-husks.png,Maisblätter,Corn husks,Vegetables,a few dried corn husks
+1104,nopales,nopales.png,Nopales,Cactus paddles,Vegetables,two green cactus paddles
+1105,banana-leaves,banana-leaves.png,Bananenblätter,Banana leaves,Vegetables,a folded fresh banana leaf
+1106,grape-leaves,grape-leaves.png,Weinblätter,Grape leaves,Vegetables,a small stack of preserved grape leaves
+1107,hearts-of-palm,hearts-of-palm.png,Palmherzen,Hearts of palm,Vegetables,a few white hearts of palm in a small bowl
+1108,cornichons,cornichons.png,Cornichons,Cornichons,Vegetables,a small glass bowl of tiny cornichons
+1109,sauerkraut-red,sauerkraut-red.png,Rotes Sauerkraut,Red sauerkraut,Vegetables,a small bowl of fermented red cabbage
+1110,cabbage-leaves,cabbage-leaves.png,Kohlblätter,Cabbage leaves,Vegetables,a few blanched white cabbage leaves
+1111,coleslaw-mix,coleslaw-mix.png,Krautsalat,Coleslaw,Vegetables,a small bowl of shredded cabbage and carrot coleslaw
+1112,salad-mix-bag,salad-mix-bag.png,Salatmix,Salad mix,Vegetables,a small heap of mixed chopped salad
+1113,grilled-vegetables,grilled-vegetables.png,Grillgemüse,Grilled vegetables,Vegetables,"a small heap of grilled zucchini, eggplant and peppers"
+1114,ratatouille-veg,ratatouille-veg.png,Ratatouille-Gemüse,Ratatouille vegetables,Vegetables,"a small heap of diced zucchini, eggplant, peppers and tomato"
+1115,asian-veg-mix,asian-veg-mix.png,Asia-Gemüse,Asian stir-fry vegetables,Vegetables,"a small heap of stir-fry vegetables: pak choi, bean sprouts, carrots, peppers"
+1116,frozen-peas-carrots,frozen-peas-carrots.png,Erbsen und Möhren,Peas and carrots,Vegetables,a small bowl of peas and diced carrots
+1117,creamed-corn,creamed-corn.png,Rahmmais,Creamed corn,Vegetables,a small bowl of creamed corn
+1118,potato-cooked,potato-cooked.png,Pellkartoffeln,Boiled potatoes,Vegetables,a few boiled potatoes in their skins
+1119,mashed-potatoes,mashed-potatoes.png,Kartoffelpüree,Mashed potatoes,Vegetables,a small bowl of creamy mashed potatoes
+1120,roasted-potatoes,roasted-potatoes.png,Bratkartoffeln,Fried potatoes,Vegetables,a small heap of golden fried potato slices
+1121,potato-dough,potato-dough.png,Kartoffelteig,Potato dough,Vegetables,a ball of potato dumpling dough
+1122,sweet-potato-fries,sweet-potato-fries.png,Süßkartoffelpommes,Sweet potato fries,Vegetables,a small heap of orange sweet potato fries
+1123,apple-slices,apple-slices.png,Apfelspalten,Apple slices,Fruit,a few apple wedges
+1124,apple-diced,apple-diced.png,Apfelwürfel,Diced apple,Fruit,a small heap of diced apple
+1125,lemon-zest,lemon-zest.png,Zitronenschale,Lemon zest,Fruit,a small heap of fresh lemon zest next to a lemon
+1126,orange-zest,orange-zest.png,Orangenschale,Orange zest,Fruit,a small heap of orange zest next to an orange
+1127,lime-zest,lime-zest.png,Limettenschale,Lime zest,Fruit,a small heap of lime zest next to a lime
+1128,preserved-lemon,preserved-lemon.png,Salzzitronen,Preserved lemons,Fruit,preserved lemon quarters in a small glass bowl
+1129,dried-lemon,dried-lemon.png,Getrocknete Limetten,Dried limes,Fruit,a few dark dried black limes
+1130,orange-slices,orange-slices.png,Orangenscheiben,Orange slices,Fruit,a few round orange slices
+1131,dried-orange,dried-orange.png,Getrocknete Orangenscheiben,Dried orange slices,Fruit,a few translucent dried orange slices
+1132,banana-chips,banana-chips.png,Bananenchips,Banana chips,Fruit,a small heap of banana chips
+1133,frozen-banana,frozen-banana.png,Gefrorene Banane,Frozen banana,Fruit,frozen banana slices with frost
+1134,apple-chips,apple-chips.png,Apfelchips,Apple chips,Fruit,a small heap of thin crispy apple chips
+1135,dried-cherries,dried-cherries.png,Getrocknete Kirschen,Dried cherries,Fruit,a small heap of dried cherries
+1136,dried-blueberries,dried-blueberries.png,Getrocknete Heidelbeeren,Dried blueberries,Fruit,a small heap of dried blueberries
+1137,dried-dates-chopped,dried-dates-chopped.png,Dattelstücke,Chopped dates,Fruit,a small heap of chopped dates
+1138,freeze-dried-berries,freeze-dried-berries.png,Gefriergetrocknete Beeren,Freeze-dried berries,Fruit,a small heap of freeze-dried strawberries and raspberries
+1139,cherries-jar,cherries-jar.png,Kirschen im Glas,Cherries in jar,Fruit,a small glass bowl of cherries in juice
+1140,pear-canned,pear-canned.png,Birnen aus der Dose,Canned pears,Fruit,a small bowl of canned pear halves
+1141,apricot-canned,apricot-canned.png,Aprikosen aus der Dose,Canned apricots,Fruit,a small bowl of canned apricot halves
+1142,lychee-canned,lychee-canned.png,Litschis aus der Dose,Canned lychees,Fruit,a small bowl of canned peeled lychees
+1143,cranberry-juice,cranberry-juice.png,Cranberrysaft,Cranberry juice,Fruit,a glass of red cranberry juice
+1144,cherry-juice,cherry-juice.png,Kirschsaft,Cherry juice,Fruit,a glass of dark red cherry juice
+1145,blood-orange-juice,blood-orange-juice.png,Blutorangensaft,Blood orange juice,Fruit,a glass of deep red blood orange juice
+1146,passion-fruit-pulp,passion-fruit-pulp.png,Maracujamark,Passion fruit pulp,Fruit,a small bowl of passion fruit pulp with seeds
+1147,mango-pulp,mango-pulp.png,Mangopüree,Mango pulp,Fruit,a small bowl of smooth mango purée
+1148,coconut-water,coconut-water.png,Kokoswasser,Coconut water,Fruit,a glass of clear coconut water next to a coconut
+1149,soursop,soursop.png,Stachelannone,Soursop,Fruit,one spiky green soursop
+1150,mangosteen,mangosteen.png,Mangostane,Mangosteen,Fruit,"two purple mangosteens, one opened"
+1151,longan,longan.png,Longan,Longan,Fruit,"a small cluster of longans, one peeled"
+1152,salak,salak.png,Salak,Snake fruit,Fruit,a few scaly salak fruits
+1153,tamarillo,tamarillo.png,Tamarillo,Tamarillo,Fruit,"two red tamarillos, one halved"
+1154,feijoa,feijoa.png,Feijoa,Feijoa,Fruit,"two green feijoas, one halved"
+1155,kiwano,kiwano.png,Kiwano,Horned melon,Fruit,one spiky orange kiwano halved
+1156,pepino,pepino.png,Pepino,Pepino melon,Fruit,two striped pepino melons
+1157,prickly-pear,prickly-pear.png,Kaktusfeige,Prickly pear,Fruit,"two prickly pears, one halved"
+1158,cape-gooseberry-dried,cape-gooseberry-dried.png,Getrocknete Physalis,Dried physalis,Fruit,a small heap of dried golden physalis
+1159,jostaberry,jostaberry.png,Jostabeeren,Jostaberries,Fruit,a small heap of dark jostaberries
+1160,honeyberry,honeyberry.png,Haskap,Honeyberries,Fruit,a small heap of elongated blue honeyberries
+1161,loganberry,loganberry.png,Taybeeren,Tayberries,Fruit,a small heap of long red tayberries
+1162,cornelian-cherry,cornelian-cherry.png,Kornelkirschen,Cornelian cherries,Fruit,a small heap of oval red cornelian cherries
+1163,quince-paste,quince-paste.png,Quittenbrot,Quince paste,Fruit,a slice of firm quince paste
+1164,fruit-leather,fruit-leather.png,Fruchtleder,Fruit leather,Fruit,a rolled strip of fruit leather

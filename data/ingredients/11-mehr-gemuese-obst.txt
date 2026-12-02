@@ -1,0 +1,99 @@
+# Zweite Welle: weitere Zutaten mit eigenem Aussehen
+@vegetables|Gemüse|Vegetables
+onion-rings|Zwiebelringe|Onion rings|a small heap of raw onion rings|Zwiebelringe roh;Zwiebel in Ringen
+diced-onion|Zwiebelwürfel|Diced onion|a small heap of finely diced onion|gehackte Zwiebel;Zwiebel gewürfelt;Zwiebeln gehackt;TK-Zwiebeln;Zwiebelwürfel TK
+garlic-chopped|Gehackter Knoblauch|Minced garlic|a small heap of finely minced garlic|Knoblauch gehackt;Knoblauch fein gehackt;Knoblauch gepresst
+black-garlic|Schwarzer Knoblauch|Black garlic|a bulb of black garlic with a few black cloves|fermentierter Knoblauch;Black Garlic
+garlic-young|Junger Knoblauch|Young garlic|a whole fresh young garlic with green stem|frischer Knoblauch;Knoblauch jung;Frühlingsknoblauch
+garlic-scapes|Knoblauchtriebe|Garlic scapes|a few curly green garlic scapes|Knoblauchstiele;Knoblauchrauke
+fried-garlic|Röstknoblauch|Fried garlic|a small heap of golden fried garlic chips|Knoblauchchips;Knoblauch geröstet;Crispy Garlic
+carrot-sticks|Karottensticks|Carrot sticks|a small heap of carrot batons|Möhrenstifte;Karottenstifte;Rohkoststicks
+grated-carrot|Geraspelte Karotten|Grated carrot|a small heap of grated carrot|Karotten geraspelt;Möhren geraspelt;Karottenraspel
+celery-leaves|Sellerieblätter|Celery leaves|a small heap of fresh celery leaves|Selleriegrün;Sellerielaub
+fennel-fronds|Fenchelgrün|Fennel fronds|a small heap of feathery fennel fronds|Fenchelkraut
+radish-sprouts|Rettichsprossen|Radish sprouts|a small heap of pink radish sprouts|Radieschensprossen;Daikonkresse
+watermelon-radish|Rosa Rettich|Watermelon radish|a watermelon radish halved showing bright pink flesh|Wassermelonenrettich;Rosa Meat
+red-kale|Roter Grünkohl|Red kale|a few curly purple kale leaves|Redbor;roter Kale
+kale-baby|Babykale|Baby kale|a small heap of tender baby kale leaves|Baby-Grünkohl
+collard-greens|Blattkohl|Collard greens|a few large flat collard leaves|Collard Greens;Markstammkohl
+turnip-greens|Stielmus|Turnip greens|a small bunch of turnip greens|Rübstiel;Stielmus;Rübstielchen;Namenia
+mustard-greens|Senfblätter|Mustard greens|a few ruffled mustard green leaves|Mizuna;Blattsenf
+choy-sum|Choy Sum|Choy sum|a small bunch of choy sum with yellow flowers|Choi Sum;Blütenkohl chinesisch
+gai-lan|Gai Lan|Chinese broccoli|a small bunch of gai lan stems|Chinesischer Brokkoli;Kai-lan;Kailan
+water-spinach|Wasserspinat|Water spinach|a small bunch of water spinach|Wasserspinat;Morning Glory;Kangkung;Ong Choy
+tatsoi|Tatsoi|Tatsoi|a rosette of dark green tatsoi|Rosettenpak-choi
+mangold-baby|Babymangold|Baby chard|a small heap of small chard leaves|Mangold jung
+beet-greens|Rote-Bete-Blätter|Beet greens|a few beet leaves with red stems|Rübenblätter;Rote-Bete-Grün
+pea-shoots|Erbsensprossen|Pea shoots|a small heap of tender pea shoots|Erbsenkeimlinge;Erbsentriebe;Erbsengrün
+sunflower-sprouts|Sonnenblumensprossen|Sunflower sprouts|a small heap of sunflower microgreens|Sonnenblumengrün
+iceplant|Eiskraut|Ice plant|a few sparkly ice plant leaves|Eiskraut;Kristallkraut
+agretti|Mönchsbart|Agretti|a small bunch of thin agretti|Agretti;Barba di frate;Salzkraut
+puntarelle|Puntarelle|Puntarelle|a few puntarelle shoots|Vulkanspargel;Catalogna
+cima-di-rapa|Cima di Rapa|Broccoli rabe|a small bunch of broccoli rabe|Rapini;Friarielli
+trevisano|Radicchio Trevisano|Radicchio treviso|a long red radicchio treviso|Radicchio Tardivo;Treviso lang
+pumpkin-flowers|Zucchiniblüten|Zucchini flowers|a few orange zucchini blossoms|Zucchiniblüte;Kürbisblüten;Fiori di zucca
+green-asparagus-tips|Spargelspitzen|Asparagus tips|a small heap of green asparagus tips|Spargelspitzen grün;Spargelköpfe
+asparagus-peel|Spargelschalen|Asparagus peels|a small heap of white asparagus peelings|Spargelschale;Spargelabschnitte
+corn-husks|Maisblätter|Corn husks|a few dried corn husks|Maisblätter getrocknet;Tamales-Blätter
+nopales|Nopales|Cactus paddles|two green cactus paddles|Kaktusfeigenblätter;Nopal;Kaktusblätter
+banana-leaves|Bananenblätter|Banana leaves|a folded fresh banana leaf|Bananenblatt
+grape-leaves|Weinblätter|Grape leaves|a small stack of preserved grape leaves|Weinblätter eingelegt;Weinlaub;Dolma-Blätter
+hearts-of-palm|Palmherzen|Hearts of palm|a few white hearts of palm in a small bowl|Palmenherzen;Palmito
+cornichons|Cornichons|Cornichons|a small glass bowl of tiny cornichons|Mini-Gewürzgurken;Kapernbeerengurken
+sauerkraut-red|Rotes Sauerkraut|Red sauerkraut|a small bowl of fermented red cabbage|Rotkrautsauerkraut
+cabbage-leaves|Kohlblätter|Cabbage leaves|a few blanched white cabbage leaves|Krautblätter;Kohlrouladenblätter;Wirsingblätter
+coleslaw-mix|Krautsalat|Coleslaw|a small bowl of shredded cabbage and carrot coleslaw|Coleslaw;Krautsalat fertig;Weißkrautsalat
+salad-mix-bag|Salatmix|Salad mix|a small heap of mixed chopped salad|Salat gemischt;Mischsalat;Gartensalat;Beilagensalat
+grilled-vegetables|Grillgemüse|Grilled vegetables|a small heap of grilled zucchini, eggplant and peppers|Ofengemüse;gegrilltes Mischgemüse
+ratatouille-veg|Ratatouille-Gemüse|Ratatouille vegetables|a small heap of diced zucchini, eggplant, peppers and tomato|Ratatouille;Mediterranes Gemüse
+asian-veg-mix|Asia-Gemüse|Asian stir-fry vegetables|a small heap of stir-fry vegetables: pak choi, bean sprouts, carrots, peppers|Wokgemüse asiatisch;China-Gemüse;Asiagemüse TK
+frozen-peas-carrots|Erbsen und Möhren|Peas and carrots|a small bowl of peas and diced carrots|Erbsen-Möhren;Erbsen mit Karotten;Erbsen und Karotten
+creamed-corn|Rahmmais|Creamed corn|a small bowl of creamed corn|Maiscreme;Cream Style Corn
+potato-cooked|Pellkartoffeln|Boiled potatoes|a few boiled potatoes in their skins|Pellkartoffel;gekochte Kartoffeln;Salzkartoffeln;Kartoffeln vom Vortag;Kartoffeln gekocht
+mashed-potatoes|Kartoffelpüree|Mashed potatoes|a small bowl of creamy mashed potatoes|Kartoffelbrei;Stampfkartoffeln;Kartoffelstampf;Erdäpfelpüree;Kartoffelmus;Püree
+roasted-potatoes|Bratkartoffeln|Fried potatoes|a small heap of golden fried potato slices|Röstkartoffeln;Ofenkartoffeln;Rosmarinkartoffeln;Kartoffeln aus dem Ofen
+potato-dough|Kartoffelteig|Potato dough|a ball of potato dumpling dough|Knödelteig;Kartoffelkloßteig
+sweet-potato-fries|Süßkartoffelpommes|Sweet potato fries|a small heap of orange sweet potato fries|Süßkartoffel-Pommes;Süßkartoffelwedges
+@fruit|Obst|Fruit
+apple-slices|Apfelspalten|Apple slices|a few apple wedges|Apfelscheiben;Apfelstücke;Apfelschnitze
+apple-diced|Apfelwürfel|Diced apple|a small heap of diced apple|Äpfel gewürfelt;Apfelstückchen
+lemon-zest|Zitronenschale|Lemon zest|a small heap of fresh lemon zest next to a lemon|abgeriebene Zitronenschale;Schale einer Zitrone;Zitronenschale gerieben;Zitronenschalenaroma;Citro-Back
+orange-zest|Orangenschale|Orange zest|a small heap of orange zest next to an orange|Orangenabrieb;Orangenzesten;abgeriebene Orangenschale;Schale einer Orange;Orangenschale gerieben;Orangenschalenaroma;Orange-Back
+lime-zest|Limettenschale|Lime zest|a small heap of lime zest next to a lime|Schale einer Limette
+preserved-lemon|Salzzitronen|Preserved lemons|preserved lemon quarters in a small glass bowl|Salzzitrone;eingelegte Zitronen;Zitronen in Salz
+dried-lemon|Getrocknete Limetten|Dried limes|a few dark dried black limes|Loomi;Schwarze Limetten
+orange-slices|Orangenscheiben|Orange slices|a few round orange slices|Orangenfilets;Orangenspalten;Orangenstücke
+dried-orange|Getrocknete Orangenscheiben|Dried orange slices|a few translucent dried orange slices|Orangenscheiben getrocknet;Orangenchips
+banana-chips|Bananenchips|Banana chips|a small heap of banana chips|getrocknete Bananen;Bananen getrocknet
+frozen-banana|Gefrorene Banane|Frozen banana|frozen banana slices with frost|Banane gefroren;TK-Banane
+apple-chips|Apfelchips|Apple chips|a small heap of thin crispy apple chips|Apfelchips getrocknet
+dried-cherries|Getrocknete Kirschen|Dried cherries|a small heap of dried cherries|Kirschen getrocknet;Sauerkirschen getrocknet
+dried-blueberries|Getrocknete Heidelbeeren|Dried blueberries|a small heap of dried blueberries|Heidelbeeren getrocknet;Blaubeeren getrocknet
+dried-dates-chopped|Dattelstücke|Chopped dates|a small heap of chopped dates|Datteln gehackt;Dattelwürfel
+freeze-dried-berries|Gefriergetrocknete Beeren|Freeze-dried berries|a small heap of freeze-dried strawberries and raspberries|Erdbeeren gefriergetrocknet;Himbeeren gefriergetrocknet;Fruchtpulver
+cherries-jar|Kirschen im Glas|Cherries in jar|a small glass bowl of cherries in juice|Sauerkirschen im Glas;Schattenmorellen im Glas
+pear-canned|Birnen aus der Dose|Canned pears|a small bowl of canned pear halves|Birnenhälften;Birnen Dose
+apricot-canned|Aprikosen aus der Dose|Canned apricots|a small bowl of canned apricot halves|Aprikosenhälften;Aprikosen Dose
+lychee-canned|Litschis aus der Dose|Canned lychees|a small bowl of canned peeled lychees|Litschis Dose;Lychees in Sirup
+cranberry-juice|Cranberrysaft|Cranberry juice|a glass of red cranberry juice|Cranberry-Saft
+cherry-juice|Kirschsaft|Cherry juice|a glass of dark red cherry juice|Sauerkirschsaft;Kirschnektar
+blood-orange-juice|Blutorangensaft|Blood orange juice|a glass of deep red blood orange juice|Blutorangen-Saft
+passion-fruit-pulp|Maracujamark|Passion fruit pulp|a small bowl of passion fruit pulp with seeds|Passionsfruchtmark;Maracujapüree
+mango-pulp|Mangopüree|Mango pulp|a small bowl of smooth mango purée|Mangomark;Mango Pulp;Alphonso-Mangopüree
+coconut-water|Kokoswasser|Coconut water|a glass of clear coconut water next to a coconut|Kokosnusswasser
+soursop|Stachelannone|Soursop|one spiky green soursop|Guanabana;Graviola
+mangosteen|Mangostane|Mangosteen|two purple mangosteens, one opened|Mangostan;Mangostin
+longan|Longan|Longan|a small cluster of longans, one peeled|Drachenauge;Longans
+salak|Salak|Snake fruit|a few scaly salak fruits|Schlangenhautfrucht;Salakfrucht
+tamarillo|Tamarillo|Tamarillo|two red tamarillos, one halved|Baumtomate
+feijoa|Feijoa|Feijoa|two green feijoas, one halved|Ananasguave
+kiwano|Kiwano|Horned melon|one spiky orange kiwano halved|Horngurke;Hornmelone
+pepino|Pepino|Pepino melon|two striped pepino melons|Birnenmelone
+prickly-pear|Kaktusfeige|Prickly pear|two prickly pears, one halved|Kaktusfeigen;Feigenkaktus
+cape-gooseberry-dried|Getrocknete Physalis|Dried physalis|a small heap of dried golden physalis|Inkabeeren;Physalis getrocknet
+jostaberry|Jostabeeren|Jostaberries|a small heap of dark jostaberries|Jostabeere
+honeyberry|Haskap|Honeyberries|a small heap of elongated blue honeyberries|Maibeeren;Sibirische Blaubeeren
+loganberry|Taybeeren|Tayberries|a small heap of long red tayberries|Loganbeeren;Taybeere
+cornelian-cherry|Kornelkirschen|Cornelian cherries|a small heap of oval red cornelian cherries|Dirndl;Herlitzen
+quince-paste|Quittenbrot|Quince paste|a slice of firm quince paste|Membrillo;Quittenpaste;Quittengelee
+fruit-leather|Fruchtleder|Fruit leather|a rolled strip of fruit leather|Fruchtschnitte;Fruchtriegel

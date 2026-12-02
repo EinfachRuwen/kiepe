@@ -1,0 +1,87 @@
+@condiments|Saucen, Pasten & Würzmittel|Sauces & condiments
+soy-sauce|Sojasauce|Soy sauce|a small glass bottle of dark soy sauce with a little in a dish|Sojasoße;Sojasauce hell;Shoyu;Tamari;Kikkoman;Sojasoße hell;Light Soy Sauce;Sojasauce glutenfrei
+dark-soy|Dunkle Sojasauce|Dark soy sauce|a small dish of thick dark soy sauce|Sojasauce dunkel;Dark Soy Sauce;Kecap Manis;süße Sojasauce;Ketjap Manis
+fish-sauce|Fischsauce|Fish sauce|a small glass bottle of amber fish sauce|Fischsoße;Nam Pla;Nuoc Mam;Colatura
+oyster-sauce|Austernsauce|Oyster sauce|a small dish of thick dark oyster sauce|Austernsoße;vegetarische Austernsauce;Pilz-Austernsauce
+hoisin|Hoisinsauce|Hoisin sauce|a small dish of thick reddish-brown hoisin sauce|Hoisin;Hoisin-Soße;Pflaumensauce chinesisch;Pekingsauce
+teriyaki|Teriyakisauce|Teriyaki sauce|a small dish of glossy teriyaki sauce|Teriyaki;Teriyaki-Soße;Yakitori-Sauce
+sweet-chili|Süß-sauer-Chilisauce|Sweet chili sauce|a small dish of sweet chili sauce with chili flakes|Sweet Chili;Sweet-Chili-Sauce;süße Chilisauce;Thai Chili Sauce
+sriracha|Sriracha|Sriracha|a small dish of bright red sriracha sauce|Sriracha-Sauce;Sriracha Chilisauce
+hot-sauce|Scharfe Sauce|Hot sauce|a small dish of thin red hot sauce|Tabasco;Chilisauce;Hot Sauce;Piri-Piri-Sauce;Scharfmacher;Chili-Sauce scharf;Louisiana Hot Sauce
+sambal|Sambal Oelek|Sambal oelek|a small bowl of coarse red sambal oelek|Sambal;Sambal Olek;Chilipaste;Sambal Manis
+gochujang|Gochujang|Gochujang|a small bowl of thick deep red gochujang paste|koreanische Chilipaste;Gochujang-Paste
+doenjang|Doenjang|Doenjang|a small bowl of brown korean soybean paste|koreanische Sojabohnenpaste
+miso|Miso|Miso|a small bowl of light miso paste|Misopaste;helle Misopaste;Shiro Miso;rote Misopaste;Aka Miso;dunkle Misopaste;Genmai Miso
+doubanjiang|Doubanjiang|Doubanjiang|a small bowl of red chili bean paste|Chili-Bohnenpaste;Toban Djan;Pixian Doubanjiang
+black-bean-sauce|Schwarze Bohnensauce|Black bean sauce|a small bowl of black bean sauce with fermented beans|fermentierte schwarze Bohnen;Douchi;Black Bean Sauce
+xo-sauce|XO-Sauce|XO sauce|a small bowl of XO sauce|XO Sauce
+ponzu|Ponzu|Ponzu|a small dish of thin citrus soy ponzu|Ponzusauce;Ponzu-Soße
+mirin|Mirin|Mirin|a small glass bottle of golden mirin|Reiswein süß;Hon Mirin;Mirin-Würzmittel
+rice-wine|Reiswein|Shaoxing wine|a small glass bottle of amber shaoxing rice wine|Shaoxing;Shaoxing-Wein;Kochreiswein;Shao Hsing
+sake|Sake|Sake|a small ceramic cup of clear sake|Reiswein japanisch;Kochsake;Ryorishu
+worcestershire|Worcestershiresauce|Worcestershire sauce|a small dish of dark thin worcestershire sauce|Worcestersauce;Worcester Sauce;Worcestershire;Lea & Perrins;Würzsauce
+maggi|Flüssigwürze|Liquid seasoning|a few dark drops of liquid seasoning in a small spoon|Maggi;Maggi Würze;Speisewürze;Aromat;Würze flüssig
+ketchup|Ketchup|Ketchup|a small dish of red tomato ketchup|Tomatenketchup;Curryketchup;Gewürzketchup;Catchup
+mayonnaise|Mayonnaise|Mayonnaise|a small bowl of creamy mayonnaise|Mayo;Majo;Majonäse;Salatmayonnaise;vegane Mayonnaise;Mayonnaise 80 %
+aioli|Aioli|Aioli|a small bowl of garlic aioli|Knoblauchmayonnaise;Allioli
+remoulade|Remoulade|Remoulade|a small bowl of remoulade with herbs and pickles|Remouladensoße;Sauce tartare;Tartarsauce
+mustard|Senf|Mustard|a small bowl of medium hot yellow mustard|Senf mittelscharf;mittelscharfer Senf;Tafelsenf;Mostrich;Löwensenf;Senf scharf;scharfer Senf;Delikatesssenf
+dijon|Dijonsenf|Dijon mustard|a small bowl of smooth pale dijon mustard|Dijon-Senf;Dijon;französischer Senf
+grainy-mustard|Körniger Senf|Wholegrain mustard|a small bowl of wholegrain mustard|grober Senf;Senf grob;Rôtisseur-Senf;Moutarde à l'ancienne;Estragonsenf
+sweet-mustard|Süßer Senf|Sweet mustard|a small bowl of brown bavarian sweet mustard|Weißwurstsenf;bayerischer süßer Senf;Händlmaier;Honigsenf;Honig-Senf
+bbq-sauce|Barbecuesauce|Barbecue sauce|a small dish of dark smoky bbq sauce|BBQ-Sauce;Grillsauce;Barbecue-Soße;Smokey BBQ
+curry-ketchup|Currysauce|Curry sauce|a small dish of reddish curry ketchup sauce|Currywurstsauce;Curry-Soße
+tomato-paste|Tomatenmark|Tomato paste|a small bowl of thick red tomato paste|Tomatenpüree (CH);Tomatenkonzentrat;Tomatenmark 2-fach;dreifach konzentriertes Tomatenmark;Paradeismark
+passata|Passierte Tomaten|Passata|a small bowl of smooth tomato passata|Passata;Tomatenpassata;Tomaten passiert;passierte Tomaten (Packung);Tomatensugo;Polpa
+canned-tomatoes|Dosentomaten|Canned tomatoes|a small bowl of whole peeled canned tomatoes in juice|Tomaten aus der Dose;geschälte Tomaten;Pelati;stückige Tomaten;gehackte Tomaten;Tomaten stückig;Tomaten (Dose);Tomatenstücke;San-Marzano-Dose;Pizzatomaten
+tomato-sauce|Tomatensoße|Tomato sauce|a small bowl of red tomato sauce with basil|Tomatensauce;Sugo;Pastasoße;Pastasauce;Marinara;Pizzasoße;Pizzasauce;Arrabbiata;Napoli-Soße
+pesto|Pesto|Basil pesto|a small bowl of green basil pesto|Pesto Genovese;Basilikumpesto;grünes Pesto;Pesto alla genovese;Bärlauchpesto
+pesto-red|Rotes Pesto|Red pesto|a small bowl of red sun-dried tomato pesto|Pesto rosso;Tomatenpesto;rotes Pesto
+tapenade|Tapenade|Tapenade|a small bowl of dark olive tapenade|Olivenpaste;Olivenpesto;Olivencreme
+ajvar|Ajvar|Ajvar|a small bowl of red roasted pepper ajvar|Paprikamus;Paprikapaste;Ajvar mild;Ajvar scharf;Lutenica
+hummus|Hummus|Hummus|a small bowl of hummus with olive oil and paprika|Humus;Hommos;Kichererbsenpüree;Kichererbsenmus
+baba-ganoush|Baba Ganoush|Baba ganoush|a small bowl of smoky eggplant dip|Auberginenmus;Auberginencreme;Mutabbal
+tzatziki|Tzatziki|Tzatziki|a small bowl of tzatziki with cucumber|Zaziki;Joghurt-Gurken-Dip;Cacik
+guacamole|Guacamole|Guacamole|a small bowl of chunky guacamole|Avocadocreme;Avocado-Dip;Guacamole-Dip
+salsa|Salsa|Salsa|a small bowl of chunky tomato salsa|Tomatensalsa;Salsa Dip;Pico de Gallo;Salsa Mexicana
+chimichurri|Chimichurri|Chimichurri|a small bowl of green chimichurri|Chimichurri-Sauce;Kräutersauce argentinisch
+salsa-verde|Grüne Soße|Green herb sauce|a small bowl of green herb sauce|Frankfurter Grüne Soße;Salsa Verde;Kräutersoße;Grie Soß
+hollandaise|Sauce Hollandaise|Hollandaise sauce|a small bowl of pale yellow hollandaise sauce|Hollandaise;Sauce Béarnaise;Béarnaise;holländische Soße
+bechamel|Béchamelsauce|Béchamel sauce|a small bowl of white béchamel sauce|Bechamel;Béchamel;weiße Soße;Mehlschwitze;Mornay
+gravy|Bratensoße|Gravy|a small bowl of brown gravy|Bratensauce;Soße;Sauce;Jus;Rotweinsoße;Bratenfond Soße;Dunkle Soße;Bratensaft
+demi-glace|Demi-glace|Demi-glace|a small bowl of glossy dark demi-glace|Glace;Kalbsjus;Fleischglace
+stock-chicken|Hühnerbrühe|Chicken stock|a small bowl of clear golden chicken broth|Hühnerbouillon;Geflügelbrühe;Geflügelfond;Hühnerfond;Hühnersuppe klar;Hendlsuppe;Chicken Stock;Hühnerbrühe Instant
+stock-beef|Rinderbrühe|Beef stock|a small bowl of clear brown beef broth|Rinderbouillon;Fleischbrühe;Rinderfond;Kraftbrühe;Bouillon;Rindssuppe;Knochenbrühe;Bone Broth
+stock-vegetable|Gemüsebrühe|Vegetable stock|a small bowl of clear vegetable broth|Gemüsebouillon;Gemüsefond;Brühe;Brühpulver;Gemüsebrühpulver;Suppe klar;Gemüsesuppe klar;Instantbrühe;Klare Brühe
+stock-fish|Fischfond|Fish stock|a small bowl of pale fish stock|Fischbrühe;Fumet;Krustentierfond;Hummerfond
+stock-cube|Brühwürfel|Stock cube|two stock cubes, one unwrapped|Bouillonwürfel;Suppenwürfel;Brühwürfel Gemüse;Brühwürfel Huhn;Maggiwürfel;Knorr;Brühe (Würfel);Suppenpulver
+dashi|Dashi|Dashi|a small bowl of clear golden dashi broth|Dashi-Brühe;Hondashi;Dashipulver;Fischsud japanisch
+salad-dressing|Salatdressing|Salad dressing|a small dish of creamy salad dressing|Dressing;Salatsoße;Vinaigrette;French Dressing;Joghurtdressing;Caesar Dressing;Balsamico-Dressing;Senf-Honig-Dressing
+horseradish-cream|Sahnemeerrettich|Creamed horseradish|a small bowl of creamy white horseradish sauce|Meerrettich aus dem Glas;Tafelmeerrettich;Krenn;Apfelkren;Sahnekren
+wasabi|Wasabi|Wasabi|a small dollop of green wasabi paste|Wasabipaste;Wasabipulver;japanischer Meerrettich
+cranberry-sauce|Preiselbeeren aus dem Glas|Cranberry sauce|a small bowl of lingonberry sauce|Preiselbeerkompott;Preiselbeermarmelade;Cranberrysauce;Wildpreiselbeeren
+mint-sauce|Minzsauce|Mint sauce|a small dish of green mint sauce|Minzgelee;Pfefferminzsoße
+chutney|Chutney|Chutney|a small bowl of chunky mango chutney|Mango-Chutney;Mangochutney;Tomatenchutney;Feigensenf;Apfelchutney;Zwiebelconfit;Zwiebelmarmelade
+relish|Relish|Relish|a small bowl of green pickle relish|Gurkenrelish;Burgerrelish;Hot-Dog-Relish
+burger-sauce|Burgersauce|Burger sauce|a small dish of pink burger sauce|Burgersoße;Big-Mac-Sauce;Cocktailsauce;Cocktailsoße;Thousand Island;Frittensauce
+garlic-sauce|Knoblauchsoße|Garlic sauce|a small bowl of white garlic yogurt sauce|Knoblauchdip;Kräuter-Knoblauch-Soße;Döner-Soße;Toum
+tahini-sauce|Tahinisauce|Tahini sauce|a small bowl of creamy tahini sauce|Sesamsauce;Tahinsoße
+peanut-sauce|Erdnusssauce|Peanut sauce|a small bowl of satay peanut sauce|Satay-Sauce;Satésauce;Erdnusssoße
+coconut-milk|Kokosmilch|Coconut milk|a small bowl of creamy white coconut milk|Kokosnussmilch;Kokosmilch light;Kokosmilch (Dose);Kokos-Milch
+coconut-cream|Kokoscreme|Coconut cream|a small bowl of thick coconut cream|Kokosnusscreme;Kokosrahm;Kokossahne;Coconut Cream
+liquid-smoke|Flüssigrauch|Liquid smoke|a small glass bottle of dark liquid smoke|Liquid Smoke;Raucharoma
+nutritional-yeast|Hefeflocken|Nutritional yeast|a small heap of yellow nutritional yeast flakes|Edelhefeflocken;Würzhefe;Hefeflocken;Nutritional Yeast
+yeast-extract|Hefeextrakt|Yeast extract|a small dish of dark yeast extract spread|Vegemite;Marmite;Vitam-R;Hefepaste
+anchovy-paste|Sardellenpaste|Anchovy paste|a small dish of anchovy paste|Sardellencreme;Anchovispaste
+garlic-paste|Knoblauchpaste|Garlic paste|a small bowl of garlic paste|Knoblauch aus der Tube;Knoblauch gehackt (Glas);Knoblauchmus
+ginger-paste|Ingwerpaste|Ginger paste|a small bowl of ginger paste|Ingwer aus der Tube;Ingwer-Knoblauch-Paste
+lemon-juice|Zitronensaft|Lemon juice|a small glass of fresh lemon juice with a lemon half|Saft einer Zitrone;Zitronensaft frisch;Zitronenkonzentrat;Saft von einer halben Zitrone;Zitrone (Saft)
+lime-juice|Limettensaft|Lime juice|a small glass of lime juice with a lime half|Saft einer Limette;Limettensaft frisch;Limette (Saft)
+orange-juice|Orangensaft|Orange juice|a glass of orange juice with an orange half|O-Saft;Orangensaft frisch gepresst;Saft einer Orange;Orange (Saft)
+apple-juice|Apfelsaft|Apple juice|a glass of golden apple juice|Apfelsaft naturtrüb;Apfelsaft klar;Süßmost;Most
+grape-juice|Traubensaft|Grape juice|a glass of red grape juice|Traubensaft rot;Traubensaft weiß
+tomato-juice|Tomatensaft|Tomato juice|a glass of red tomato juice|Gemüsesaft
+fruit-juice|Fruchtsaft|Fruit juice|a glass of mixed fruit juice|Saft;Multivitaminsaft;Johannisbeersaft;Maracujasaft;Ananassaft;Mangosaft
+syrup-fruit|Fruchtsirup|Fruit syrup|a small glass bottle of red fruit syrup|Sirup;Himbeersirup;Holunderblütensirup;Grenadine;Sirup Himbeer;Zuckersirup
+rose-water|Rosenwasser|Rose water|a small glass bottle of rose water|Rosenwasser;Orangenblütenwasser;Orangenblütenaroma
+bitter-almond|Bittermandelaroma|Bitter almond extract|a small glass vial of almond extract|Bittermandelöl;Mandelaroma;Backaroma;Zitronenaroma;Aroma

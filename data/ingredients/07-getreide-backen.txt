@@ -1,0 +1,130 @@
+@baking|Mehl & Backzutaten|Flour & baking
+flour|Weizenmehl|Wheat flour|a small heap of white flour|Mehl;Weizenmehl Type 405;Mehl Type 405;Type 405;Weizenmehl 405;Weizenmehl Type 550;Mehl Type 550;Type 550;Auszugsmehl;Weißmehl;Universalmehl;glattes Mehl;griffiges Mehl;Haushaltsmehl;Mehl zum Bestäuben;Mehl für die Arbeitsfläche;Mehl (Type 405);Mehl (Type 550)
+pizza-flour|Pizzamehl|Pizza flour|a small heap of very fine white tipo 00 flour|Tipo 00;Mehl Tipo 00;Pizzamehl Tipo 00;Pastamehl;Manitoba-Mehl;Farina 00
+whole-wheat-flour|Weizenvollkornmehl|Whole wheat flour|a small heap of light brown whole wheat flour|Vollkornmehl;Weizenmehl Type 1050;Type 1050;Weizenmehl 1050;Ruchmehl;Halbweißmehl;Graham-Mehl
+spelt-flour|Dinkelmehl|Spelt flour|a small heap of cream colored spelt flour|Dinkelmehl Type 630;Type 630;Dinkelmehl 630;Dinkelmehl Type 1050;Dinkelvollkornmehl;Dinkel Mehl;Urdinkelmehl
+rye-flour|Roggenmehl|Rye flour|a small heap of grey-brown rye flour|Roggenmehl Type 1150;Type 1150;Roggenvollkornmehl;Type 997;Roggenmehl 997;Roggenschrot
+semolina|Hartweizengrieß|Durum semolina|a small heap of yellow durum semolina|Semola;Semola di grano duro;Hartweizenmehl;Hartweizendunst;Pastagrieß
+wheat-semolina|Weichweizengrieß|Semolina|a small heap of pale fine semolina|Grieß;Griess;Weizengrieß;Grießbrei-Grieß;Dinkelgrieß
+cornmeal|Maisgrieß|Polenta|a small heap of yellow polenta|Polenta;Maismehl;Maisgries;Polentagrieß;Bramata;Maismehl fein;Cornmeal;Masa Harina
+corn-starch|Speisestärke|Corn starch|a small heap of pure white corn starch powder|Stärke;Maisstärke;Maizena;Mondamin;Stärkemehl;Weizenstärke;Tapiokastärke;Pfeilwurzelmehl
+potato-starch|Kartoffelstärke|Potato starch|a small heap of white potato starch|Kartoffelmehl;Kartoffelstärkemehl;Katakuriko
+rice-flour|Reismehl|Rice flour|a small heap of white rice flour|Klebreismehl;Mochiko;Reisstärke
+buckwheat-flour|Buchweizenmehl|Buckwheat flour|a small heap of grey buckwheat flour|Buchweizen gemahlen;Heidenmehl
+chickpea-flour|Kichererbsenmehl|Chickpea flour|a small heap of pale yellow chickpea flour|Besan;Gram Flour;Kichererbsenmehl
+almond-flour|Gemahlene Mandeln|Ground almonds|a small heap of ground almonds|Mandelmehl;Mandeln gemahlen;Mandelgrieß;blanchierte gemahlene Mandeln;Mandeln gerieben;geriebene Mandeln
+hazelnut-ground|Gemahlene Haselnüsse|Ground hazelnuts|a small heap of ground hazelnuts|Haselnüsse gemahlen;geriebene Haselnüsse;Haselnussmehl;Nüsse gemahlen
+coconut-flour|Kokosmehl|Coconut flour|a small heap of fine coconut flour|Kokosnussmehl
+oat-flour|Hafermehl|Oat flour|a small heap of oat flour|Hafermehl;Haferkleie
+gluten-free-flour|Glutenfreies Mehl|Gluten-free flour|a small heap of white gluten-free flour blend|Mehlmischung glutenfrei;Schär Mix;glutenfreie Mehlmischung
+self-raising-flour|Backmischung|Baking mix|a small heap of flour with baking powder|Self-raising flour;Kuchenmehl;Backmischung Kuchen
+yeast-fresh|Frische Hefe|Fresh yeast|a cube of fresh yeast, one piece crumbled|Hefe;Hefewürfel;Würfel Hefe;Germ;frischer Germ;Bäckerhefe;Backhefe;Hefe frisch
+yeast-dry|Trockenhefe|Dry yeast|a small heap of dry yeast granules|Trockenbackhefe;Trockengerm;Päckchen Trockenhefe;Instanthefe;Trockenhefe (Päckchen)
+sourdough|Sauerteig|Sourdough starter|a small glass jar of bubbly sourdough starter|Anstellgut;Sauerteigansatz;Lievito Madre;Roggensauerteig;Sauerteigextrakt
+baking-powder|Backpulver|Baking powder|a small heap of white baking powder|Päckchen Backpulver;Backpulver (Päckchen);Weinsteinbackpulver;Backtriebmittel
+baking-soda|Natron|Baking soda|a small heap of white baking soda|Natriumhydrogencarbonat;Speisenatron;Kaiser-Natron;Bullrich-Salz;Backsoda
+hartshorn|Hirschhornsalz|Baker's ammonia|a small heap of white crystalline hartshorn salt|Ammonium;Ammoniumhydrogencarbonat
+potash|Pottasche|Potash|a small heap of white potash powder|Kaliumcarbonat
+gelatin-sheet|Blattgelatine|Gelatin sheets|a few clear gelatin sheets|Gelatine;Gelatineblätter;Blatt Gelatine;weiße Gelatine;rote Gelatine;Gelatine weiß
+gelatin-powder|Gemahlene Gelatine|Powdered gelatin|a small heap of gelatin powder|Gelatinepulver;Gelatine gemahlen;Gelatine Fix;Instantgelatine;Sofortgelatine
+agar|Agar-Agar|Agar agar|a small heap of white agar agar powder|Agartine;Agar;Kanten;vegane Gelatine
+pectin|Gelierzucker|Jam sugar|a small heap of jam sugar crystals|Gelierzucker 1:1;Gelierzucker 2:1;Gelierzucker 3:1;Gelfix;Pektin;Einmachhilfe
+cream-stabilizer|Sahnesteif|Cream stabilizer|a small heap of white cream stabilizer powder|Sahnefestiger;Rahmhalter;Sahnestandmittel
+pudding-powder|Puddingpulver|Custard powder|a small heap of yellow vanilla pudding powder|Vanillepuddingpulver;Puddingpulver Vanille;Päckchen Puddingpulver;Schokoladenpuddingpulver;Custard Powder;Vanillesoßenpulver
+cake-glaze|Tortenguss|Cake glaze|a small heap of glaze powder next to a clear glossy glaze|Tortenguss klar;Tortenguss rot;Tortengusspulver
+food-coloring|Lebensmittelfarbe|Food coloring|a few small drops of red, blue, yellow and green food coloring|Speisefarbe;Lebensmittelfarbe Gel;Farbpaste
+sprinkles|Streusel bunt|Sprinkles|a small heap of colorful sprinkles|Zuckerstreusel;Liebesperlen;Schokostreusel;Streusel;Nonpareilles;Zuckerperlen;Dekorstreusel;Schokoladenstreusel;Schokoraspel
+sugar-pearls|Hagelzucker|Pearl sugar|a small heap of white pearl sugar|Hagelzucker;Perlzucker
+edible-gold|Blattgold|Edible gold|a few flakes of edible gold leaf|Goldflocken;essbares Gold;Goldstaub
+fondant|Fondant|Fondant|a block of white rolled fondant|Rollfondant;Zuckermasse;Marzipandecke
+marzipan|Marzipan|Marzipan|a block of marzipan and a slice|Marzipanrohmasse;Marzipan-Rohmasse;Mandelmasse
+persipan|Persipan|Persipan|a block of persipan|Persipanrohmasse
+nougat|Nougat|Nougat|a block of soft brown nut nougat|Nugat;Nussnougat;Schnittnougat;Gianduja
+icing|Zuckerguss|Icing|a small bowl of thick white icing|Glasur;Puderzuckerglasur;Zitronenglasur;Royal Icing;Zuckerglasur;Kuvertüre weiß Guss
+breadcrumbs|Semmelbrösel|Breadcrumbs|a small heap of golden breadcrumbs|Paniermehl;Semmelbrösel;Brösel;Weckmehl;Brotbrösel;Bröseln;Paniermehl fein
+panko|Panko|Panko|a small heap of coarse white panko flakes|Pankomehl;Panko-Paniermehl;japanisches Paniermehl
+croutons|Croûtons|Croutons|a small heap of golden toasted bread cubes|Croutons;Brotwürfel geröstet;Brotcroutons
+wafer-paper|Backoblaten|Wafer paper|a few round white wafers|Oblaten;Esspapier;Backoblaten rund
+@grains|Getreide, Reis & Hülsenfrüchte|Grains, rice & legumes
+rice-long|Langkornreis|Long grain rice|a small heap of uncooked white long grain rice|Reis;Langkornreis;Parboiled Reis;Parboiled-Reis;Patna-Reis;Langkorn-Reis;Kochbeutelreis;Reis (Langkorn);Spitzenreis
+basmati|Basmatireis|Basmati rice|a small heap of slender uncooked basmati grains|Basmati;Basmati-Reis
+jasmine-rice|Jasminreis|Jasmine rice|a small heap of uncooked jasmine rice|Duftreis;Thai-Reis;Jasmin-Reis
+risotto-rice|Risottoreis|Risotto rice|a small heap of plump uncooked risotto rice|Arborio;Carnaroli;Vialone Nano;Rundkornreis;Risotto-Reis;Arborioreis
+rice-pudding-rice|Milchreis|Pudding rice|a small heap of round short grain pudding rice|Milchreis (ungekocht);Rundkornreis Milchreis
+sushi-rice|Sushireis|Sushi rice|a small heap of short glossy sushi rice|Sushi-Reis;japanischer Reis;Japonica
+sticky-rice|Klebreis|Glutinous rice|a small heap of opaque white glutinous rice|Klebreis;Sweet Rice;Glutinous Rice
+brown-rice|Vollkornreis|Brown rice|a small heap of uncooked brown rice|Naturreis;Braunreis;Vollkorn-Reis;brauner Reis
+wild-rice|Wildreis|Wild rice|a small heap of long black wild rice|Wildreismischung;Wasserreis
+red-rice|Roter Reis|Red rice|a small heap of red rice|Camargue-Reis;Roter Camargue-Reis
+black-rice|Schwarzer Reis|Black rice|a small heap of black venere rice|Venere-Reis;Riso Venere;Forbidden Rice
+cooked-rice|Gekochter Reis|Cooked rice|a small bowl of fluffy cooked white rice|Reis gekocht;Reis vom Vortag;Kochreis;Langkornreis gekocht
+paella-rice|Paellareis|Paella rice|a small heap of round bomba rice|Bomba-Reis;Bomba;Calasparra
+quinoa|Quinoa|Quinoa|a small heap of white, red and black quinoa|Quinoa weiß;roter Quinoa;Inkareis;Reismelde
+bulgur|Bulgur|Bulgur|a small heap of golden bulgur|Bulgurweizen;Burghul;Weizengrütze
+couscous|Couscous|Couscous|a small heap of fine yellow couscous|Kuskus;Cous Cous;Couscous fein;Vollkorncouscous
+pearl-couscous|Perlcouscous|Pearl couscous|a small heap of round pearl couscous|Israelischer Couscous;Ptitim;Fregola;Moghrabieh
+millet|Hirse|Millet|a small heap of tiny yellow millet|Goldhirse;Braunhirse;Hirseflocken
+buckwheat|Buchweizen|Buckwheat|a small heap of buckwheat groats|Buchweizenkörner;Kasha;Heiden;Grechka
+pearl-barley|Graupen|Pearl barley|a small heap of pearl barley|Perlgraupen;Rollgerste;Gerste;Gerstengraupen;Kochgerste
+spelt-grain|Dinkel|Spelt grains|a small heap of whole spelt grains|Dinkelkörner;Grünkern;Dinkelreis;Ebly;Weizenkörner;Kamut;Einkorn
+farro|Farro|Farro|a small heap of farro grains|Emmer;Zweikorn
+amaranth|Amaranth|Amaranth|a small heap of tiny amaranth seeds and popped amaranth|Amarant;Amaranth gepufft;gepuffter Amaranth
+oats|Haferflocken|Rolled oats|a small heap of rolled oats|Haferflocken kernig;Haferflocken zart;Hafer;Porridge-Hafer;Vollkornhaferflocken;Schmelzflocken;Overnight Oats Hafer;Hafer Flocken
+steel-cut-oats|Hafergrütze|Steel cut oats|a small heap of steel cut oat groats|Haferkörner;Hafergrütze;Nackthafer;Hafergrieß
+muesli|Müsli|Muesli|a small heap of muesli with oats, nuts and raisins|Müslimischung;Früchtemüsli;Bircher-Müsli;Schoko-Müsli;Granola;Knuspermüsli;Crunchy
+cornflakes|Cornflakes|Corn flakes|a small heap of golden corn flakes|Cornflakes;Frühstücksflocken;Maisflocken;Cerealien
+puffed-rice|Puffreis|Puffed rice|a small heap of puffed rice|Reis gepufft;Rice Crispies;Popreis
+popcorn-kernels|Popcornmais|Popcorn kernels|a small heap of popcorn kernels and a few popped|Puffmais;Popcorn;Popcornmais
+lentils-red|Rote Linsen|Red lentils|a small heap of orange red lentils|rote Linsen;Linsen rot;Masoor Dal;geschälte Linsen
+lentils-brown|Braune Linsen|Brown lentils|a small heap of brown lentils|Linsen;Tellerlinsen;Berglinsen;Alb-Leisa;Linsen braun;Linsen getrocknet;Linsen (Dose);Linsen vorgegart
+lentils-green|Grüne Linsen|Green lentils|a small heap of small green puy lentils|Puy-Linsen;französische Linsen;Linsen grün
+lentils-beluga|Belugalinsen|Black beluga lentils|a small heap of shiny black beluga lentils|schwarze Linsen;Beluga-Linsen
+lentils-yellow|Gelbe Linsen|Yellow lentils|a small heap of yellow lentils|gelbe Linsen;Toor Dal;Chana Dal;Moong Dal;Dal;Dhal
+split-peas|Schälerbsen|Split peas|a small heap of yellow split peas|Erbsen getrocknet;gelbe Erbsen;grüne Schälerbsen;Spalterbsen;Erbsen geschält
+chickpeas|Kichererbsen|Chickpeas|a small bowl of cooked chickpeas|Kichererbse;Kichererbsen (Dose);Kichererbsen gekocht;Garbanzos;Ceci;Kichererbsen getrocknet;Kichererbsen aus der Dose
+kidney-beans|Kidneybohnen|Kidney beans|a small bowl of dark red kidney beans|Kidneybohnen (Dose);rote Bohnen;Chilibohnen;Kidney Bohnen;Bohnen rot
+white-beans|Weiße Bohnen|White beans|a small bowl of cooked white cannellini beans|weiße Riesenbohnen;Cannellini-Bohnen;Cannellini;Bohnenkerne;Butterbohnen;Gigantes;Perlbohnen;Navy Beans;Limabohnen
+black-beans|Schwarze Bohnen|Black beans|a small bowl of cooked black beans|schwarze Bohnen (Dose);Frijoles negros;Black Beans
+pinto-beans|Pintobohnen|Pinto beans|a small bowl of speckled pinto beans|Wachtelbohnen;Borlotti;Borlottibohnen;Pinto Bohnen
+mung-beans|Mungbohnen|Mung beans|a small heap of small green mung beans|Mungobohnen;Mungbohne;Urdbohnen;Urad Dal
+adzuki-beans|Adzukibohnen|Adzuki beans|a small heap of small red adzuki beans|Azukibohnen;Adzuki
+soybeans|Sojabohnen|Soybeans|a small heap of dried yellow soybeans|Sojabohnen getrocknet;Sojabohnen gelb
+baked-beans|Baked Beans|Baked beans|a small bowl of beans in tomato sauce|Bohnen in Tomatensoße;weiße Bohnen in Tomatensauce
+refried-beans|Bohnenmus|Refried beans|a small bowl of refried bean paste|Refried Beans;Frijoles refritos
+lupin|Lupinen|Lupin beans|a small bowl of yellow lupin beans|Lupinenkerne;Süßlupine;Lupini
+mixed-beans|Bohnenmix|Mixed beans|a small bowl of mixed beans|Bohnenmischung;Drei-Bohnen-Mix;Bohnensalat;Hülsenfrüchte
+@pasta|Nudeln|Pasta
+spaghetti|Spaghetti|Spaghetti|a small bundle of dry spaghetti|Spagetti;Spaghettini;Vollkornspaghetti;Spaghetti Nr. 5;Nudeln;Pasta;Teigwaren
+linguine|Linguine|Linguine|a small bundle of dry linguine|Linguini
+tagliatelle|Tagliatelle|Tagliatelle|a few nests of dry tagliatelle|Bandnudeln;Fettuccine;Bandnudel;Tagliolini;Eiernudeln breit;Nudelnester
+pappardelle|Pappardelle|Pappardelle|a few nests of wide pappardelle|breite Bandnudeln;Lasagnette
+penne|Penne|Penne|a small heap of dry penne rigate|Penne rigate;Pennette;Federn;Mostaccioli
+rigatoni|Rigatoni|Rigatoni|a small heap of dry rigatoni|Tortiglioni;Maccheroni;Makkaroni;Paccheri;Röhrennudeln
+fusilli|Fusilli|Fusilli|a small heap of dry spiral fusilli|Spirelli;Spiralnudeln;Rotini;Gemelli;Casarecce;Trofie
+farfalle|Farfalle|Farfalle|a small heap of dry bow tie pasta|Schmetterlingsnudeln;Farfalline
+orecchiette|Orecchiette|Orecchiette|a small heap of dry ear shaped orecchiette|Öhrchennudeln
+conchiglie|Conchiglie|Shell pasta|a small heap of dry shell pasta|Muschelnudeln;Conchiglioni;Gnocchetti sardi;Malloreddus
+macaroni|Hörnchennudeln|Elbow macaroni|a small heap of dry elbow macaroni|Hörnchen;Gabelspaghetti;Ellbogenmakkaroni;Mac and Cheese Nudeln;Chifferi
+orzo|Kritharaki|Orzo|a small heap of rice shaped orzo pasta|Orzo;Risoni;Reisnudeln (Kritharaki);Manestra;Griechische Nudeln
+small-soup-pasta|Suppennudeln|Soup noodles|a small heap of tiny dry soup pasta|Fadennudeln;Buchstabennudeln;Sternchennudeln;Ditalini;Suppeneinlage;Muschelchen
+egg-noodles|Eiernudeln|Egg noodles|a small heap of dry yellow egg noodles|Eierteigwaren;Bandnudeln Ei;Hausmachernudeln;Schwäbische Eiernudeln;Wellenbandnudeln
+spaetzle|Spätzle|Spätzle|a small heap of golden spätzle|Spätzle frisch;Knöpfle;Knöpfli;Nockerl;Eierspätzle;Käsespätzle-Spätzle
+lasagne|Lasagneplatten|Lasagna sheets|a few dry lasagna sheets|Lasagne;Lasagnenudeln;Lasagneblätter;Lasagne-Platten
+cannelloni|Cannelloni|Cannelloni|a few dry cannelloni tubes|Manicotti
+fresh-pasta|Frische Pasta|Fresh pasta|a few nests of fresh egg pasta dusted with flour|frische Nudeln;Frischeinudeln;Pasta fresca;Kühlregal-Pasta
+tortellini|Tortellini|Tortellini|a small heap of filled tortellini|Tortelloni;Cappelletti;Agnolotti;gefüllte Nudeln
+ravioli|Ravioli|Ravioli|a few square filled ravioli|Raviolo;Maultaschen klein;Mezzelune
+maultaschen|Maultaschen|Maultaschen|three large swabian filled pasta pockets|Herrgottsbscheißerle;Maultasche
+gnocchi|Gnocchi|Gnocchi|a small heap of potato gnocchi|Kartoffelgnocchi;Kartoffelnocken;Bubespitzle
+schupfnudeln|Schupfnudeln|Potato noodles|a small heap of finger shaped potato noodles|Fingernudeln;Bubenspitzle
+glass-noodles|Glasnudeln|Glass noodles|a small bundle of dry translucent glass noodles|Mungbohnennudeln;Cellophane Noodles;Glasnudel;Süßkartoffelnudeln;Dangmyeon
+rice-noodles|Reisnudeln|Rice noodles|a small bundle of flat dry rice noodles|Reisbandnudeln;Pad-Thai-Nudeln;Reisvermicelli;Reis-Vermicelli;Bun;Pho-Nudeln
+udon|Udon|Udon|a small heap of thick white udon noodles|Udon-Nudeln;Udonnudeln
+soba|Soba|Soba|a small bundle of dry grey-brown soba noodles|Soba-Nudeln;Buchweizennudeln
+ramen-noodles|Ramen-Nudeln|Ramen noodles|a block of wavy dried ramen noodles|Ramen;Instantnudeln;Mie-Nudeln;Mie Nudeln;Chinesische Eiernudeln;Wok-Nudeln;Mienudeln
+wonton-wrappers|Wan-Tan-Blätter|Wonton wrappers|a small stack of square wonton wrappers|Wantan-Teig;Wonton-Teigblätter;Gyoza-Teig;Dumpling-Teig;Teigblätter
+rice-paper|Reispapier|Rice paper|a few round rice paper sheets|Reispapierblätter;Reispapier rund
+spring-roll-wrappers|Frühlingsrollenblätter|Spring roll wrappers|a small stack of square spring roll wrappers|Frühlingsrollenteig
+gluten-free-pasta|Glutenfreie Nudeln|Gluten-free pasta|a small heap of pale corn pasta|Maisnudeln;Linsennudeln;Kichererbsennudeln;Hülsenfruchtnudeln
+zoodles|Zucchininudeln|Zucchini noodles|a small heap of spiralized zucchini noodles|Zoodles;Gemüsenudeln;Gemüsespaghetti
+shirataki|Shirataki|Shirataki noodles|a small heap of translucent shirataki noodles|Konjaknudeln;Konjak-Nudeln
