@@ -131,25 +131,39 @@ async function englishSubject(env: Env, kind: ImageKind, subject: string, detail
 }
 
 /** Erstellt ein Bild und gibt es als data:-URL (JPEG) zurück. Wirft verständliche Fehler. */
-export async function generateImage(env: Env, input: { kind: ImageKind; subject: string; details?: string; seed?: number }, meter: Meter): Promise<string> {
+export async function generateImage(env: Env, input: { kind: ImageKind; subject: string; details?: string; seed?: number }, meter: Meter, debug = false): Promise<string> {
   const ai = need(env);
   const subject = input.subject.replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!subject) throw new HttpError(400, 'empty', 'Beschreibung fehlt');
   const en = await englishSubject(env, input.kind, subject, (input.details ?? '').slice(0, 1000), meter);
   let res: any;
   try {
-    res = await ai.run(IMAGE_MODEL, { prompt: STYLE[input.kind](en).slice(0, 2000), steps: 4, seed: input.seed ?? Math.floor(Math.random() * 2 ** 31) });
+    res = await ai.run(IMAGE_MODEL, { prompt: STYLE[input.kind](en).slice(0, 2000), steps: 4, ...(input.seed !== undefined ? { seed: input.seed } : {}) });
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
-    if (/3036|daily|allocation|quota|limit/i.test(msg)) throw new HttpError(429, 'ai_quota', 'Das KI-Kontingent dieser Kiepe ist für heute aufgebraucht. Morgen geht es wieder.');
+    console.error('KI-Bild fehlgeschlagen:', msg);
+    const why = debug ? ` (Workers AI: ${msg.slice(0, 300)})` : '';
+    if (/3036|daily|allocation|quota|limit/i.test(msg)) throw new HttpError(429, 'ai_quota', 'Das KI-Kontingent dieser Kiepe ist für heute aufgebraucht. Morgen geht es wieder.' + why);
     if (/nsfw|safety|flagged/i.test(msg)) throw new HttpError(422, 'ai_refused', 'Dazu erstellt die KI kein Bild. Versuch eine andere Beschreibung.');
-    throw new HttpError(502, 'ai_failed', 'Das Bild konnte gerade nicht erstellt werden. Versuch es gleich noch einmal.');
+    throw new HttpError(502, 'ai_failed', 'Das Bild konnte gerade nicht erstellt werden. Versuch es gleich noch einmal.' + why);
   }
   meter.neurons += NEURONS_PER_IMAGE;
   meter.imageNeurons = (meter.imageNeurons ?? 0) + NEURONS_PER_IMAGE;
-  const b64 = typeof res?.image === 'string' ? res.image.replace(/^data:[^,]*,/, '') : '';
+  // je nach Laufzeit: { image: base64 }, rohe Bytes oder ein Stream
+  let b64 = typeof res?.image === 'string' ? res.image.replace(/^data:[^,]*,/, '') : '';
+  if (!b64 && res && typeof res === 'object') {
+    let bytes: Uint8Array | null = null;
+    if (res instanceof Uint8Array) bytes = res;
+    else if (res instanceof ArrayBuffer) bytes = new Uint8Array(res);
+    else if (typeof (res as ReadableStream).getReader === 'function') bytes = new Uint8Array(await new Response(res as ReadableStream).arrayBuffer());
+    if (bytes?.length) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); b64 = btoa(s); }
+  }
   // JPEG (/9j/), PNG (iVBOR) oder WebP (UklGR)
   const mime = b64.startsWith('/9j/') ? 'image/jpeg' : b64.startsWith('iVBOR') ? 'image/png' : b64.startsWith('UklGR') ? 'image/webp' : null;
-  if (!mime) throw new HttpError(502, 'ai_failed', 'Die KI hat kein Bild geliefert. Versuch es noch einmal.');
+  if (!mime) {
+    const shape = res === null || res === undefined ? String(res) : typeof res === 'object' ? `Felder: ${Object.keys(res).slice(0, 8).join(', ') || '(keine)'}` : typeof res;
+    console.error('KI-Bild: unerwartete Antwort', shape);
+    throw new HttpError(502, 'ai_failed', 'Die KI hat kein Bild geliefert. Versuch es noch einmal.' + (debug ? ` (Antwort: ${shape})` : ''));
+  }
   return `data:${mime};base64,${b64}`;
 }
