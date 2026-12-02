@@ -47,4 +47,23 @@ describe.skipIf(!hasSqlite)('Social-Import im Worker', () => {
     const r = await importAny(env, 'https://www.instagram.com/p/C9abcDEF123/', { neurons: 0 }, { html: EMBED });
     expect(r.title).toBe('Linsen-Bolognese 🍝');
   });
+
+  const yt = (desc: string) => `<script>var ytInitialPlayerResponse = {"videoDetails":{"title":"Linsen-Bolognese","author":"Kochkanal","shortDescription":${JSON.stringify(desc)}}};</script>`;
+  it('YouTube: Link-Sammler in der Beschreibung werden nicht als Rezeptseite gelesen', async () => {
+    const r = await importAny(env, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', { neurons: 0 }, { html: yt('Mein neues Video!\nAlle Links: https://linktr.ee/kochkanal\nShop: https://www.amazon.de/dp/B000') });
+    expect(seen.some((u) => /linktr\.ee|amazon/.test(u))).toBe(false);
+    expect(r.ingredients).toEqual([]);
+  });
+  it('YouTube: steht das ganze Rezept in der Beschreibung, wird kein Blog-Link befragt', async () => {
+    const r = await importAny(env, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', { neurons: 0 }, { html: yt(CAPTION + '\nMehr: https://blog.example.com/linsen') });
+    expect(seen.some((u) => /blog\.example\.com/.test(u))).toBe(false);
+    expect(r.ingredients).toEqual(['1 Karotte', '1 Zwiebel', '150 g rote Linsen', '500 g passierte Tomaten']);
+  });
+
+  it('KI-Prüfschritt: verändert die KI Mengen oder erfindet Zutaten, gilt der Originaltext', async () => {
+    env.AI = { run: async () => ({ response: JSON.stringify({ title: 'Linsen-Bolognese', servings: 2, ingredients: ['1 Karotte', '1 Zwiebel', '250 g rote Linsen', '500 g passierte Tomaten', '2 Knoblauchzehen'], steps: ['Gemüse würfeln und anbraten.', 'Linsen und Tomaten zugeben und 15 Minuten köcheln.'], tags: [] }), usage: { prompt_tokens: 600, completion_tokens: 200 } }) };
+    const r = await importAny(env, 'https://www.instagram.com/p/C9abcDEF123/', { neurons: 0 });
+    expect(r.ingredients).toEqual(['1 Karotte', '1 Zwiebel', '150 g rote Linsen', '500 g passierte Tomaten']);
+    expect(r.warnings).toContain('ai_rejected');
+  });
 });
