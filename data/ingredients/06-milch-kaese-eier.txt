@@ -1,42 +1,42 @@
 @dairy|Milchprodukte & Eier|Dairy & eggs
 egg|Ei|Egg|two brown eggs and one cracked egg in a small bowl|Eier;Hühnerei;Hühnereier;Ei (Größe M);Eier (Größe M);Eier Größe L;Freilandeier;Bio-Eier;Eiern;Vollei;ganzes Ei
-egg-white|Eiweiß|Egg white|a small glass bowl of egg whites|Eiweiße;Eiklar;Eiklar (vom Ei);Klar;Eischnee;Eiweiß steif geschlagen
+egg-white|Eiweiß|Egg white|a small glass bowl of egg whites|Eiweiße;Eiklar (vom Ei);Klar;Eischnee;Eiweiß steif geschlagen
 egg-yolk|Eigelb|Egg yolk|two bright egg yolks in a small bowl|Eigelbe;Dotter;Eidotter;Eigelb (Größe M);Gelb
 quail-egg|Wachteleier|Quail eggs|a few speckled quail eggs, one cracked|Wachtelei;Wachteleier
 duck-egg|Enteneier|Duck eggs|two large pale duck eggs|Entenei
 boiled-egg|Gekochtes Ei|Boiled egg|one boiled egg halved showing yolk|gekochte Eier;hartgekochtes Ei;hart gekochte Eier;wachsweiches Ei;Ostereier
 milk|Milch|Milk|a glass of milk next to a small plain glass milk bottle|Vollmilch;Kuhmilch;Frischmilch;H-Milch;Milch 3,5 %;fettarme Milch;Milch 1,5 %;Magermilch;Weidemilch;Heumilch;Bergbauernmilch;lauwarme Milch;Haltbarmilch
 buttermilk|Buttermilch|Buttermilk|a glass of thick buttermilk|Buttermilch;Reine Buttermilch
-cream|Sahne|Cream|a small glass jug of fresh cream|Schlagsahne;Schlagobers;Obers;Rahm;Vollrahm;Sahne 30 %;süße Sahne;flüssige Sahne;Kochsahne;Cremefine;Rama Cremefine;Rahm (CH);Kaffeesahne;Halbrahm;Kochrahm
+cream|Sahne|Cream|a small glass jug of fresh cream|Schlagobers;Obers;Vollrahm;Sahne 30 %;süße Sahne;flüssige Sahne;Cremefine;Rama Cremefine;Rahm (CH);Kaffeesahne;Halbrahm;Kochrahm
 whipped-cream|Geschlagene Sahne|Whipped cream|a small bowl of fluffy whipped cream|Schlagsahne geschlagen;Sprühsahne;Schlagobers geschlagen;Schlagrahm
 sour-cream|Saure Sahne|Sour cream|a small bowl of sour cream|Sauerrahm;saure Sahne 10 %;Schmand;Sauerrahm 15 %;Sour Cream;Sauerrahm;Rahm sauer
-creme-fraiche|Crème fraîche|Crème fraîche|a small bowl of thick crème fraîche|Creme fraiche;Crème fraiche;Creme Fraiche;Schmand 24 %;Crème double;Crème légère
+creme-fraiche|Crème fraîche|Crème fraîche|a small bowl of thick crème fraîche|Creme fraiche;Crème fraiche;Creme Fraiche;Schmand 24 %;Crème légère
 mascarpone|Mascarpone|Mascarpone|a small bowl of thick white mascarpone|Mascarpone-Creme
-quark|Quark|Quark|a small bowl of white quark|Speisequark;Magerquark;Topfen;Sahnequark;Quark 20 %;Quark 40 %;Weißkäse;Schichtkäse;Bibeleskäs;Topfen 20 %
+quark|Quark|Quark|a small bowl of white quark|Speisequark;Magerquark;Topfen;Quark 20 %;Quark 40 %;Weißkäse;Schichtkäse;Bibeleskäs;Topfen 20 %
 yogurt|Joghurt|Yogurt|a small bowl of plain white yogurt|Naturjoghurt;Jogurt;Joghurt natur;Yoghurt;Joghurt 3,5 %;Vollmilchjoghurt;Sahnejoghurt;Bio-Joghurt;Magermilchjoghurt
-greek-yogurt|Griechischer Joghurt|Greek yogurt|a small bowl of thick strained greek yogurt|Griechischer Joghurt 10 %;Joghurt griechischer Art;Labneh;Abtropfjoghurt
+greek-yogurt|Griechischer Joghurt|Greek yogurt|a small bowl of thick strained greek yogurt|Griechischer Joghurt 10 %;Joghurt griechischer Art;Abtropfjoghurt
 skyr|Skyr|Skyr|a small bowl of thick skyr|Isländischer Skyr
-kefir|Kefir|Kefir|a glass of kefir|Kefir natur;Dickmilch;Sauermilch;Ayran;Lassi
+kefir|Kefir|Kefir|a glass of kefir|Kefir natur;Dickmilch;Sauermilch
 butter|Butter|Butter|a block of butter partly unwrapped with a slice cut|Süßrahmbutter;Sauerrahmbutter;Markenbutter;weiche Butter;kalte Butter;Butterflocken;Butter (weich);Butter zum Braten;Teebutter;Anke
 salted-butter|Gesalzene Butter|Salted butter|a block of salted butter with visible salt crystals|Salzbutter;Butter gesalzen;Meersalzbutter;demi-sel
-clarified-butter|Butterschmalz|Clarified butter|a small glass jar of golden clarified butter|Ghee;Butterreinfett;geklärte Butter;Butterschmalz
+clarified-butter|Butterschmalz|Clarified butter|a small glass jar of golden clarified butter|Butterreinfett;geklärte Butter;Butterschmalz
 herb-butter|Kräuterbutter|Herb butter|a few slices of herb butter with green herbs|Knoblauchbutter;Kräuterbutterrolle
 margarine|Margarine|Margarine|a small tub of margarine opened|Pflanzenmargarine;Backmargarine;Halbfettmargarine;Rama;Alsan;vegane Butter;Pflanzenbutter
-condensed-milk|Kondensmilch|Evaporated milk|a small glass jug of creamy evaporated milk|Kondensmilch;Dosenmilch;Bärenmarke;Kaffeemilch;Glücksklee
+condensed-milk|Kondensmilch|Evaporated milk|a small glass jug of creamy evaporated milk|Kondensmilch;Bärenmarke;Kaffeemilch;Glücksklee
 sweetened-condensed-milk|Gezuckerte Kondensmilch|Sweetened condensed milk|thick sweetened condensed milk in a small bowl|Milchmädchen;Gezuckerte Kondensmilch;Condensed Milk
 dulce-de-leche|Dulce de Leche|Dulce de leche|a small bowl of thick caramel dulce de leche|Milchkaramell;Karamellcreme
 milk-powder|Milchpulver|Milk powder|a small heap of white milk powder|Trockenmilch;Vollmilchpulver;Magermilchpulver
 @cheese|Käse|Cheese
 cheese-grated|Geriebener Käse|Grated cheese|a small heap of grated yellow cheese|Reibekäse;Käse gerieben;Pizzakäse;Gratinkäse;Streukäse;geriebener Gouda;Überbackkäse;Käse zum Überbacken;Käse
-gouda|Gouda|Gouda|a wedge of yellow gouda|Goudakäse;junger Gouda;mittelalter Gouda;alter Gouda;Holländer Käse
-emmental|Emmentaler|Emmental|a wedge of emmental with holes|Emmentaler;Emmentaler Käse;Schweizer Käse;Bergkäse mild;Leerdammer;Maasdamer
-gruyere|Gruyère|Gruyère|a wedge of gruyère|Greyerzer;Gruyere;Le Gruyère;Comté;Beaufort;Appenzeller
+gouda|Gouda|Gouda|a wedge of yellow gouda|Goudakäse;mittelalter Gouda;Holländer Käse
+emmental|Emmentaler|Emmental|a wedge of emmental with holes|Emmentaler;Emmentaler Käse;Schweizer Käse;Bergkäse mild;Leerdammer
+gruyere|Gruyère|Gruyère|a wedge of gruyère|Greyerzer;Gruyere;Le Gruyère
 bergkaese|Bergkäse|Alpine cheese|a wedge of aged alpine mountain cheese|Bergkäse;Allgäuer Bergkäse;Almkäse;Alpkäse;Vorarlberger Bergkäse
 raclette|Raclettekäse|Raclette cheese|a few slices of raclette cheese|Raclette;Raclette-Käse
 cheddar|Cheddar|Cheddar|a wedge of orange cheddar|Cheddarkäse;roter Cheddar;Red Leicester
 parmesan|Parmesan|Parmesan|a wedge of parmesan and a small heap of grated parmesan|Parmigiano Reggiano;Parmigiano;Parmesankäse;Hartkäse italienisch;Parmesan gerieben;Parmesanspäne;Reggiano
 grana-padano|Grana Padano|Grana Padano|a wedge of grana padano|Grana;Hartkäse
-pecorino|Pecorino|Pecorino|a wedge of pecorino romano|Pecorino Romano;Pecorino Sardo;Schafskäse hart
+pecorino|Pecorino|Pecorino|a wedge of pecorino romano|Pecorino Romano;Pecorino Sardo
 manchego|Manchego|Manchego|a wedge of manchego with zigzag rind|Manchego-Käse
 mozzarella|Mozzarella|Mozzarella|a ball of fresh mozzarella, one slice cut|Mozzarella-Kugel;Kuhmilchmozzarella;Mozzarella di Bufala;Büffelmozzarella;Mozzarella-Perlen;Minimozzarella;Fior di Latte
 mozzarella-grated|Geriebener Mozzarella|Shredded mozzarella|a small heap of shredded mozzarella|Pizzamozzarella;Mozzarella gerieben;Mozzarella-Block
@@ -50,9 +50,9 @@ herb-cream-cheese|Kräuterfrischkäse|Herb cream cheese|a small bowl of cream ch
 goat-cheese|Ziegenkäse|Goat cheese|a log of fresh goat cheese, one slice cut|Ziegenfrischkäse;Ziegenkäserolle;Chèvre;Ziegenkäsetaler;Ziegenweichkäse;Saint-Maure
 camembert|Camembert|Camembert|one round camembert cut showing creamy inside|Weichkäse;Weißschimmelkäse;Coulommiers
 brie|Brie|Brie|a wedge of brie|Brie de Meaux;Brie-Käse
-blue-cheese|Blauschimmelkäse|Blue cheese|a wedge of blue veined cheese|Roquefort;Stilton;Danablu;Bavaria Blu;Blauschimmel;Edelpilzkäse
+blue-cheese|Blauschimmelkäse|Blue cheese|a wedge of blue veined cheese|Bavaria Blu;Blauschimmel;Edelpilzkäse
 gorgonzola|Gorgonzola|Gorgonzola|a creamy wedge of gorgonzola|Gorgonzola dolce;Gorgonzola piccante
-taleggio|Taleggio|Taleggio|a square of taleggio with orange rind|Weichkäse gewaschen;Rotschmierkäse;Munster;Limburger;Romadur;Époisses
+taleggio|Taleggio|Taleggio|a square of taleggio with orange rind|Weichkäse gewaschen;Rotschmierkäse;Romadur
 tilsiter|Tilsiter|Tilsiter|a wedge of pale yellow tilsiter|Tilsiter Käse;Havarti;Schnittkäse
 butter-cheese|Butterkäse|Butterkäse|a few slices of soft pale butterkäse|Butterkäse;Esrom
 edam|Edamer|Edam|a red waxed edam ball and a wedge|Edamer Käse;Kugel-Edamer

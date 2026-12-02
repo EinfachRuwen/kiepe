@@ -1,112 +1,112 @@
 @meat|Fleisch|Meat
-beef-mince|Rinderhackfleisch|Ground beef|a small mound of raw ground beef|Rinderhack;Hackfleisch vom Rind;Rindergehacktes;Faschiertes vom Rind;Hackfleisch Rind;Tatar;Beefsteakhack;Rindfleisch gehackt
+beef-mince|Rinderhackfleisch|Ground beef|a small mound of raw ground beef|Rinderhack;Hackfleisch vom Rind;Rindergehacktes;Faschiertes vom Rind;Hackfleisch Rind;Beefsteakhack;Rindfleisch gehackt
 mixed-mince|Gemischtes Hackfleisch|Mixed ground meat|a small mound of raw mixed ground beef and pork|Hackfleisch;Hack;Gehacktes;Hackfleisch gemischt;Hackfleisch halb und halb;Faschiertes;Gemischtes Hack;Haschee
 pork-mince|Schweinehackfleisch|Ground pork|a small mound of pale raw ground pork|Schweinehack;Schweinegehacktes;Hackfleisch Schwein;Faschiertes vom Schwein
 mett|Mett|Mett|a small mound of seasoned raw pork mett with onion|Zwiebelmett;Hackepeter;Schweinemett;Thüringer Mett
 lamb-mince|Lammhackfleisch|Ground lamb|a small mound of raw ground lamb|Lammhack;Hackfleisch vom Lamm
 veal-mince|Kalbshackfleisch|Ground veal|a small mound of pale raw ground veal|Kalbshack
 sausage-meat|Brät|Sausage meat|a small mound of fine pale raw sausage meat|Bratwurstbrät;Kalbsbrät;Wurstbrät;Brätmasse
-beef-steak|Rindersteak|Beef steak|one thick raw beef steak with marbling|Steak;Steaks;Rumpsteak;Entrecôte;Entrecote;Ribeye;Rib-Eye-Steak;Hüftsteak;Sirloin;Clubsteak;Rinderrücken
+beef-steak|Rindersteak|Beef steak|one thick raw beef steak with marbling|Steak;Steaks;Rumpsteak;Ribeye;Rib-Eye-Steak;Hüftsteak;Sirloin;Clubsteak;Rinderrücken
 beef-fillet|Rinderfilet|Beef tenderloin|a raw beef tenderloin piece and one round medallion|Rinderlende;Filet vom Rind;Filetsteak;Filet Mignon;Lungenbraten;Rinderfiletsteak;Chateaubriand;Tournedos
 tbone|T-Bone-Steak|T-bone steak|one raw t-bone steak|T-Bone;Porterhouse;Porterhouse-Steak;Tomahawk;Tomahawk-Steak
 flank-steak|Flank Steak|Flank steak|one long flat raw flank steak|Flanksteak;Bavette;Flap Meat;Skirt Steak;Nierenzapfen;Onglet;Flanke
-beef-roast|Rinderbraten|Beef roast|a large raw beef roast tied with string|Rinderbratenstück;Bratenfleisch Rind;Rinderhüfte;Tafelspitz;Rinderschmorbraten;Sauerbraten Fleisch;Roastbeef roh;Schaufelbraten;Bürgermeisterstück
+beef-roast|Rinderbraten|Beef roast|a large raw beef roast tied with string|Rinderbratenstück;Bratenfleisch Rind;Rinderschmorbraten;Sauerbraten Fleisch;Roastbeef roh;Schaufelbraten;Bürgermeisterstück
 beef-brisket|Rinderbrust|Beef brisket|a raw beef brisket piece with fat cap|Brisket;Brustkern;Rinderbrust;Zwerchrippe
 beef-stew|Rindergulasch|Beef stew meat|a small heap of raw beef cubes|Gulaschfleisch;Gulasch;Rindfleischwürfel;Schmorfleisch;Rindfleisch für Gulasch;Rinderwürfel;Gulasch vom Rind;Ragoutfleisch
 beef-shank|Beinscheibe|Beef shank|one raw cross cut beef shank with marrow bone|Beinscheiben;Rinderbeinscheibe;Osso buco vom Rind;Hesse
 beef-cheek|Rinderbäckchen|Beef cheeks|two raw beef cheeks|Ochsenbäckchen;Rinderbacke;Rinderbacken
-oxtail|Ochsenschwanz|Oxtail|a few raw oxtail pieces|Ochsenschwanzstücke;Rinderschwanz
+oxtail|Ochsenschwanz|Oxtail|a few raw oxtail pieces|Ochsenschwanzstücke
 short-ribs|Short Ribs|Short ribs|a few raw beef short ribs on the bone|Rinderrippe;Querrippe;Hochrippe;Rinderrippchen;Rippe vom Rind
 beef-strips|Rindergeschnetzeltes|Beef strips|a small heap of thin raw beef strips|Geschnetzeltes Rind;Rindfleischstreifen;Rindfleisch in Streifen;Wokfleisch Rind;Rindergeschnetzeltes
-beef-generic|Rindfleisch|Beef|a raw piece of lean beef|Rind;Rindfleisch mager;Suppenfleisch;Siedfleisch;Kochfleisch;Rinderschulter;Rinderkeule;Rindfleisch zum Kochen
+beef-generic|Rindfleisch|Beef|a raw piece of lean beef|Rind;Rindfleisch mager;Suppenfleisch;Siedfleisch;Kochfleisch;Rinderkeule;Rindfleisch zum Kochen
 roulade-beef|Rinderrouladen|Beef roulades|two thin raw beef slices for roulades|Rouladen;Rouladenfleisch;Roulade;Rindsroulade
 carpaccio-beef|Carpaccio|Beef carpaccio|paper thin raw beef slices fanned out|Rindercarpaccio;Carpaccio vom Rind
-bone-marrow|Markknochen|Marrow bones|two raw beef marrow bones|Markknochen;Rindermarkknochen;Suppenknochen;Knochenmark;Rinderknochen
+bone-marrow|Markknochen|Marrow bones|two raw beef marrow bones|Markknochen;Rindermarkknochen;Knochenmark;Rinderknochen
 pork-chop|Schweinekotelett|Pork chop|one raw pork chop on the bone|Kotelett;Koteletts;Schweinekoteletts;Karree;Stielkotelett;Lummerkotelett;Kotelettstrang
 pork-loin|Schweinelachs|Pork loin|a raw pork loin piece|Schweinerücken;Lachsbraten;Schweinelachs;Kasseler roh;Schweinerückensteak
 pork-fillet|Schweinefilet|Pork tenderloin|one raw pork tenderloin|Schweinelende;Lungenbraten vom Schwein;Filet vom Schwein;Schweinemedaillons
 pork-schnitzel|Schweineschnitzel|Pork schnitzel|two thin raw pork schnitzel slices|Schnitzel;Schnitzelfleisch;Schweineschnitzel dünn;Schnitzel vom Schwein;Schweineoberschale;Oberschale
-pork-neck|Schweinenacken|Pork neck|a raw marbled pork neck piece|Nacken;Nackensteak;Nackensteaks;Schweinenackensteak;Halsgrat;Schopf;Kammsteak;Schweinekamm
+pork-neck|Schweinenacken|Pork neck|a raw marbled pork neck piece|Nacken;Nackensteak;Nackensteaks;Schweinenackensteak;Halsgrat;Schopf;Kammsteak
 pork-belly|Schweinebauch|Pork belly|a raw slab of pork belly with skin and layers|Bauchfleisch;Schweinebauch roh;Wammerl;Bauchspeck frisch;Pork Belly;Bauchscheiben
 pork-shoulder|Schweineschulter|Pork shoulder|a large raw pork shoulder piece|Schweinebraten;Schulter vom Schwein;Pulled-Pork-Fleisch;Schweineschulter mit Schwarte;Schäufele;Krustenbraten
 pork-knuckle|Schweinshaxe|Pork knuckle|one raw pork knuckle with skin|Haxe;Haxen;Eisbein;Stelze;Schweinshaxen;Schweinestelze;Hachse
-pork-ribs|Spareribs|Pork ribs|a raw rack of pork spare ribs|Rippchen;Schälrippchen;Baby Back Ribs;Schweinerippchen;Spare Ribs;Rippli;Ripperl
+pork-ribs|Spareribs|Pork ribs|a raw rack of pork spare ribs|Schälrippchen;Schweinerippchen;Spare Ribs;Rippli;Ripperl
 pork-strips|Schweinegeschnetzeltes|Pork strips|a small heap of thin raw pork strips|Geschnetzeltes Schwein;Schweinefleischstreifen;Schweinegeschnetzeltes
 pork-stew|Schweinegulasch|Pork stew meat|a small heap of raw pork cubes|Schweinegulasch;Schweinefleischwürfel;Gulasch vom Schwein
 pork-generic|Schweinefleisch|Pork|a raw piece of lean pork|Schwein;Schweinefleisch mager;Schweinekeule
-pork-cheek|Schweinebäckchen|Pork cheeks|a few raw pork cheeks|Schweinebacke;Schweinebäckle
+pork-cheek|Schweinebäckchen|Pork cheeks|a few raw pork cheeks|Schweinebäckle
 kassler|Kasseler|Kassler|a smoked cured pork loin piece|Kassler;Kasseler Rücken;Kasselerkotelett;Kasseler Nacken;Kassler Aufschnitt
 veal-schnitzel|Kalbsschnitzel|Veal schnitzel|two thin pale raw veal escalopes|Kalbsschnitzel;Wiener Schnitzel Fleisch;Kalbsschnitzel dünn;Scaloppine;Kalbsoberschale
-veal-generic|Kalbfleisch|Veal|a raw piece of pale pink veal|Kalb;Kalbsbraten;Kalbsnuss;Kalbsrücken;Kalbsgeschnetzeltes;Kalbsrahmgeschnetzeltes
+veal-generic|Kalbfleisch|Veal|a raw piece of pale pink veal|Kalb;Kalbsnuss;Kalbsrücken;Kalbsgeschnetzeltes;Kalbsrahmgeschnetzeltes
 veal-shank|Kalbshaxe|Veal shank|a raw cross cut veal shank slice|Osso buco;Ossobuco;Kalbsbeinscheibe;Kalbshachse
-veal-fillet|Kalbsfilet|Veal tenderloin|a raw veal fillet|Kalbslende;Kalbsmedaillons
+veal-fillet|Kalbsfilet|Veal tenderloin|a raw veal fillet|Kalbslende
 veal-chop|Kalbskotelett|Veal chop|one raw veal chop|Kalbskoteletts;Kalbsrückensteak
-lamb-chop|Lammkoteletts|Lamb chops|three raw lamb chops|Lammkotelett;Lammkarree;Lammkrone;Lammrücken;Lammlachse;Lammrückenfilet
-lamb-leg|Lammkeule|Leg of lamb|a raw leg of lamb|Lammschlegel;Lammhaxe;Lammhaxen;Lammbraten;Lammkeule mit Knochen
-lamb-shoulder|Lammschulter|Lamb shoulder|a raw lamb shoulder piece|Lammschulter;Lammgulasch;Lammfleisch;Lamm;Lammragout;Lammhals
+lamb-chop|Lammkoteletts|Lamb chops|three raw lamb chops|Lammkotelett;Lammkrone;Lammrücken;Lammlachse;Lammrückenfilet
+lamb-leg|Lammkeule|Leg of lamb|a raw leg of lamb|Lammschlegel;Lammhaxen;Lammbraten;Lammkeule mit Knochen
+lamb-shoulder|Lammschulter|Lamb shoulder|a raw lamb shoulder piece|Lammschulter;Lammgulasch;Lammfleisch;Lamm;Lammragout
 mutton|Hammelfleisch|Mutton|a raw piece of mutton|Hammel;Schaffleisch;Schaf
 goat|Ziegenfleisch|Goat meat|a raw piece of goat meat|Ziege;Zicklein;Kitz
 venison|Hirschfleisch|Venison|a raw dark red venison steak|Hirsch;Hirschkeule;Hirschgulasch;Hirschrücken;Wildfleisch;Wild;Wildgulasch
-deer|Rehfleisch|Roe deer meat|a raw piece of dark red roe venison|Reh;Rehrücken;Rehkeule;Rehmedaillons;Rehgulasch;Rehschulter
+deer|Rehfleisch|Roe deer meat|a raw piece of dark red roe venison|Reh;Rehkeule;Rehmedaillons;Rehgulasch;Rehschulter
 wild-boar|Wildschwein|Wild boar|a raw piece of dark wild boar meat|Wildschweinfleisch;Wildschweinkeule;Wildschweinrücken;Wildschweingulasch;Frischling
-rabbit|Kaninchen|Rabbit|a raw whole rabbit leg and saddle pieces|Hase;Kaninchenkeule;Kaninchenrücken;Hasenkeule;Kaninchenfleisch;Karnickel
+rabbit|Kaninchen|Rabbit|a raw whole rabbit leg and saddle pieces|Kaninchenkeule;Hasenkeule;Kaninchenfleisch;Karnickel
 horse|Pferdefleisch|Horse meat|a raw dark red horse meat piece|Pferd;Rossfleisch
-liver|Leber|Liver|a raw piece of glossy dark red liver|Rinderleber;Schweineleber;Kalbsleber;Lammleber
+liver|Leber|Liver|a raw piece of glossy dark red liver|Schweineleber
 kidney|Nieren|Kidneys|two raw kidneys|Niere;Schweinenieren;Kalbsnieren;Rindernieren;Nierndl
-heart|Herz|Heart|one raw heart|Rinderherz;Schweineherz;Herzen
-tongue|Zunge|Tongue|one raw beef tongue|Rinderzunge;Ochsenzunge;Kalbszunge;Schweinezunge
+heart|Herz|Heart|one raw heart|Schweineherz;Herzen
+tongue|Zunge|Tongue|one raw beef tongue|Ochsenzunge;Kalbszunge;Schweinezunge
 tripe|Kutteln|Tripe|a few pieces of pale honeycomb tripe|Pansen;Kaldaunen;Flecke;Kuttelflecke;Fleck
 sweetbreads|Bries|Sweetbreads|a piece of pale sweetbread|Kalbsbries;Milken;Kalbsmilch;Briesle
 bacon-slices|Bacon|Bacon|a few raw streaky bacon slices|Frühstücksspeck;Bacon Scheiben;Baconstreifen;Speckstreifen;Bauchspeck in Scheiben;Speckscheiben;Schinkenspeck Scheiben
 bacon-cubes|Speckwürfel|Diced bacon|a small heap of diced smoked bacon|Speckwürfel;Schinkenwürfel;Lardons;Räucherspeckwürfel;Speck gewürfelt;Bauchspeck gewürfelt;Speck;Speckwürfelchen
 pancetta|Pancetta|Pancetta|a few slices of rolled pancetta|Pancetta arrotolata;italienischer Bauchspeck;Pancettawürfel
 guanciale|Guanciale|Guanciale|a piece of guanciale and a few strips|Schweinebacke getrocknet;Backenspeck
-lardo|Lardo|Lardo|thin white slices of lardo|Lardo di Colonnata;fetter Speck;Rückenspeck;grüner Speck;Fettspeck
-smoked-bacon-slab|Durchwachsener Speck|Smoked slab bacon|a piece of smoked streaky bacon|Räucherspeck;Schwarzwälder Speck;Tiroler Speck;Bauchspeck geräuchert;Karreespeck;Hamburger Speck
+lardo|Lardo|Lardo|thin white slices of lardo|Lardo di Colonnata;fetter Speck;grüner Speck;Fettspeck
+smoked-bacon-slab|Durchwachsener Speck|Smoked slab bacon|a piece of smoked streaky bacon|Schwarzwälder Speck;Tiroler Speck;Bauchspeck geräuchert;Karreespeck;Hamburger Speck
 @poultry|Geflügel|Poultry
 chicken-breast|Hähnchenbrust|Chicken breast|two raw chicken breast fillets|Hähnchenbrustfilet;Hähnchenbrustfilets;Hühnerbrust;Hühnerbrüstchen;Pouletbrust;Hendlbrust;Hühnerbrustfilet;Hähnchenfilet;Hähnchenfilets;Chicken Breast;Hühnchenbrust;Hühnchenfilet
-chicken-thigh|Hähnchenschenkel|Chicken thighs|two raw chicken thighs with skin|Hähnchenoberschenkel;Hühnerschenkel;Hähnchenkeule;Hähnchenkeulen;Hühnerkeule;Hendlhaxen;Pouletschenkel;Oberschenkelfilet;Hähnchenoberschenkelfilet
+chicken-thigh|Hähnchenschenkel|Chicken thighs|two raw chicken thighs with skin|Hähnchenoberschenkel;Hühnerschenkel;Hähnchenkeule;Hühnerkeule;Hendlhaxen;Pouletschenkel;Oberschenkelfilet;Hähnchenoberschenkelfilet
 chicken-drumstick|Hähnchenunterschenkel|Chicken drumsticks|three raw chicken drumsticks|Hähnchenunterschenkel;Drumsticks;Hühnerbeine;Hähnchenbeine;Unterschenkel
-chicken-wings|Chicken Wings|Chicken wings|a few raw chicken wings|Hähnchenflügel;Hühnerflügel;Chickenwings;Flügel
+chicken-wings|Chicken Wings|Chicken wings|a few raw chicken wings|Hühnerflügel;Chickenwings;Flügel
 chicken-whole|Hähnchen|Whole chicken|one whole raw chicken|ganzes Hähnchen;Hendl;Huhn;Brathähnchen;Brathendl;Poulet;Hühnchen;Suppenhuhn;Maishähnchen;Poularde;Masthuhn
 chicken-strips|Hähnchengeschnetzeltes|Chicken strips|a small heap of raw chicken strips|Hähnchenstreifen;Hähnchengeschnetzeltes;Hähnchenbrust in Streifen;Hühnergeschnetzeltes;Pouletgeschnetzeltes;Hähnchenwürfel;Hähnchenbrustwürfel
-chicken-mince|Hähnchenhackfleisch|Ground chicken|a small mound of pale raw ground chicken|Hähnchenhack;Geflügelhack;Hühnerhack;Putenhack;Putenhackfleisch;Geflügelhackfleisch
+chicken-mince|Hähnchenhackfleisch|Ground chicken|a small mound of pale raw ground chicken|Hähnchenhack;Geflügelhack;Hühnerhack;Putenhack;Geflügelhackfleisch
 chicken-liver|Hühnerleber|Chicken liver|a few raw chicken livers|Geflügelleber;Hähnchenleber;Hühnerlebern
-chicken-hearts|Hühnerherzen|Chicken hearts|a small heap of raw chicken hearts|Hähnchenherzen;Geflügelherzen;Hühnermägen;Geflügelinnereien
+chicken-hearts|Hühnerherzen|Chicken hearts|a small heap of raw chicken hearts|Hähnchenherzen;Geflügelherzen;Geflügelinnereien
 chicken-cooked|Gegartes Hähnchen|Cooked chicken|a small heap of shredded cooked chicken|Pulled Chicken;Hähnchenfleisch gegart;Grillhähnchen;Hühnerfleisch gekocht;Brathähnchenfleisch;gekochtes Hühnerfleisch
 turkey-breast|Putenbrust|Turkey breast|a large raw turkey breast fillet|Putenbrustfilet;Truthahnbrust;Putenfilet;Putenschnitzel;Truthahnfilet;Putenmedaillons;Trutenbrust
-turkey-leg|Putenkeule|Turkey leg|one large raw turkey drumstick|Putenoberkeule;Putenunterkeule;Truthahnkeule;Putenschenkel
+turkey-leg|Putenkeule|Turkey leg|one large raw turkey drumstick|Putenunterkeule;Truthahnkeule;Putenschenkel
 turkey-strips|Putengeschnetzeltes|Turkey strips|a small heap of raw turkey strips|Putenstreifen;Putengeschnetzeltes;Putenwürfel;Putengulasch
 turkey-whole|Truthahn|Whole turkey|one whole raw turkey|Pute;Puter;Truthahn ganz;Weihnachtspute;Trute
-duck-breast|Entenbrust|Duck breast|two raw duck breasts with scored skin|Entenbrustfilet;Barbarie-Entenbrust;Flugentenbrust;Magret
+duck-breast|Entenbrust|Duck breast|two raw duck breasts with scored skin|Entenbrustfilet;Flugentenbrust;Magret
 duck-leg|Entenkeule|Duck leg|two raw duck legs|Entenkeulen;Entenschenkel;Confit de Canard
 duck-whole|Ente|Whole duck|one whole raw duck|Ente ganz;Pekingente;Flugente;Barbarie-Ente;Hausente
-goose|Gans|Goose|one whole raw goose|Gänsebraten;Weihnachtsgans;Martinsgans;Gänsekeule;Gänsekeulen;Gänsebrust
+goose|Gans|Goose|one whole raw goose|Gänsebraten;Weihnachtsgans;Martinsgans;Gänsekeule;Gänsekeulen
 quail|Wachteln|Quail|two small raw whole quails|Wachtel
 guinea-fowl|Perlhuhn|Guinea fowl|one raw whole guinea fowl|Perlhühner;Perlhuhnbrust
 pheasant|Fasan|Pheasant|one raw whole pheasant|Fasanenbrust;Fasanen
 pigeon|Taube|Pigeon|one small raw pigeon|Tauben;Taubenbrust
-foie-gras|Foie gras|Foie gras|a slice of foie gras|Gänsestopfleber;Entenstopfleber;Gänseleber;Entenleber
+foie-gras|Foie gras|Foie gras|a slice of foie gras|Gänsestopfleber;Entenstopfleber;Entenleber
 @cold-cuts|Wurst & Schinken|Sausages & ham
 cooked-ham|Kochschinken|Cooked ham|a few slices of pink cooked ham|Schinken;gekochter Schinken;Hinterschinken;Prager Schinken;Schinken gekocht;Formschinken;Schinkenwürfel gekocht;Beinschinken;Vorderschinken;Toastschinken
-raw-ham|Rohschinken|Cured ham|a few thin slices of dark red cured ham|Schwarzwälder Schinken;Katenschinken;Knochenschinken;Räucherschinken;Rohschinken;Westfälischer Schinken;Speck (Südtiroler)
-prosciutto|Prosciutto|Prosciutto|a few thin folded slices of prosciutto|Parmaschinken;Serranoschinken;San-Daniele-Schinken;Prosciutto crudo;Jamón;Jamón Serrano;Ibérico-Schinken;luftgetrockneter Schinken
-salami|Salami|Salami|a salami piece and a few slices|Salamischeiben;Pizzasalami;Mailänder Salami;Ungarische Salami;Pfeffersalami;Hartwurst
-chorizo|Chorizo|Chorizo|a chorizo sausage and a few slices|Chorizo-Wurst;spanische Paprikawurst;Sobrasada
-pepperoni|Peperoni-Salami|Pepperoni|a heap of small pepperoni slices|Pepperoni;Peperonisalami;scharfe Salami
+raw-ham|Rohschinken|Cured ham|a few thin slices of dark red cured ham|Katenschinken;Knochenschinken;Räucherschinken;Rohschinken;Westfälischer Schinken;Speck (Südtiroler)
+prosciutto|Prosciutto|Prosciutto|a few thin folded slices of prosciutto|Parmaschinken;Serranoschinken;San-Daniele-Schinken;Prosciutto crudo;Jamón;Jamón Serrano;luftgetrockneter Schinken
+salami|Salami|Salami|a salami piece and a few slices|Salamischeiben;Pizzasalami;Mailänder Salami;Pfeffersalami;Hartwurst
+chorizo|Chorizo|Chorizo|a chorizo sausage and a few slices|Chorizo-Wurst;spanische Paprikawurst
+pepperoni|Peperoni-Salami|Pepperoni|a heap of small pepperoni slices|Pepperoni;Peperonisalami
 nduja|Nduja|Nduja|a small bowl of spreadable red nduja|Nduja-Paste;Streichsalami
 mortadella|Mortadella|Mortadella|a few thin slices of mortadella|Mortadella mit Pistazien;Fleischwurst italienisch
 bratwurst|Bratwurst|Bratwurst|three raw pale bratwurst sausages|Bratwürste;Rostbratwurst;Rostbratwürste;Nürnberger;Thüringer Rostbratwurst;Grillwurst;Grillwürste;Schweinsbratwurst
-wiener|Wiener Würstchen|Frankfurters|three thin wiener sausages|Wiener;Wienerle;Frankfurter;Frankfurter Würstchen;Würstchen;Würstel;Wienerli;Saitenwürstchen;Hot-Dog-Würstchen;Sacherwürstel
-bockwurst|Bockwurst|Bockwurst|two thick bockwurst sausages|Bockwürste;Knacker;Knackwurst;Brühwurst
-weisswurst|Weißwurst|Weisswurst|two pale white veal sausages|Weißwürste;Münchner Weißwurst;Weisswürste
-fleischwurst|Fleischwurst|Bologna sausage|a ring of fleischwurst with a few slices|Lyoner;Extrawurst;Gelbwurst;Stadtwurst;Lyoner Wurst;Fleischkäse kalt
+wiener|Wiener Würstchen|Frankfurters|three thin wiener sausages|Wiener;Wienerle;Frankfurter Würstchen;Würstchen;Würstel;Wienerli;Saitenwürstchen;Hot-Dog-Würstchen;Sacherwürstel
+bockwurst|Bockwurst|Bockwurst|two thick bockwurst sausages|Bockwürste;Knackwurst;Brühwurst
+weisswurst|Weißwurst|Weisswurst|two pale white veal sausages|Weißwürste;Weisswürste
+fleischwurst|Fleischwurst|Bologna sausage|a ring of fleischwurst with a few slices|Extrawurst;Stadtwurst;Lyoner Wurst;Fleischkäse kalt
 leberkaese|Leberkäse|Leberkäse|a thick slice of leberkäse|Fleischkäse;Leberkas;Fleischkäs;LKW
-blood-sausage|Blutwurst|Blood sausage|a blood sausage and a few slices|Blutwürste;Rotwurst;Blunzen;Black Pudding;Morcilla
-liver-sausage|Leberwurst|Liver sausage|a liver sausage and a small bowl of spreadable liverwurst|Leberwürste;Kalbsleberwurst;Hausmacher Leberwurst;Streichwurst
-cabanossi|Cabanossi|Kabanos|a few thin dry cabanossi sausages|Kabanos;Kabanossi;Landjäger;Minisalami
+blood-sausage|Blutwurst|Blood sausage|a blood sausage and a few slices|Blutwürste;Rotwurst;Blunzen;Black Pudding
+liver-sausage|Leberwurst|Liver sausage|a liver sausage and a small bowl of spreadable liverwurst|Leberwürste;Hausmacher Leberwurst;Streichwurst
+cabanossi|Cabanossi|Kabanos|a few thin dry cabanossi sausages|Kabanos;Kabanossi;Minisalami
 merguez|Merguez|Merguez|a few thin red merguez sausages|Merguezwürstchen;Lammbratwurst
-italian-sausage|Salsiccia|Italian sausage|a few raw salsiccia sausages|Salsicce;italienische Bratwurst;Salsiccia fresca;Fenchelwurst
+italian-sausage|Salsiccia|Italian sausage|a few raw salsiccia sausages|Salsicce;Salsiccia fresca;Fenchelwurst
 mettwurst|Mettwurst|Mettwurst|a smoked mettwurst and a few slices|Teewurst;Zwiebelmettwurst;Knackwurst geräuchert;Rauchwurst;Räucherwurst;Ahle Wurscht
 cervelat|Cervelat|Cervelat|a cervelat sausage cut open|Servela;Klöpfer;Schüblig
 turkey-ham|Putenbrustaufschnitt|Turkey breast slices|a few thin slices of turkey breast cold cut|Putenaufschnitt;Putenschinken;Hähnchenbrustaufschnitt;Geflügelaufschnitt;Truthahnschinken

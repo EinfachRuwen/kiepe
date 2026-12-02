@@ -19,7 +19,7 @@ collard-greens|Blattkohl|Collard greens|a few large flat collard leaves|Collard 
 turnip-greens|Stielmus|Turnip greens|a small bunch of turnip greens|Rübstiel;Stielmus;Rübstielchen;Namenia
 mustard-greens|Senfblätter|Mustard greens|a few ruffled mustard green leaves|Mizuna;Blattsenf
 choy-sum|Choy Sum|Choy sum|a small bunch of choy sum with yellow flowers|Choi Sum;Blütenkohl chinesisch
-gai-lan|Gai Lan|Chinese broccoli|a small bunch of gai lan stems|Chinesischer Brokkoli;Kai-lan;Kailan
+gai-lan|Gai Lan|Chinese broccoli|a small bunch of gai lan stems|Kai-lan;Kailan
 water-spinach|Wasserspinat|Water spinach|a small bunch of water spinach|Wasserspinat;Morning Glory;Kangkung;Ong Choy
 tatsoi|Tatsoi|Tatsoi|a rosette of dark green tatsoi|Rosettenpak-choi
 mangold-baby|Babymangold|Baby chard|a small heap of small chard leaves|Mangold jung
@@ -50,7 +50,7 @@ asian-veg-mix|Asia-Gemüse|Asian stir-fry vegetables|a small heap of stir-fry ve
 frozen-peas-carrots|Erbsen und Möhren|Peas and carrots|a small bowl of peas and diced carrots|Erbsen-Möhren;Erbsen mit Karotten;Erbsen und Karotten
 creamed-corn|Rahmmais|Creamed corn|a small bowl of creamed corn|Maiscreme;Cream Style Corn
 potato-cooked|Pellkartoffeln|Boiled potatoes|a few boiled potatoes in their skins|Pellkartoffel;gekochte Kartoffeln;Salzkartoffeln;Kartoffeln vom Vortag;Kartoffeln gekocht
-mashed-potatoes|Kartoffelpüree|Mashed potatoes|a small bowl of creamy mashed potatoes|Kartoffelbrei;Stampfkartoffeln;Kartoffelstampf;Erdäpfelpüree;Kartoffelmus;Püree
+mashed-potatoes|Kartoffelpüree|Mashed potatoes|a small bowl of creamy mashed potatoes|Stampfkartoffeln;Kartoffelstampf;Erdäpfelpüree;Kartoffelmus;Püree
 roasted-potatoes|Bratkartoffeln|Fried potatoes|a small heap of golden fried potato slices|Röstkartoffeln;Ofenkartoffeln;Rosmarinkartoffeln;Kartoffeln aus dem Ofen
 potato-dough|Kartoffelteig|Potato dough|a ball of potato dumpling dough|Knödelteig;Kartoffelkloßteig
 sweet-potato-fries|Süßkartoffelpommes|Sweet potato fries|a small heap of orange sweet potato fries|Süßkartoffel-Pommes;Süßkartoffelwedges
@@ -61,7 +61,7 @@ lemon-zest|Zitronenschale|Lemon zest|a small heap of fresh lemon zest next to a 
 orange-zest|Orangenschale|Orange zest|a small heap of orange zest next to an orange|Orangenabrieb;Orangenzesten;abgeriebene Orangenschale;Schale einer Orange;Orangenschale gerieben;Orangenschalenaroma;Orange-Back
 lime-zest|Limettenschale|Lime zest|a small heap of lime zest next to a lime|Schale einer Limette
 preserved-lemon|Salzzitronen|Preserved lemons|preserved lemon quarters in a small glass bowl|Salzzitrone;eingelegte Zitronen;Zitronen in Salz
-dried-lemon|Getrocknete Limetten|Dried limes|a few dark dried black limes|Loomi;Schwarze Limetten
+dried-lemon|Getrocknete Limetten|Dried limes|a few dark dried black limes|Loomi
 orange-slices|Orangenscheiben|Orange slices|a few round orange slices|Orangenfilets;Orangenspalten;Orangenstücke
 dried-orange|Getrocknete Orangenscheiben|Dried orange slices|a few translucent dried orange slices|Orangenscheiben getrocknet;Orangenchips
 banana-chips|Bananenchips|Banana chips|a small heap of banana chips|getrocknete Bananen;Bananen getrocknet

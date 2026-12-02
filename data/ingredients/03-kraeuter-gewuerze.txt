@@ -2,7 +2,7 @@
 parsley-flat|Glatte Petersilie|Flat-leaf parsley|a small bunch of fresh flat-leaf parsley|Petersilie;Petersilie glatt;italienische Petersilie;Blattpetersilie;Peterli;Peterle;Petersil;Bund Petersilie;Petersilienblätter
 parsley-curly|Krause Petersilie|Curly parsley|a small bunch of fresh curly parsley|Petersilie kraus;Mooskrause;krause Petersilie
 chives|Schnittlauch|Chives|a small bunch of fresh chives|Schnittlauchröllchen;Schnittlauchröllchen;Schnittlauch frisch;Bund Schnittlauch;Graslauch
-garlic-chives|Schnittknoblauch|Garlic chives|a small bunch of flat garlic chives|Knoblauchschnittlauch;Chinesischer Schnittlauch;Nira
+garlic-chives|Schnittknoblauch|Garlic chives|a small bunch of flat garlic chives|Knoblauchschnittlauch;Nira
 basil|Basilikum|Basil|a small bunch of fresh basil with large leaves|Basilikumblätter;Basilienkraut;Genoveser Basilikum;Basilikum frisch;Königskraut
 thai-basil|Thai-Basilikum|Thai basil|a small bunch of thai basil with purple stems|Thaibasilikum;Horapa;Anisbasilikum
 holy-basil|Heiliges Basilikum|Holy basil|a small sprig of holy basil|Tulsi;Kaprao
@@ -25,13 +25,13 @@ kaffir-lime-leaves|Kaffirlimettenblätter|Kaffir lime leaves|a few glossy double
 curry-leaves|Curryblätter|Curry leaves|a sprig of fresh curry leaves|Curryblatt;Curry-Blätter
 bay-leaf-fresh|Frische Lorbeerblätter|Fresh bay leaves|a small sprig of fresh green bay leaves|Lorbeer frisch
 sorrel|Sauerampfer|Sorrel|a small bunch of sorrel leaves|Ampfer;Sauerampferblätter
-borage|Borretsch|Borage|a few borage leaves with blue flowers|Gurkenkraut blau;Borretschblüten
+borage|Borretsch|Borage|a few borage leaves with blue flowers|Gurkenkraut blau
 savory|Bohnenkraut|Savory|a few savory sprigs|Pfefferkraut;Saturei;Bohnenkraut frisch
 shiso|Shiso|Shiso|a few green and purple shiso leaves|Perilla;Shisoblätter;Sesamblatt
 pandan|Pandanblätter|Pandan leaves|a few long green pandan leaves|Pandan;Schraubenbaumblätter
 herb-mix-green-sauce|Frankfurter Grüne Soße Kräuter|Green sauce herbs|a bundle of seven fresh herbs: borage, chervil, cress, parsley, burnet, sorrel, chives|Grie Soß Kräuter;Grüne-Soße-Kräuter;Kräuter für Grüne Soße
 mixed-herbs|Gemischte Kräuter|Mixed fresh herbs|a small bunch of mixed fresh herbs|Kräuter;frische Kräuter;Gartenkräuter;Kräutermischung frisch;TK-Kräuter;Salatkräuter;8-Kräuter
-edible-flowers|Essbare Blüten|Edible flowers|a small heap of colorful edible flowers|Blüten;Kapuzinerkresse;Gänseblümchen;Stiefmütterchen;Ringelblumen;Kornblumen
+edible-flowers|Essbare Blüten|Edible flowers|a small heap of colorful edible flowers|Blüten;Gänseblümchen;Stiefmütterchen;Ringelblumen;Kornblumen
 rose-petals|Rosenblüten|Rose petals|a small heap of dried pink rose petals|Rosenblätter;getrocknete Rosenblüten;Rosenknospen
 lavender|Lavendel|Lavender|a small bunch of lavender and a little heap of dried buds|Lavendelblüten;Lavendel getrocknet
 hibiscus|Hibiskusblüten|Hibiscus flowers|a small heap of dried dark red hibiscus flowers|Hibiskus;Karkade;Malvenblüten
@@ -54,10 +54,10 @@ sichuan-pepper|Szechuanpfeffer|Sichuan pepper|a small heap of reddish sichuan pe
 cubeb-pepper|Kubebenpfeffer|Cubeb pepper|a small heap of cubeb peppercorns with tails|Kubeben;Stielpfeffer
 cayenne|Cayennepfeffer|Cayenne pepper|a small heap of bright red cayenne powder|Cayenne;Cayenne-Pfeffer;Chilipfeffer
 chili-flakes|Chiliflocken|Chili flakes|a small heap of red chili flakes|Chili-Flocken;Chiliflocken;Pul Biber;Aleppo-Pfeffer;Paprikaflocken scharf;Chili geschrotet;Chilischrot;Peperoncino getrocknet
-chili-powder|Chilipulver|Chili powder|a small heap of red chili powder|Chili gemahlen;Chili Pulver;Chilipulver scharf;Chili con Carne Gewürz
+chili-powder|Chilipulver|Chili powder|a small heap of red chili powder|Chili gemahlen;Chili Pulver;Chilipulver scharf
 dried-chili|Getrocknete Chilis|Dried chilies|a few whole dried red chili peppers|Chilischoten getrocknet;getrocknete Chilischoten;Chili getrocknet;Arbol;Chiles de Árbol
 ancho-chili|Ancho-Chili|Ancho chili|two large dried dark ancho chilies|Ancho;Chipotle getrocknet;Guajillo;Pasilla;mexikanische Chilis
-chipotle|Chipotle|Chipotle|a few smoked chipotle chilies in adobo sauce in a small bowl|Chipotle in Adobo;Chipotles;Chipotle-Paste
+chipotle|Chipotle|Chipotle|a few smoked chipotle chilies in adobo sauce in a small bowl|Chipotles;Chipotle-Paste
 gochugaru|Gochugaru|Gochugaru|a small heap of coarse bright red korean chili flakes|koreanische Chiliflocken;Gochugaru-Chili
 paprika-sweet|Paprika edelsüß|Sweet paprika|a small heap of red sweet paprika powder|Paprikapulver;Paprikapulver edelsüß;Paprika süß;Paprikapulver süß;Paprika mild;Delikatesspaprika;Rosenpaprika
 paprika-hot|Paprika scharf|Hot paprika|a small heap of deep red hot paprika powder|Paprikapulver scharf;Paprika rosenscharf;Rosenpaprika scharf
@@ -71,11 +71,11 @@ anise|Anis|Anise seeds|a small heap of anise seeds|Anissamen;Anis gemahlen;Anisk
 star-anise|Sternanis|Star anise|a few whole star anise pods|Sternanis ganz;Badian;Sternaniskapseln
 cinnamon-stick|Zimtstange|Cinnamon stick|three cinnamon sticks|Zimtstangen;Stangenzimt;Ceylon-Zimt;Kaneel
 cinnamon|Zimt|Ground cinnamon|a small heap of ground cinnamon and one cinnamon stick|Zimt gemahlen;Zimtpulver;Cassia;Kassia;Kaneel gemahlen
-cardamom|Kardamom|Cardamom|green cardamom pods and a small heap of ground cardamom|Kardamomkapseln;Kardamom gemahlen;grüner Kardamom;Kardamomsamen
+cardamom|Kardamom|Cardamom|green cardamom pods and a small heap of ground cardamom|Kardamomkapseln;Kardamom gemahlen
 black-cardamom|Schwarzer Kardamom|Black cardamom|a few large dark brown black cardamom pods|Kardamom schwarz;Elaichi schwarz
 clove|Gewürznelken|Cloves|a small heap of whole cloves|Nelken;Gewürznelke;Nelke;Nelken gemahlen;Nägele
 nutmeg|Muskatnuss|Nutmeg|two whole nutmegs and a little freshly grated nutmeg|Muskat;Muskatnuss gerieben;Muskat gemahlen;Muskatnuß;Prise Muskat
-mace|Macis|Mace|a few red-orange mace blades|Muskatblüte;Mazis
+mace|Macis|Mace|a few red-orange mace blades|Mazis
 allspice|Piment|Allspice|a small heap of allspice berries|Pimentkörner;Nelkenpfeffer;Jamaikapfeffer;Neugewürz;Gewürzkörner
 juniper|Wacholderbeeren|Juniper berries|a small heap of dark blue juniper berries|Wacholder;Wacholderbeere;Kranewittbeeren
 bay-leaf|Lorbeerblätter|Bay leaves|a few dried bay leaves|Lorbeer;Lorbeerblatt;Lorbeerblätter getrocknet;Lorbeerblatt getrocknet
@@ -93,7 +93,7 @@ curry-powder|Currypulver|Curry powder|a small heap of golden yellow curry powder
 garam-masala|Garam Masala|Garam masala|a small heap of brown garam masala spice blend|Garam-Masala;Garammasala;Masala
 curry-paste-red|Rote Currypaste|Red curry paste|a small bowl of red thai curry paste|rote Thai-Currypaste;Currypaste rot;Thai Curry Paste;Currypaste
 curry-paste-green|Grüne Currypaste|Green curry paste|a small bowl of green thai curry paste|grüne Thai-Currypaste;Currypaste grün
-curry-paste-yellow|Gelbe Currypaste|Yellow curry paste|a small bowl of yellow curry paste|Currypaste gelb;Massaman-Currypaste;Panang-Currypaste
+curry-paste-yellow|Gelbe Currypaste|Yellow curry paste|a small bowl of yellow curry paste|Currypaste gelb
 ras-el-hanout|Ras el Hanout|Ras el hanout|a small heap of reddish-brown ras el hanout spice blend|Ras el-Hanout;marokkanische Gewürzmischung
 baharat|Baharat|Baharat|a small heap of dark baharat spice blend|Baharat-Gewürz;Sieben Gewürze
 zaatar|Za'atar|Za'atar|a small heap of za'atar with sesame seeds and green thyme|Zaatar;Zatar;Za'tar
@@ -101,17 +101,17 @@ sumac|Sumach|Sumac|a small heap of deep red sumac powder|Sumak;Sumac;Sumachgewü
 dukkah|Dukkah|Dukkah|a small heap of coarse dukkah nut and spice blend|Dukka;Duqqa
 five-spice|Fünf-Gewürze-Pulver|Chinese five spice|a small heap of brown five spice powder|5-Gewürze-Pulver;Fünf Gewürze;Chinesisches Fünf-Gewürz
 cajun|Cajun-Gewürz|Cajun seasoning|a small heap of red-orange cajun spice blend|Cajun;Cajungewürz;Kreolisches Gewürz
-taco-seasoning|Taco-Gewürz|Taco seasoning|a small heap of red-brown taco spice mix|Tacogewürz;Mexikanische Gewürzmischung;Fajita-Gewürz;Burrito-Gewürz
-bbq-rub|BBQ-Rub|BBQ rub|a small heap of coarse red bbq dry rub|Grillgewürz;Rub;Grillgewürzmischung;Steakgewürz;Hähnchengewürz;Gyrosgewürz;Schaschlikgewürz
+taco-seasoning|Taco-Gewürz|Taco seasoning|a small heap of red-brown taco spice mix|Tacogewürz;Mexikanische Gewürzmischung;Burrito-Gewürz
+bbq-rub|BBQ-Rub|BBQ rub|a small heap of coarse red bbq dry rub|Rub;Grillgewürzmischung;Steakgewürz;Hähnchengewürz;Gyrosgewürz;Schaschlikgewürz
 gingerbread-spice|Lebkuchengewürz|Gingerbread spice|a small heap of brown gingerbread spice|Lebkuchengewürz;Spekulatiusgewürz;Pfefferkuchengewürz;Lebkuchen-Gewürz
 pumpkin-spice|Pumpkin Spice|Pumpkin spice|a small heap of warm brown pumpkin spice|Kürbisgewürz;Pumpkin-Pie-Gewürz
 mulled-wine-spice|Glühweingewürz|Mulled wine spice|cinnamon sticks, star anise, cloves and orange peel together|Glühweingewürz;Punschgewürz
-saffron|Safran|Saffron|a small pile of red saffron threads|Safranfäden;Safranpulver;Safran gemahlen
-fenugreek|Bockshornklee|Fenugreek|a small heap of yellow fenugreek seeds|Bockshornkleesamen;Methi;Kasuri Methi;Bockshornkleeblätter
-mustard-seed|Senfsaat|Mustard seeds|a small heap of yellow and brown mustard seeds|Senfkörner;Senfsamen;gelbe Senfsaat;braune Senfsaat;Senfmehl;Senfpulver
+saffron|Safran|Saffron|a small pile of red saffron threads|Safranpulver;Safran gemahlen
+fenugreek|Bockshornklee|Fenugreek|a small heap of yellow fenugreek seeds|Methi;Bockshornkleeblätter
+mustard-seed|Senfsaat|Mustard seeds|a small heap of yellow and brown mustard seeds|Senfkörner;Senfsamen;gelbe Senfsaat;braune Senfsaat;Senfmehl
 celery-seed|Selleriesamen|Celery seed|a small heap of tiny brown celery seeds|Selleriesaat;Selleriesalz
 asafoetida|Asafoetida|Asafoetida|a small heap of pale yellow asafoetida powder|Asant;Teufelsdreck;Hing
-amchur|Amchur|Amchur|a small heap of pale mango powder|Mangopulver;Amchoor
+amchur|Amchur|Amchur|a small heap of pale mango powder|Amchoor
 onion-powder|Zwiebelpulver|Onion powder|a small heap of pale onion powder|Zwiebelgranulat;Zwiebel getrocknet;Zwiebelflocken
 garlic-powder|Knoblauchpulver|Garlic powder|a small heap of off-white garlic powder|Knoblauchgranulat;Knoblauch getrocknet;Knoblauchflocken
 dried-oregano|Oregano|Dried oregano|a small heap of dried oregano|Oregano getrocknet;Oregano gerebelt;Dost getrocknet;Origano

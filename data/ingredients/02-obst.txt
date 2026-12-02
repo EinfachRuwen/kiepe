@@ -36,10 +36,10 @@ elderflower|Holunderblüten|Elderflowers|two white elderflower umbels|Holunderbl
 aronia|Aroniabeeren|Aronia berries|a small heap of black aronia berries|Aronia;Apfelbeere;Apfelbeeren
 mulberry|Maulbeeren|Mulberries|a small heap of dark mulberries|Maulbeere;getrocknete Maulbeeren
 goji|Gojibeeren|Goji berries|a small heap of dried red goji berries|Goji;Goji-Beeren;Bocksdornfrucht
-mixed-berries|Beerenmischung|Mixed berries|a small heap of mixed berries: strawberries, raspberries, blueberries, blackberries|Beeren;Beerenmix;TK-Beeren;Waldbeeren;Beeren gemischt;Tiefkühlbeeren;Rote Grütze Beeren;Beerenobst
+mixed-berries|Beerenmischung|Mixed berries|a small heap of mixed berries: strawberries, raspberries, blueberries, blackberries|Beeren;Beerenmix;Waldbeeren;Beeren gemischt;Tiefkühlbeeren;Rote Grütze Beeren;Beerenobst
 cherry|Kirschen|Cherries|a small heap of red cherries with stems|Kirsche;Süßkirschen;Süßkirsche;Herzkirschen;Knorpelkirschen;Chriesi
 sour-cherry|Sauerkirschen|Sour cherries|a small heap of bright red sour cherries|Sauerkirsche;Schattenmorellen;Schattenmorelle;Weichseln;Weichsel;Amarellen;Kirschen aus dem Glas
-amarena|Amarenakirschen|Amarena cherries|a few dark amarena cherries in syrup in a small glass bowl|Amarena;Cocktailkirschen;Belegkirschen;kandierte Kirschen;Maraschinokirschen
+amarena|Amarenakirschen|Amarena cherries|a few dark amarena cherries in syrup in a small glass bowl|Amarena;Cocktailkirschen;kandierte Kirschen;Maraschinokirschen
 peach|Pfirsich|Peach|two peaches, one halved with the pit|Pfirsiche;Weinbergpfirsich;Plattpfirsich;Plattpfirsiche;Bergpfirsich
 peach-canned|Pfirsiche aus der Dose|Canned peaches|a small bowl of canned peach halves|Pfirsichhälften;Pfirsiche Dose;Pfirsichspalten
 nectarine|Nektarine|Nectarine|two nectarines, one halved|Nektarinen;Nektarin
@@ -83,7 +83,7 @@ tamarind-pod|Tamarinde|Tamarind|a few brown tamarind pods, one open|Tamarinden;T
 medlar|Mispel|Medlar|a few brown medlars|Mispeln;Nespoli;Loquat;Wollmispel;Japanische Mispel
 sloe|Schlehen|Sloes|a small heap of dark blue sloe berries|Schlehe;Schwarzdorn
 rosehip|Hagebutten|Rose hips|a small heap of red rose hips|Hagebutte;Hetschepetsch;Hiffen
-chestnut|Maronen|Chestnuts|a small heap of glossy brown sweet chestnuts, a few peeled|Marone;Maroni;Esskastanien;Esskastanie;Edelkastanien;Kastanien;Maronen vorgegart
+chestnut|Maronen|Chestnuts|a small heap of glossy brown sweet chestnuts, a few peeled|Marone;Maroni;Esskastanien;Esskastanie;Kastanien;Maronen vorgegart
 dried-apple|Apfelringe|Dried apple rings|a few dried apple rings|getrocknete Äpfel;Trockenäpfel;Dörräpfel
 dried-fruit-mix|Trockenobst|Dried fruit mix|a small heap of mixed dried fruit|Trockenfrüchte;Dörrobst;Backobst;Früchtemix getrocknet
 candied-peel|Zitronat|Candied lemon peel|a small heap of candied citron peel cubes|Sukkade;Citronat;kandierte Zitronenschale

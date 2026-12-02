@@ -1,0 +1,276 @@
+# Internationale Küchen: Asien (Indien, Thailand, Vietnam, China, Japan, Korea)
+@vegetables|Gemüse|Vegetables
+bok-choy-baby|Baby-Pak-Choi|Baby bok choy|three small baby bok choy heads with pale green stems|Mini-Pak-Choi;Baby Pak Choi;Shanghai-Pak-Choi;Shanghai Bok Choy
+water-spinach-stir|Kangkong|Kangkong|a bunch of hollow-stemmed kangkong shoots with arrow-shaped leaves|Kang Kong;Sumpfspinat;Rau Muong
+chinese-broccoli-stems|Chinesischer Brokkoli|Chinese broccoli stems|a bunch of Chinese broccoli with thick stems and a few small white flowers|Chinabrokkoli
+chinese-celery|Chinesischer Sellerie|Chinese celery|a bunch of thin hollow celery stalks with small leaves|Asiatischer Sellerie;Suppensellerie asiatisch;Kinchay
+chinese-chives|Chinesischer Schnittlauch|Chinese chives|a bundle of flat, dark green garlic chives|Schnittknoblauch flach;Jiucai
+garlic-chives-flower|Knoblauchschnittlauch-Blüten|Garlic chive buds|a bundle of garlic chive stems with round buds|Blütenschnittlauch;Jiucai Hua
+lotus-stem|Lotosstängel|Lotus stem|a few pale tubular lotus stem pieces with holes|Lotusstängel;Lotusstiel
+winter-melon|Wachskürbis|Winter melon|a halved pale green winter melon with white flesh and seeds|Wintermelone;Chinesischer Wachskürbis;Wax Gourd;Dong Gua
+bitter-gourd-chinese|Chinesische Bittergurke|Chinese bitter gourd|a pale green bumpy bitter gourd, one sliced|Bittergurke hell;Goya
+luffa|Schwammkürbis|Luffa gourd|two long ridged green luffa gourds|Luffa;Netzgurke;Loofah;Chinesische Okra;Turai
+bottle-gourd|Flaschenkürbis|Bottle gourd|one pale green bottle-shaped gourd|Lauki;Doodhi;Calabash;Kalebasse
+snake-gourd|Schlangenkürbis|Snake gourd|a long slender pale striped snake gourd|Padwal
+ridge-gourd|Kantenkürbis|Ridge gourd|two green angular ridged gourds|Turia;Peerkangai
+ash-gourd|Aschkürbis|Ash gourd|a pale green round gourd with white waxy bloom|Petha;Kushmanda
+drumstick-moringa|Moringa-Schoten|Drumstick pods|several long slender green drumstick pods|Drumstick;Meerrettichbaum-Schoten;Moringaschoten;Sahjan
+moringa-leaves|Moringablätter|Moringa leaves|a small heap of tiny green moringa leaves on stems|Moringa-Blätter;Moringa frisch
+colocasia-leaves|Taroblätter|Taro leaves|a few large heart-shaped green taro leaves|Colocasia-Blätter;Arbi-Blätter;Patra-Blätter;Callaloo
+raw-banana|Grüne Kochbanane|Raw green banana|two green unripe cooking bananas|Grüne Banane;Unreife Banane;Raw Banana;Kochbananen grün
+banana-flower|Bananenblüte|Banana blossom|one purple-red teardrop-shaped banana blossom|Bananenblüten;Banana Heart
+banana-stem|Bananenstamm|Banana stem|a pale sliced banana stem cross-section with fibrous layers|Bananenstängel;Banana Stem
+bamboo-shoots-fresh|Frische Bambussprossen|Fresh bamboo shoots|two peeled fresh bamboo shoots with a husk|Bambussprossen frisch;Bambusspross;Bambustrieb
+bean-sprouts-soy|Sojabohnensprossen|Soybean sprouts|a small heap of soybean sprouts with large yellow heads|Soja-Sprossen;Kongnamul
+yardlong-bean|Spargelbohnen|Yardlong beans|a bundle of very long thin green yardlong beans|Langbohnen;Schlangenbohnen;Yardlong Beans;Meterbohnen;Kuhbohnen lang
+winged-bean|Flügelbohnen|Winged beans|a few green four-winged bean pods|Goabohnen;Winged Beans;Flügelbohne
+thai-eggplant|Thai-Auberginen|Thai eggplant|a small heap of round green-white Thai eggplants|Thai-Aubergine;Erbsenaubergine grün;Apfelaubergine
+pea-eggplant|Erbsenauberginen|Pea eggplants|a small cluster of tiny green pea eggplants|Erbsenaubergine;Makhua Phuang;Pea Eggplant
+long-eggplant|Chinesische Aubergine|Chinese eggplant|two long slender light purple eggplants|Lange Aubergine;Asiaauberginen;Japanische Aubergine;Japanese Eggplant
+indian-eggplant|Baby-Auberginen|Baby eggplants|a small heap of round deep purple baby eggplants|Indische Aubergine;Mini-Auberginen;Baingan klein
+kabocha|Kabocha-Kürbis|Kabocha squash|one dark green kabocha squash with a wedge cut out showing orange flesh|Kabocha;Japankürbis;Japanischer Kürbis;Kurikabocha
+daikon-fresh-sliced|Daikon-Scheiben|Sliced daikon|a few thick slices of white daikon radish|Daikonscheiben;Rettichscheiben mild
+mooli|Mooli|Mooli radish|two long white mooli radishes|Mooli-Rettich;Weißer Rettich lang;Muli
+chrysanthemum-greens|Chrysanthemenblätter|Chrysanthemum greens|a bunch of serrated edible chrysanthemum leaves|Speisechrysantheme;Shungiku;Tong Ho;Garland Chrysanthemum
+perilla-green|Grünes Shisoblatt|Green perilla leaves|a small stack of broad frilled green perilla leaves|Perilla grün;Kkaennip;Korea-Perilla
+mitsuba|Mitsuba|Mitsuba|a small bunch of three-leafed mitsuba herb|Japanischer Kerbel
+myoga|Myoga|Myoga ginger buds|a few pink-white myoga ginger buds|Myoga-Ingwer;Mioga;Japanischer Ingwer
+burdock-sliced|Gobo|Gobo burdock|two thin long brown burdock roots, one sliced|Gobo-Wurzel;Bardana;Essbare Klette
+lily-bulb|Lilienzwiebeln|Lily bulbs|a small heap of white lily bulb petals|Lilienwurzel;Lilienknolle;Baihe
+water-chestnut-fresh|Frische Wasserkastanien|Fresh water chestnuts|a small heap of dark brown fresh water chestnuts, one peeled|Wasserkastanie frisch;Ma Tai
+arrowhead|Pfeilkraut-Knolle|Arrowhead tuber|a few small round tubers with a curved tip|Pfeilkraut;Chinesisches Pfeilkraut;Ci Gu
+jicama-slices|Yambohne|Jicama|one round tan jicama, one wedge cut showing white flesh|Jicama;Mexikanische Rübe;Knollenbohne;Mexican Turnip
+sweet-potato-leaves|Süßkartoffelblätter|Sweet potato leaves|a bunch of green sweet potato vines with heart-shaped leaves|Süßkartoffelspitzen;Kamote-Tops
+lemongrass-stalk-sliced|Zitronengras-Ringe|Sliced lemongrass|a small heap of thinly sliced lemongrass rings|Zitronengras geschnitten;Zitronengras fein
+galangal-young|Junger Galgant|Young galangal|a pale pink-tipped fresh galangal rhizome|Frischer Galgant;Kha;Blue Ginger
+turmeric-white|Weiße Kurkuma|White turmeric|a few pale cream-colored turmeric rhizomes|Amba Haldi;Mango-Ingwer;Mango Ginger
+fingerroot|Fingerwurz|Fingerroot|a bunch of slender finger-like yellow-brown rhizomes|Krachai;Chinesischer Ingwer;Chinese Keys;Temu Kunci
+ginger-young-pink|Junger Ingwer|Young ginger|a pink-tipped young ginger rhizome with thin skin|Frühlingsingwer;Zarter Ingwer;Jungingwer
+ginger-sliced|Ingwerscheiben|Sliced ginger|a small heap of thin fresh ginger slices|Ingwer in Scheiben;Ingwerscheibe
+ginger-grated|Geriebener Ingwer|Grated ginger|a small heap of finely grated fresh ginger|Ingwerraspel
+ginger-julienne|Ingwerstreifen|Ginger matchsticks|a small heap of thin ginger matchsticks|Ingwer-Julienne;Ingwer in Streifen
+chili-bird|Vogelaugenchili|Bird's eye chili|a small heap of tiny red and green bird's eye chilies|Thai-Chilis klein;Mäusekot-Chili;Piri Piri frisch;Birdseye
+chili-long-red|Lange rote Chili|Long red chili|three long slender red chilies|Peperoncino lang;Rote Spitzchili;Cayenne-Chili frisch
+chili-kashmiri|Kashmiri-Chili|Kashmiri chili|a small heap of dried deep red wrinkled Kashmiri chilies|Kashmiri Chilis;Kashmirchili
+chili-fresno|Fresno-Chili|Fresno chili|three glossy red conical Fresno chilies|Fresno Chilis
+chili-serrano|Serrano-Chili|Serrano chili|a small heap of slim glossy green Serrano chilies|Serrano-Chilis
+chili-poblano|Poblano-Chili|Poblano chili|two large dark green heart-shaped poblano peppers|Poblano;Poblano-Paprika;Pasilla frisch
+chili-habanero-orange|Orange Habanero|Orange habanero|a small heap of wrinkled lantern-shaped orange habaneros|Scotch-Bonnet-Chili;Orange Habaneros
+chili-ghost|Ghost Pepper|Ghost pepper|three wrinkled bright red ghost peppers|Bhut Jolokia;Naga Jolokia;Geisterchili
+@herbs|Frische Kräuter|Fresh herbs
+rau-ram|Vietnamesischer Koriander|Vietnamese coriander|a bunch of dark-spotted narrow green rau ram leaves|Rau Ram;Laksa-Blatt
+vietnamese-mint|Vietnamesische Minze|Vietnamese mint|a small bunch of elongated pointed dark mint leaves|Vietnam-Minze;Persicaria
+saw-tooth-coriander|Langer Koriander|Culantro|a few long serrated dark green culantro leaves|Culantro;Sägeblatt-Koriander;Recao;Ngo Gai;Stinkdistel
+rice-paddy-herb|Reisfeldkraut|Rice paddy herb|a small bunch of delicate rice paddy herb stems|Ngo Om;Rau Om
+fish-mint|Fischminze|Fish mint|a small bunch of heart-shaped leaves of fish mint|Chamäleonpflanze;Diep Ca;Houttuynia;Dokudami
+thai-holy-basil-red|Rotes Heiliges Basilikum|Red holy basil|a bunch of purplish holy basil leaves|Tulsi rot;Krapao rot
+curry-leaf-fresh|Frische Curryblätter|Fresh curry leaves|a few fresh curry leaf sprigs|Curryblatt frisch;Kadipatta;Kari-Blätter frisch
+korean-perilla-seed-leaf|Koreanisches Wildsesamblatt|Korean perilla leaf|a stack of broad serrated Korean perilla leaves|Wildsesamblätter;Deulkkae-Blätter
+@spices|Gewürze|Spices
+black-cardamom-pods|Grüner Kardamom|Green cardamom pods|a small heap of pale green cardamom pods|Kardamomschoten;Elaichi;Cardamom grün
+cardamom-seeds|Kardamomsamen|Cardamom seeds|a small heap of small black cardamom seeds|Kardamomkerne;Kardamom ausgelöst
+cinnamon-cassia|Kassiazimt|Cassia bark|several thick dark cassia bark pieces|Zimtkassie;Chinesischer Zimt;Zimtrinde
+mace-blade|Muskatblüte|Mace blades|a few orange-red mace blades|Muskatblüte ganz
+nigella-seeds|Nigellasamen|Nigella seeds|a small heap of small black angular nigella seeds|Schwarzkümmelsamen indisch;Mangrela
+ajwain|Ajowan|Ajwain seeds|a small heap of tiny ridged brown ajwain seeds|Ajwain;Ajowansamen;Königskümmel;Bischofskraut;Carom
+fenugreek-seeds|Bockshornkleesamen|Fenugreek seeds|a small heap of golden-brown angular fenugreek seeds|Bockshornklee ganz;Methi-Samen;Methidana
+kasuri-methi|Kasuri Methi|Dried fenugreek leaves|a small heap of crumbled dried fenugreek leaves|Getrocknete Bockshornkleeblätter;Methiblätter;Kasoori Methi
+amchur-sliced|Mangopulver|Mango powder|a small heap of pale tan mango powder|Aamchoor;Trockenes Mangopulver
+black-salt-lump|Schwarzsalz|Black salt|a small heap of pinkish-grey black salt crystals|Kala Namak Stücke
+cumin-black|Schwarzer Kreuzkümmel|Black cumin|a small heap of thin dark cumin seeds|Shahi Jeera;Kashmiri-Kreuzkümmel;Bunium
+kokum|Kokum|Kokum|a small heap of dried dark purple kokum rinds|Kokumschalen;Garcinia indica;Amsul
+curry-powder-madras|Madras-Currypulver|Madras curry powder|a small heap of deep orange-red curry powder|Scharfes Currypulver;Madrascurry
+tandoori-masala|Tandoori Masala|Tandoori masala|a small heap of bright red-orange spice blend|Tandoori-Gewürz;Tandoori-Pulver
+chaat-masala|Chaat Masala|Chaat masala|a small heap of pale tan-orange spice blend|Chat Masala;Chaat-Gewürz
+sambar-powder|Sambar-Pulver|Sambar powder|a small heap of reddish-brown sambar spice powder|Sambar Masala;Sambarpulver
+panch-phoron|Panch Phoron|Panch phoron|a small heap of five mixed whole seeds|Panchphoron;Bengalische Fünf-Gewürze;Panch Phoran
+tikka-masala-spice|Tikka-Masala-Gewürz|Tikka masala spice|a small heap of orange-red spice blend|Tikka Masala;Tikka-Gewürz;Chicken-Tikka-Gewürz
+biryani-masala|Biryani-Masala|Biryani masala|a small heap of brown ground spice blend|Biryani Gewürz;Biriyani-Masala
+rasam-powder|Rasam-Pulver|Rasam powder|a small heap of dark orange-brown ground spice|Rasampulver
+goda-masala|Goda Masala|Goda masala|a small heap of dark brown ground spice blend|Maharashtra Masala;Kala Masala
+thai-seasoning|Thai-Gewürz|Thai seasoning|a small heap of mixed ground Thai herbs and spices|Thai-Gewürzmischung;Thai-Würzmischung
+japanese-seven-spice|Sieben-Gewürze-Mischung|Seven spice blend|a small heap of coarse red-orange spice flakes with seeds|Nanami Togarashi;Japanisches Siebengewürz
+sansho|Sansho-Pfeffer|Sansho pepper|a small heap of fine greenish-brown ground sansho|Japanischer Pfeffer;Sanshopfeffer;Kinome
+sichuan-chili-flakes|Szechuan-Chiliflocken|Sichuan chili flakes|a small heap of coarse red chili flakes with seeds|Sichuan Chili;Chinesische Chiliflocken
+five-peppercorn-blend|Fünf-Pfeffer-Mischung|Five peppercorn mix|a small heap of mixed black, white, green, pink peppercorns|Bunter Pfeffer Mix;Fünfpfeffer
+red-pepper-gochukaru-fine|Feines Gochugaru|Fine gochugaru|a small heap of fine bright red chili powder|Gochugaru fein;Koreanisches Chilipulver fein;Kimchi-Chilipulver
+shichimi-white|Weißer Sesam geröstet|Toasted white sesame|a small heap of golden toasted white sesame seeds|Geröstete Sesamkörner;Goma;Gerösteter Sesam
+chinese-black-vinegar-star|Wilde Sichuanpfefferöl|Sichuan pepper oil|a small glass bowl of pale oil with a few peppercorns|Szechuanpfefferöl;Hua Jiao Öl;Huajiao-Öl
+@condiments|Saucen, Pasten & Würzmittel|Sauces & condiments
+oyster-mushroom-sauce|Vegetarische Austernsauce|Vegetarian oyster sauce|a small glass bowl of thick dark brown sauce|Pilzsauce;Vegetarische Austernsoße;Shiitake-Sauce
+light-soy-sauce|Helle Sojasauce|Light soy sauce|a small glass bowl of thin dark-brown soy sauce|Helle Sojasoße;Usukuchi
+tamari|Tamari|Tamari|a small glass bowl of glossy dark brown tamari|Tamari-Sauce;Tamari Sojasauce;Glutenfreie Sojasauce
+mushroom-soy-sauce|Pilz-Sojasauce|Mushroom soy sauce|a small glass bowl of very dark soy sauce|Mushroom Soy;Pilz-Sojasoße
+sweet-soy-sauce|Süße Sojasauce|Sweet soy sauce|a small glass bowl of thick syrupy black sauce|
+black-vinegar|Schwarzer Essig|Chinese black vinegar|a small glass bowl of dark brown vinegar|Chinkiang-Essig;Zhenjiang-Essig;Chinesischer Schwarzessig
+shaoxing-wine|Shaoxing-Reiswein|Shaoxing wine|a small glass of amber rice wine|Shaohsing;Chinesischer Kochwein;Reiswein Shaoxing
+rice-wine-vinegar-seasoned|Gewürzter Reisessig|Seasoned rice vinegar|a small glass bowl of pale golden vinegar|Sushiessig;Sushi-Su
+fermented-bean-curd|Fermentierter Tofu|Fermented bean curd|a few cubes of reddish fermented tofu in a small dish|Tofu eingelegt;Furu;Sufu;Stinktofu
+black-bean-paste|Schwarze Bohnenpaste|Black bean paste|a small heap of dark brown fermented black bean paste|Black Bean Garlic Sauce
+sweet-bean-paste|Süße Bohnenpaste|Sweet bean paste|a small heap of smooth dark purple-red bean paste|Anko;Rote-Bohnen-Paste;Azukipaste;Tsubuan
+tianmianjiang|Süße Bohnensauce|Sweet bean sauce|a small dish of dark brown sweet bean sauce|Tian Mian Jiang;Pekingentensauce;Peking-Sauce
+chili-bean-paste|Chilibohnenpaste|Chili bean paste|a small dish of red-brown chili bean paste|Chili-Bohnen-Paste;Pixian
+chili-crisp|Chili Crisp|Chili crisp|a small glass bowl of red oil with crispy chili and garlic bits|Chiliöl mit Knoblauch;Crispy Chili Oil
+satay-sauce|Sataysauce|Satay sauce|a small glass bowl of thick tan peanut satay sauce|Saté-Sauce;Sateh-Soße
+sweet-chili-sauce|Süße Chilisauce|Sweet chili sauce|a small glass bowl of translucent red chili sauce with flecks|Thai-Chili-Sauce süß
+plum-sauce|Pflaumensauce|Plum sauce|a small glass bowl of thick amber-brown plum sauce|Pflaumensoße;Duck Sauce
+sweet-sour-sauce|Süß-sauer-Sauce|Sweet and sour sauce|a small glass bowl of glossy orange-red sauce|Süßsaure Sauce;Süß-Sauer-Soße;Sweet and Sour
+tonkatsu-sauce|Tonkatsu-Sauce|Tonkatsu sauce|a small glass bowl of dark brown thick fruity sauce|Tonkatsusauce;Katsu-Sauce;Okonomiyaki-Sauce
+kewpie-mayo|Japanische Mayonnaise|Japanese mayonnaise|a small glass bowl of creamy pale yellow mayonnaise|Japan-Mayo;Kewpie;Kewpie-Mayonnaise
+ponzu-citrus|Yuzu-Sauce|Yuzu sauce|a small glass bowl of amber citrus soy sauce|Yuzu-Ponzu;Zitrus-Soja-Sauce
+mentsuyu|Mentsuyu|Mentsuyu|a small glass bowl of amber noodle dipping broth|Nudelsauce japanisch;Tsuyu;Soba-Tsuyu
+white-miso|Weißes Miso|White miso|a small heap of pale beige miso paste|Miso hell
+red-miso|Rotes Miso|Red miso|a small heap of dark reddish-brown miso paste|Miso dunkel
+tahini-black|Schwarze Sesampaste|Black sesame paste|a small heap of dark grey black sesame paste|Neri Goma;Sesampaste schwarz
+karashi|Japanischer Senf|Karashi mustard|a small heap of bright yellow hot mustard paste|Karashi;Karashi-Senf;Senfpaste scharf
+shrimp-paste|Garnelenpaste|Shrimp paste|a small heap of dark purple-brown shrimp paste|Terasi;Belacan;Kapi;Trassi;Blachan;Shrimp Paste
+fish-sauce-vietnam|Vietnamesische Fischsauce|Vietnamese fish sauce|a small glass of clear amber fish sauce|
+nuoc-cham|Nuoc Cham|Nuoc cham dipping sauce|a small bowl of thin sauce with garlic, chili and lime|Nuoc-Cham;Vietnamesische Dipsauce
+lemongrass-paste|Zitronengraspaste|Lemongrass paste|a small heap of pale green lemongrass paste|Zitronengras-Paste
+massaman-paste|Massaman-Currypaste|Massaman curry paste|a small heap of brown-red curry paste|Massaman Paste;Massaman Curry Paste
+panang-paste|Panang-Currypaste|Panang curry paste|a small heap of dark red curry paste|Panang Paste;Penang-Currypaste
+yellow-curry-paste-thai|Thai-Gelbe-Currypaste|Thai yellow curry paste|a small heap of golden yellow curry paste|Gelbe Thai-Paste
+tom-yum-paste|Tom-Yum-Paste|Tom yum paste|a small heap of orange-red tom yum paste|Tom Yum Paste;Tom Kha Paste;Tomyum
+tikka-paste|Tikka-Masala-Paste|Tikka masala paste|a small heap of orange-red thick curry paste|Tikka Paste;Currypaste indisch
+korma-paste|Korma-Paste|Korma paste|a small heap of pale yellow-orange curry paste|Korma Paste;Kurma
+vindaloo-paste|Vindaloo-Paste|Vindaloo paste|a small heap of deep red curry paste|Vindaloo Paste
+tamarind-chutney|Tamarinden-Chutney|Tamarind chutney|a small glass bowl of dark brown sweet chutney|Imli Chutney;Tamarindenchutney
+mint-chutney|Minz-Chutney|Mint chutney|a small glass bowl of bright green mint chutney|Pudina Chutney;Grüne Chutney;Hara Chutney;Minzchutney
+mango-chutney|Mango-Chutney|Mango chutney|a small glass bowl of golden chunky mango chutney|Mango Chutney
+lime-pickle|Limetten-Pickle|Indian lime pickle|a small bowl of dark chunky spiced lime pickle|Indisches Pickle;Achar;Limettenpickle;Nimbu Achar
+mango-pickle|Mango-Pickle|Mango pickle|a small bowl of oily spiced green mango pieces|Aam Ka Achar;Mangopickle
+sriracha-garlic|Knoblauch-Chilisauce|Garlic chili sauce|a small glass bowl of red chunky garlic chili sauce|Tuong Ot Toi;Chili-Knoblauch-Sauce
+sambal-terasi|Sambal Terasi|Sambal terasi|a small heap of dark red chili paste with shrimp paste|Sambal Belacan;Sambal Trassi
+sambal-matah|Sambal Matah|Sambal matah|a small heap of raw chopped shallot, chili and lemongrass|Balinesischer Sambal;Matah
+kimchi-paste|Kimchi-Paste|Kimchi paste|a small heap of red kimchi seasoning paste|Kimchi-Würzpaste;Kimchi Base
+ssamjang|Ssamjang|Ssamjang|a small dish of thick brown-red dipping paste|Ssam Jang;Koreanische Dippaste
+korean-soy-sauce|Koreanische Sojasauce|Korean soy sauce|a small glass bowl of dark soy sauce|Guk Ganjang;Ganjang
+korean-bbq-sauce|Koreanische BBQ-Sauce|Korean BBQ sauce|a small glass bowl of glossy dark sweet marinade|Bulgogi-Sauce;Bulgogi-Marinade
+yakitori-sauce|Yakitori-Sauce|Yakitori sauce|a small glass bowl of glossy dark brown glaze|Yakitori-Tare;Tare;Unagi-Sauce;Aalsauce
+okonomiyaki-flour|Okonomiyaki-Mehl|Okonomiyaki flour|a small heap of pale beige flour mix|Okonomiyaki Mix;Takoyaki-Mehl
+ume-paste|Umeboshi-Paste|Umeboshi paste|a small heap of pink-red sour plum paste|Ume-Paste;Baipaste
+umeboshi|Umeboshi|Umeboshi|a few wrinkled red pickled plums in a small dish|Eingelegte Salzpflaumen;Salzpflaume;Ume
+pickled-radish-yellow|Gelber Rettich eingelegt|Pickled yellow radish|a few bright yellow pickled radish slices|Takuan;Danmuji;Eingelegter Daikon
+gari|Sushi-Ingwer|Pickled sushi ginger|a small heap of pale pink thin sliced pickled ginger|Eingelegter Sushi-Ingwer;Beni Shoga;Ingwer rosa
+benishoga|Roter Ingwer|Red pickled ginger|a small heap of bright red julienned pickled ginger|Roter Sushiingwer
+pickled-mustard-greens|Eingelegter Senfkohl|Pickled mustard greens|a small heap of pale green chopped pickled mustard greens|Suan Cai;Zha Cai;Senfgemüse eingelegt;Takana
+preserved-vegetable|Konserviertes Gemüse|Preserved vegetables|a small heap of dark chopped preserved vegetables|Tianjin Preserved Vegetable;Dong Cai;Mei Cai
+century-egg|Tausendjähriges Ei|Century egg|two peeled century eggs with dark translucent whites, one halved|Pidan;Hundertjähriges Ei;Thousand Year Egg
+salted-egg|Salzei|Salted egg|two salted duck eggs, one halved showing orange yolk|Gesalzenes Ei;Gesalzene Eier;Salted Egg Yolk
+@meat|Fleisch|Meat
+pork-belly-skin|Schweineschwarte|Pork rind|a piece of raw pork skin with a little fat|Schwarte;Schweinehaut;Speckschwarte
+pork-ears|Schweineohren|Pork ears|two raw pork ears|Schweineohr;Saures Ohr
+pork-trotters|Schweinefüße|Pork trotters|two raw pork trotters|Eisbein roh;Schweinsfüße;Haxn
+pork-ribs-baby|Baby Back Ribs|Baby back ribs|a rack of raw baby back pork ribs|Babyrippchen;Baby-Rippen
+pork-spare-rib-tips|Rippchen|Pork rib tips|a small heap of raw short pork rib pieces|Kasslerrippchen;Rippenspeer;Schälrippen
+pork-collar|Schweinekamm|Pork collar|a raw pork collar roast with marbling|Kamm;Schweinehals;Karree vom Hals
+pork-loin-roast|Schweinekarree|Pork loin roast|a raw boneless pork loin roast|Schweinebraten roh
+pork-cheek-chili|Schweinebacke|Pork jowl|a raw pork jowl piece|Backe;Jowl;Guanciale roh
+ground-pork-fat|Rückenspeck|Pork back fat|a white slab of raw pork back fat|Rückenfett;Schweinespeck roh
+lamb-chops-rack|Lammkarree|Rack of lamb|a raw rack of lamb with frenched bones|Lammrippchen;Rack of Lamb
+lamb-shank|Lammhaxe|Lamb shank|two raw lamb shanks|Lammstelze;Lammhachse
+lamb-liver|Lammleber|Lamb liver|a raw piece of dark lamb liver|Lammleber roh
+lamb-neck|Lammhals|Lamb neck|raw lamb neck pieces on bone|Lammnacken;Halsstück Lamm
+goat-leg|Ziegenkeule|Goat leg|a raw goat leg joint|Gitzi
+beef-oxtail-slices|Rinderschwanz|Beef tail|raw cut beef tail pieces|Rinderschwanzstücke
+beef-flank|Rinderflanke|Beef flank|a raw flat beef flank piece|Dünnung;Bauchlappen;Rinderbauch
+beef-skirt|Rinderzwerchfell|Beef skirt steak|a long raw skirt steak|Saumfleisch;Hanging Tender
+beef-tongue|Rinderzunge|Beef tongue|a raw beef tongue|Zunge Rind;Rindszunge
+beef-heart|Rinderherz|Beef heart|a raw dark beef heart|Herz Rind;Rindsherz
+beef-liver|Rinderleber|Beef liver|a raw slice of beef liver|Rindsleber;Ochsenleber
+beef-tripe|Rinderpansen|Beef tripe|a piece of pale honeycomb beef tripe|Kuttelfleck;Flecksuppe;Honeycomb Tripe
+beef-brisket-flat|Tafelspitz|Boiled beef cut|a raw lean beef rump cap piece|Tafelspitz roh;Rindsspitz;Hüferschwanzl;Tafelspitzfleisch
+beef-chuck|Rinderschulter|Beef chuck|a raw beef chuck roast|Schulterbraten;Rinderschulterbraten;Schaufelstück;Hals Rind
+beef-rump|Rinderhüfte|Beef rump|a raw beef rump roast|Hüfte;Huft
+beef-ribeye|Entrecôte|Ribeye steak|a raw marbled ribeye steak|Rib-Eye;Zwischenrippenstück;Hohrücken
+beef-tenderloin-tip|Filetspitzen|Beef tenderloin tips|a small heap of raw beef tenderloin pieces|Rinderfiletspitzen;Filet Mignon Stücke
+beef-ground-lean|Tatar|Beef tartare|a small mound of raw finely minced beef|Tartar;Schabefleisch;Beefsteak Tartare;Rindertatar
+beef-bone-soup|Suppenknochen|Soup bones|a few raw beef bones with meat|Knochen;Kalbsknochen
+beef-bone-marrow|Rindermark|Beef marrow|a few raw marrow bones cut lengthwise|Markbein
+wagyu-slices|Wagyu-Scheiben|Wagyu slices|thin raw marbled beef slices in a fan|Wagyu;Kobe-Rind;Sukiyaki-Fleisch;Shabu-Shabu-Fleisch
+beef-thin-sliced|Dünn geschnittenes Rindfleisch|Thinly sliced beef|raw paper-thin slices of beef on a plate|Rindfleisch dünn;Bulgogi-Fleisch;Rindfleischstreifen dünn
+pork-thin-sliced|Dünn geschnittenes Schweinefleisch|Thinly sliced pork|raw thin slices of pork on a plate|Schweinefleisch dünn;Schweinescheiben dünn;Pork Slices
+veal-breast|Kalbsbrust|Veal breast|a raw veal breast joint|Kalbsbrust roh;Kalbsbrust gefüllt
+veal-liver|Kalbsleber|Veal liver|a raw slice of pale-brown veal liver|Kalbsleber roh;Leber vom Kalb
+veal-kidney|Kalbsniere|Veal kidney|a raw veal kidney|Niere vom Kalb
+veal-sweetbread|Kalbsmilchner|Veal sweetbread|a few raw pale sweetbreads|Milke;Kalbsmilke;Thymus
+veal-roast|Kalbsbraten|Veal roast|a raw veal roast joint|Kalbsschulter;Kalbsfrikandeau
+veal-medallions|Kalbsmedaillons|Veal medallions|three raw round veal medallions|Kalbsfilet-Medaillons;Kalbsmedaillon
+rabbit-saddle|Kaninchenrücken|Rabbit saddle|a raw rabbit saddle|Hasenrücken;Stallhase
+hare|Hase|Hare|a raw whole skinned hare|Feldhase;Hasenläufe
+venison-saddle|Rehrücken|Venison saddle|a raw venison saddle with bones|
+wild-boar-roast|Wildschweinbraten|Wild boar roast|a raw dark wild boar roast|
+duck-breast-magret|Barbarie-Entenbrust|Magret duck breast|a raw duck breast with skin and thick fat|
+duck-legs-confit|Entenconfit|Duck confit|two cooked duck legs in golden fat|Confit-Entenkeulen
+goose-breast|Gänsebrust|Goose breast|a raw goose breast with skin|Gänsebrustfilet
+goose-liver|Gänseleber|Goose liver|a raw pale goose liver lobe|Stopfleber
+turkey-wings|Putenflügel|Turkey wings|raw turkey wings|Putenflügel roh;Truthahnflügel
+turkey-thigh|Putenoberkeule|Turkey thigh|a raw turkey thigh|Puten-Oberkeule
+turkey-mince|Putenhackfleisch|Ground turkey|a small mound of raw ground turkey|Hackfleisch Pute;Truthahnhack
+chicken-thighs-boneless|Hähnchenoberkeule ohne Knochen|Boneless chicken thighs|three raw boneless skinless chicken thighs|Hähnchenschenkel ohne Knochen;Hühnerkeulenfleisch;Chicken Thighs
+chicken-drumsticks-skin|Hähnchenkeulen|Chicken legs|two raw whole chicken legs with skin|Hendlhaxn;Chicken Legs
+chicken-breast-skin|Hähnchenbrust mit Haut|Skin-on chicken breast|a raw chicken breast with skin and bone|Hühnerbrust mit Haut;Brust mit Knochen
+chicken-wings-mid|Hähnchenflügel|Chicken wingettes|a small heap of raw chicken wings|Chickenwings roh;Hähnchenflügelchen;Drumettes
+chicken-feet|Hühnerfüße|Chicken feet|a small heap of raw yellow chicken feet|Hühnerkrallen;Phoenix Claws
+chicken-gizzard|Hühnermägen|Chicken gizzards|a small heap of raw chicken gizzards|Hühnermagen;Hähnchenmägen
+chicken-carcass|Hühnerkarkasse|Chicken carcass|a raw chicken carcass|Hühnerklein;Hähnchengerippe;Geflügelkarkasse
+chicken-skin|Hühnerhaut|Chicken skin|pieces of raw chicken skin|Hähnchenhaut
+chicken-fat|Hühnerschmalz|Chicken fat|a small jar of pale yellow rendered chicken fat|Schmaltz;Hühnerfett
+quail-boneless|Wachtelbrust|Quail breast|two small raw quail breasts|Wachtelbrüstchen
+@fish|Fisch & Meeresfrüchte|Fish & seafood
+salmon-steak|Lachssteak|Salmon steak|a raw cross-cut salmon steak|Lachskotelett;Lachsscheibe;Salmon Steak
+salmon-belly|Lachsbauch|Salmon belly|a raw fatty salmon belly strip|Lachsbauchlappen;Toro Lachs
+trout-salmon|Lachsforelle|Salmon trout|a raw whole salmon trout|Lachsforellenfilet;Steelhead;Meerforelle
+arctic-char|Saibling|Arctic char|a raw whole arctic char|Saiblingsfilet;Bachsaibling;Röteln
+perch-fillet|Barschfilet|Perch fillet|two raw perch fillets with skin|Eglifilet;Zanderbarsch
+pike-perch-skin|Zanderfilet mit Haut|Skin-on pike-perch fillet|a raw pike-perch fillet with skin|Zander Filet
+eel-smoked|Räucheraal|Smoked eel|a piece of smoked eel with golden skin|Geräucherter Aal
+eel-unagi|Unagi|Grilled eel unagi|a glazed grilled eel fillet|Gegrillter Aal;Kabayaki;Aal gegrillt
+tuna-fresh|Thunfisch frisch|Fresh tuna|a raw deep red tuna loin|Thunfischloin;Gelbflossenthunfisch;Yellowfin
+tuna-belly|Thunfischbauch|Tuna belly|a raw marbled pink tuna belly slab|Toro;Otoro;Chutoro
+bonito-fresh|Bonito|Bonito|a raw whole bonito with striped belly|Echter Bonito;Katsuo;Skipjack
+mackerel-horse|Stöcker|Horse mackerel|a raw whole horse mackerel|Holzmakrele;Bastardmakrele;Stavrida;Suro
+sea-bream-fillet|Dorade Filet|Sea bream fillet|two raw sea bream fillets with silver skin|Doradenfilet;Goldbrasse Filet
+sea-bass-whole|Wolfsbarsch ganz|Whole sea bass|a raw whole sea bass|Seewolf ganz
+red-snapper|Red Snapper|Red snapper|a raw whole pink-red snapper|Schnapper;Roter Schnapper;Snapper;Tai
+grouper|Zackenbarsch|Grouper|a raw whole spotted grouper|Grouper;Gelbspot;Kugelfisch
+monkfish-tail|Seeteufelschwanz|Monkfish tail|a raw pale monkfish tail|Gigot de Lotte
+gurnard|Knurrhahn|Gurnard|a raw whole red gurnard with wing-like fins|Seekuckuck;Gurnard
+skate-wing|Rochenflügel|Skate wing|a raw pale skate wing|Rochen;Rochenflügel roh;Raie
+herring-fillet-raw|Heringsfilet|Herring fillet|two raw herring fillets|Frischer Hering;Grüne Heringe;Matjesfilet roh
+sprats|Sprotten|Sprats|a small heap of tiny silver sprats|Sprotte;Brisling
+anchovy-fresh|Frische Sardellen|Fresh anchovies|a small heap of raw fresh anchovies|Anchovis frisch;Sardelle frisch
+smelt|Stint|Smelt|a small heap of raw slender smelts|Stinte;Eperlan;Rainbow Smelt
+carp-fillet|Karpfenfilet|Carp fillet|raw carp fillet pieces|Lederkarpfen
+tilapia-fillet|Tilapiafilet|Tilapia fillet|two raw pale tilapia fillets|
+alaska-pollock|Alaska-Seelachs|Alaska pollock|raw white pollock fillet|Alaska Pollock
+cod-loin|Kabeljaurücken|Cod loin|a thick raw white cod loin|Cod Fillet
+salt-cod|Klippfisch|Salt cod|a stiff pale dried salted cod piece|Salzkabeljau;Stockfisch gesalzen
+dried-fish-flakes|Fischflocken getrocknet|Dried fish flakes|a small heap of pale dried fish flakes|Fischflocken;Getrocknete Fischflocken
+dried-anchovies|Getrocknete Sardellen|Dried anchovies|a small heap of tiny dried silver anchovies|Ikan Bilis;Myeolchi;Getrocknete Anchovis;Trockenfisch klein
+dried-squid|Getrockneter Tintenfisch|Dried squid|a flat dried tan squid sheet|Trockentintenfisch;Surume;Ojingeo
+dried-scallop|Getrocknete Jakobsmuscheln|Dried scallops|a small heap of dried golden-brown scallops|Conpoy;Jakobsmuscheln getrocknet
+dried-shrimp-big|Getrocknete Shrimps|Dried shrimps|a small heap of orange-pink dried shrimps|Dörrgarnelen;Hae Bi
+squid-whole|Kalmar ganz|Whole squid|two raw whole squid with tentacles|Tintenfisch ganz;Calamari ganz;Squid
+cuttlefish|Sepia|Cuttlefish|a raw whole cuttlefish|Sepien;Tintenfisch Sepia;Sepiola
+squid-ink|Tintenfischtinte|Squid ink|a small bowl of glossy black ink|Sepiatinte;Tinte;Nero di Seppia
+octopus-baby|Baby-Oktopus|Baby octopus|three small raw baby octopus|Kleine Kraken;Mini-Oktopus;Moscardini
+prawns-king|Riesengarnelen|King prawns|a few raw large king prawns with shells|Riesengarnele;Jumbogarnelen
+prawns-peeled|Garnelen geschält|Peeled shrimp|a small heap of raw peeled pink-grey shrimp|Garnelen ohne Schale;Shrimps geschält;Krevetten;Garnelenschwänze
+crayfish|Flusskrebse|Crayfish|a small heap of red cooked crayfish|Krebse;Edelkrebs;Signalkrebs
+lobster-tail|Hummerschwanz|Lobster tail|a raw lobster tail|Langustenschwanz
+crab-whole|Taschenkrebs|Whole crab|a whole cooked red-brown crab|Krabbe ganz;Edelkrebs Meer;Dungeness Crab;Seespinne
+crab-claws|Krebsscheren|Crab claws|a few cooked orange crab claws|Crab Claws;King Crab
+soft-shell-crab|Soft-Shell-Krabbe|Soft shell crab|a whole soft shell crab|Softshell-Krebs;Weichschalenkrabbe
+razor-clams|Schwertmuscheln|Razor clams|a few long razor clams|Scheidenmuscheln;Messermuscheln
+oysters-shucked|Austernfleisch|Shucked oysters|a small heap of plump shucked oysters in a bowl|Austern ohne Schale;Austernfleisch
+scallops-roe|Kammmuscheln|Scallops in shell|two scallops in fan-shaped shells|Pilgermuscheln;Coquilles Saint-Jacques;Kamm-Muschel
+cockles|Herzmuscheln|Cockles|a small heap of small ribbed cockles|Cockles
+sea-urchin|Seeigel|Sea urchin|a halved sea urchin with orange roe|Uni;Seeigelrogen;Oursin
+abalone|Abalone|Abalone|a whole abalone shell with meat|Seeohr;Meerohr;Awabi
+sea-cucumber|Seegurke|Sea cucumber|a dried dark sea cucumber|Trepang;Holothurie
+fish-roe-red|Forellenkaviar|Trout roe|a small bowl of bright orange fish roe|Forellenrogen;Keta-Kaviar
+flying-fish-roe|Tobiko|Tobiko|a small bowl of tiny bright orange flying fish roe|Fliegenfischrogen;Tobiko-Rogen
+bottarga|Bottarga|Bottarga|a cured amber fish roe sac, a part grated|Botarga;Poutargue;Karasumi
+fish-balls|Fischbällchen|Fish balls|a small heap of white round fish balls|Fischklöße;Fischbällchen Asia;Fischnocken;Fishcake
+kamaboko|Kamaboko|Kamaboko fish cake|a few slices of white fish cake with pink edge|Fischkuchen;Narutomaki;Fischpaste

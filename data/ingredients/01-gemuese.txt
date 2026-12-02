@@ -26,23 +26,23 @@ golden-beet|Gelbe Bete|Golden beet|two golden beets, one halved showing yellow f
 chioggia-beet|Ringelbete|Chioggia beet|a halved chioggia beet showing pink and white rings|Ringelbete;Chioggia-Bete;Tondo di Chioggia
 radish|Radieschen|Radish|a small bunch of red radishes with leaves|Radieserl;Radiesli;Monatsrettich;Radieschen Bund
 white-radish|Rettich|White radish|one long white radish with a slice|Rettiche;Radi;weißer Rettich;Bierrettich
-daikon|Daikon|Daikon|one long thick white daikon radish|Daikonrettich;Japanischer Rettich;Mooli
+daikon|Daikon|Daikon|one long thick white daikon radish|Daikonrettich;Japanischer Rettich
 black-radish|Schwarzer Rettich|Black radish|one round black radish, one slice showing white flesh|Winterrettich;schwarze Rettiche
-horseradish|Meerrettich|Horseradish|a fresh horseradish root with a little freshly grated heap|Kren;Meerrettichwurzel;frischer Meerrettich
+horseradish|Meerrettich|Horseradish|a fresh horseradish root with a little freshly grated heap|Kren;Meerrettichwurzel
 kohlrabi|Kohlrabi|Kohlrabi|one pale green kohlrabi with a few leaves|Kohlrabis;Kohlrübe;Rübkohl;Oberrübe
 purple-kohlrabi|Blauer Kohlrabi|Purple kohlrabi|one purple kohlrabi with leaves|violetter Kohlrabi;roter Kohlrabi
-turnip|Speiserübe|Turnip|two white and purple turnips|Mairübe;Mairüben;Teltower Rübchen;Navette;Rübchen;Herbstrübe;weiße Rübe
+turnip|Speiserübe|Turnip|two white and purple turnips|Mairüben;Teltower Rübchen;Navette;Rübchen;Herbstrübe;weiße Rübe
 rutabaga|Steckrübe|Rutabaga|one whole rutabaga, a wedge cut showing yellow flesh|Steckrüben;Kohlrübe gelb;Wruke;Erdkohlrabi;Butterrübe;Schwedische Rübe
 salsify|Schwarzwurzel|Black salsify|a few long thin black salsify roots|Schwarzwurzeln;Winterspargel;Skorzonere
 jerusalem-artichoke|Topinambur|Jerusalem artichoke|a small heap of knobbly topinambur tubers|Topinamburknollen;Erdbirne;Erdartischocke;Rossler
 potato|Kartoffel|Potato|three whole yellow potatoes, one halved|Kartoffeln;Erdapfel;Erdäpfel;Grundbirne;Grumbeere;Grumbern;Krumbiere;Herdöpfel;Härdöpfel;Kartoffel festkochend;Kartoffeln vorwiegend festkochend;Kartoffeln mehligkochend;Speisekartoffeln
-new-potato|Frühkartoffeln|New potatoes|a small heap of small thin skinned new potatoes|Frühkartoffel;neue Kartoffeln;Drillinge;Babykartoffeln;Mini-Kartoffeln;Heurige;Heurige Erdäpfel
+new-potato|Frühkartoffeln|New potatoes|a small heap of small thin skinned new potatoes|Frühkartoffel;neue Kartoffeln;Drillinge;Mini-Kartoffeln;Heurige;Heurige Erdäpfel
 red-potato|Rote Kartoffeln|Red potatoes|three red skinned potatoes, one halved|rote Kartoffel;Rosara;Laura Kartoffeln;rotschalige Kartoffeln
 purple-potato|Blaue Kartoffeln|Purple potatoes|purple potatoes, one halved showing violet flesh|Vitelotte;blaue Kartoffel;lila Kartoffeln;Trüffelkartoffel
 sweet-potato|Süßkartoffel|Sweet potato|two whole orange sweet potatoes, one halved|Süßkartoffeln;Batate;Bataten;Knollenwinde
 purple-sweet-potato|Lila Süßkartoffel|Purple sweet potato|a purple sweet potato halved showing violet flesh|violette Süßkartoffel;Okinawa-Süßkartoffel
 yam|Yamswurzel|Yam|one large rough brown yam tuber|Yams;Yamwurzel;Igname
-cassava|Maniok|Cassava|two waxy brown cassava roots, one cut|Kassava;Yuca;Mandioka;Maniokwurzel
+cassava|Maniok|Cassava|two waxy brown cassava roots, one cut|Kassava;Mandioka;Maniokwurzel
 taro|Taro|Taro|a few hairy brown taro roots, one cut|Taroknolle;Wasserbrotwurzel;Kolokasie
 tomato|Tomate|Tomato|three ripe red round tomatoes, one halved|Tomaten;Paradeiser;Paradeisapfel;Strauchtomaten;Rispentomaten;Rispentomate;Strauchtomate;Salattomate;Salattomaten
 cherry-tomato|Cherrytomaten|Cherry tomatoes|a small vine of red cherry tomatoes|Cherrytomate;Kirschtomaten;Kirschtomate;Cocktailtomaten;Cocktailtomate;Cherry-Tomaten;Datteltomaten;Datteltomate;Snacktomaten
@@ -77,14 +77,14 @@ chili-red|Rote Chilischote|Red chili|three fresh red chili peppers|Chili;Chilis;
 chili-green|Grüne Chilischote|Green chili|three fresh green chili peppers|grüne Chili;grüne Chilis;grüne Peperoni;Chili grün;Serrano
 jalapeno|Jalapeño|Jalapeño|three fresh green jalapeños, one sliced|Jalapeno;Jalapenos;Jalapeños;Jalapeño-Ringe
 pickled-jalapeno|Eingelegte Jalapeños|Pickled jalapeños|sliced pickled jalapeño rings in a small glass bowl|Jalapeños eingelegt;Jalapeño-Scheiben;Nacho-Jalapeños
-birds-eye-chili|Thai-Chili|Bird's eye chili|a small heap of tiny red and green thai chilies|Thaichili;Bird's Eye Chili;Vogelaugenchili;Thai Chilis;Prik Kee Noo
-habanero|Habanero|Habanero|three orange lantern shaped habanero chilies|Habaneros;Scotch Bonnet;Habanero-Chili
-pickled-pepperoni|Eingelegte Peperoni|Pickled peppers|a few pale green pickled pepperoni in a small glass bowl|Peperoni eingelegt;Pfefferonen;Pfefferoni;Friggitelli eingelegt;Tamaten Peperoni;milde Peperoni
+birds-eye-chili|Thai-Chili|Bird's eye chili|a small heap of tiny red and green thai chilies|Thaichili;Bird's Eye Chili;Thai Chilis;Prik Kee Noo
+habanero|Habanero|Habanero|three orange lantern shaped habanero chilies|Habaneros;Habanero-Chili
+pickled-pepperoni|Eingelegte Peperoni|Pickled peppers|a few pale green pickled pepperoni in a small glass bowl|Peperoni eingelegt;Pfefferonen;Friggitelli eingelegt;Tamaten Peperoni;milde Peperoni
 roasted-pepper|Geröstete Paprika|Roasted red peppers|strips of roasted peeled red pepper in a small glass bowl|Paprika geröstet;gegrillte Paprika;Grillpaprika;Paprika aus dem Glas;Pimientos asados
 corn-cob|Maiskolben|Corn on the cob|two fresh yellow corn cobs, one with husk pulled back|Maiskolben frisch;Zuckermais;Kukuruz;Kolben Mais
-corn|Mais|Sweet corn kernels|a small bowl of yellow sweet corn kernels|Maiskörner;Mais aus der Dose;Dosenmais;Gemüsemais;Kukuruz Körner;Mais (Dose)
+corn|Mais|Sweet corn kernels|a small bowl of yellow sweet corn kernels|Maiskörner;Mais aus der Dose;Gemüsemais;Kukuruz Körner;Mais (Dose)
 baby-corn|Babymais|Baby corn|a handful of small baby corn cobs|Mini-Mais;Minimais;Maiskölbchen
-peas|Erbsen|Green peas|a small bowl of bright green peas|Erbse;grüne Erbsen;TK-Erbsen;Tiefkühlerbsen;Gartenerbsen;Markerbsen;Erbsen tiefgekühlt;Erbsli
+peas|Erbsen|Green peas|a small bowl of bright green peas|Erbse;grüne Erbsen;Tiefkühlerbsen;Gartenerbsen;Markerbsen;Erbsen tiefgekühlt;Erbsli
 pea-pods|Erbsenschoten|Pea pods|a few fresh green pea pods, one open showing peas|Erbsen in der Schote;Palerbsen;frische Erbsen
 snow-peas|Zuckerschoten|Snow peas|a small heap of flat green snow peas|Zuckerschote;Kaiserschoten;Zuckererbsen;Zuckererbse;Kefen;Zuckerschoten frisch;Mangetout
 sugar-snap|Knackerbsen|Sugar snap peas|a small heap of plump sugar snap pea pods|Sugar Snaps;Zuckerknackerbsen
@@ -102,12 +102,12 @@ romanesco|Romanesco|Romanesco|one green fractal romanesco head|Romanesko;Pyramid
 cauliflower|Blumenkohl|Cauliflower|one whole white cauliflower with some leaves and a few florets|Karfiol;Blumenkohlröschen;Karfiolröschen;Käsekohl
 purple-cauliflower|Bunter Blumenkohl|Colored cauliflower|small purple and yellow cauliflower heads|violetter Blumenkohl;gelber Blumenkohl;lila Blumenkohl
 white-cabbage|Weißkohl|White cabbage|one round white cabbage, a wedge cut out|Weißkraut;Kraut;Kabis;Weisskohl;Kappes;Krautkopf;Spitzkraut weiß
-red-cabbage|Rotkohl|Red cabbage|one round red cabbage, halved showing purple layers|Rotkraut;Blaukraut;Blaukohl;Rotkabis;Rotkohlkopf
+red-cabbage|Rotkohl|Red cabbage|one round red cabbage, halved showing purple layers|Blaukraut;Blaukohl;Rotkabis;Rotkohlkopf
 red-cabbage-cooked|Apfelrotkohl|Braised red cabbage|a small bowl of cooked braised red cabbage|Rotkohl aus dem Glas;Rotkraut gekocht;Blaukraut fertig;Apfelrotkraut
-pointed-cabbage|Spitzkohl|Pointed cabbage|one cone shaped pointed cabbage|Spitzkraut;Filderkraut;Zuckerhutkohl
+pointed-cabbage|Spitzkohl|Pointed cabbage|one cone shaped pointed cabbage|Spitzkraut;Zuckerhutkohl
 savoy-cabbage|Wirsing|Savoy cabbage|one crinkly green savoy cabbage|Wirsingkohl;Kohl (AT);Welschkohl;Wirz;Wirsingkopf
 chinese-cabbage|Chinakohl|Napa cabbage|one long napa cabbage, halved|Pekingkohl;Japankohl;Selleriekohl;Chinakohlkopf
-pak-choi|Pak Choi|Bok choy|two heads of bok choy|Pak Choy;Pak-Choi;Bok Choy;Senfkohl;Baby Pak Choi;Paksoi
+pak-choi|Pak Choi|Bok choy|two heads of bok choy|Pak Choy;Pak-Choi;Bok Choy;Senfkohl;Paksoi
 kale|Grünkohl|Kale|a few curly green kale leaves|Braunkohl;Krauskohl;Federkohl;Winterkohl;Lippische Palme;Kale
 cavolo-nero|Schwarzkohl|Cavolo nero|a few long dark blue-green lacinato kale leaves|Palmkohl;Cavolo Nero;Toskanischer Kohl;Lacinato
 brussels-sprouts|Rosenkohl|Brussels sprouts|a small heap of brussels sprouts, one halved|Kohlsprossen;Sprossenkohl;Brüsseler Kohl;Rosenkohlröschen
@@ -129,14 +129,14 @@ radicchio|Radicchio|Radicchio|one round red radicchio head, halved|Radicchio ros
 endive|Chicorée|Belgian endive|two pale chicory heads|Chicoree;Brüsseler Endivie;Schikoree;Witloof;Salatzichorie
 frisee|Frisée|Frisée|one curly frisée lettuce|Friséesalat;Endiviensalat;Krause Endivie;Endivie;Winterendivie;Escariol
 watercress|Brunnenkresse|Watercress|a small bunch of watercress|Wasserkresse
-cress|Kresse|Garden cress|a small patch of fresh garden cress sprouts|Gartenkresse;Kresseblätter;Kressesprossen
+cress|Kresse|Garden cress|a small patch of fresh garden cress sprouts|Kresseblätter;Kressesprossen
 sprouts|Sprossen|Sprouts|a small heap of mixed fresh sprouts|Keimlinge;Alfalfasprossen;Alfalfa;Brokkolisprossen;Linsensprossen
-bean-sprouts|Mungbohnensprossen|Bean sprouts|a small heap of white mung bean sprouts|Sojabohnensprossen;Mungosprossen;Glasnudelsprossen;Sojasprossen;Bohnensprossen;Mungobohnenkeimlinge
+bean-sprouts|Mungbohnensprossen|Bean sprouts|a small heap of white mung bean sprouts|Mungosprossen;Glasnudelsprossen;Sojasprossen;Bohnensprossen;Mungobohnenkeimlinge
 microgreens|Microgreens|Microgreens|a small heap of tiny colorful microgreens|Microgreens Mix;Kresse-Mix;Mikrogrün
 artichoke|Artischocke|Artichoke|one whole globe artichoke|Artischocken;Artischockenkopf
 baby-artichoke|Mini-Artischocken|Baby artichokes|three small purple baby artichokes|Baby-Artischocken;violette Artischocken;Carciofi
 artichoke-hearts|Artischockenherzen|Artichoke hearts|a few quartered artichoke hearts in oil in a small glass bowl|Artischockenböden;Artischocken aus dem Glas;Artischockenherz
-okra|Okra|Okra|a small heap of green okra pods|Okraschoten;Gumbo;Bamia;Ladyfingers
+okra|Okra|Okra|a small heap of green okra pods|Okraschoten;Gumbo;Ladyfingers
 cardoon|Karde|Cardoon|a few long silver-green cardoon stalks|Kardone;Cardy;Gemüseartischocke
 rhubarb|Rhabarber|Rhubarb|a few red rhubarb stalks|Rhabarberstangen;Rhabarberstange;Rababer;Rhabarbara
 mushroom-button|Champignons|Button mushrooms|a small heap of white button mushrooms, one halved|Champignon;weiße Champignons;Zuchtchampignons;Egerlinge weiß;Schwammerl;Pilze;Speisepilze;Champignons frisch;Pilze gemischt
@@ -149,7 +149,7 @@ shiitake|Shiitake|Shiitake mushrooms|a small heap of fresh brown shiitake mushro
 dried-shiitake|Getrocknete Shiitake|Dried shiitake|a few dried shiitake mushroom caps|Shiitake getrocknet;getrocknete Pilze asiatisch
 chanterelle|Pfifferlinge|Chanterelles|a small heap of golden yellow chanterelles|Pfifferling;Eierschwammerl;Eierschwamm;Reherl;Rehling;Gelbschwämmchen;Eierschwammerln
 porcini|Steinpilze|Porcini|two whole fresh porcini mushrooms, one halved|Steinpilz;Herrenpilz;Herrenpilze;Porcini;Cèpe;Edelpilz
-dried-porcini|Getrocknete Steinpilze|Dried porcini|a small heap of dried porcini slices|Steinpilze getrocknet;Trockenpilze;getrocknete Pilze;Steinpilzscheiben getrocknet
+dried-porcini|Getrocknete Steinpilze|Dried porcini|a small heap of dried porcini slices|Steinpilze getrocknet;Trockenpilze;Steinpilzscheiben getrocknet
 morel|Morcheln|Morels|a few honeycomb textured morel mushrooms|Morchel;Speisemorcheln;Spitzmorcheln;getrocknete Morcheln
 enoki|Enoki|Enoki mushrooms|a cluster of thin white enoki mushrooms|Enokipilze;Enoki-Pilze;Samtfußrübling;Goldnadelpilze
 shimeji|Shimeji|Shimeji mushrooms|a cluster of small brown beech mushrooms|Buchenpilze;Buchenpilz;Shimeji-Pilze;Buna-Shimeji
@@ -168,7 +168,7 @@ avocado|Avocado|Avocado|one whole avocado and one half with the pit|Avocados;Has
 bamboo-shoots|Bambussprossen|Bamboo shoots|sliced pale bamboo shoots in a small bowl|Bambusschösslinge;Bambusspitzen;Bambus
 water-chestnuts|Wasserkastanien|Water chestnuts|a few peeled white water chestnuts in a small bowl|Wasserkastanie;Chinesische Wasserkastanie
 lotus-root|Lotuswurzel|Lotus root|a piece of lotus root and slices showing holes|Lotus;Lotuswurzeln;Renkon
-burdock|Klettenwurzel|Burdock root|a long thin brown burdock root|Gobo;Klette
+burdock|Klettenwurzel|Burdock root|a long thin brown burdock root|Klette
 chayote|Chayote|Chayote|two pale green wrinkled chayote squashes|Christophine;Chouchou;Chayoten
 bitter-melon|Bittermelone|Bitter melon|one bumpy green bitter melon|Bittergurke;Balsambirne;Karela
 tomatillo|Tomatillo|Tomatillo|a few green tomatillos with papery husks|Tomatillos;Mexikanische Blattkirsche
@@ -185,10 +185,10 @@ soup-greens|Suppengrün|Soup greens|a bundle of carrot, leek, celeriac and parsl
 mirepoix|Röstgemüse|Diced aromatics|a small heap of diced onion, carrot and celery|Mirepoix;Soffritto;Gemüsewürfel;Brunoise
 pickled-vegetables|Mixed Pickles|Mixed pickles|a small glass bowl of mixed pickled vegetables|Mixed Pickles;Essiggemüse;Giardiniera;eingelegtes Gemüse
 pickled-red-onion|Eingelegte rote Zwiebeln|Pickled red onions|pink pickled red onion slices in a small glass bowl|Pickled Onions;rosa Zwiebeln;Zwiebeln eingelegt
-pickled-ginger|Eingelegter Ingwer|Pickled ginger|a small heap of thin pink pickled ginger slices|Sushi-Ingwer;Gari;Ingwer eingelegt
-seaweed-nori|Nori|Nori|a few square dark green nori sheets|Noriblätter;Nori-Blätter;Seetangblätter;Sushi-Algen;Algenblätter
+pickled-ginger|Eingelegter Ingwer|Pickled ginger|a small heap of thin pink pickled ginger slices|Gari;Ingwer eingelegt
+seaweed-nori|Nori|Nori|a few square dark green nori sheets|Noriblätter;Nori-Blätter;Seetangblätter;Sushi-Algen
 seaweed-wakame|Wakame|Wakame|a small bowl of rehydrated green wakame seaweed|Wakame-Algen;Algen;Seetang;Wakamesalat;Seetangsalat
 seaweed-kombu|Kombu|Kombu|a piece of dried dark kombu kelp|Kombu-Alge;Kelp;Seetang Kombu
-seaweed-dulse|Algenflocken|Seaweed flakes|a small heap of dark seaweed flakes|Dulse;Algenmix;Meeressalat;Seealgen
+seaweed-dulse|Algenflocken|Seaweed flakes|a small heap of dark seaweed flakes|Algenmix;Meeressalat;Seealgen
 pickled-beetroot|Rote Bete eingelegt|Pickled beetroot|sliced pickled beetroot in a small glass bowl|Rote Bete aus dem Glas;Rote-Bete-Scheiben;Randensalat
 cooked-beetroot|Rote Bete gekocht|Cooked beetroot|two peeled cooked beetroots|Rote Bete vakuumiert;Rote Bete vorgegart;gegarte Rote Bete

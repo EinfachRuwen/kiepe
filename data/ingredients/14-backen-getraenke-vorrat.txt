@@ -1,0 +1,223 @@
+# Backen, Süßes, Getränke, Brot, Getreide, Nüsse, Öle, Vorrat
+@baking|Mehl & Backzutaten|Flour & baking
+cake-flour-type-405|Weizenmehl Type 405|Plain flour type 405|a small heap of fine white flour|Mehl 405
+rye-flour-wholegrain|Roggenvollkornmehl|Whole rye flour|a small heap of dark grey-brown rye flour|Roggenmehl 1370
+rice-flour-glutinous|Klebreismehl|Glutinous rice flour|a small heap of very fine white flour|Klebreismehl;Glutinous Rice Flour
+tapioca-pearls|Tapiokaperlen|Tapioca pearls|a small heap of small white tapioca pearls|Sago;Bubble-Tea-Perlen;Boba;Sagoperlen
+arrowroot|Pfeilwurzelmehl|Arrowroot|a small heap of fine white arrowroot powder|Arrowroot-Stärke;Arrowroot
+corn-starch-fine|Maisstärke|Cornstarch|a small heap of fine white corn starch|Speisestärke Mais
+masa-harina|Masa Harina|Masa harina|a small heap of pale yellow corn flour|Maismehl nixtamalisiert;Tortillamehl;Masa
+polenta-instant|Polenta|Polenta|a small heap of fine yellow cornmeal|Maisgrieß fein;Türkenmehl
+cornmeal-coarse|Maismehl grob|Coarse cornmeal|a small heap of coarse yellow cornmeal|Maisgrütze;Ribelmais
+semolina-coarse|Hartweizengries fein|Fine durum semolina|a small heap of pale yellow semolina|Semola Rimacinata;Durumgrieß
+wheat-bran|Weizenkleie|Wheat bran|a small heap of coarse brown bran|Kleie;Weizenkeime;Weizenkeime
+almond-flour-blanched|Mandelmehl|Almond flour|a small heap of fine pale almond flour|Mandelmehl entölt;Almond Flour
+chestnut-flour|Kastanienmehl|Chestnut flour|a small heap of fine tan chestnut flour|Maronenmehl;Farina di Castagne
+psyllium-husk|Psyllium|Psyllium husk|a small heap of pale flecked husk|Flohsamenschalenpulver;Psylliumschalen
+xanthan|Xanthan|Xanthan gum|a small heap of fine white powder|Xanthangummi;Guarkernmehl;Johannisbrotkernmehl
+pectin-powder|Pektin|Pectin|a small heap of white powder|Apfelpektin;Pektin-Pulver
+gelatine-sheets-red|Rote Gelatine|Red gelatin sheets|three translucent red gelatin sheets|Gelatineblätter rot
+vanilla-pudding-powder|Vanillepuddingpulver|Vanilla pudding powder|a small heap of pale yellow powder|Vanille-Puddingpulver;Cremepulver
+chocolate-pudding-powder|Schokoladenpuddingpulver|Chocolate pudding powder|a small heap of brown powder|Schoko-Puddingpulver
+custard-powder|Vanillesaucenpulver|Custard powder|a small heap of pale yellow powder|Custard;Vanillesoße-Pulver;Bird's Custard
+baking-soda-bicarb|Natriumbicarbonat|Bicarbonate of soda|a small heap of white powder|Kaisernatron
+cream-of-tartar|Weinstein|Cream of tartar|a small heap of white powder|Weinsteinpulver;Cremor Tartari
+ammonium-bicarb|Ammoniumhydrogencarbonat|Baker's ammonia|a small heap of white crystals|Bachammoniak;Triebsalz
+yeast-instant|Instanthefe|Instant yeast|a small heap of pale granules|Hefe trocken;Trockenhefe schnell;Active Dry Yeast
+yeast-block-cube|Hefewürfel|Fresh yeast cube|a pale crumbly cube of fresh yeast|Hefewürfel;Würfelhefe;Presshefe
+malt-extract|Malzextrakt|Malt extract|a small glass bowl of dark brown sticky malt|Backmalz;Gerstenmalz;Malzsirup;Diastatisches Malzpulver;Brotmalz
+sourdough-powder|Sauerteigextrakt|Sourdough extract|a small heap of brown powder|Sauerteig trocken;Sauerteigpulver;Backferment
+bread-spice|Brotgewürz|Bread spice|a small heap of mixed seeds like caraway and fennel|Brotgewürzmischung;Kümmel-Fenchel-Koriander
+marzipan-raw|Rohmasse|Marzipan raw paste|a pale beige ball of marzipan paste|
+almond-paste|Mandelpaste|Almond paste|a small heap of pale almond paste|Mandelkernmasse
+fondant-rolled|Rollfondant|Rolled fondant|a smooth white round sheet|Ausrollfondant
+sprinkles-rainbow|Streusel|Rainbow sprinkles|a small heap of colorful rod-shaped sprinkles|Bunte Streusel;Nonpareils;Jimmies
+chocolate-sprinkles|Schokostreusel|Chocolate sprinkles|a small heap of dark chocolate vermicelli|Hagelslag
+cocoa-nibs-crushed|Schokoladenraspel|Chocolate shavings|a small heap of dark chocolate curls|Schokospäne;Schokoraspeln;Schokolocken;Schokoladenspäne
+chocolate-chips-white|Weiße Schokotropfen|White chocolate chips|a small heap of white chocolate drops|Weiße Schokodrops;Drops weiß
+chocolate-dark-70|Bitterschokolade|Dark chocolate 70%|three squares of dark chocolate|Bitterschokolade 70 Prozent;Zartbitterschokolade 70%;Herbe Schokolade
+chocolate-caramel|Karamellschokolade|Caramel chocolate|three squares of golden caramel chocolate|Goldene Schokolade;Caramelized White Chocolate
+ganache|Ganache|Ganache|a small bowl of glossy chocolate ganache|Schokoladenganache;Ganache
+gianduja|Gianduja|Gianduja|a few pieces of hazelnut chocolate|Gianduia;Haselnussschokolade
+brittle|Nusskrokant|Nut brittle|a small heap of amber brittle pieces|Krokantsplitter
+candied-peel-lemon|Zitronat gewürfelt|Candied lemon peel|a small heap of candied lemon cubes|Succade
+candied-orange-slices|Kandierte Orangenscheiben|Candied orange slices|a few glossy candied orange slices|Orangenscheiben kandiert
+candied-cherries|Belegkirschen|Glace cherries|a small heap of bright red glace cherries|Belegkirschen rot;Glacékirschen
+rock-sugar-yellow|Gelber Kandis|Yellow rock sugar|a small heap of golden crystal lumps|Kandiszucker braun
+sugar-coarse|Hagelzucker grob|Pearl sugar|a small heap of coarse white sugar nibs|Grobzucker;Zuckerhagel
+sugar-demerara|Demerara-Zucker|Demerara sugar|a small heap of large golden-brown crystals|Turbinado;Cassonade;Rohrzucker braun
+muscovado|Muscovado|Muscovado sugar|a small heap of dark moist brown sugar|Muscovadozucker;Dunkler Zucker;Barbados-Zucker
+panela|Panela|Panela|a small block of brown cane sugar|Gur;Piloncillo;Gula Jawa
+palm-sugar|Kokosblütenzucker kristall|Palm sugar|a few round brown palm sugar discs|Gula Melaka;Thai Palmzucker
+molasses|Melasse|Molasses|a small glass bowl of black thick syrup|Zuckerrohrmelasse;Blackstrap Molasses;Zuckerrohrsirup
+glucose-syrup|Glukosesirup|Glucose syrup|a small glass bowl of clear thick syrup|Traubenzuckersirup;Maissirup;Corn Syrup
+honey-comb|Honigwabe|Honeycomb|a piece of golden honeycomb|Wabenhonig;Honig in Waben
+honey-dark|Waldhonig|Forest honey|a small glass bowl of dark honey|Tannenhonig;Kastanienhonig;Honigtauhonig;Dunkler Honig
+royal-icing|Royal Icing|Royal icing|a small bowl of stiff white icing|Spritzglasur;Eiweißspritzglasur;Eischneeglasur
+whipped-cream-sweet|Schlagsahne gesüßt|Sweet whipped cream|a small bowl of stiff whipped cream|Sahne geschlagen;Chantilly;Sahnehäubchen
+buttercream|Buttercreme|Buttercream|a small bowl of pale smooth buttercream|Butter-Creme;Cremefüllung;Torten-Creme
+pastry-cream|Vanillecreme|Pastry cream|a small bowl of thick yellow custard|Konditorcreme;Crème pâtissière;Vanillepudding;Pudding;Creme Patissiere
+custard-sauce|Vanillesoße|Vanilla custard|a small pitcher of pale yellow custard|Vanillesauce;Crème anglaise;Eiercreme;Vanillecreme flüssig
+sponge-cake-base|Biskuitboden|Sponge cake base|a round pale sponge cake layer|Tortenboden Biskuit;Biskuit;Bisquitboden;Biskuitteig
+sponge-fingers-savoiardi|Löffelbiskuit Savoiardi|Savoiardi ladyfingers|a few long ladyfinger biscuits|Biscuits à la cuillère
+shortcrust-sweet|Süßer Mürbeteig|Sweet shortcrust dough|a pale ball of shortcrust dough|Mürbeteig süß;Sandteig;Plätzchenteig
+choux-pastry|Brandteig|Choux pastry|a few golden choux puffs|Windbeutel;Brandteigkrapfen;Eclairs;Profiteroles;Windbeutel
+puff-pastry-sheet|Blätterteig ausgerollt|Rolled puff pastry|a flat sheet of layered pastry|Blätterteig rechteckig
+phyllo-leaves|Yufka|Yufka|a stack of thin round dough sheets|Yufkateig;Warka;Strudelblätter dünn;Brick-Teig
+spring-roll-wrapper|Teigblätter für Frühlingsrollen|Spring roll wrappers|a stack of square thin wrappers|Lumpia-Wrapper
+gyoza-wrappers|Gyoza-Teigblätter|Gyoza wrappers|a stack of round thin dumpling wrappers|Gyozablätter;Dumpling-Wrapper;Teigblätter rund
+wonton-wrappers-sq|Wonton-Teig|Wonton wrappers|a stack of yellow square wrappers|Wontonblätter
+tortilla-wraps|Wraps|Flour tortilla wraps|a stack of large pale flatbreads|Wrap-Fladen;Burrito-Tortillas;Fladenbrot weich
+corn-tortillas|Maistortillas|Corn tortillas|a stack of small yellow round tortillas|Tortillas Mais;Taco-Tortillas;Maisfladen
+pita-pocket|Pitataschen|Pita pockets|a stack of oval flatbreads|Fladenbrot klein;Pitabrötchen
+@bread|Brot & Teige|Bread & dough
+sourdough-loaf|Sauerteigbrot|Sourdough loaf|a round crusty loaf, one cut slice|Sauerteig Brot;Roggenmischbrot
+pumpernickel|Pumpernickel|Pumpernickel|slices of very dark dense bread|Pumpernickel Scheiben;Westfälisches Schwarzbrot
+seeded-bread|Körnerbrot|Multi-seed bread|a loaf with seeds on the crust, sliced|Kraftbrot;Sonnenblumenbrot;Körnerbrötchen
+whole-wheat-bread|Vollkornbrot geschnitten|Whole wheat bread|slices of grainy brown bread|Vollkornbrot Scheiben;Weizenvollkornbrot
+white-bread-loaf|Weißbrot|White bread|a pale sliced white loaf|Weißbrot Scheiben;Landbrot hell
+sandwich-loaf|Sandwichbrot|Sandwich loaf|a pale square sliced loaf|Sandwich-Toast;Sandwichtoast;Dinkeltoast
+kaisersemmel|Kaisersemmel|Kaiser roll|a round roll with star pattern|Weckerl;Bürli;Kaiserbrötchen
+pretzel-roll|Laugenbrötchen|Pretzel roll|two glossy brown rolls with salt|Laugenstangen;Laugenweckerl;Bretzel;Brezen;Butterbrezel
+panko-japanese|Japanisches Paniermehl|Japanese breadcrumbs|a small heap of large flaky crumbs|Panko-Mehl
+breadsticks|Grissini|Grissini|a few thin crisp breadsticks|Grissini;Brotstangen
+crostini|Crostini|Crostini|a few toasted slices of baguette|Bruschetta-Brot;Röstbrot;Bruschetta
+focaccia|Focaccia|Focaccia|a rectangular dimpled bread with herbs|Focaccia;Foccacia
+chapati|Chapati|Chapati|a thin round flatbread|Phulka;Fladenbrot indisch;Chapatis
+paratha|Paratha|Paratha|a layered golden flatbread|Parotta
+injera|Injera|Injera|a spongy round flatbread|Teff-Fladen
+lavash|Lavash|Lavash|a thin large flatbread|Lawasch;Markook;Saj
+arepa|Arepa|Arepa|two round cornmeal patties|Arepas;Maisfladen dick
+bao-bun|Bao-Brötchen|Bao bun|two white steamed buns|Hefeklöße gedämpft;Baozi;Mantou;Gua Bao
+brioche-buns|Brioche-Brötchen|Brioche buns|two golden shiny brioche buns|Brioche-Burger-Buns;Buttergebäck;Butterbrötchen
+croissant-butter|Butter-Croissant|Butter croissant|two golden croissants|
+yeast-dough-sweet|Süßer Hefeteig|Sweet yeast dough|a smooth dough ball|Hefeteig süß;Plunderteig;Stollenteig;Zopfteig;Hefezopf-Teig
+pizza-dough-ball|Pizzateigkugel|Pizza dough ball|a round ball of pizza dough|Pizza-Teig;Teigkugel
+@pantry|Vorrat & Fertiges|Pantry & convenience
+chickpeas-canned-cooked|Gekochte Kichererbsen|Cooked chickpeas|a small heap of cooked chickpeas|Kichererbsen vorgekocht
+lentils-cooked|Gekochte Linsen|Cooked lentils|a small heap of cooked brown lentils|Linsen gekocht;Linsen aus der Dose;Tellerlinsen gekocht
+beans-white-cooked|Gekochte weiße Bohnen|Cooked white beans|a small heap of cooked white beans|Weiße Bohnen Dose;Cannellini aus der Dose;Bohnen gekocht
+red-kidney-cooked|Gekochte Kidneybohnen|Cooked kidney beans|a small heap of cooked dark red beans|Kidneybohnen gekocht
+corn-canned|Dosenmais|Canned corn|a small heap of loose yellow corn kernels|
+peas-canned|Dosenerbsen|Canned peas|a small heap of green peas|Erbsen aus der Dose;Erbsen und Möhren Dose
+tomato-canned-chopped|Gehackte Tomaten|Chopped tomatoes|a small bowl of chunky chopped tomatoes|Tomaten gehackt;Pelati gehackt;Dosentomaten gehackt
+tomato-canned-whole|Geschälte Tomaten|Peeled tomatoes|a small bowl of whole peeled tomatoes|Eiertomaten Dose;Tomaten geschält;San Marzano
+tomato-puree-passata|Tomatenpüree|Tomato puree|a small bowl of smooth red tomato puree|
+tomato-paste-double|Doppelt konzentriertes Tomatenmark|Double concentrated tomato paste|a small heap of deep red tomato paste|Tomatenmark 3-fach;Pomodoro concentrato
+coconut-milk-light|Leichte Kokosmilch|Light coconut milk|a small glass of thin white coconut milk|Kokosmilch fettarm;Light Kokosmilch
+coconut-cream-block|Kokosfett|Creamed coconut|a small white block of creamed coconut|Kokosblock;Cocos Creme;Creamed Coconut
+condensed-milk-sweet|Gesüßte Kondensmilch|Sweetened condensed milk|a small glass bowl of thick cream-colored condensed milk|Dosenmilch gesüßt
+evaporated-milk|Dosenmilch|Evaporated milk|a small glass of pale cream-colored milk|Kaffeesahne Dose;Evaporated Milk;Kondensmilch ungesüßt
+dried-mushrooms-mixed|Getrocknete Pilze|Dried mushrooms|a small heap of dried assorted mushrooms|Pilzmischung getrocknet;Pilze getrocknet
+dried-seaweed-sheets|Algenblätter|Seaweed sheets|a stack of thin dark seaweed sheets|Algen getrocknet;Algenblatt;Gim
+hijiki|Hijiki|Hijiki|a small heap of black dried seaweed strands|Hijiki-Alge
+arame|Arame|Arame|a small heap of dark brown thin seaweed|Arame-Alge
+dulse|Dulse|Dulse|a small heap of reddish dried seaweed|Dulse-Alge;Rotalge
+spirulina|Spirulina|Spirulina|a small heap of dark green powder|Spirulinapulver;Chlorella
+nutritional-yeast-flakes|Edelhefe|Nutritional yeast|a small heap of yellow flakes|
+tofu-firm|Fester Tofu|Firm tofu|a block of firm white tofu|Tofu fest;Bean Curd
+tofu-silken|Seidentofu weich|Silken tofu|a block of silky white tofu|Tofu weich
+tofu-fried-puffs|Tofutaschen|Fried tofu pockets|a few golden tofu pockets|Tofu-Beutel;Tofu frittiert
+tofu-skin|Tofuhaut|Tofu skin|a stack of dried yellow tofu sheets|Yuba;Tofu-Haut;Bean Curd Skin
+tofu-smoked-slices|Räuchertofu-Scheiben|Smoked tofu slices|a few slices of brown smoked tofu|
+tempeh-fried|Gebratener Tempeh|Fried tempeh|a few golden tempeh slices|Tempeh frittiert
+konjac-block|Konjak|Konjac|a block of grey konjac|Konjac;Konnyaku;Yam Cake
+rice-noodles-wide|Breite Reisnudeln|Wide rice noodles|a small heap of flat wide rice noodles|Hor Fun;Banh Pho
+vermicelli-rice|Reisvermicelli|Rice vermicelli|a small heap of thin white rice noodles|Reisfadennudeln;Bihun;Mie Hoon
+egg-noodles-asian|Asiatische Eiernudeln|Asian egg noodles|a small nest of yellow noodles|Chow Mein Nudeln;Mie;Lo Mein
+somen|Somen|Somen noodles|a small bundle of thin white noodles|Soumen;Somen-Nudeln;Weizenfadennudeln
+tteok|Tteok|Tteok rice cakes|a small heap of white cylindrical rice cakes|Reiskuchen koreanisch;Tteokbokki;Garaetteok;Reisküchlein
+mochi|Mochi|Mochi|a few small soft white rice cakes|Mochi-Reiskuchen;Daifuku;Reisküchlein weich
+natto|Natto|Natto|a small bowl of sticky fermented soybeans with strings|Fermentierte Sojabohnen;Nattō
+tempura-flour|Tempura-Mehl|Tempura flour|a small heap of fine white flour|Tempurateig;Tempura-Backteig
+tempura-bits|Tenkasu|Tenkasu tempura bits|a small heap of crispy golden tempura crumbs|Tempurakrümel;Tempura-Flocken
+crispy-noodles|Knusprige Nudeln|Crispy noodles|a small heap of fried golden crunchy noodles|Chow-Mein-Nudeln knusprig;Frittierte Nudeln
+prawn-crackers|Krupuk|Prawn crackers|a few large pale prawn crackers|Krabbenchips;Garnelencracker;Krupuk;Kerupuk
+papadum|Papadam|Papadum|a few thin round lentil crisps|Pappadam;Papad;Linsenfladen;Pappadum
+rice-crackers|Reiscracker|Rice crackers|a small heap of small round crackers|Senbei;Reiswaffeln;Reiskräcker
+nori-snack|Gewürzte Nori|Seasoned nori|a few small rectangular nori snack sheets|Nori-Snack;Gim gewürzt
+tortilla-strips|Tortillastreifen|Tortilla strips|a small heap of fried tortilla strips|
+popcorn-popped|Popcorn|Popcorn|a bowl of white popped popcorn|Popcorn gepoppt
+pretzel-sticks|Salzstangen|Pretzel sticks|a small heap of thin salty sticks|Brezelsticks;Salzgebäck;Soletti
+cheese-crackers|Käsegebäck|Cheese crackers|a small heap of golden cheese crackers|Käsestangen;Käsecracker;Käsegebäck
+cereal-puffed|Gepuffter Weizen|Puffed wheat|a small heap of puffed grains|Puffweizen;Puffamaranth;Knusperflocken
+muesli-granola|Granola|Granola|a small heap of crunchy baked oat clusters|Haferclustern;Crunchy Müsli
+oat-rolled-fine|Zarte Haferflocken|Fine rolled oats|a small heap of fine oat flakes|Kernige Haferflocken;Kleinblatt;Feine Haferflocken
+spelt-grains|Dinkelkörner|Spelt grains|a small heap of whole spelt kernels|Dinkel ganz;Dinkel Körner
+green-spelt|Grünkern|Green spelt|a small heap of dark green-brown dried spelt kernels|Grünkern ganz;Grünkernschrot;Grünkernmehl;Grünkerngrieß
+ebly|Weichweizen|Precooked wheat|a small heap of golden precooked wheat|Zartweizen;Gerstengrütze
+barley-pearl|Perlgraupen|Pearl barley|a small heap of polished barley|Graupen fein;Kochgraupen
+teff|Teff|Teff|a small heap of tiny brown grains|Teffkörner;Teffmehl
+millet-brown|Braunhirse|Brown millet|a small heap of brown millet|Hirse braun;Hirse geschält
+freekeh|Freekeh|Freekeh|a small heap of green cracked wheat|Frikeh;Grüner Weizen
+moghrabieh|Moghrabieh|Moghrabieh|a small heap of large round couscous pearls|Maftoul;Riesen-Couscous
+ptitim|Ptitim|Ptitim|a small heap of small round pasta|Fregula;Fregola sarda
+black-rice-forbidden|Venere-Reis|Forbidden rice|a small heap of black rice|Venere;Verbotener Reis
+red-rice-camargue|Camargue-Reis|Camargue red rice|a small heap of red-brown rice|
+arborio|Arborio|Arborio rice|a small heap of short plump rice|Arborio-Reis;Risottoreis Carnaroli;Vialone
+sushi-rice-cooked|Gekochter Sushireis|Cooked sushi rice|a small mound of sticky white rice|Sushi-Reis gekocht
+fried-rice|Gebratener Reis|Fried rice|a small plate of fried rice with egg and peas|Nasi Goreng;Reispfanne;Reis gebraten
+polenta-cooked|Polentaschnitten|Polenta slices|a few pale yellow polenta slices|Polenta gekocht;Maisbrei;Mamaliga;Plenten
+mashed-potato-cooked|Kartoffelbrei|Mashed potato|a small mound of smooth mashed potato|Stöckli
+hash-brown|Hash Browns|Hash browns|a few golden grated potato patties|Rösti-Taler;Kartoffelplätzchen;Grießpuffer
+french-fries-raw|Pommes Frites TK|Frozen french fries|a small heap of pale raw potato fries|Pomm Frites;Ofenpommes
+croquettes-frozen|Kroketten TK|Frozen croquettes|a small heap of pale breaded croquettes|Kartoffelkroketten TK
+chicken-nuggets|Chicken Nuggets|Chicken nuggets|a small heap of golden breaded nuggets|Nuggets;Hähnchennuggets;Backhähnchen
+fish-fingers-frozen|Backfisch|Breaded fish fillet|a golden breaded fish fillet|Backfisch paniert;Fischfilet paniert
+schnitzel-breaded|Paniertes Schnitzel|Breaded cutlet|a golden breaded schnitzel|Wiener Schnitzel;Jägerschnitzel;Cordon bleu;Schnitzel paniert
+veggie-patty|Gemüsebratling|Veggie patty|a few round vegetable patties|Gemüsepattys;Bratlinge;Linsenbratling;Falafelbällchen vegetarisch
+falafel|Falafel|Falafel|a few round golden falafel balls|Falafelbällchen;Falafelteig;Kichererbsenbällchen
+meatballs-cooked|Frikadellen|Meatballs|a few round browned meatballs|Fleischpflanzerl;Buletten;Fleischküchle;Hackbällchen;Köfte;Fleischbällchen;Faschierte Laibchen;Hacksteak
+hamburger-patty|Hamburger-Patty|Burger patty|two raw flat round beef patties|Burger Patties;Burgerfleisch;Patty
+frozen-spinach-blocks|TK-Spinat|Frozen spinach|a small frozen block of chopped spinach|Rahmspinat TK;Spinat gefroren
+frozen-peas|TK-Erbsen|Frozen peas|a small heap of frozen green peas|Erbsen TK
+frozen-berries-mix|TK-Beeren|Frozen berries|a small heap of frozen mixed berries|Waldfrüchte TK;Beeren gefroren;Beerenmischung TK
+frozen-vegetables-stir|Wok-Gemüse|Stir-fry vegetable mix|a small heap of mixed sliced vegetables|Chinagemüse;Wokgemüse TK;Asia-Pfanne;Gemüsepfanne
+frozen-pizza|Pizza TK|Frozen pizza|a round pizza with tomato and cheese|Tiefkühlpizza;Steinofenpizza;Pizza
+@sweet|Zucker, Süßes & Schokolade|Sugar, sweets & chocolate
+gummy-bears|Gummibärchen|Gummy bears|a small heap of colorful gummy bears|Haribo
+liquorice-sticks|Lakritzschnecken|Liquorice wheels|a few black liquorice wheels|Lakritzstangen;Lakritzschnecke;Salzlakritz
+marshmallow-fluff|Marshmallowcreme|Marshmallow fluff|a small bowl of white fluffy cream|Fluff;Marshmallow Fluff
+meringue-kisses|Baisers|Meringue kisses|a few small white meringues|Meringen;Windbäckerei;Mohrenköpfe
+cocoa-beans|Kakaobohnen|Cocoa beans|a small heap of dark cocoa beans|Kakaobohne
+cocoa-powder-raw|Backkakao|Baking cocoa|a small heap of dark cocoa powder|Kakao stark entölt;Dutch Cocoa
+hot-chocolate-flakes|Kakaoflocken|Chocolate flakes|a small heap of dark chocolate flakes|Trinkschokolade Flocken;Schokoflocken
+carob|Carob|Carob powder|a small heap of brown carob powder|Johannisbrotmehl;Carobpulver;Karob;Johannisbrotschoten
+halva|Halva|Halva|a flaky block of sesame halva|Halwa;Helva;Tahini-Halva;Halawa
+turkish-delight|Lokum|Turkish delight|a few cubes dusted with sugar|Türkischer Honig;Rahat Lokum;Lokoum
+baklava|Baklava|Baklava|two diamond pieces of layered nut pastry|Baklawa;Honiggebäck
+nougat-white|Weißer Nougat|White nougat|a few white nougat pieces with nuts|Torrone;Montélimar;Turrón;Nougat weiß
+speculoos-biscuits|Spekulatius-Kekse|Speculoos|a few spiced biscuits|Gewürzkekse;Biscoff
+oreo-crumbs|Schokokeks-Brösel|Chocolate cookie crumbs|a small heap of dark cookie crumbs|Oreo-Krümel;Kakaokekse;Cookie Crumbs
+macaron|Macarons|Macarons|a few colorful round macarons|Macaron;Makronen;Kokosmakronen
+vanilla-wafers|Waffelröllchen|Wafer rolls|a few crisp rolled wafers|Eistüten;Hippen
+stollen|Christstollen|Stollen|a sliced dusted fruit loaf|Stollen;Weihnachtsstollen;Dresdner Stollen
+panettone|Panettone|Panettone|a tall domed sweet bread|Pandoro;Colomba
+@nuts|Nüsse, Samen & Kerne|Nuts & seeds
+almonds-roasted|Geröstete Mandeln|Roasted almonds|a small heap of golden roasted almonds|Mandeln geröstet;Gesalzene Mandeln
+almonds-sugared|Gebrannte Mandeln|Candied almonds|a small heap of glazed brown almonds|Gebrannte Nüsse;Kandierte Mandeln;Zuckermandeln
+almonds-raw-skin|Mandeln mit Haut|Unpeeled almonds|a small heap of brown-skinned almonds|Naturmandeln
+hazelnuts-roasted|Geröstete Haselnüsse|Roasted hazelnuts|a small heap of dark roasted hazelnuts|Haselnusskerne geröstet
+walnuts-in-shell|Walnüsse in Schale|Walnuts in shell|a small heap of whole walnuts in shell|Walnüsse ganz;Welsche Nüsse
+walnuts-chopped|Gehackte Walnüsse|Chopped walnuts|a small heap of chopped walnut pieces|Walnussstücke;Walnussbruch;Walnusskerne gehackt;Baumnüsse gehackt
+walnuts-green|Grüne Walnüsse|Green walnuts|a small heap of green unripe walnuts|Nocino-Nüsse;Unreife Walnüsse
+pistachios-shelled|Pistazienkerne|Shelled pistachios|a small heap of green shelled pistachios|Grüne Pistazien;Pistazien ungesalzen
+cashews-roasted|Geröstete Cashews|Roasted cashews|a small heap of golden roasted cashews|Cashewnüsse geröstet;Cashews gesalzen
+peanuts-roasted|Geröstete Erdnüsse|Roasted peanuts|a small heap of roasted peanuts|Cocktailnüsse
+peanuts-chopped|Gehackte Erdnüsse|Chopped peanuts|a small heap of chopped peanuts|Erdnussbruch;Erdnüsse zerkleinert
+pine-nuts-roasted|Geröstete Pinienkerne|Toasted pine nuts|a small heap of golden pine nuts|Pinienkerne geröstet
+chestnuts-raw|Edelkastanien|Raw chestnuts|a small heap of glossy brown chestnuts|Maroni roh
+chestnuts-roasted|Geröstete Maronen|Roasted chestnuts|a small heap of roasted chestnuts, one split|Heiße Maroni;Maronen geröstet;Maronen gekocht;Maronen vakuumiert
+macadamia-chopped|Gehackte Macadamia|Chopped macadamia|a small heap of pale macadamia pieces|Macadamia Stücke
+tiger-nuts|Erdmandeln|Tiger nuts|a small heap of wrinkled brown tubers|Chufa;Tigernüsse
+sesame-white-raw|Weißer Sesam|White sesame seeds|a small heap of white sesame seeds|Sesamkörner;Sesam hell;Sesam ungeschält
+pumpkin-seed-green|Grüne Kürbiskerne|Pumpkin seeds|a small heap of green pumpkin seeds|Kürbiskerne geröstet;Kürbiskerne geschält
+sunflower-seed-hulled|Geschälte Sonnenblumenkerne|Hulled sunflower seeds|a small heap of pale sunflower kernels|Sonnenblumenkerne geröstet;Sonnenblumenkerne geschält
+poppy-seed-blue|Blaumohn|Blue poppy seeds|a small heap of blue-grey poppy seeds|Mohnkörner;Mohn ganz;Backmohn
+poppy-seed-ground|Gemahlener Mohn|Ground poppy seeds|a small heap of dark ground poppy|Mohnmahlen
+poppy-filling|Mohnfüllung|Poppy seed filling|a small bowl of dark poppy paste|Mohnmasse
+flaxseed-golden|Goldleinsamen|Golden flaxseed|a small heap of golden flaxseeds|Leinsamen gold;Leinsamen gequetscht
+hemp-hearts|Geschälte Hanfsamen|Hemp hearts|a small heap of pale hulled hemp seeds|
+watermelon-seeds|Wassermelonenkerne|Watermelon seeds|a small heap of flat black watermelon seeds|Melonenkerne
+seed-mix|Saatenmix|Mixed seeds|a small heap of mixed seeds|Körnermix;Kerne-Mix;Seeds Mix;Salatkerne gemischt
+trail-mix|Studentenfutter|Trail mix|a small heap of mixed nuts and raisins|Nuss-Rosinen-Mischung;Nussmischung mit Rosinen;Trailmix
