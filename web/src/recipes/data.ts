@@ -15,7 +15,24 @@ export interface Cookbook { id: string; name: string; color: string; ownerId: st
 export interface Folder { id: string; cookbookId: string; name: string; position: number; rule: FolderRule | null; count: number }
 export interface TagColor { cookbookId: string; name: string; color: string }
 export interface Library { cookbooks: Cookbook[]; recipes: Recipe[]; folders: Folder[]; tagColors: TagColor[] }
-export interface RecipeDetail { recipe: Recipe; role: BookRole; createdByName: string | null; cooks: Array<{ id: string; at: number; servings: number | null; note: string; by: string | null }>; shareUrl: string | null }
+export interface RecipePhoto { id: string; step: number | null; url: string }
+export interface RecipeComment { id: string; text: string; at: number; userId: string | null; by: string | null }
+export interface RecipeDetail { recipe: Recipe; role: BookRole; createdByName: string | null; cooks: Array<{ id: string; at: number; servings: number | null; note: string; by: string | null }>; shareUrl: string | null; photos?: RecipePhoto[]; comments?: RecipeComment[] }
+
+let aiEnabled: boolean | null = null;
+/** Ist Workers AI eingerichtet? (einmal pro Sitzung gefragt) */
+export async function aiAvailable(): Promise<boolean> {
+  if (aiEnabled === null) aiEnabled = await get<{ enabled: boolean }>('/api/ai').then((r) => r.enabled).catch(() => false);
+  return aiEnabled;
+}
+
+/** Weiteres Foto (Galerie oder Schritt) verkleinern und hochladen. */
+export async function uploadExtraPhoto(recipeId: string, file: Blob, step?: number): Promise<boolean> {
+  const small = await prepareImage(file);
+  if (!small) return false;
+  await api('POST', `/api/recipes/${recipeId}/photos${step ? `?step=${step}` : ''}`, small);
+  return true;
+}
 
 const KEY = 'kiepe.recipes';
 let lib: Library | null = (() => { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; } })();

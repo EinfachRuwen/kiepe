@@ -222,3 +222,13 @@ export function timerLabel(text: string, end: number, fallback: string): string 
 }
 
 export const isMetricUnit = (id: string | undefined) => !!unitById(id)?.metric;
+
+/** Braucht das Rezept Vorlauf (über Nacht, auftauen, einweichen, marinieren, viele Stunden Ruhe)? Liefert den Schritt. */
+export function makeAheadStep(steps: string[]): string | null {
+  for (const s of steps) {
+    if (/^#/.test(s)) continue;
+    if (/über nacht|overnight|am vortag|vorabend|auftauen|thaw|einweichen|soak|marinier|marinate|night before/i.test(s)) return s;
+    if (findTimers(s).some((h) => (h.seg as { seconds: number }).seconds >= 4 * 3600)) return s;
+  }
+  return null;
+}

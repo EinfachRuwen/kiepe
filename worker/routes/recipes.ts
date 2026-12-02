@@ -9,6 +9,8 @@ import { addItems } from '../lists';
 import { loadCatalog } from '../catalog';
 import { importRecipe } from '../recipes';
 import { parseEntry } from '../../shared/parser';
+import { makeAheadStep } from '../../shared/recipe/steps';
+import { recipeComments, recipePhotos, syncHouseholdOf } from './extras';
 import { formatIngredient, parseIngredient } from '../../shared/recipe/ingredient';
 import { NUTRITION_KEYS, type RecipeData } from '../../shared/recipe/model';
 import { deletePhoto, fetchImage, photoResponse, storePhoto } from '../photos';
@@ -132,7 +134,9 @@ recipeRoutes.get('/recipes/image-proxy', async (c) => {
 recipeRoutes.get('/recipes/:id', async (c) => {
   const a = requireScope(c, 'read');
   const { row, role } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'viewer');
-  const [folders, cooks, share, by] = await Promise.all([
+  const [photos, comments, folders, cooks, share, by] = await Promise.all([
+    recipePhotos(c.env, row.id),
+    recipeComments(c.env, row.id),
     c.env.DB.prepare('SELECT folder_id FROM recipe_folder_items WHERE recipe_id = ?').bind(row.id).all<{ folder_id: string }>(),
     c.env.DB.prepare('SELECT k.id, k.cooked_at, k.servings, k.note, u.name AS user_name FROM recipe_cooks k LEFT JOIN users u ON u.id = k.user_id WHERE k.recipe_id = ? ORDER BY k.cooked_at DESC LIMIT 20').bind(row.id).all<any>(),
     c.env.DB.prepare('SELECT token FROM recipe_shares WHERE recipe_id = ? LIMIT 1').bind(row.id).first<{ token: string }>(),
@@ -144,6 +148,7 @@ recipeRoutes.get('/recipes/:id', async (c) => {
     createdByName: by?.name ?? null,
     cooks: cooks.results.map((k) => ({ id: k.id, at: k.cooked_at, servings: k.servings, note: k.note, by: k.user_name })),
     shareUrl: share ? `${baseUrl(c.req.raw, c.env)}/r/${share.token}` : null,
+    photos, comments,
   });
 });
 
@@ -361,7 +366,7 @@ export async function recipeToList(env: Env, user: SessionUser, recipeId: string
     .map((line, i) => ({ line, i }))
     .filter(({ line, i }) => (!only || only.includes(i)) && !parseIngredient(line).section)
     .map(({ line }) => {
-      const ing = parseIngredient(line);
+      const ing = parseIngredient(line.replace(/\[\[([^\]]+)\]\]/g, '$1'));
       const f = formatIngredient(ing, { factor, lang: user.lang === 'en' ? 'en' : 'de' });
       const p = parseEntry(f.name, matcher);
       const spec = [f.quantity, p.item ? p.note : undefined].filter(Boolean).join(' · ');
@@ -424,6 +429,7 @@ recipeRoutes.post('/cookbooks', async (c) => {
     c.env.DB.prepare('INSERT INTO cookbooks (id, name, owner_id, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, b.name, a.user.id, b.color, t, t),
     c.env.DB.prepare("INSERT INTO cookbook_members (cookbook_id, user_id, role, joined_at) VALUES (?, ?, 'owner', ?)").bind(id, a.user.id, t),
   ]);
+  await syncHouseholdOf(c.env, a.user.id);
   return c.json({ id }, 201);
 });
 
@@ -538,7 +544,7 @@ recipeRoutes.get('/mealplan', async (c) => {
   const to = c.req.query('to') ?? '9999-99-99';
   // eigene Einträge und Einträge aus gemeinsamen Kochbüchern
   const { results } = await c.env.DB.prepare(
-    `SELECT p.*, r.image_id, r.image_url, r.prep_min, r.cook_min, r.total_min, u.name AS user_name FROM meal_plan p
+    `SELECT p.*, r.image_id, r.image_url, r.prep_min, r.cook_min, r.total_min, r.instructions, u.name AS user_name FROM meal_plan p
      LEFT JOIN recipes r ON r.id = p.recipe_id LEFT JOIN users u ON u.id = p.user_id
      WHERE p.day >= ? AND p.day <= ? AND (p.user_id = ? OR p.cookbook_id IN (SELECT m.cookbook_id FROM cookbook_members m WHERE m.user_id = ? AND (SELECT COUNT(*) FROM cookbook_members x WHERE x.cookbook_id = m.cookbook_id) > 1))
      ORDER BY p.day, CASE p.slot WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 ELSE 3 END, p.created_at`,
@@ -548,6 +554,7 @@ recipeRoutes.get('/mealplan', async (c) => {
       id: m.id, day: m.day, slot: m.slot, recipeId: m.recipe_id, title: m.title, servings: m.servings, note: m.note ?? '', cookbookId: m.cookbook_id,
       image: m.recipe_id && m.image_id ? `/api/recipes/${m.recipe_id}/image?v=${m.image_id}` : m.image_url ?? null,
       minutes: m.total_min ?? ((m.prep_min ?? 0) + (m.cook_min ?? 0) || null), by: m.user_id === a.user.id ? null : m.user_name,
+      makeAhead: m.instructions ? makeAheadStep(String(m.instructions).split('\n')) : null,
     })),
   });
 });

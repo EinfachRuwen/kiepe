@@ -44,6 +44,7 @@
   --sidebar: 264px;
   color-scheme: light;
 }
+:root[data-design='kiepe'] { --accent: var(--brand-accent, #2f6b4f); }
 :root[data-theme='dark'] {
   --paper: #15120e; --surface: #1e1a15; --sunk: #2a251e; --ink: #f2ece1; --ink-2: #c3b7a3; --ink-3: #9c8f7b; --line: #3a3329;
   --accent-soft: #24382c; --wicker: #8c6c3d; --wicker-dark: #6e5330; --focus: #8ab4ff; --danger: #ef7a63;

@@ -1,6 +1,6 @@
 // Essensplan: Woche mit Fotos, Planen per Suche, Vorschläge für freie Abende, Zutaten der Woche auf die Liste.
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { Button, Field, Glyph, IconButton, Segmented, Sheet, Spinner } from '../ui';
+import { Button, Field, Glyph, IconButton, Segmented, Sheet, Spinner, copyText } from '../ui';
 import { del, get, post } from '../api';
 import { errorToast, refreshList, toast, useStore } from '../store';
 import { rt } from './i18n';
@@ -9,7 +9,7 @@ import { RecipeImage, Stepper, lang, mins } from './parts';
 import { matchQuery, sortRecipes } from '../../../shared/recipe/search';
 import { totalTime } from '../../../shared/recipe/model';
 
-interface Entry { id: string; day: string; slot: Slot; recipeId: string | null; title: string; servings: number; note: string; image: string | null; minutes: number | null; by: string | null }
+interface Entry { id: string; day: string; slot: Slot; recipeId: string | null; title: string; servings: number; note: string; image: string | null; minutes: number | null; by: string | null; makeAhead?: string | null }
 type Slot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 const SLOTS: Slot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
@@ -24,6 +24,7 @@ export function MealPlan() {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [adding, setAdding] = useState<{ day: string; slot: Slot } | null>(null);
   const [toList, setToList] = useState(false);
+  const [cal, setCal] = useState(false);
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return d; });
   const from = iso(days[0]);
   const to = iso(days[6]);
@@ -69,6 +70,7 @@ export function MealPlan() {
       <div class="row-actions">
         <Button icon="sparkles" onClick={suggest} disabled={!lib?.recipes.length}>{rt('plan.suggest')}</Button>
         <Button variant="primary" icon="basket" disabled={!entries?.some((e) => e.recipeId) || !lists.length} onClick={() => setToList(true)}>{rt('plan.toList')}</Button>
+        <Button variant="quiet" icon="calendar" onClick={() => setCal(true)}>{rt('plan.calendar')}</Button>
       </div>
       {!entries ? <Spinner /> : (
         <ol class="r-week">
@@ -84,7 +86,7 @@ export function MealPlan() {
                       {e.recipeId ? (
                         <a href={`/recipes/${e.recipeId}`} class="r-meal-link">
                           <RecipeImage src={e.image} title={e.title} class="r-meal-img" />
-                          <span><small>{rt(`slot.${e.slot}`)}{e.minutes ? ` · ${mins(e.minutes)}` : ''}{e.by ? ` · ${e.by}` : ''}</small><strong>{e.title}</strong><small>{rt('plan.servingsN', { n: e.servings })}</small></span>
+                          <span><small>{rt(`slot.${e.slot}`)}{e.minutes ? ` · ${mins(e.minutes)}` : ''}{e.by ? ` · ${e.by}` : ''}</small><strong>{e.title}</strong><small>{rt('plan.servingsN', { n: e.servings })}</small>{e.makeAhead && <small class="r-prep-badge" title={e.makeAhead}>{rt('plan.prep')}: {e.makeAhead.slice(0, 60)}</small>}</span>
                         </a>
                       ) : <span class="r-meal-link r-meal-free"><span><small>{rt(`slot.${e.slot}`)}</small><strong>{e.title}</strong></span></span>}
                       <div class="r-meal-actions">
@@ -101,6 +103,7 @@ export function MealPlan() {
         </ol>
       )}
       {adding && <AddMeal day={adding.day} recipes={lib?.recipes ?? []} onClose={() => setAdding(null)} onDone={() => { setAdding(null); void load(); }} />}
+      {cal && <CalendarSheet onClose={() => setCal(false)} />}
       {toList && entries && <WeekToList entries={entries.filter((e) => e.recipeId)} lists={lists} defaultList={me?.default_list_id ?? null} from={from} to={to} onClose={() => setToList(false)} />}
     </div>
   );
@@ -158,6 +161,30 @@ function WeekToList({ entries, lists, defaultList, from, to, onClose }: { entrie
           const r = await post<{ added: number; meals: number }>('/api/mealplan/to-list', { listId: target, from, to, ids: [...sel] }).catch(errorToast);
           if (r) { toast(rt('toList.done', { n: r.added, list: lists.find((l) => l.id === target)?.name ?? '' })); void refreshList(target); onClose(); }
         }}>{rt('toList.add', { n: sel.size })}</Button></div>
+      </div>
+    </Sheet>
+  );
+}
+
+function CalendarSheet({ onClose }: { onClose: () => void }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const make = () => post<{ url: string }>('/api/mealplan/calendar', {}).then((r) => setUrl(r.url)).catch(errorToast);
+  useEffect(() => { void make(); }, []);
+  return (
+    <Sheet open onClose={onClose} title={rt('plan.calendar')}>
+      <div class="form">
+        <p class="hint">{rt('plan.calendarHint')}</p>
+        {!url ? <Spinner /> : (
+          <>
+            <input class="input" readOnly value={url} onFocus={(e) => (e.target as HTMLInputElement).select()} aria-label={rt('plan.calendar')} />
+            <div class="row-actions wrap">
+              <a class="btn btn-primary" href={url.replace(/^https?:/, 'webcal:')}><span>{rt('plan.calendar')}</span></a>
+              <Button icon="copy" onClick={async () => toast((await copyText(url)) ? rt('share.copied') : rt('share.copyFailed'))}>{rt('share.copy')}</Button>
+              <Button variant="quiet" onClick={make}>{rt('plan.calendarNew')}</Button>
+              <Button variant="danger" onClick={async () => { await del('/api/mealplan/calendar').catch(errorToast); onClose(); }}>{rt('plan.calendarOff')}</Button>
+            </div>
+          </>
+        )}
       </div>
     </Sheet>
   );

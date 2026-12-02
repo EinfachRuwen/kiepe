@@ -78,7 +78,7 @@ export function ListSettings({ open, detail, lists, onClose }: { open: boolean; 
         <section>
           <h3>{t('settings.list.sort')}</h3>
           <Segmented label={t('settings.list.sort')} value={list.sortMode as any} onChange={(v) => updateList(list.id, { sortMode: v }).catch(errorToast)}
-            options={[{ value: 'section', label: t('sort.section') }, { value: 'alpha', label: t('sort.alpha') }, { value: 'added', label: t('sort.added') }]} />
+            options={[{ value: 'section', label: t('sort.section') }, { value: 'alpha', label: t('sort.alpha') }, { value: 'added', label: t('sort.added') }, { value: 'recipe', label: t('sort.recipe') }]} />
           {list.sortMode === 'section' && (
             <>
               <Field label={t('settings.list.store')}>

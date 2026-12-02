@@ -10,6 +10,10 @@ import { listRoutes } from './routes/lists';
 import { adminRoutes } from './routes/admin';
 import { quickAddRoutes } from './routes/quickadd';
 import { recipeRoutes, publicRecipe } from './routes/recipes';
+import { extraRoutes, mealPlanIcs } from './routes/extras';
+import { makeAheadStep } from '../shared/recipe/steps';
+import { pushToUsers } from './push';
+import { sha256 } from './util';
 import { photoResponse } from './photos';
 import { mcpHandler } from './mcp';
 import { guestRoutes } from './guest';
@@ -77,12 +81,21 @@ app.get('/r/:token', async (c) => {
   return c.html(html, 200, { 'cache-control': 'no-store' });
 });
 
+// Kalender-Abo des Essensplans: geheimer Link statt Anmeldung (Kalender-Apps können keine Cookies)
+app.get('/api/mealplan/calendar.ics', async (c) => {
+  const t = c.req.query('t') ?? '';
+  const row = /^[A-Za-z0-9]{20,40}$/.test(t) ? await c.env.DB.prepare('SELECT user_id FROM calendar_tokens WHERE token_hash = ?').bind(await sha256(t)).first<{ user_id: string }>() : null;
+  if (!row) return c.text('Kalender-Link ungültig', 404);
+  return c.body(await mealPlanIcs(c.env, row.user_id, baseUrl(c.req.raw, c.env)), 200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'private, max-age=900' });
+});
+
 // Gast-Links: eigene Authentifizierung per Token-Header, daher vor der Sitzungs-/CSRF-Prüfung
 app.route('/api/guest', guestRoutes);
 app.use('/api/*', authenticate);
 app.route('/api', publicRoutes);
 app.route('/api', meRoutes);
 app.route('/api', recipeRoutes);
+app.route('/api', extraRoutes);
 app.route('/api/lists', listRoutes);
 app.route('/api', quickAddRoutes);
 app.route('/api/admin', adminRoutes);
@@ -100,9 +113,10 @@ async function daily(env: Env) {
     env.DB.prepare('DELETE FROM guest_links WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
     env.DB.prepare('DELETE FROM activity WHERE created_at < ?').bind(t - 90 * 864e5),
     env.DB.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(t - 365 * 864e5),
-    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL) AND id NOT IN (SELECT image_id FROM recipes WHERE image_id IS NOT NULL)').bind(t - 7 * 864e5),
+    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL) AND id NOT IN (SELECT image_id FROM recipes WHERE image_id IS NOT NULL) AND id NOT IN (SELECT photo_id FROM recipe_photos)').bind(t - 7 * 864e5),
     env.DB.prepare('DELETE FROM cookbook_invites WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
   ]);
+  await makeAheadReminders(env).catch((e) => console.error('Vorbereiten-Erinnerung', e));
   const settings = await getSettings(env);
   const url = env.PUBLIC_URL ?? '';
   const { results: users } = await env.DB.prepare('SELECT id, email, name FROM users WHERE notify_digest = 1 AND disabled = 0').all<{ id: string; email: string; name: string }>();
@@ -132,6 +146,20 @@ async function daily(env: Env) {
       action: url ? { label: 'Listen öffnen', url } : undefined,
       footnote: `Den Tagesüberblick kannst du in ${settings.instance_name} unter Einstellungen → Benachrichtigungen abbestellen.`,
     }).catch(() => undefined);
+  }
+}
+
+/** Morgen steht etwas mit Vorlauf auf dem Plan (über Nacht, auftauen, marinieren …): heute Bescheid geben. */
+async function makeAheadReminders(env: Env) {
+  const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const { results } = await env.DB.prepare(
+    `SELECT p.user_id, p.cookbook_id, p.recipe_id, r.title, r.instructions FROM meal_plan p JOIN recipes r ON r.id = p.recipe_id WHERE p.day = ?`,
+  ).bind(tomorrow).all<{ user_id: string; cookbook_id: string | null; recipe_id: string; title: string; instructions: string }>();
+  for (const m of results) {
+    const step = makeAheadStep(m.instructions.split('\n'));
+    if (!step) continue;
+    const users = m.cookbook_id ? (await env.DB.prepare('SELECT user_id FROM cookbook_members WHERE cookbook_id = ?').bind(m.cookbook_id).all<{ user_id: string }>()).results.map((u) => u.user_id) : [m.user_id];
+    await pushToUsers(env, [...new Set(users)], { title: `Morgen: ${m.title}`, body: `Heute schon vorbereiten: ${step.slice(0, 140)}`, url: `/recipes/${m.recipe_id}`, tag: `prep-${m.recipe_id}-${tomorrow}` }).catch(() => undefined);
   }
 }
 

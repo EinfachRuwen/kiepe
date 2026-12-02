@@ -138,6 +138,13 @@ Auf dem iPhone muss Kiepe dafür vorher über *Teilen → Zum Home-Bildschirm* i
 3. Variable `PUBLIC_URL` auf `https://einkauf.deine-domain.de` setzen (für Links in Tages-E-Mails).
 4. Optional die `workers.dev`-Adresse unter *Domains & Routes* deaktivieren.
 
+## KI-Funktionen (Workers AI)
+
+Rezepte aus Fotos und PDFs, Nährwerte schätzen und Übersetzen laufen über Cloudflare Workers AI (Block `"ai"` in `wrangler.jsonc`, ist eingeschaltet).
+Workers AI hat ein **tägliches Freikontingent** (derzeit 10.000 „Neurons“ pro Tag, auch im kostenlosen Plan); ein Foto-Scan verbraucht davon nur einen kleinen Teil.
+Darüber hinaus wird nur im bezahlten Workers-Plan nach Verbrauch abgerechnet. Wer keine KI möchte, entfernt den Block `"ai"` – die Funktionen werden dann ausgeblendet.
+Anderes Modell: Variable `AI_MODEL` setzen (Standard `@cf/meta/llama-4-scout-17b-16e-instruct`, kann Bilder lesen).
+
 ## Fotos in R2 (optional)
 
 Standardmäßig landen Artikelfotos und Rezeptbilder verkleinert in D1 (Artikelfotos max. 1,5 MB, Rezeptbilder werden im Browser auf etwa 100–300 KB verkleinert; 200 Rezepte mit Foto belegen rund 40 MB). Wer große Sammlungen importiert, sollte R2 nutzen. Für viele Fotos: R2 im Cloudflare-Dashboard

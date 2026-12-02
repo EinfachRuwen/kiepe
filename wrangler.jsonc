@@ -25,6 +25,9 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ListHub"] }],
   "triggers": { "crons": ["0 6 * * *"] },
+  // Workers AI: Rezepte aus Fotos und PDFs, Nährwerte schätzen, Übersetzen. Tägliches Freikontingent, danach nach Verbrauch.
+  // Wer das nicht möchte, entfernt diesen Block – Kiepe blendet die Funktionen dann aus.
+  "ai": { "binding": "AI" },
   "observability": { "enabled": true },
   "vars": {
     // Absender für E-Mails, z. B. "Kiepe <kiepe@deine-domain.de>" (kann auch im Admin-Bereich gesetzt werden)

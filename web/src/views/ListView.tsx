@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
+import { categoryHue } from '../designs';
+import { recipesOfSpec } from '../../../shared/recipe/combine';
 import { addPos, realCatalogId, rememberOwn, addItems, bumpQuantity, shareListText, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemIcon, itemLabel, learn, refreshList, removeItem, reorderItems, setStatus, stepQuantity, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail } from '../store';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
 import type { CatalogItem } from '../../../shared/types';
@@ -514,14 +516,23 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
     else if (list.sortMode === 'added') sorted.sort((a, b) => b.updatedAt - a.updatedAt);
     else if (list.sortMode === 'manual' && drag) sorted.sort((a, b) => drag.order.indexOf(a.id) - drag.order.indexOf(b.id));
     else if (list.sortMode === 'manual') sorted.sort((a, b) => a.position - b.position);
-    if (list.sortMode !== 'section') return [{ id: '', items: sorted }];
+    if (list.sortMode === 'recipe') {
+      // nach Rezept gruppieren (Angabe „für …“), Artikel mehrerer Rezepte beim ersten
+      const by = new Map<string, Item[]>();
+      for (const i of sorted.sort((a, b) => a.name.localeCompare(b.name, 'de'))) {
+        const r = recipesOfSpec(i.spec ?? '')[0] ?? '';
+        by.set(r, [...(by.get(r) ?? []), i]);
+      }
+      return [...by.keys()].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b, 'de'))).map((r) => ({ id: `r:${r}`, label: r || t('sort.noRecipe'), items: by.get(r)! }));
+    }
+    if (list.sortMode !== 'section') return [{ id: '', label: undefined as string | undefined, items: sorted }];
     const order = sectionOrder(detail, categories);
     const by = new Map<string, Item[]>();
     for (const i of sorted) {
       const c = order.includes(i.category ?? '') ? i.category! : 'other';
       by.set(c, [...(by.get(c) ?? []), i]);
     }
-    return order.filter((c) => by.has(c)).map((c) => ({ id: c, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) }));
+    return order.filter((c) => by.has(c)).map((c) => ({ id: c, label: undefined as string | undefined, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) }));
   }, [detail, categories, drag]);
 
   const total = open.reduce((s, i) => s + (i.priceCents ?? 0), 0);
@@ -536,8 +547,8 @@ function OnList({ detail, onEdit, canEdit }: { detail: ListDetail; onEdit: (i: I
         <Empty icon="basket" title={t('list.empty.title')}>{t('list.empty.body')}</Empty>
       ) : (
         groups.map((g) => (
-          <div class="section" key={g.id}>
-            {g.id && <h2 class="section-title">{categoryName(g.id)}</h2>}
+          <div class="section" key={g.id} style={{ '--cat-h': categoryHue(g.id) } as any}>
+            {g.id && <h2 class="section-title">{g.label ?? categoryName(g.id)}</h2>}
             <div class="tiles">
               {g.items.map((i) => (
                 <Tile key={i.id} item={i} highlight={i.id === highlightId} state={list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}

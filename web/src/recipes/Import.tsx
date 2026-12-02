@@ -5,7 +5,8 @@ import { navigate } from '../router';
 import { post, ApiError } from '../api';
 import { errorToast, toast } from '../store';
 import { rt } from './i18n';
-import { createRecipe, loadLibrary, uploadRecipeImage, useLibrary } from './data';
+import { aiAvailable, createRecipe, loadLibrary, uploadRecipeImage, useLibrary } from './data';
+import { prepareImage } from './image';
 import { RecipeImage, lang, mins } from './parts';
 import { setEditorDraft } from './Editor';
 import { takePendingFiles } from './Library';
@@ -14,12 +15,12 @@ import { importFiles, ACCEPT_FILES } from '../../../shared/recipe/files';
 import { totalTime, type ImportedRecipe } from '../../../shared/recipe/model';
 import { copyText } from '../ui';
 
-type Tab = 'link' | 'text' | 'files';
+type Tab = 'link' | 'text' | 'files' | 'scan';
 
 export function RecipeImport() {
   const params = new URLSearchParams(location.search);
   const sharedUrl = params.get('url') ?? params.get('text')?.match(/https?:\/\/\S+/)?.[0] ?? '';
-  const [tab, setTab] = useState<Tab>(params.get('tab') === 'files' ? 'files' : params.get('tab') === 'text' ? 'text' : 'link');
+  const [tab, setTab] = useState<Tab>((['files', 'text', 'scan'] as const).find((x) => x === params.get('tab')) ?? 'link');
   return (
     <div class="page r-import">
       <header class="r-editor-head">
@@ -27,10 +28,11 @@ export function RecipeImport() {
         <h1 class="grow">{rt('import.title')}</h1>
         <Button variant="quiet" icon="edit" onClick={() => navigate('/recipes/new')}>{rt('import.blank')}</Button>
       </header>
-      <Segmented label={rt('import.title')} value={tab} onChange={setTab} options={[{ value: 'link', label: rt('import.tabLink') }, { value: 'text', label: rt('import.tabText') }, { value: 'files', label: rt('import.tabFiles') }]} />
+      <Segmented label={rt('import.title')} value={tab} onChange={setTab} options={[{ value: 'link', label: rt('import.tabLink') }, { value: 'text', label: rt('import.tabText') }, { value: 'scan', label: rt('ai.tab') }, { value: 'files', label: rt('import.tabFiles') }]} />
       {tab === 'link' && <LinkImport initial={sharedUrl} />}
       {tab === 'text' && <TextImport />}
       {tab === 'files' && <FileImport />}
+      {tab === 'scan' && <ScanImport />}
       <ImportTips />
     </div>
   );
@@ -312,3 +314,50 @@ function ImportTips() {
 }
 
 export { lang };
+
+// ---------- Foto/PDF mit KI ----------
+const toDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); });
+
+function ScanImport() {
+  const [ai, setAi] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { void aiAvailable().then(setAi); }, []);
+  const run = async (files: File[]) => {
+    setBusy(true);
+    try {
+      const pdf = files.find((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+      let body: { images?: string[]; pdf?: string } = {};
+      let cover: string | null = null;
+      if (pdf) {
+        if (pdf.size > 10_000_000) { toast(rt('ai.tooBig')); return; }
+        body = { pdf: await toDataUrl(pdf) };
+      } else {
+        const images: string[] = [];
+        for (const f of files.filter((x) => x.type.startsWith('image/')).slice(0, 4)) { const small = await prepareImage(f, 1600); if (small) images.push(await toDataUrl(small)); }
+        if (!images.length) return;
+        body = { images };
+        cover = images[0];
+      }
+      const res = await post<{ recipe: ImportedRecipe }>('/api/recipes/scan', body);
+      setEditorDraft({ data: res.recipe, image: cover });
+      navigate('/recipes/new');
+    } catch (e) { errorToast(e); } finally { setBusy(false); }
+  };
+  if (ai === null) return <Spinner />;
+  if (!ai) return <p class="r-note-box">{rt('ai.off')}</p>;
+  return (
+    <section class="r-imp-sec">
+      <div class="r-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = [...(e.dataTransfer?.files ?? [])]; if (f.length) void run(f); }}>
+        {busy ? <><Spinner /><p>{rt('ai.reading')}</p></> : (
+          <>
+            <Glyph name="camera" size={34} />
+            <p>{rt('ai.hint')}</p>
+            <Button variant="primary" icon="camera" onClick={() => input.current?.click()}>{rt('ai.pick')}</Button>
+            <input ref={input} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...((e.target as HTMLInputElement).files ?? [])]; if (f.length) void run(f); }} />
+          </>
+        )}
+      </div>
+    </section>
+  );
+}

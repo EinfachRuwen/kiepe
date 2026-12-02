@@ -201,7 +201,7 @@ function Instance() {
       <Field label={t('admin.instanceName')}><input class="input" defaultValue={st.instance_name} onBlur={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (v && v !== st.instance_name) void save({ instance_name: v }); }} /></Field>
       <Field label={t('admin.welcome')}><textarea class="input" rows={3} defaultValue={st.welcome_text} onBlur={(e) => save({ welcome_text: (e.target as HTMLTextAreaElement).value })} /></Field>
       <Field label={t('admin.accent')}>
-        <input type="color" class="color" value={st.accent} onChange={(e) => { const v = (e.target as HTMLInputElement).value; document.documentElement.style.setProperty('--accent', v); void save({ accent: v }); }} />
+        <input type="color" class="color" value={st.accent} onChange={(e) => { const v = (e.target as HTMLInputElement).value; document.documentElement.style.setProperty('--brand-accent', v); void save({ accent: v }); }} />
       </Field>
       <p class="hint">{s.photos.r2 ? (getLang() === 'en' ? 'Photos are stored in R2.' : 'Fotos liegen in R2.') : (getLang() === 'en' ? 'Photos are stored in D1 (max. 1.5 MB each). Add an R2 bucket for larger amounts.' : 'Fotos liegen in D1 (max. 1,5 MB pro Foto). Für viele Fotos ein R2-Bucket anbinden.')}</p>
     </section>

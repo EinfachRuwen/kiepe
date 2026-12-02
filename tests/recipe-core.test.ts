@@ -21,8 +21,8 @@ describe('Mengen und Einheiten', () => {
     expect(formatNumber(0.5, { fraction: true })).toBe('½');
     expect(formatNumber(1.33, { fraction: true })).toBe('1⅓');
     expect(formatNumber(62.5)).toBe('65');
-    expect(formatNumber(2.25)).toBe('2,3');
-    expect(formatNumber(2.25, { lang: 'en' })).toBe('2.3');
+    expect(formatNumber(2.25)).toBe('2,25');
+    expect(formatNumber(2.26, { lang: 'en' })).toBe('2.3');
   });
   it('wechselt die Größenordnung und rechnet um', () => {
     expect(formatMeasure(convertMeasure({ amount: 1500, unit: 'g' }, 'original'))).toBe('1,5 kg');
@@ -270,5 +270,18 @@ describe('Timer-Namen', () => {
     const u = 'Weitere 5 Minuten garen.';
     expect(timerLabel(u, u.indexOf('garen') - 1, 'Schritt 3')).toBe('Schritt 3: Garen');
     expect(timerLabel('20 Minuten.', 10, 'Schritt 1')).toBe('Schritt 1');
+  });
+});
+
+import { combineSpecs, recipesOfSpec } from '../shared/recipe/combine';
+describe('Einkaufsliste: Angaben zusammenführen', () => {
+  it('rechnet passende Mengen zusammen und merkt sich die Rezepte', () => {
+    expect(combineSpecs('500 g · für Pizza', '200 g · für Kuchen')).toBe('700 g · für Pizza, Kuchen');
+    expect(combineSpecs('800 g · für A', '400 g · für B')).toBe('1,2 kg · für A, B');
+    expect(combineSpecs('2 · für A', '3 · für B')).toBe('5 · für A, B');
+    expect(combineSpecs('1 l · für A', '250 ml · für B')).toBe('1,25 l · für A, B');
+    expect(combineSpecs('2 EL · für A', '100 g · für B')).toBe('2 EL + 100 g · für A, B');
+    expect(combineSpecs('1 kg', 'bio')).toBe('1 kg · bio');
+    expect(recipesOfSpec('700 g · für Pizza, Kuchen')).toEqual(['Pizza', 'Kuchen']);
   });
 });

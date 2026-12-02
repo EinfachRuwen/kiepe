@@ -21,13 +21,14 @@ type PublicRecipe = Omit<Recipe, 'id' | 'cookbookId'> & { id?: string };
 export function CookModePage({ id }: { id: string }) {
   const cached = getLibrary()?.recipes.find((r) => r.id === id) ?? null;
   const [r, setR] = useState<Recipe | null>(cached);
-  useEffect(() => { get<RecipeDetail>(`/api/recipes/${id}`).then((d) => setR(d.recipe)).catch((e) => { if (!cached) errorToast(e); }); }, [id]);
+  const [photos, setPhotos] = useState<RecipeDetail['photos']>([]);
+  useEffect(() => { get<RecipeDetail>(`/api/recipes/${id}`).then((d) => { setR(d.recipe); setPhotos(d.photos ?? []); }).catch((e) => { if (!cached) errorToast(e); }); }, [id]);
   if (!r) return <div class="cook"><Spinner /></div>;
   const f = parseFloat(new URLSearchParams(location.search).get('f') ?? '1');
-  return <CookMode r={r} initialFactor={f > 0 ? f : 1} onExit={() => navigate(`/recipes/${id}`, true)} />;
+  return <CookMode r={r} photos={photos} initialFactor={f > 0 ? f : 1} onExit={() => navigate(`/recipes/${id}`, true)} />;
 }
 
-export function CookMode({ r, initialFactor = 1, onExit, publicMode }: { r: Recipe | PublicRecipe; initialFactor?: number; onExit: () => void; publicMode?: boolean }) {
+export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = [] }: { r: Recipe | PublicRecipe; initialFactor?: number; onExit: () => void; publicMode?: boolean; photos?: RecipeDetail['photos'] }) {
   const [prefs, setPrefs] = usePrefs();
   const ings = useMemo(() => r.ingredients.map(parseIngredient), [r.ingredients]);
   const steps = useMemo(() => structureSteps(r.steps), [r.steps]);
@@ -142,6 +143,7 @@ export function CookMode({ r, initialFactor = 1, onExit, publicMode }: { r: Reci
               {step.section && <p class="cook-section">{step.section}</p>}
               <p class="cook-num" aria-hidden="true">{step.number}</p>
               <p class="cook-text"><StepText text={step.text} ingredients={ings} factor={factor} system={prefs.units} timerLabel={r.title} recipeId={r.id} step={step.number} large /></p>
+              {photos?.some((p) => p.step === step.number) && <div class="cook-photos">{photos.filter((p) => p.step === step.number).map((p) => <img src={p.url} alt="" />)}</div>}
               {stepIngs.length > 0 && (
                 <ul class="cook-step-ings" aria-label={rt('cook.forThisStep')}>
                   {stepIngs.map((i) => { const f = formatIngredient(ings[i], { factor, system: prefs.units, lang: lang() }); return <li class={mise.has(i) ? 'is-done' : ''}><button type="button" onClick={() => toggleMise(i)}>{f.quantity && <strong>{f.quantity}</strong>}<span>{f.name}</span></button></li>; })}

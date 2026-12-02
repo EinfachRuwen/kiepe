@@ -9,6 +9,19 @@ import { formatIngredient, type Ingredient } from '../../../shared/recipe/ingred
 import { convertMeasure, formatMeasure, type UnitSystem } from '../../../shared/recipe/units';
 import { startTimer } from './timers';
 import { totalTime } from '../../../shared/recipe/model';
+import { getLibrary } from './data';
+import { fold } from '../../../shared/recipe/search';
+
+/** „[[Pizzateig]]“ wird zum Link auf das Rezept mit diesem Titel (falls vorhanden). */
+export function LinkedText({ text }: { text: string }) {
+  if (!text.includes('[[')) return <>{text}</>;
+  const parts = text.split(/\[\[([^\]]+)\]\]/g);
+  return <>{parts.map((p, i) => {
+    if (i % 2 === 0) return p;
+    const r = getLibrary()?.recipes.find((x) => fold(x.title) === fold(p)) ?? getLibrary()?.recipes.find((x) => fold(x.title).startsWith(fold(p)));
+    return r ? <a class="r-link-recipe" href={`/recipes/${r.id}`}>{p}</a> : p;
+  })}</>;
+}
 
 export const lang = (): 'de' | 'en' => (getLang() === 'en' ? 'en' : 'de');
 export const mins = (m: number | null | undefined) => formatMinutes(m, lang());
@@ -82,7 +95,7 @@ export function StepText({ text, ingredients, factor, system, timerLabel, recipe
   let pos = 0;
   const out: ComponentChildren[] = segs.map((s, i) => {
     pos += s.text.length;
-    if (s.k === 'text') return s.text;
+    if (s.k === 'text') return <LinkedText text={s.text} />;
     if (s.k === 'timer') {
       // timerLabel ist der Rezepttitel; der Name kommt aus dem Text nach der Zeitangabe
       const full = `${labelFrom(text, pos, step ? rt('cook.step', { n: step }) : rt('timer.title'))} · ${timerLabel}`;
