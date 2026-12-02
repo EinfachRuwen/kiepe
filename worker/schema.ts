@@ -2,6 +2,7 @@ import m0001 from '../migrations/0001_init.sql';
 import m0002 from '../migrations/0002_gastlinks_und_duplikatschutz.sql';
 import m0003 from '../migrations/0003_laden_reihenfolge_lernen.sql';
 import m0004 from '../migrations/0004_eigene_icons.sql';
+import m0005 from '../migrations/0005_icon_manuell.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -44,6 +45,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0004_eigene_icons.sql',
     sql: m0004,
     applied: async (db) => (await tableSql(db, 'custom_icons')) !== null,
+  },
+  {
+    name: '0005_icon_manuell.sql',
+    sql: m0005,
+    applied: async (db) => /\bicon_manual\b/.test((await tableSql(db, 'list_items')) ?? ''),
   },
 ];
 

@@ -18,7 +18,7 @@ export interface ItemRow {
   id: string; list_id: string; name: string; catalog_id: string | null; icon: string | null; category: string | null;
   spec: string; photo_id: string | null; status: 'open' | 'done'; price_cents: number | null; stock: number | null;
   due_date: string | null; recur_days: number | null; position: number; added_by: string | null; done_by: string | null;
-  created_at: number; updated_at: number; done_at: number | null; norm?: string | null;
+  created_at: number; updated_at: number; done_at: number | null; norm?: string | null; icon_manual?: number | null;
 }
 
 export interface NewItem {
@@ -83,7 +83,7 @@ export function serializeList(l: ListRow & { role?: string; open_count?: number;
 
 export function serializeItem(i: ItemRow) {
   return {
-    id: i.id, name: i.name, catalogId: i.catalog_id, icon: i.icon, category: i.category, spec: i.spec, photoId: i.photo_id,
+    id: i.id, name: i.name, catalogId: i.catalog_id, icon: i.icon, iconManual: i.icon_manual ?? null, category: i.category, spec: i.spec, photoId: i.photo_id,
     status: i.status, priceCents: i.price_cents, stock: i.stock, dueDate: i.due_date, recurDays: i.recur_days,
     position: i.position, addedBy: i.added_by, doneBy: i.done_by, createdAt: i.created_at, updatedAt: i.updated_at, doneAt: i.done_at,
   };
@@ -242,11 +242,11 @@ async function insertItems(env: Env, actor: Actor, listId: string, items: NewIte
       ).bind(spec, it.icon ?? null, it.category ?? null, it.catalogId ?? null, it.priceCents ?? null, it.dueDate ?? null, it.recurDays ?? null, it.photoId ?? null, it.stock ?? null, actor.id, t, ex.id));
     } else {
       stmts.push(env.DB.prepare(
-        `INSERT INTO list_items (id, list_id, name, norm, catalog_id, icon, category, spec, photo_id, status, price_cents, stock, due_date, recur_days, position, added_by, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO list_items (id, list_id, name, norm, catalog_id, icon, icon_manual, category, spec, photo_id, status, price_cents, stock, due_date, recur_days, position, added_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(list_id, norm) DO UPDATE SET status = 'open', spec = CASE WHEN excluded.spec != '' THEN excluded.spec ELSE list_items.spec END,
            due_date = excluded.due_date, updated_at = excluded.updated_at, done_at = NULL, done_by = NULL`,
-      ).bind(randomId(), listId, name, key, it.catalogId ?? null, icon, category, spec, it.photoId ?? null, it.priceCents ?? null, it.stock ?? null, it.dueDate ?? null, it.recurDays ?? null, ++pos, actor.id, t, t));
+      ).bind(randomId(), listId, name, key, it.catalogId ?? null, icon, icon.startsWith('ci_') ? 1 : 0, category, spec, it.photoId ?? null, it.priceCents ?? null, it.stock ?? null, it.dueDate ?? null, it.recurDays ?? null, ++pos, actor.id, t, t));
     }
   }
   if (!stmts.length) return [];
