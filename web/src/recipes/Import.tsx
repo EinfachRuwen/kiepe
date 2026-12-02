@@ -174,10 +174,21 @@ function FileImport() {
           }
           prepared.push(r);
         }
-        const res = await post<{ results: Array<{ index: number; id: string; status: string }> }>('/api/recipes/bulk', {
-          cookbookId: book || null, duplicates: dups,
-          recipes: prepared.map(({ images: _i, warnings: _w, imageUrl, ...r }) => ({ ...r, title: r.title || rt('import.untitled'), imageUrl: imageUrl && /^https?:/.test(imageUrl) ? imageUrl : (_i.find((x) => /^https?:/.test(x)) ?? null) })),
-        });
+        const payload = prepared.map(({ images: _i, warnings: _w, imageUrl, ...r }) => ({
+          ...r, title: r.title || rt('import.untitled'), servings: r.servings && r.servings > 0 ? Math.min(999, r.servings) : null,
+          ingredients: r.ingredients.slice(0, 300), steps: r.steps.slice(0, 200), tags: r.tags.slice(0, 30), folders: r.folders.slice(0, 20),
+          imageUrl: imageUrl && /^https?:/.test(imageUrl) ? imageUrl : (_i.find((x) => /^https?:/.test(x)) ?? null),
+        }));
+        const send = (recipes: typeof payload) => post<{ results: Array<{ index: number; id: string; status: string }> }>('/api/recipes/bulk', { cookbookId: book || null, duplicates: dups, recipes });
+        let res: { results: Array<{ index: number; id: string; status: string }> };
+        try { res = await send(payload); } catch (e) {
+          // ein ungültiges Rezept soll nicht den ganzen Import stoppen: einzeln senden, Fehlerhafte überspringen
+          if (!(e instanceof ApiError) || e.status !== 400) throw e;
+          res = { results: [] };
+          for (const [i, one] of payload.entries()) {
+            try { const r1 = await send([one]); res.results.push(...r1.results.map((x) => ({ ...x, index: i }))); } catch { stat.skipped++; }
+          }
+        }
         stat.phase = rt('import.phaseImages');
         for (const x of res.results) {
           if (x.status === 'skipped') { stat.skipped++; continue; }

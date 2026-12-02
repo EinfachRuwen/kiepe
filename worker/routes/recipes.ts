@@ -123,7 +123,7 @@ recipeRoutes.post('/recipes/import', async (c) => {
 /** Bild einer fremden Seite durchreichen, damit die App es verkleinern und als eigenes Bild speichern kann. */
 recipeRoutes.get('/recipes/image-proxy', async (c) => {
   const a = requireScope(c, 'read');
-  await rateLimit(c.env, `recipe-img-proxy:${a.user.id}`, 600, 3600_000);
+  await rateLimit(c.env, `recipe-img-proxy:${a.user.id}`, 1500, 3600_000);
   const url = c.req.query('url') ?? '';
   const img = await fetchImage(url);
   return new Response(img.bytes, { headers: { 'content-type': img.mime, 'cache-control': 'private, max-age=600', 'content-security-policy': "default-src 'none'" } });
@@ -204,7 +204,7 @@ recipeRoutes.get('/recipes/:id/image', async (c) => {
 
 recipeRoutes.put('/recipes/:id/image', async (c) => {
   const a = requireScope(c, 'write');
-  await rateLimit(c.env, `recipe-img:${a.user.id}`, 1000, 3600_000);
+  await rateLimit(c.env, `recipe-img:${a.user.id}`, 3000, 3600_000);
   const { row } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'editor');
   const id = await storePhoto(c.env, a.user.id, await c.req.arrayBuffer(), MAX_RECIPE_IMAGE);
   await c.env.DB.prepare('UPDATE recipes SET image_id = ?, updated_at = ? WHERE id = ?').bind(id, now(), row.id).run();

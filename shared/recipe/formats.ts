@@ -95,7 +95,7 @@ export function fromPaprika(d: any): ImportedRecipe {
   r.steps = splitSteps(d.directions);
   r.notes = cleanBlock(d.notes);
   const s = /(\d+)/.exec(String(d.servings ?? ''));
-  r.servings = s ? parseInt(s[1], 10) : null;
+  r.servings = s ? parseInt(s[1], 10) || null : null;
   if (!r.servings && d.servings) r.yieldText = cleanText(d.servings, 60);
   r.prepMin = parseDuration(d.prep_time);
   r.cookMin = parseDuration(d.cook_time);
@@ -124,7 +124,7 @@ export function fromMela(d: any): ImportedRecipe {
   r.steps = splitSteps(d.instructions);
   r.notes = cleanBlock(d.notes);
   const s = /(\d+)/.exec(String(d.yield ?? ''));
-  r.servings = s ? parseInt(s[1], 10) : null;
+  r.servings = s ? parseInt(s[1], 10) || null : null;
   if (d.yield && !/^\s*\d+\s*(portionen|personen|servings?|people)?\s*$/i.test(String(d.yield))) r.yieldText = cleanText(d.yield, 60);
   r.prepMin = parseDuration(d.prepTime);
   r.cookMin = parseDuration(d.cookTime);
