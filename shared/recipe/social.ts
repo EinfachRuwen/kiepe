@@ -45,6 +45,8 @@ export interface SocialPost {
   images: string[];
   /** Links zur eigentlichen Rezeptseite (z. B. Pinterest-Quelle oder Link in der Beschreibung) */
   links: string[];
+  /** Die Plattform gibt ohne Anmeldung nur einen gekürzten Text heraus (Facebook): Zutaten und Schritte können fehlen. */
+  truncated?: boolean;
 }
 
 // ---------- Hilfen ----------
@@ -179,7 +181,9 @@ export function parsePinterest(html: string, url: string): SocialPost {
 export function parseGeneric(html: string, url: string, platform: Platform): SocialPost {
   const caption = meta(html, 'og:description') ?? meta(html, 'twitter:description') ?? meta(html, 'description') ?? '';
   const img = meta(html, 'og:image') ?? meta(html, 'twitter:image');
-  return { platform, url, caption, title: meta(html, 'og:title') ?? undefined, images: img ? [img] : [], links: linksIn(caption) };
+  // Facebook kürzt og:description ohne Anmeldung auf ca. 200 Zeichen und hängt "..." an.
+  const truncated = platform === 'facebook' && /(?:\.{3}|…)\s*$/.test(caption) && caption.length < 400;
+  return { platform, url, caption, title: meta(html, 'og:title') ?? undefined, images: img ? [img] : [], links: linksIn(caption), ...(truncated ? { truncated } : {}) };
 }
 
 export function parseSocialPage(platform: Platform, html: string, url: string): SocialPost {
