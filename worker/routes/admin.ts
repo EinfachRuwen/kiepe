@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { requireAdmin, PASSWORD_MIN } from '../auth';
 import { audit, getSettings, setSetting, DEFAULT_SETTINGS } from '../db';
+import { budgetsFrom, CRITICAL_AT, guardOf, SAVER_AT } from '../d1guard';
 import { hashPassword } from '../crypto';
 import { HttpError, baseUrl, clientIp, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
@@ -189,12 +190,55 @@ adminRoutes.patch('/settings', async (c) => {
     ai_image_per_user: z.string().regex(/^\d{1,3}$/).refine((v) => +v >= 1 && +v <= 500, 'zwischen 1 und 500').optional(),
     ai_image_beyond_free: z.enum(['true', 'false']).optional(),
     ai_image_admin_exempt: z.enum(['true', 'false']).optional(),
+    d1_daily_read_budget: z.string().regex(/^\d{1,9}$/).optional(),
+    d1_daily_write_budget: z.string().regex(/^\d{1,9}$/).optional(),
   }));
   for (const [k, v] of Object.entries(b)) if (v !== undefined && k in DEFAULT_SETTINGS) await setSetting(c.env, k, v);
   // lange Rechtstexte nicht komplett ins Protokoll schreiben
   const logged = Object.fromEntries(Object.entries(b).map(([k, v]) => [k, k === 'resend_api_key' ? (v ? 'gesetzt' : 'entfernt') : k.endsWith('_md') && typeof v === 'string' ? `${v.length} Zeichen` : v]));
   await audit(c.env, a.user.id, 'settings_updated', undefined, logged, clientIp(c.req.raw));
   return c.json({ ok: true });
+});
+
+/** D1-Tageskontingent: heutiger Stand, Budget und Modus (Schutzschaltung, siehe worker/d1guard.ts). */
+adminRoutes.get('/d1', async (c) => {
+  requireAdmin(c);
+  const g = guardOf(c.env.DB);
+  const budget = budgetsFrom(await getSettings(c.env));
+  if (!g) return c.json({ active: false, budget });
+  await g.refresh(true);
+  const st = g.status(budget);
+  return c.json({
+    active: true, day: st.day, rowsRead: st.read, rowsWritten: st.written, budget: st.budget,
+    readPercent: Math.round(st.readPct * 1000) / 10, writePercent: Math.round(st.writePct * 1000) / 10, mode: st.mode, level: st.level,
+    thresholds: { saver: SAVER_AT, critical: CRITICAL_AT }, resetsAt: new Date(new Date(st.day + 'T00:00:00Z').getTime() + 864e5).toISOString(),
+  });
+});
+
+/**
+ * Fotos aus D1 (Base64 in der Tabelle photos) nach R2 verschieben. Batchweise und beliebig oft aufrufbar:
+ * POST /api/admin/photos/migrate-r2?limit=25 verschiebt bis zu `limit` Fotos und meldet, ob noch welche übrig sind.
+ * Erst wird nach R2 geschrieben, dann die Zeile umgestellt (data = NULL, r2 = 1): bricht etwas ab, bleibt das Foto in D1 lesbar.
+ */
+adminRoutes.post('/photos/migrate-r2', async (c) => {
+  const a = requireAdmin(c);
+  if (!c.env.PHOTOS) throw new HttpError(409, 'no_r2', 'Es ist kein R2-Bucket (Binding PHOTOS) eingerichtet. Siehe docs/D1-LAST.md.');
+  const limit = Math.min(Math.max(Number(c.req.query('limit')) || 25, 1), 100);
+  const { results } = await c.env.DB.prepare('SELECT id, mime, data FROM photos WHERE r2 = 0 AND data IS NOT NULL LIMIT ?').bind(limit).all<{ id: string; mime: string; data: string }>();
+  let migrated = 0, failed = 0, bytes = 0;
+  for (const p of results) {
+    try {
+      const bin = atob(p.data);
+      const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      await c.env.PHOTOS.put(`photos/${p.id}`, u, { httpMetadata: { contentType: p.mime } });
+      await c.env.DB.prepare('UPDATE photos SET data = NULL, r2 = 1 WHERE id = ? AND r2 = 0').bind(p.id).run();
+      migrated++; bytes += u.length;
+    } catch { failed++; }
+  }
+  const more = !!(await c.env.DB.prepare('SELECT 1 FROM photos WHERE r2 = 0 AND data IS NOT NULL LIMIT 1').first());
+  if (migrated) await audit(c.env, a.user.id, 'photos_migrated_r2', undefined, { migrated, failed, bytes }, clientIp(c.req.raw));
+  return c.json({ migrated, failed, bytes, done: !more || (results.length === 0) });
 });
 
 adminRoutes.post('/email/test', async (c) => {

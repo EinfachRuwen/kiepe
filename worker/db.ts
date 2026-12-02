@@ -2,6 +2,7 @@ import type { Env } from './env';
 import { HttpError, now, randomId } from './util';
 import { migrate } from './schema';
 import { LEGAL_DEFAULTS } from './legal';
+import { unwrapDb } from './d1guard';
 
 let migrated = false;
 let migrating: Promise<void> | null = null;
@@ -38,6 +39,9 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   ai_image_beyond_free: 'false',
   /** Admins ohne Limit */
   ai_image_admin_exempt: 'true',
+  /** D1-Schutzschaltung: Tagesbudget gelesener/geschriebener Zeilen (0 = aus), siehe worker/d1guard.ts */
+  d1_daily_read_budget: '4000000',
+  d1_daily_write_budget: '80000',
   ...LEGAL_DEFAULTS,
 };
 
@@ -50,17 +54,17 @@ export const SETTINGS_TTL = 60_000;
 const settingsCache = new WeakMap<object, { at: number; data: Record<string, string> }>();
 
 export function invalidateSettings(env: Env): void {
-  settingsCache.delete(env.DB as object);
+  settingsCache.delete(unwrapDb(env.DB));
 }
 
 export async function getSettings(env: Env): Promise<Record<string, string>> {
-  const hit = settingsCache.get(env.DB as object);
+  const hit = settingsCache.get(unwrapDb(env.DB));
   if (hit && Date.now() - hit.at < SETTINGS_TTL) return { ...hit.data };
   const { results } = await env.DB.prepare('SELECT key, value FROM settings').all<{ key: string; value: string }>();
   const out = { ...DEFAULT_SETTINGS };
   // Zähler für ETags (rev_…) sind keine Einstellungen
   for (const r of results) if (!r.key.startsWith('rev_')) out[r.key] = r.value;
-  settingsCache.set(env.DB as object, { at: Date.now(), data: out });
+  settingsCache.set(unwrapDb(env.DB), { at: Date.now(), data: out });
   return { ...out };
 }
 

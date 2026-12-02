@@ -1,3 +1,4 @@
+import { unwrapDb } from './d1guard';
 /**
  * Kleiner Zwischenspeicher pro Isolate für teure Auswertungen (Nachkauf, Statistik). Je Datenbank getrennt, damit sich
  * Tests und mehrere Instanzen nicht in die Quere kommen. Fehlt der Treffer (anderer Isolate, Neustart), wird einfach neu gerechnet.
@@ -12,7 +13,7 @@ function storeOf(db: object) {
 }
 
 export async function memo<T>(env: { DB: unknown }, key: string, ttlMs: number, compute: () => Promise<T>): Promise<{ value: T; at: number }> {
-  const s = storeOf(env.DB as object);
+  const s = storeOf(unwrapDb(env.DB));
   const hit = s.get(key);
   const t = Date.now();
   if (hit && t - hit.at < ttlMs) return { value: hit.value as T, at: hit.at };
@@ -23,6 +24,6 @@ export async function memo<T>(env: { DB: unknown }, key: string, ttlMs: number, 
 }
 
 export function dropMemo(env: { DB: unknown }, prefix: string): void {
-  const s = storeOf(env.DB as object);
+  const s = storeOf(unwrapDb(env.DB));
   for (const k of s.keys()) if (k.startsWith(prefix)) s.delete(k);
 }
