@@ -85,7 +85,7 @@ describe.skipIf(!hasSqlite)('Rezept-Extras und Haushalt: API', () => {
   });
 
   it('KI: ohne Binding ein klarer Hinweis, mit Binding ein Rezept aus dem Foto', async () => {
-    expect((await call('u1', '/api/ai')).body).toEqual({ enabled: false });
+    expect((await call('u1', '/api/ai')).body).toEqual({ enabled: false, images: null });
     expect((await call('u1', '/api/recipes/scan', { method: 'POST', json: { images: ['data:image/jpeg;base64,AAAA'] } })).status).toBe(501);
     let seen: any = null;
     env.AI = { run: async (_m: string, input: any) => { seen = input; return { response: '{"title":"Omas Gulasch","servings":4,"ingredients":["1 kg Rindfleisch","3 Zwiebeln"],"steps":["Anbraten.","2 Stunden schmoren."]}' }; } };

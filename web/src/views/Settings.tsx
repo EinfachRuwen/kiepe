@@ -10,6 +10,8 @@ import { disablePush, enablePush, pushState } from '../lib/device';
 import { navigate } from '../router';
 import { LegalLinks } from './Legal';
 import { prepareIcon } from '../lib/imageIcon';
+import { aiIconUpload } from '../lib/aiimage';
+import { AiImageButton } from './AiImageButton';
 import { previewIconReset, runIconReset, type IconPreview } from '../lib/iconreset';
 import { APP_VERSION } from '../version';
 
@@ -151,17 +153,18 @@ function CustomIcons() {
   const [name, setName] = useState('');
   const [prep, setPrep] = useState<Awaited<ReturnType<typeof prepareIcon>> | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fromAi, setFromAi] = useState(false);
   const load = () => get<{ icons: MyIcon[] }>('/api/icons').then((r) => setIcons(r.icons)).catch(() => undefined);
   useEffect(() => { void load(); }, []);
   const onFile = async (f: File | undefined) => {
     if (!f) return;
-    try { setPrep(await prepareIcon(f)); if (!name) setName(f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 60)); } catch (e) { errorToast(e); }
+    try { setPrep(await prepareIcon(f)); setFromAi(false); if (!name) setName(f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 60)); } catch (e) { errorToast(e); }
   };
   const save = async () => {
     if (!prep || !name.trim()) return;
     setBusy(true);
     try {
-      await post('/api/icons', { label: name.trim(), forName: name.trim(), svg: prep.svg, base64: prep.base64, mime: prep.mime });
+      await post('/api/icons', { label: name.trim(), forName: name.trim(), svg: prep.svg, base64: prep.base64, mime: prep.mime, ai: fromAi || undefined });
       setPrep(null); setName(''); toast(t('icons.saved')); void load();
     } catch (e) { errorToast(e); } finally { setBusy(false); }
   };
@@ -170,6 +173,10 @@ function CustomIcons() {
       <h2><span class="sec-ico"><Glyph name="plus" size={18} /></span><span>{t('icons.title')}</span></h2>
       <p class="muted">{t('icons.hint')}</p>
       <input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => void onFile((e.target as HTMLInputElement).files?.[0])} />
+      <div class="ai-img-row">
+        {!prep && <input class="input" placeholder={t('icons.forItem')} value={name} maxLength={60} onInput={(e) => setName((e.target as HTMLInputElement).value)} />}
+        <AiImageButton kind="icon" subject={name} label={t('aiimg.icon')} onImage={async ({ blob }) => { setPrep(await aiIconUpload(blob)); setFromAi(true); }} />
+      </div>
       {prep && (
         <div class="custom-icon-new">
           <img src={prep.preview} width={64} height={64} alt="" />

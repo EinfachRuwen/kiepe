@@ -105,6 +105,9 @@ const ops: Op[] = [
   ['patch', '/api/mealplan/{id}', 'Mahlzeit verschieben / ändern', 'write', S({ day: s, slot: s, servings: n, note: s })],
   ['delete', '/api/mealplan/{id}', 'Mahlzeit entfernen', 'write'],
   ['post', '/api/mealplan/to-list', 'Zutaten eines Zeitraums auf Liste', 'write', S({ listId: s, from: s, to: s, ids: { type: 'array', items: s } }, ['listId', 'from', 'to'])],
+  ['get', '/api/ai', 'Ist Workers AI eingerichtet? Mit Kontingent für KI-Bilder', 'read'],
+  ['get', '/api/ai/images', 'Kontingent für KI-Bilder (Tageslimit, verbraucht, übrig; passt sich automatisch an)', 'read'],
+  ['post', '/api/ai/image', 'KI-Bild erstellen (Icon, Rezeptfoto, Produktfoto); Antwort: data:-URL, wird nicht gespeichert', 'write', S({ kind: { type: 'string', enum: ['icon', 'recipe', 'photo'] }, subject: s, details: s }, ['kind', 'subject'])],
   ['get', '/api/cards', 'Kundenkarten', 'read'],
   ['post', '/api/cards', 'Kundenkarte anlegen', 'write', S({ name: s, code: s, format: { type: 'string', enum: ['ean13', 'code128', 'qr'] }, color: s, note: s }, ['name', 'code', 'format'])],
   ['delete', '/api/cards/{id}', 'Kundenkarte löschen', 'write'],
@@ -120,6 +123,7 @@ const ops: Op[] = [
   ['get', '/api/admin/users', 'Admin: Nutzer', 'admin'],
   ['get', '/api/admin/settings', 'Admin: Einstellungen', 'admin'],
   ['get', '/api/admin/audit', 'Admin: Protokoll', 'admin'],
+  ['get', '/api/admin/ai', 'Admin: KI-Verbrauch und Limits der KI-Bilder', 'admin'],
 ];
 
 export function openApiSpec(server: string) {

@@ -9,7 +9,8 @@ import { parseBody } from '../validate';
 import { recipeFor, serializeRecipe } from '../recipebook';
 import { deletePhoto, photoResponse, storePhoto } from '../photos';
 import { assertPublicUrl, FETCH_HEADERS } from '../net';
-import { estimateNutrition, hasAI, scanRecipe, translateRecipe } from '../ai';
+import { estimateNutrition, generateImage, hasAI, scanRecipe, translateRecipe, type Meter } from '../ai';
+import { imageQuota, recordUsage } from '../aiusage';
 import { decodeEntities, cleanText, httpUrlOrNull } from '../../shared/recipe/model';
 import { makeAheadStep } from '../../shared/recipe/steps';
 import type { RecipeData } from '../../shared/recipe/model';
@@ -17,14 +18,24 @@ import type { RecipeData } from '../../shared/recipe/model';
 export const extraRoutes = new Hono<AppEnv>();
 
 // ---------- KI ----------
-extraRoutes.get('/ai', (c) => { auth(c); return c.json({ enabled: hasAI(c.env) }); });
+extraRoutes.get('/ai', async (c) => {
+  const a = auth(c);
+  const on = hasAI(c.env);
+  return c.json({ enabled: on, images: on ? await imageQuota(c.env, a.user) : null });
+});
+
+/** Verbrauch auch bei Fehlern mitzählen (die Neurons sind dann trotzdem weg). */
+async function metered<T>(env: Env, userId: string, kind: 'scan' | 'nutrition' | 'translate', run: (m: Meter) => Promise<T>): Promise<T> {
+  const m: Meter = { neurons: 0 };
+  try { return await run(m); } finally { await recordUsage(env, userId, kind, m.neurons); }
+}
 
 extraRoutes.post('/recipes/scan', async (c) => {
   const a = requireScope(c, 'write');
   await rateLimit(c.env, `ai-scan:${a.user.id}`, 60, 3600_000);
   const b = await parseBody(c, z.object({ images: z.array(z.string().max(3_000_000)).max(4).optional(), pdf: z.string().max(14_000_000).optional(), text: z.string().max(30_000).optional() }));
   const pdf = b.pdf ? Uint8Array.from(atob(b.pdf.replace(/^data:[^,]+,/, '')), (ch) => ch.charCodeAt(0)) : undefined;
-  return c.json({ recipe: await scanRecipe(c.env, { images: b.images, pdf, text: b.text }) });
+  return c.json({ recipe: await metered(c.env, a.user.id, 'scan', (m) => scanRecipe(c.env, { images: b.images, pdf, text: b.text }, m)) });
 });
 
 extraRoutes.post('/recipes/:id/nutrition', async (c) => {
@@ -32,7 +43,7 @@ extraRoutes.post('/recipes/:id/nutrition', async (c) => {
   await rateLimit(c.env, `ai-nutri:${a.user.id}`, 60, 3600_000);
   const { row } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'editor');
   const r = serializeRecipe(row);
-  const nutrition = { ...(await estimateNutrition(c.env, r)), servingSize: r.servings ? `1 von ${r.servings}` : undefined };
+  const nutrition = { ...(await metered(c.env, a.user.id, 'nutrition', (m) => estimateNutrition(c.env, r, m))), servingSize: r.servings ? `1 von ${r.servings}` : undefined };
   await c.env.DB.prepare('UPDATE recipes SET nutrition = ?, updated_at = ? WHERE id = ?').bind(JSON.stringify(nutrition), now(), row.id).run();
   return c.json({ nutrition });
 });
@@ -42,7 +53,45 @@ extraRoutes.post('/recipes/:id/translate', async (c) => {
   await rateLimit(c.env, `ai-translate:${a.user.id}`, 30, 3600_000);
   const b = await parseBody(c, z.object({ lang: z.enum(['de', 'en']) }));
   const { row } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'viewer');
-  return c.json({ recipe: await translateRecipe(c.env, serializeRecipe(row) as unknown as RecipeData, b.lang) });
+  return c.json({ recipe: await metered(c.env, a.user.id, 'translate', (m) => translateRecipe(c.env, serializeRecipe(row) as unknown as RecipeData, b.lang, m)) });
+});
+
+// ---------- KI-Bilder ----------
+extraRoutes.get('/ai/images', async (c) => {
+  const a = auth(c);
+  if (!hasAI(c.env)) return c.json({ enabled: false, unlimited: false, limit: 0, used: 0, remaining: 0, mode: 'auto', reason: 'off', resetsAt: 0 });
+  return c.json(await imageQuota(c.env, a.user));
+});
+
+/** Bild erstellen (Icon, Rezeptfoto oder Produktfoto). Antwort: data:-URL, gespeichert wird erst beim Übernehmen. */
+extraRoutes.post('/ai/image', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ kind: z.enum(['icon', 'recipe', 'photo']), subject: z.string().trim().min(1).max(200), details: z.string().max(1000).optional() }));
+  if (!hasAI(c.env)) throw new HttpError(501, 'ai_off', 'Für KI-Bilder braucht Kiepe Workers AI (Block "ai" in wrangler.jsonc).');
+  const q = await imageQuota(c.env, a.user);
+  if (!q.enabled) throw new HttpError(403, 'ai_images_off', 'KI-Bilder sind auf dieser Kiepe ausgeschaltet.');
+  if (!q.unlimited && !q.remaining) {
+    throw new HttpError(429, 'ai_image_limit', q.reason === 'personal'
+      ? `Du hast heute schon ${q.used} KI-Bilder erstellt. Morgen geht es weiter.`
+      : 'Für heute sind die KI-Bilder dieser Kiepe aufgebraucht, damit das Freikontingent reicht. Morgen geht es weiter.');
+  }
+  // gegen schnelles Dauerfeuern, auch ohne Tageslimit
+  if (!q.unlimited || a.user.role !== 'admin') await rateLimit(c.env, `ai-image:${a.user.id}`, 12, 600_000);
+  // vorab zählen, damit gleichzeitige Anfragen das Limit nicht überholen, bei Fehlern wieder abziehen
+  await recordUsage(c.env, a.user.id, 'image', 0, 1);
+  const m: Meter = { neurons: 0 };
+  try {
+    const image = await generateImage(c.env, { kind: b.kind, subject: b.subject, details: b.details }, m);
+    return c.json({ image, quota: await imageQuota(c.env, a.user) });
+  } catch (e) {
+    await recordUsage(c.env, a.user.id, 'image', 0, -1);
+    throw e;
+  } finally {
+    // Bild und Beschreibung getrennt buchen: „prompt“ zählt zum Bildbudget, aber nicht als Bild
+    const img = m.imageNeurons ?? 0;
+    if (m.neurons > 0) await recordUsage(c.env, a.user.id, 'image', img, 0);
+    if (m.neurons - img > 0) await recordUsage(c.env, a.user.id, 'prompt', m.neurons - img, 0);
+  }
 });
 
 // ---------- Weitere Fotos (Galerie und Schrittfotos) ----------

@@ -606,3 +606,13 @@ img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .share-sheet { display: grid; gap: var(--s4); }
 .share-sheet section { display: grid; gap: var(--s2); }
 .share-sheet h3 { margin: 0; display: flex; align-items: center; gap: var(--s2); }
+
+/* KI-Bilder */
+.ai-img-btn { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.ai-img-row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .5rem; }
+.ai-img-row > .input { flex: 1 1 12rem; }
+.ai-admin .meter { position: relative; height: .75rem; border-radius: 999px; background: var(--line, #e5e0d5); overflow: hidden; }
+.ai-admin .meter-fill { height: 100%; background: var(--accent, #2f6b4f); border-radius: inherit; }
+.ai-admin .meter-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--danger, #c4452d); }
+.ai-admin .ai-now { font-weight: 600; }
+.ai-admin input[type=range] { width: 100%; accent-color: var(--accent); }

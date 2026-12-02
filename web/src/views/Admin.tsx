@@ -9,11 +9,11 @@ import { applyOverrides } from '../../../shared/overrides';
 import { Matcher } from '../../../shared/matcher';
 import { Markdown, LEGAL_PATH } from './Legal';
 
-type Tab = 'overview' | 'users' | 'invites' | 'instance' | 'email' | 'legal' | 'catalog' | 'audit' | 'tokens';
+type Tab = 'overview' | 'users' | 'invites' | 'instance' | 'email' | 'ai' | 'legal' | 'catalog' | 'audit' | 'tokens';
 
 export function Admin() {
   const [tab, setTab] = useState<Tab>('overview');
-  const tabs: Tab[] = ['overview', 'users', 'invites', 'instance', 'email', 'legal', 'catalog', 'audit', 'tokens'];
+  const tabs: Tab[] = ['overview', 'users', 'invites', 'instance', 'email', 'ai', 'legal', 'catalog', 'audit', 'tokens'];
   return (
     <div class="page admin">
       <header class="page-head"><h1>{t('admin.title')}</h1></header>
@@ -25,6 +25,7 @@ export function Admin() {
       {tab === 'invites' && <Invites />}
       {tab === 'instance' && <Instance />}
       {tab === 'email' && <Email />}
+      {tab === 'ai' && <AiAdmin />}
       {tab === 'legal' && <LegalAdmin />}
       {tab === 'catalog' && <CatalogAdmin />}
       {tab === 'audit' && <Audit />}
@@ -254,6 +255,76 @@ function ResendKey({ email, save }: { email: { resendKeySource?: 'admin' | 'env'
         {email.resendKeyStored && <Button variant="quiet" onClick={() => save({ resend_api_key: '' })}>{t('common.remove')}</Button>}
       </div>
     </Field>
+  );
+}
+
+interface AiInfo {
+  available: boolean;
+  settings: { enabled: boolean; mode: 'auto' | 'fixed' | 'none'; share: number; perUser: number; beyondFree: boolean; adminExempt: boolean };
+  usage: { freeNeurons: number; safeNeurons: number; neuronsPerImage: number; neuronsToday: number; byKind: Array<{ kind: string; calls: number; neurons: number }>; week: Array<{ day: string; neurons: number; images: number }>; users: Array<{ id: string; name: string; today: number; week: number }> };
+  sample: { unlimited: boolean; limit: number | null; remaining: number | null; reason?: string } | null;
+}
+
+/** KI-Bilder: an/aus, Limits (automatisch, fest, ohne) und Verbrauch heute. */
+function AiAdmin() {
+  const [info, setInfo] = useState<AiInfo | null>(null);
+  const load = () => get<AiInfo>('/api/admin/ai').then(setInfo).catch(errorToast);
+  useEffect(() => { void load(); }, []);
+  const save = async (changes: Record<string, string>) => {
+    try { await patch('/api/admin/settings', changes); toast(t('common.saved')); await load(); } catch (e) { errorToast(e); }
+  };
+  if (!info) return <Spinner />;
+  const st = info.settings;
+  const u = info.usage;
+  const pct = Math.min(100, Math.round((u.neuronsToday / u.freeNeurons) * 100));
+  const kindName = (k: string) => t(`aiadmin.kind.${k}` as any);
+  const images = u.byKind.find((k) => k.kind === 'image')?.calls ?? 0;
+  return (
+    <section class="form ai-admin">
+      {!info.available && <p class="banner">{t('aiadmin.unavailable')}</p>}
+      <Switch label={t('aiadmin.enabled')} hint={t('aiadmin.enabledHint')} checked={st.enabled} onChange={(v) => save({ ai_images: String(v) })} />
+      {st.enabled && (
+        <>
+          <Field label={t('aiadmin.limit')}>
+            <Segmented label={t('aiadmin.limit')} value={st.mode} onChange={(v) => save({ ai_image_limit: v })}
+              options={[{ value: 'auto', label: t('aiadmin.mode.auto') }, { value: 'fixed', label: t('aiadmin.mode.fixed') }, { value: 'none', label: t('aiadmin.mode.none') }]} />
+          </Field>
+          <p class="hint">{t(`aiadmin.modeHint.${st.mode}` as any)}</p>
+          {st.mode === 'auto' && (
+            <Field label={t('aiadmin.share').replace('{n}', String(st.share))} hint={t('aiadmin.shareHint').replace('{n}', String(Math.floor((u.freeNeurons * st.share) / 100 / u.neuronsPerImage)))}>
+              <input type="range" min={10} max={80} step={5} value={st.share} onChange={(e) => save({ ai_image_share: (e.target as HTMLInputElement).value })} />
+            </Field>
+          )}
+          {st.mode === 'fixed' && (
+            <Field label={t('aiadmin.perUser')}>
+              <input class="input" type="number" min={1} max={500} defaultValue={String(st.perUser)} onBlur={(e) => { const v = (e.target as HTMLInputElement).value; if (v && +v !== st.perUser) void save({ ai_image_per_user: String(Math.min(500, Math.max(1, Math.round(+v)))) }); }} />
+            </Field>
+          )}
+          {st.mode !== 'none' && (
+            <>
+              <Switch label={t('aiadmin.adminExempt')} checked={st.adminExempt} onChange={(v) => save({ ai_image_admin_exempt: String(v) })} />
+              <Switch label={t('aiadmin.beyondFree')} hint={t('aiadmin.beyondFreeHint')} checked={st.beyondFree} onChange={(v) => save({ ai_image_beyond_free: String(v) })} />
+            </>
+          )}
+          {info.sample && (
+            <p class="ai-now">{info.sample.unlimited ? t('aiadmin.nowUnlimited') : t('aiadmin.now').replace('{limit}', String(info.sample.limit)).replace('{left}', String(info.sample.remaining))}</p>
+          )}
+        </>
+      )}
+      <h3>{t('aiadmin.today')}</h3>
+      <div class="meter" role="meter" aria-valuemin={0} aria-valuemax={u.freeNeurons} aria-valuenow={u.neuronsToday} aria-label={t('aiadmin.today')}>
+        <div class="meter-fill" style={{ width: `${pct}%` }} />
+        <div class="meter-mark" style={{ left: `${(u.safeNeurons / u.freeNeurons) * 100}%` }} title={t('aiadmin.safeMark')} />
+      </div>
+      <p class="hint">{t('aiadmin.neurons').replace('{used}', u.neuronsToday.toLocaleString(getLang())).replace('{free}', u.freeNeurons.toLocaleString(getLang())).replace('{images}', String(images))}</p>
+      {u.byKind.length > 0 && <dl class="kv">{u.byKind.map((k) => <><dt>{kindName(k.kind)}</dt><dd>{k.kind === 'prompt' ? '' : `${k.calls} × · `}{k.neurons.toLocaleString(getLang())} Neurons</dd></>)}</dl>}
+      {u.users.length > 0 && (
+        <>
+          <h3>{t('aiadmin.users')}</h3>
+          <dl class="kv">{u.users.map((x) => <><dt>{x.name}</dt><dd>{t('aiadmin.userRow').replace('{today}', String(x.today)).replace('{week}', String(x.week))}</dd></>)}</dl>
+        </>
+      )}
+    </section>
   );
 }
 

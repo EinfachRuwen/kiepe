@@ -145,6 +145,12 @@ Auf dem iPhone muss Kiepe dafür vorher über *Teilen → Zum Home-Bildschirm* i
 Rezepte aus Fotos und PDFs, Nährwerte schätzen und Übersetzen laufen über Cloudflare Workers AI (Block `"ai"` in `wrangler.jsonc`, ist eingeschaltet).
 Workers AI hat ein **tägliches Freikontingent** (derzeit 10.000 „Neurons“ pro Tag, auch im kostenlosen Plan); ein Foto-Scan verbraucht davon nur einen kleinen Teil.
 Darüber hinaus wird nur im bezahlten Workers-Plan nach Verbrauch abgerechnet. Wer keine KI möchte, entfernt den Block `"ai"` – die Funktionen werden dann ausgeblendet.
+
+**KI-Bilder** (Rezeptfotos, Artikelfotos, Icons) nutzen `flux-1-schnell`, ein Bild kostet etwa 73 Neurons (samt kurzer Bildbeschreibung).
+Kiepe zählt jeden KI-Aufruf mit und regelt die Bilder unter **Verwaltung → KI** selbst:
+- **Automatisch** (Standard): Die Instanz bleibt unter 80 % des Freikontingents, Bilder bekommen davon einen einstellbaren Anteil (Standard 50 %, etwa 68 Bilder am Tag für alle). Den teilt Kiepe fair auf die Leute auf, die in den letzten 7 Tagen Bilder erstellt haben, und hält für sie frei, was sie üblicherweise brauchen. Höchstens 50 Bilder pro Person und Tag.
+- **Fest**: gleiche Zahl pro Person und Tag. **Ohne Limit**: keine Grenzen.
+- Admins sind standardmäßig ausgenommen. „Freikontingent überschreiten“ nur mit Workers Paid einschalten.
 Anderes Modell: Variable `AI_MODEL` setzen (Standard `@cf/meta/llama-4-scout-17b-16e-instruct`, kann Bilder lesen).
 
 ## Fotos in R2 (optional)

@@ -13,6 +13,7 @@ import { formatIngredient, parseIngredient } from '../../../shared/recipe/ingred
 import { nutritionLabels } from '../../../shared/recipe/export';
 import { tagCounts } from '../../../shared/recipe/search';
 import { findTimers } from '../../../shared/recipe/steps';
+import { AiImageButton } from '../views/AiImageButton';
 
 /** Entwurf aus dem Import (Link/Text), wird beim Öffnen des Editors übernommen. */
 export let editorDraft: { data: Partial<RecipeData>; image: string | null } | null = null;
@@ -156,6 +157,8 @@ export function RecipeEditor({ id }: { id?: string }) {
               <label class="btn btn-plain file-btn"><Glyph name="upload" /><span>{image.preview && !image.removed ? rt('editor.replaceImage') : rt('editor.addImage')}</span><input type="file" accept="image/*" onChange={(e) => pickFile((e.target as HTMLInputElement).files?.[0])} /></label>
               {image.preview && !image.removed && <Button variant="quiet" icon="trash" onClick={() => setImage({ preview: null, src: null, removed: true })}>{rt('common.remove')}</Button>}
             </div>
+            <AiImageButton kind="recipe" subject={form.title} details={form.ingText.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).slice(0, 12).join(', ')}
+              onImage={({ blob }) => setImage({ preview: URL.createObjectURL(blob), src: blob, removed: false })} />
             <p class="hint">{rt('editor.imageHint')}</p>
           </div>
           {!orig && (lib?.cookbooks.filter((b) => b.role !== 'viewer').length ?? 0) > 1 && (
