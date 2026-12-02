@@ -1,10 +1,13 @@
 # Kiepe 2.0: Umsetzungsplan
 
-Vorschau: `docs/konzept/vorschau.html`. Prinzipien: pro Bildschirm eine Hauptaktion, Rückgängig statt Nachfragen, gute Voreinstellungen statt Einstellungen, Profi-Funktionen eine Ebene tiefer, Animationen 150 bis 250 ms (bei „Bewegung reduzieren“ aus).
+Vorschau: `docs/konzept/vorschau.html`. **Verbindlich für jede Oberfläche: `docs/konzept/DESIGN.md`** (Richtung, Verbote, Typografie, OKLCH-Farben, Raum, Bewegung, Bausteine, Prüfung). Prinzipien: pro Bildschirm eine Hauptaktion, Rückgängig statt Nachfragen, gute Voreinstellungen statt Einstellungen, Profi-Funktionen eine Ebene tiefer, Animationen 150 bis 250 ms (bei „Bewegung reduzieren“ aus).
 
 Jede Etappe ist ein eigener PR. Vor jedem PR: `npm run check` und Screenshots (hell, dunkel, mobil).
 
 ## Etappe 1: Look und Gefühl
+- **Gestaltungswerte aus `DESIGN.md` §3 bis §6** als CSS-Variablen in `web/src/styles.css`. Die alten Designs „Apple“, „Klar“ und „Markt“ bleiben nur, wenn sie sich daran anpassen lassen; sonst wird „Kiepe“ das einzige Design.
+- **Zeilen statt farbiger Kacheln als Standard.** Die Regalansicht (freigestellte Fotos auf Papier) gibt es als Umschalter. Federstrich beim Abhaken nach §6.
+- **Eingabeleiste unten angedockt** (Daumenzone).
 - **Icon-Stil „Fotos“** als dritte Option (`iconStyle` in `web/src/store.ts`):
   - Katalogartikel über `shared/recipe/ingredient-image.ts` auf Zutatenfotos abbilden.
   - Für Katalog-IDs ohne Treffer das bisherige Icon behalten.
