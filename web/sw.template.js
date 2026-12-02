@@ -5,7 +5,9 @@ const CACHE = `kiepe-${VERSION}`;
 const API_CACHE = 'kiepe-api';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // Jedes Asset einzeln: Ein einziger Ladefehler (z. B. kurz offline) darf das ganze Update
+  // nicht scheitern lassen, sonst bleibt die App auf dem alten Stand hängen.
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((p) => c.add(p)))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(

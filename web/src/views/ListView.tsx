@@ -6,6 +6,7 @@ import type { CatalogItem } from '../../../shared/types';
 import { normalize } from '../../../shared/normalize';
 import { stepSpec } from '../../../shared/quantity';
 import { moveId, sameOrder } from '../lib/reorder';
+import { createTapGuard, type TapGuard } from '../lib/tapguard';
 import { t, getLang } from '../i18n';
 import { QuickShare } from './QuickShare';
 import { Button, Empty, Glyph, Icon, IconButton, Sheet, Spinner } from '../ui';
@@ -369,15 +370,23 @@ export function ScanSheet({ onClose, onCode }: { onClose: () => void; onCode: (c
 }
 
 // ---------- Kacheln ----------
+// Long-Press über den TapGuard: Der Timer muss bei Scrollen (pointercancel) und bei
+// Bewegung sterben, sonst öffnet sich mitten beim Wischen das Bearbeiten-Sheet.
 function useLongPress(onLong: () => void) {
-  const timer = useRef<number | undefined>(undefined);
-  const fired = useRef(false);
+  const cb = useRef(onLong);
+  cb.current = onLong;
+  const ref = useRef<TapGuard | null>(null);
+  if (!ref.current) ref.current = createTapGuard(() => cb.current());
+  const g = ref.current;
   return {
-    onPointerDown: () => { fired.current = false; timer.current = window.setTimeout(() => { fired.current = true; onLong(); }, 480); },
-    onPointerUp: () => clearTimeout(timer.current),
-    onPointerLeave: () => clearTimeout(timer.current),
-    onContextMenu: (e: Event) => { e.preventDefault(); clearTimeout(timer.current); fired.current = true; onLong(); },
-    wasLong: () => fired.current,
+    onPointerDown: (e: PointerEvent) => g.down(e.clientX, e.clientY),
+    onPointerMove: (e: PointerEvent) => g.move(e.clientX, e.clientY),
+    onPointerUp: () => g.up(),
+    onPointerLeave: () => g.cancel(),
+    onPointerCancel: () => g.cancel(),
+    onContextMenu: (e: Event) => { e.preventDefault(); g.contextMenu(); },
+    wasLong: () => g.wasLong(),
+    wasMoved: () => g.wasMoved(),
   };
 }
 
@@ -395,10 +404,12 @@ export function Tile({ item, state, onTap, onEdit, onStep, drag, dragId, disable
         class="tile-hit"
         disabled={disabled}
         onPointerDown={lp.onPointerDown}
+        onPointerMove={lp.onPointerMove}
         onPointerUp={lp.onPointerUp}
         onPointerLeave={lp.onPointerLeave}
+        onPointerCancel={lp.onPointerCancel}
         onContextMenu={lp.onContextMenu}
-        onClick={() => { if (lp.wasLong()) return; setPop(true); setTimeout(() => setPop(false), 260); onTap(); }}
+        onClick={() => { if (lp.wasLong() || lp.wasMoved()) return; setPop(true); setTimeout(() => setPop(false), 260); onTap(); }}
       >
         <Icon name={itemIcon(item)} size={52} />
         <span class="tile-name">{itemLabel({ catalogId: item.catalogId, name: item.name })}</span>
