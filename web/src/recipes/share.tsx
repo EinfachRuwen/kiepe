@@ -10,6 +10,7 @@ import { rt } from './i18n';
 import { lang } from './parts';
 import { getLibrary, loadLibrary, type Library, type Recipe } from './data';
 import { recipeToMarkdown, recipeToText } from '../../../shared/recipe/export';
+import type { RecipeData } from '../../../shared/recipe/model';
 import type { UnitSystem } from '../../../shared/recipe/units';
 
 export function slug(s: string): string {
@@ -39,10 +40,12 @@ async function shareOrDownload(name: string, blob: Blob, title: string) {
 
 const absImage = (r: { image: string | null }) => (r.image && r.image.startsWith('/') ? location.origin + r.image : r.image);
 
+type Printable = RecipeData & { id?: string; image: string | null };
+
 /** US-Papierformat (Letter) für US-Einheiten bzw. US-/kanadische Browsersprache, sonst A4. */
 const paperFor = (system?: UnitSystem): 'a4' | 'letter' => (system === 'us' || /^en-(US|CA)\b/i.test(navigator.language) ? 'letter' : 'a4');
 
-export async function makePdf(recipes: Array<Recipe | (Omit<Recipe, 'id'> & { id?: string })>, opts: { servings?: number | null; system?: UnitSystem; bookTitle?: string; links?: Record<string, string>; link?: string | null } = {}): Promise<Blob> {
+export async function makePdf(recipes: Printable[], opts: { servings?: number | null; system?: UnitSystem; bookTitle?: string; links?: Record<string, string>; link?: string | null } = {}): Promise<Blob> {
   const { recipePdf } = await import('./pdf');
   const instance = (document.title || 'Kiepe').split(' · ').pop();
   return recipePdf(recipes.map((r) => {
@@ -91,7 +94,7 @@ export function printBlob(blob: Blob, name: string, tab?: Window | null): Promis
 }
 
 /** PDF des Rezepts erzeugen und drucken. */
-export async function printRecipe(r: Recipe | (Omit<Recipe, 'id'> & { id?: string }), opts: { servings?: number | null; system?: UnitSystem; link?: string | null } = {}) {
+export async function printRecipe(r: Printable, opts: { servings?: number | null; system?: UnitSystem; link?: string | null } = {}) {
   // Fenster sofort öffnen (nur wo ein Tab gebraucht wird), sonst blockiert der Browser es nach dem asynchronen Erzeugen
   const tab = needsTab() ? window.open('', '_blank') : null;
   if (tab) { try { tab.document.title = r.title; tab.document.body.style.cssText = 'font:16px system-ui;padding:2rem;color:#555'; tab.document.body.textContent = rt('share.pdfMaking'); } catch { /* fremder Ursprung */ } }

@@ -117,7 +117,8 @@ describe.skipIf(!hasSqlite)('Rezepte: API', () => {
     const page = await call(null, `/r/${token}`);
     expect(page.body).toContain('<title>Brot &amp; &quot;Butter&quot;</title>');
     expect(page.body).toContain('og:image" content="https://kiepe.example/api/public/recipes/');
-    expect(page.body).toContain('content="Knusprig."');
+    expect(page.body).toContain('content="1 Zutat – Knusprig."');
+    expect(page.body).toContain('og:site_name');
     await call('u1', `/api/recipes/${id}/share`, { method: 'DELETE' });
     expect((await call(null, `/api/public/recipes/${token}`)).status).toBe(404);
   });

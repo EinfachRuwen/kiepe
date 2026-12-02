@@ -315,7 +315,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
   const tSize = r.title.length > 60 ? 27 : r.title.length > 40 ? 31 : r.title.length > 24 ? 36 : 42;
   const titleLines = wrapPlain(f.title, r.title, tSize, W - 2 * M - 20);
   const descLines = r.description ? wrapPlain(f.italic, bind(r.description), 12.5, Math.min(W - 2 * M, 440), C.ink2).slice(0, 4) : [];
-  const titleBlock = titleLines.length * tSize * 1.1 + (descLines.length ? 10 + descLines.length * 17.5 : 0);
+  const titleBlock = titleLines.length * tSize * 1.1 + (descLines.length ? 8 + descLines.length * 17.5 : 0);
   if (jpg) {
     const img = await doc.embedJpg(jpg);
     first.drawImage(img, { x: 0, y: H - bandH, width: W, height: bandH });
@@ -687,6 +687,6 @@ async function coverPage(ctx: Ctx, recipes: PdfRecipe[], title: string, date: st
   y -= 8;
   const size = title.length > 36 ? 38 : 50;
   for (const line of wrapPlain(f.title, title, size, W - 2 * M)) { y -= size * 1.02; drawLine(cover, line, M, y, size); y -= size * 0.08; }
-  y -= 14;
+  y -= 34;
   f.italic.draw(cover, `${recipes.length} ${l.recipes}  ·  ${date}`, M, y, 14, C.ink2);
 }

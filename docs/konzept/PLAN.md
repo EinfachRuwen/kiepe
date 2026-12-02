@@ -37,3 +37,11 @@ Jede Etappe ist ein eigener PR. Vor jedem PR: `npm run check` und Screenshots (h
 ## Offene Kleinigkeiten
 - Gast-Ansicht pollt ohne ETag (`web/src/views/Guest.tsx`).
 - Kaufhistorie nie bereinigt: Aufbewahrung ca. 3 Jahre im Cron.
+
+## Nachzuziehen (aus PR „Druck, PDF, öffentlicher Link“)
+- PDF und öffentliche Seite an `DESIGN.md` angleichen:
+  - Großbuchstaben-Labels mit Sperrung (Eyebrow, Kennzahl-Labels) in Satzschreibung umstellen;
+  - grüne Unterstriche unter Überschriften entfernen;
+  - den Kennzahlenblock als ruhige Metazeile setzen;
+  - Hero ohne Verlauf mit dem Titel unter dem Foto.
+- Timer-Hinweise im Dunkelmodus der öffentlichen Seite mit zu wenig Kontrast.

@@ -114,7 +114,8 @@ const de = {
   'offline.title': 'Offline', 'offline.hint': 'Speichert alle Rezepte samt Fotos auf diesem Gerät, damit du auch ohne Netz kochen kannst.', 'offline.go': 'Alle offline speichern', 'offline.done': '{n} Rezepte sind offline verfügbar.', 'offline.progress': '{n} von {total} …',
   'people.title': 'Mit Personen teilen', 'people.hint': 'Hake an, mit wem das Rezept geteilt ist. Es ist keine Kopie: Änderungen sehen alle sofort, und du kannst es jederzeit wieder herausnehmen. Oder teile es unten direkt mit einer Person.', 'people.members': '{n} Personen', 'people.new': 'Kochbuch anlegen',
   'pub.gone': 'Dieses Rezept ist nicht mehr geteilt', 'pub.goneHint': 'Der Link wurde widerrufen oder ist falsch.', 'pub.sharedBy': 'Von {n} · {i}', 'pub.save': 'In meine Rezepte',
-  'pub.saved': 'In deinen Rezepten gespeichert', 'pub.madeWith': 'Geteilt mit {i}', 'pub.login': 'Anmelden',
+  'pub.saved': 'In deinen Rezepten gespeichert', 'pub.madeWith': 'Mit {i} geteilt', 'pub.login': 'Anmelden',
+  'pub.cook': 'Kochmodus starten', 'pub.download': 'PDF herunterladen', 'pub.yield': 'Ergibt', 'pub.energy': 'Energie',
 };
 
 type Key = keyof typeof de;
@@ -232,6 +233,7 @@ const en: Record<Key, string> = {
   'people.title': 'Share with people', 'people.hint': 'Tick who this recipe is shared with. It is not a copy: everyone sees changes right away, and you can take it out again any time. Or share it directly with a person below.', 'people.members': '{n} people', 'people.new': 'Create cookbook',
   'pub.gone': 'This recipe is no longer shared', 'pub.goneHint': 'The link was revoked or is wrong.', 'pub.sharedBy': 'From {n} · {i}', 'pub.save': 'Save to my recipes',
   'pub.saved': 'Saved to your recipes', 'pub.madeWith': 'Shared with {i}', 'pub.login': 'Sign in',
+  'pub.cook': 'Start cooking mode', 'pub.download': 'Download PDF', 'pub.yield': 'Makes', 'pub.energy': 'Energy',
 };
 
 export type RecipeKey = Key;

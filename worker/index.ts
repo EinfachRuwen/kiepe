@@ -12,7 +12,8 @@ import { adminRoutes } from './routes/admin';
 import { quickAddRoutes } from './routes/quickadd';
 import { recipeRoutes, publicRecipe } from './routes/recipes';
 import { extraRoutes, mealPlanIcs } from './routes/extras';
-import { makeAheadStep } from '../shared/recipe/steps';
+import { formatMinutes, makeAheadStep } from '../shared/recipe/steps';
+import { totalTime } from '../shared/recipe/model';
 import { pushToUsers } from './push';
 import { sha256 } from './util';
 import { photoResponse } from './photos';
@@ -84,16 +85,29 @@ app.get('/r/:token', async (c) => {
   const r = await publicRecipe(c.env, c.req.param('token')).catch(() => null);
   if (r) {
     const base = baseUrl(c.req.raw, c.env);
-    const img = r.imageId ? `${base}/api/public/recipes/${c.req.param('token')}/image` : r.imageUrl;
-    const desc = (r.description || r.ingredients.filter((l) => !l.startsWith('#')).slice(0, 6).join(', ')).slice(0, 200);
+    const token = c.req.param('token');
+    const inst = (await getSetting(c.env, 'instance_name').catch(() => null)) ?? 'Kiepe';
+    const img = r.imageId ? `${base}/api/public/recipes/${token}/image` : r.imageUrl;
+    const n = r.ingredients.filter((l) => !l.startsWith('#') && l.trim()).length;
+    const t = totalTime(r);
+    // „12 Zutaten · 55 Min. · 4 Portionen“, danach die Beschreibung oder die ersten Zutaten
+    const facts = [n ? `${n} ${n === 1 ? 'Zutat' : 'Zutaten'}` : '', t ? formatMinutes(t, 'de') : '', r.servings ? `${r.servings} Portionen` : ''].filter(Boolean).join(' · ');
+    const lead = (r.description || r.ingredients.filter((l) => !l.startsWith('#')).slice(0, 6).map((l) => l.replace(/^[\d.,/½¼¾\s]+(?:g|kg|ml|l|EL|TL|Stück|Prise|Bund)?\s*/i, '')).join(', ')).replace(/\s+/g, ' ').trim();
+    const desc = (facts && lead ? `${facts} – ${lead}` : facts || lead).slice(0, 200);
+    const url = `${base}/r/${token}`;
     const tags = [
       `<title>${escapeHtml(r.title)}</title>`,
       `<meta property="og:type" content="article">`,
+      `<meta property="og:site_name" content="${escapeHtml(inst)}">`,
+      `<meta property="og:locale" content="de_DE">`,
       `<meta property="og:title" content="${escapeHtml(r.title)}">`,
       `<meta property="og:description" content="${escapeHtml(desc)}">`,
       `<meta name="description" content="${escapeHtml(desc)}">`,
-      `<meta property="og:url" content="${escapeHtml(`${base}/r/${c.req.param('token')}`)}">`,
-      img ? `<meta property="og:image" content="${escapeHtml(img)}"><meta name="twitter:card" content="summary_large_image">` : '',
+      `<meta property="og:url" content="${escapeHtml(url)}">`,
+      `<link rel="canonical" href="${escapeHtml(url)}">`,
+      `<meta name="twitter:title" content="${escapeHtml(r.title)}">`,
+      `<meta name="twitter:description" content="${escapeHtml(desc)}">`,
+      img ? `<meta property="og:image" content="${escapeHtml(img)}"><meta property="og:image:alt" content="${escapeHtml(r.title)}"><meta name="twitter:image" content="${escapeHtml(img)}"><meta name="twitter:card" content="summary_large_image">` : `<meta name="twitter:card" content="summary">`,
     ].join('');
     html = html.replace(/<title>[^<]*<\/title>/, tags);
   }
