@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { repurchase } from '../insights';
 import { createIcon, deleteIcon, listIcons } from '../icons';
+import { previewReset, resetIcons, restoreIcons } from '../iconreset';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { auth, destroySession, PASSWORD_MIN, requireScope } from '../auth';
@@ -437,6 +438,18 @@ meRoutes.post('/icons', async (c) => {
   return c.json(await createIcon(c.env, a.user.id, { ...b, source: a.via === 'session' ? 'app' : 'api' }), 201);
 });
 meRoutes.delete('/icons/:id', async (c) => { await deleteIcon(c.env, requireScope(c, 'write').user.id, c.req.param('id')); return c.json({ ok: true }); });
+// Icons zurücksetzen: Vorschau, Ausführen (liefert die Sicherung für Rückgängig), Wiederherstellen
+meRoutes.get('/icon-reset/preview', async (c) => c.json(await previewReset(c.env, requireScope(c, 'read').user.id)));
+meRoutes.post('/icon-reset', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ itemIds: z.array(z.string().max(64)).max(2000).optional(), includeUncertain: z.boolean().optional(), includeManual: z.boolean().optional() }));
+  return c.json(await resetIcons(c.env, a.user.id, b));
+});
+meRoutes.post('/icon-reset/restore', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ backup: z.array(z.object({ id: z.string().max(64), icon: z.string().max(60).nullable(), iconManual: z.number().int().min(0).max(1).nullable() })).max(5000) }));
+  return c.json({ restored: await restoreIcons(c.env, a.user.id, b.backup) });
+});
 meRoutes.get('/repurchase', async (c) => {
   const a = requireScope(c, 'read');
   return c.json(await repurchase(c.env, a.user.id, { limit: Number(c.req.query('limit')) || undefined }));
