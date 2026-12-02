@@ -19,6 +19,10 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   email_provider: 'auto',
   email_from: '',
   email_webhook_url: '',
+  /** API-Schlüssel von resend.com, im Admin-Bereich eingetragen (hat Vorrang vor RESEND_API_KEY) */
+  resend_api_key: '',
+  /** Personensuche: Nutzer finden sich beim Einladen per Name. Nur der Admin kann sie einschalten. */
+  user_directory: 'false',
   accent: '#2f6b4f',
   welcome_text: '',
   ...LEGAL_DEFAULTS,

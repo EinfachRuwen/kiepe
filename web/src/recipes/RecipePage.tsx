@@ -1,4 +1,5 @@
 // Rezeptseite: Skalieren (Portionen, Faktor, nach Zutat), Einheiten umrechnen, Zutaten abhaken, Schritte mit Timern.
+import { sessionGet, sessionRemove, sessionSet } from '../lib/storage';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Button, Field, Glyph, IconButton, Segmented, Sheet, Spinner, confirmDialog } from '../ui';
 import { navigate } from '../router';
@@ -55,7 +56,7 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
   const canEdit = role !== 'viewer';
   const ings = useMemo(() => r.ingredients.map(parseIngredient), [r.ingredients]);
   const steps = useMemo(() => structureSteps(r.steps), [r.steps]);
-  const [checked, setChecked] = useState<Set<number>>(() => new Set(JSON.parse(sessionStorage.getItem(`kiepe.mise.${r.id}`) ?? '[]')));
+  const [checked, setChecked] = useState<Set<number>>(() => new Set(safeParseArr(sessionGet(`kiepe.mise.${r.id}`))));
   const [sheet, setSheet] = useState<'list' | 'plan' | 'share' | 'more' | 'cooked' | 'scale' | 'move' | 'folders' | null>(null);
   const [scaleIng, setScaleIng] = useState<number | null>(null);
   const inPantry = usePantry();
@@ -70,7 +71,7 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
     input.onchange = async () => { for (const f of [...(input.files ?? [])]) await uploadExtraPhoto(r.id, f, step).catch(errorToast); reload(); };
     input.click();
   };
-  const toggle = (i: number) => { const s = new Set(checked); s.has(i) ? s.delete(i) : s.add(i); setChecked(s); sessionStorage.setItem(`kiepe.mise.${r.id}`, JSON.stringify([...s])); };
+  const toggle = (i: number) => { const s = new Set(checked); s.has(i) ? s.delete(i) : s.add(i); setChecked(s); sessionSet(`kiepe.mise.${r.id}`, JSON.stringify([...s])); };
   const tagColor = (n: string) => lib?.tagColors.find((t) => t.cookbookId === r.cookbookId && t.name.toLowerCase() === n.toLowerCase())?.color;
   const book = lib?.cookbooks.find((b) => b.id === r.cookbookId);
   const folders = lib?.folders.filter((f) => r.folderIds.includes(f.id)) ?? [];
@@ -129,7 +130,7 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
         <Section id="zutaten" title={rt('recipe.ingredients')} aside={<ScaleControls r={r} sc={sc} onOpen={() => setSheet('scale')} />}>
           {pantryCount > 0 && <p class="r-pantry-sum">{rt('pantry.sum', { n: pantryCount, total: ings.filter((g) => !g.section).length })}</p>}
           <IngredientList ings={ings} factor={sc.factor} system={sc.system} checked={checked} onToggle={toggle} onScaleBy={(i) => setScaleIng(i)} inPantry={inPantry} />
-          {checked.size > 0 && <button type="button" class="link r-reset" onClick={() => { setChecked(new Set()); sessionStorage.removeItem(`kiepe.mise.${r.id}`); }}>{rt('recipe.uncheckAll')}</button>}
+          {checked.size > 0 && <button type="button" class="link r-reset" onClick={() => { setChecked(new Set()); sessionRemove(`kiepe.mise.${r.id}`); }}>{rt('recipe.uncheckAll')}</button>}
         </Section>
 
         <Section id="zubereitung" title={rt('recipe.steps')}>
@@ -435,4 +436,8 @@ function Comments({ recipeId, comments, meId, isOwner, onChange }: { recipeId: s
       </form>
     </Section>
   );
+}
+
+function safeParseArr(raw: string | null): number[] {
+  try { const v = JSON.parse(raw ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 }

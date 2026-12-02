@@ -6,7 +6,7 @@ import { audit, getSettings, setSetting, DEFAULT_SETTINGS } from '../db';
 import { hashPassword } from '../crypto';
 import { HttpError, baseUrl, clientIp, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
-import { emailProvider, resendKey, sendMail } from '../email';
+import { emailProvider, resendKey, resendKeySource, sendMail } from '../email';
 import { bumpCatalogVersion } from '../catalog';
 import { createList, transferOwnedLists } from '../lists';
 import { buildInfo, updateAvailable, upstreamInfo, upstreamRepo } from '../version';
@@ -148,10 +148,16 @@ adminRoutes.delete('/invites/:id', async (c) => {
 // ---------- Einstellungen ----------
 adminRoutes.get('/settings', async (c) => {
   const s = await getSettings(c.env);
-  const { vapid_keys: _v, catalog_version: _c, update_check: _u, ...rest } = s;
+  // Schlüssel verlassen den Server nie: nur ob einer gesetzt ist und die letzten Zeichen
+  const { vapid_keys: _v, catalog_version: _c, update_check: _u, resend_api_key: storedKey, ...rest } = s;
+  const keySource = resendKeySource(c.env, s);
+  const key = resendKey(c.env, s);
   return c.json({
     settings: rest,
-    email: { provider: await emailProvider(c.env, s), resendConfigured: !!resendKey(c.env), bindingConfigured: !!c.env.EMAIL, envFrom: c.env.EMAIL_FROM ?? null },
+    email: {
+      provider: await emailProvider(c.env, s), resendConfigured: !!key, resendKeySource: keySource, resendKeyHint: key ? `…${key.slice(-4)}` : null,
+      resendKeyStored: !!storedKey, bindingConfigured: !!c.env.EMAIL, envFrom: c.env.EMAIL_FROM ?? null,
+    },
     photos: { r2: !!c.env.PHOTOS },
   });
 });
@@ -165,6 +171,8 @@ adminRoutes.patch('/settings', async (c) => {
     email_provider: z.enum(['auto', 'resend', 'cloudflare', 'webhook', 'off']).optional(),
     email_from: z.string().max(200).optional(),
     email_webhook_url: z.union([z.url().max(500), z.literal('')]).optional(),
+    resend_api_key: z.string().trim().max(200).refine((v) => v === '' || /^re_[A-Za-z0-9_-]{8,}$/.test(v), 'Ein Resend-Schlüssel beginnt mit „re_“').optional(),
+    user_directory: z.enum(['true', 'false']).optional(),
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     welcome_text: z.string().max(500).optional(),
     imprint_mode: z.enum(['off', 'url', 'markdown']).optional(),
@@ -176,7 +184,7 @@ adminRoutes.patch('/settings', async (c) => {
   }));
   for (const [k, v] of Object.entries(b)) if (v !== undefined && k in DEFAULT_SETTINGS) await setSetting(c.env, k, v);
   // lange Rechtstexte nicht komplett ins Protokoll schreiben
-  const logged = Object.fromEntries(Object.entries(b).map(([k, v]) => [k, k.endsWith('_md') && typeof v === 'string' ? `${v.length} Zeichen` : v]));
+  const logged = Object.fromEntries(Object.entries(b).map(([k, v]) => [k, k === 'resend_api_key' ? (v ? 'gesetzt' : 'entfernt') : k.endsWith('_md') && typeof v === 'string' ? `${v.length} Zeichen` : v]));
   await audit(c.env, a.user.id, 'settings_updated', undefined, logged, clientIp(c.req.raw));
   return c.json({ ok: true });
 });

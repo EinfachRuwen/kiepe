@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { safeSet } from '../lib/storage';
 import { applyUser, categoryName, errorToast, getState, addPos, iconStyle, logout, setAddPos, setIconStyle, setState, toast, useStore, type AddPos, type IconStyle } from '../store';
 import { t, getLang } from '../i18n';
 import { A11yOptions, DesignPicker } from './DesignPicker';
@@ -29,7 +30,7 @@ export function Settings() {
       const u = { ...getState().me!, ...local } as any;
       applyUser(u);
       setState({ me: u });
-      localStorage.setItem('kiepe.me', JSON.stringify(u));
+      safeSet('kiepe.me', JSON.stringify(u));
     } catch (e) { errorToast(e); }
   };
   return (

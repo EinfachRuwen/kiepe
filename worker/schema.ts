@@ -6,6 +6,7 @@ import m0005 from '../migrations/0005_icon_manuell.sql';
 import m0006 from '../migrations/0006_kochbuecher.sql';
 import m0007 from '../migrations/0007_rezepte_haushalt.sql';
 import m0008 from '../migrations/0008_rezept_in_mehreren_kochbuechern.sql';
+import m0009 from '../migrations/0009_einladungen_in_der_app.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -68,6 +69,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0008_rezept_in_mehreren_kochbuechern.sql',
     sql: m0008,
     applied: async (db) => (await tableSql(db, 'recipe_links')) !== null,
+  },
+  {
+    name: '0009_einladungen_in_der_app.sql',
+    sql: m0009,
+    applied: async (db) => /\bdeclined_at\b/.test((await tableSql(db, 'invites')) ?? ''),
   },
 ];
 

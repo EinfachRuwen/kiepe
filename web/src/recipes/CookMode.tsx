@@ -3,6 +3,7 @@
  * Zeiten als Timer zum Antippen, Temperaturen und Mengen zum Umrechnen. Wischen, Pfeiltasten oder Sprache
  * („weiter“, „zurück“, „Timer“, „vorlesen“) blättern. Zum Schluss: als gekocht vermerken und bewerten.
  */
+import { sessionGet, sessionRemove, sessionSet } from '../lib/storage';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button, Glyph, IconButton, Spinner } from '../ui';
 import { navigate } from '../router';
@@ -36,13 +37,13 @@ export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = []
   const factor = r.servings ? servings / r.servings : initialFactor;
   // Seite 0: Bereitstellen, 1..n: Schritte, n+1: Fertig
   const storeKey = `kiepe.cook.${r.id ?? r.title}`;
-  const [page, setPage] = useState(() => Math.min(Number(sessionStorage.getItem(storeKey) ?? 0), steps.length + 1));
-  const [mise, setMise] = useState<Set<number>>(() => new Set(JSON.parse(sessionStorage.getItem(`${storeKey}.mise`) ?? '[]')));
+  const [page, setPage] = useState(() => Math.min(Number(sessionGet(storeKey) ?? 0), steps.length + 1));
+  const [mise, setMise] = useState<Set<number>>(() => new Set(safeParseArr(sessionGet(`${storeKey}.mise`))));
   const [showIngs, setShowIngs] = useState(false);
   const [listening, setListening] = useState(false);
   const total = steps.length + 2;
-  const go = (n: number) => { const p = Math.max(0, Math.min(total - 1, n)); setPage(p); sessionStorage.setItem(storeKey, String(p)); };
-  const toggleMise = (i: number) => { const s = new Set(mise); s.has(i) ? s.delete(i) : s.add(i); setMise(s); sessionStorage.setItem(`${storeKey}.mise`, JSON.stringify([...s])); };
+  const go = (n: number) => { const p = Math.max(0, Math.min(total - 1, n)); setPage(p); sessionSet(storeKey, String(p)); };
+  const toggleMise = (i: number) => { const s = new Set(mise); s.has(i) ? s.delete(i) : s.add(i); setMise(s); sessionSet(`${storeKey}.mise`, JSON.stringify([...s])); };
   const step: StepItem | undefined = steps[page - 1];
 
   useWakeLock(prefs.keepAwake);
@@ -271,4 +272,8 @@ function useVoice(on: boolean, onCmd: (c: Cmd) => void, onFail: () => void) {
     try { rec.start(); } catch { onFail(); }
     return () => { stopped = true; try { rec.stop(); } catch { /* egal */ } };
   }, [on]);
+}
+
+function safeParseArr(raw: string | null): number[] {
+  try { const v = JSON.parse(raw ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 }
