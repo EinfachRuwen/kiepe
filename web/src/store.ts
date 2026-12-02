@@ -43,7 +43,7 @@ interface State {
   invitations: Invitation[];
 }
 
-export interface Invitation { id: string; listId: string; listName: string; inviter: string | null; role: string; createdAt: number; expiresAt: number | null }
+export interface Invitation { id: string; kind: 'list' | 'cookbook' | 'household'; targetId: string; targetName: string; path: string; inviter: string | null; role: string; createdAt: number; expiresAt: number | null }
 
 const cachedDetails = safeJson<Record<string, ListDetail>>('kiepe.details', {});
 const cachedLists = safeJson<ListSummary[]>('kiepe.lists', []);
@@ -207,6 +207,11 @@ export async function afterLogin(csrf: string) {
   void refreshInvitations();
 }
 
+/** Instanz-Einstellungen neu laden (z. B. nachdem der Admin die Personensuche eingeschaltet hat). */
+export async function refreshInstance() {
+  try { setState({ instance: await get<Instance>('/api/instance') }); } catch { /* offline */ }
+}
+
 // ---------- Einladungen ----------
 export async function refreshInvitations() {
   try {
@@ -216,10 +221,11 @@ export async function refreshInvitations() {
 }
 
 export async function answerInvitation(id: string, accept: boolean): Promise<string | null> {
-  const r = await post<{ listId?: string }>(`/api/invitations/${id}/${accept ? 'accept' : 'decline'}`);
+  const inv = state.invitations.find((i) => i.id === id);
+  const r = await post<{ path?: string }>(`/api/invitations/${id}/${accept ? 'accept' : 'decline'}`);
   setState({ invitations: state.invitations.filter((i) => i.id !== id) });
   if (accept) await refreshLists().catch(() => undefined);
-  return r.listId ?? null;
+  return accept ? r.path ?? inv?.path ?? null : null;
 }
 
 export async function logout() {

@@ -6,6 +6,7 @@ import { errorToast, refreshLists, toast, useStore } from '../store';
 import { navigate } from '../router';
 import { t } from '../i18n';
 import { Qr } from '../recipes/share';
+import { InvitePeople } from './InvitePeople';
 import { loadLibrary } from '../recipes/data';
 
 interface H { id: string; name: string; ownerId: string; isOwner: boolean; members: Array<{ id: string; name: string }> }
@@ -37,6 +38,12 @@ export function HouseholdSection() {
               </li>
             ))}
           </ul>
+          {h.isOwner && (
+            <>
+              <h3>{t('share.people')}</h3>
+              <InvitePeople kind="household" targetId={h.id} />
+            </>
+          )}
           {h.isOwner && (link ? (
             <div class="r-invite-out">
               <Qr text={link} size={140} />

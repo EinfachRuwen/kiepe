@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import './styles.css';
 import { answerInvitation, boot, createList, errorToast, refreshInvitations, toast, useStore, getState } from './store';
+import { loadLibrary } from './recipes/data';
 import { t } from './i18n';
 import { match, navigate, onLink, usePath } from './router';
 import { startServiceWorkerUpdates } from './lib/swupdate';
@@ -84,7 +85,7 @@ function Sidebar({ path, onNew }: { path: string; onNew: () => void }) {
   );
 }
 
-function BottomNav({ path }: { path: string }) {
+function BottomNav({ path, onNew }: { path: string; onNew: () => void }) {
   const me = useStore((s) => s.me);
   const [more, setMore] = useState(false);
   const items: Array<[string, string, string]> = [['/', 'list', t('nav.lists')], ['/recipes', 'book', t('nav.recipes')], ['/cards', 'card', t('nav.cards')]];
@@ -99,6 +100,7 @@ function BottomNav({ path }: { path: string }) {
       </nav>
       <Sheet open={more} onClose={() => setMore(false)} title={t('nav.more')}>
         <ul class="more-list" onClick={() => setMore(false)}>
+          <li><button type="button" onClick={onNew}><Glyph name="plus" />{t('nav.newList')}</button></li>
           <li><a href="/plan"><Glyph name="calendar" />{t('nav.plan')}</a></li>
           <li><a href="/stats"><Glyph name="chart" />{t('nav.stats')}</a></li>
           <li><a href="/settings"><Glyph name="gear" />{t('nav.settings')}</a></li>
@@ -109,16 +111,17 @@ function BottomNav({ path }: { path: string }) {
   );
 }
 
-function ListSwitcher({ current }: { current: string }) {
+function ListSwitcher({ current, onNew }: { current: string; onNew: () => void }) {
   const lists = useStore((s) => s.lists);
-  if (lists.length < 2) return null;
   return (
     <nav class="list-switcher" aria-label={t('nav.lists')}>
-      {lists.map((l) => (
+      {lists.length > 1 && lists.map((l) => (
         <a key={l.id} href={`/lists/${l.id}`} class={`pill theme-${l.theme} ${l.id === current ? 'is-on' : ''}`} aria-current={l.id === current ? 'page' : undefined}>
           {l.name}{!!l.openCount && <span class="count">{l.openCount}</span>}
         </a>
       ))}
+      {/* Auf dem Handy fehlt die Seitenleiste – ohne diesen Knopf konnte man dort keine Liste anlegen */}
+      <button type="button" class="pill pill-new" onClick={onNew}><Glyph name="plus" size={16} />{t('nav.newList')}</button>
     </nav>
   );
 }
@@ -148,16 +151,18 @@ function InvitationsBanner() {
   const answer = async (id: string, accept: boolean) => {
     setBusy(id);
     try {
-      const listId = await answerInvitation(id, accept);
-      if (accept && listId) { toast(t('invite.joined')); navigate(`/lists/${listId}`); }
+      const kind = getState().invitations.find((i) => i.id === id)?.kind;
+      const path = await answerInvitation(id, accept);
+      if (kind === 'cookbook' || kind === 'household') void loadLibrary(true).catch(() => undefined);
+      if (accept && path) { toast(t(`invitations.joined.${kind ?? 'list'}` as 'invitations.joined.list')); navigate(path); }
     } catch (e) { errorToast(e); void refreshInvitations(); } finally { setBusy(''); }
   };
   return (
     <section class="invitations" aria-label={t('invitations.title')}>
       {invitations.map((i) => (
         <div class="invitation" key={i.id}>
-          <Icon name="basket" size={32} />
-          <p class="grow"><strong>{i.inviter ? t('invitations.from', { n: i.inviter }) : t('invitations.title')}</strong><br />{t('invite.list', { list: i.listName })}</p>
+          {i.kind === 'list' ? <Icon name="basket" size={32} /> : <span class="invitation-ico"><Glyph name={i.kind === 'cookbook' ? 'book' : 'users'} size={26} /></span>}
+          <p class="grow"><strong>{i.inviter ? t('invitations.from', { n: i.inviter }) : t('invitations.title')}</strong><br />{t(`invitations.to.${i.kind}` as 'invitations.to.list', { n: i.targetName })}</p>
           <div class="row-actions">
             <Button variant="primary" disabled={busy === i.id} onClick={() => answer(i.id, true)}>{t('invitations.accept')}</Button>
             <Button variant="quiet" disabled={busy === i.id} onClick={() => answer(i.id, false)}>{t('invitations.decline')}</Button>
@@ -280,10 +285,10 @@ function App() {
       <main class="content" id="main">
         <VerifyBanner />
         <InvitationsBanner />
-        {listId && <ListSwitcher current={listId} />}
+        {listId && <ListSwitcher current={listId} onNew={() => setNewList(true)} />}
         {view}
       </main>
-      <BottomNav path={path} />
+      <BottomNav path={path} onNew={() => setNewList(true)} />
       <TimerDock />
       <NewListSheet open={newList} onClose={() => setNewList(false)} />
       <Shortcuts onNew={() => setNewList(true)} />

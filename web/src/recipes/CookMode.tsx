@@ -3,7 +3,7 @@
  * Zeiten als Timer zum Antippen, Temperaturen und Mengen zum Umrechnen. Wischen, Pfeiltasten oder Sprache
  * („weiter“, „zurück“, „Timer“, „vorlesen“) blättern. Zum Schluss: als gekocht vermerken und bewerten.
  */
-import { sessionGet, sessionRemove, sessionSet } from '../lib/storage';
+import { sessionGet, sessionSet } from '../lib/storage';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button, Glyph, IconButton, Spinner } from '../ui';
 import { navigate } from '../router';

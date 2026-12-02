@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { errorToast, getMatcher, toast, useStore, categoryName, getState, setState } from '../store';
+import { errorToast, getMatcher, toast, useStore, categoryName, getState, setState, refreshInstance } from '../store';
 import { t, getLang } from '../i18n';
 import { Button, Field, Icon, IconButton, IconPicker, Segmented, Sheet, Switch, Spinner, copyText, confirmDialog, relTime } from '../ui';
 import { del, get, patch, post, api } from '../api';
@@ -186,7 +186,7 @@ function useSettings() {
   const load = () => get('/api/admin/settings').then(setS).catch(errorToast);
   useEffect(() => { void load(); }, []);
   const save = async (changes: Record<string, string>) => {
-    try { await patch('/api/admin/settings', changes); toast(t('common.saved')); await load(); } catch (e) { errorToast(e); }
+    try { await patch('/api/admin/settings', changes); toast(t('common.saved')); await load(); void refreshInstance(); } catch (e) { errorToast(e); }
   };
   return { s, save };
 }

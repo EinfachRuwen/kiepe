@@ -110,7 +110,7 @@ const de = {
   'comments.title': 'Kommentare', 'comments.placeholder': 'Tipp, Variante oder Frage …', 'comments.send': 'Senden',
   'plan.calendar': 'Kalender abonnieren', 'plan.calendarHint': 'Diesen Link in Apple Kalender, Google Kalender oder Outlook als Abo hinzufügen. Wer ihn hat, sieht deinen Essensplan.', 'plan.calendarNew': 'Neuen Link erzeugen', 'plan.calendarOff': 'Abo beenden', 'plan.prep': 'Vorbereiten',
   'offline.title': 'Offline', 'offline.hint': 'Speichert alle Rezepte samt Fotos auf diesem Gerät, damit du auch ohne Netz kochen kannst.', 'offline.go': 'Alle offline speichern', 'offline.done': '{n} Rezepte sind offline verfügbar.', 'offline.progress': '{n} von {total} …',
-  'people.title': 'Mit Personen teilen', 'people.hint': 'Hake an, mit wem das Rezept geteilt ist. Es ist keine Kopie: Änderungen sehen alle sofort, und du kannst es jederzeit wieder herausnehmen. Neue Kochbücher (z. B. „Mit Mama“) legst du oben bei den Rezepten an und lädst die Person per Link ein.', 'people.members': '{n} Personen', 'people.new': 'Kochbuch anlegen',
+  'people.title': 'Mit Personen teilen', 'people.hint': 'Hake an, mit wem das Rezept geteilt ist. Es ist keine Kopie: Änderungen sehen alle sofort, und du kannst es jederzeit wieder herausnehmen. Oder teile es unten direkt mit einer Person.', 'people.members': '{n} Personen', 'people.new': 'Kochbuch anlegen',
   'pub.gone': 'Dieses Rezept ist nicht mehr geteilt', 'pub.goneHint': 'Der Link wurde widerrufen oder ist falsch.', 'pub.sharedBy': 'Von {n} · {i}', 'pub.save': 'In meine Rezepte',
   'pub.saved': 'In deinen Rezepten gespeichert', 'pub.madeWith': 'Geteilt mit {i}', 'pub.login': 'Anmelden',
 };
@@ -225,7 +225,7 @@ const en: Record<Key, string> = {
   'comments.title': 'Comments', 'comments.placeholder': 'Tip, variation or question …', 'comments.send': 'Send',
   'plan.calendar': 'Subscribe in calendar', 'plan.calendarHint': 'Add this link as a subscription in Apple Calendar, Google Calendar or Outlook. Anyone with it sees your meal plan.', 'plan.calendarNew': 'Create new link', 'plan.calendarOff': 'End subscription', 'plan.prep': 'Prep ahead',
   'offline.title': 'Offline', 'offline.hint': 'Saves all recipes with photos on this device so you can cook without a connection.', 'offline.go': 'Save all offline', 'offline.done': '{n} recipes are available offline.', 'offline.progress': '{n} of {total} …',
-  'people.title': 'Share with people', 'people.hint': 'Tick who this recipe is shared with. It is not a copy: everyone sees changes right away, and you can take it out again any time. Create new cookbooks (e.g. “With Mum”) on the recipes page and invite people by link.', 'people.members': '{n} people', 'people.new': 'Create cookbook',
+  'people.title': 'Share with people', 'people.hint': 'Tick who this recipe is shared with. It is not a copy: everyone sees changes right away, and you can take it out again any time. Or share it directly with a person below.', 'people.members': '{n} people', 'people.new': 'Create cookbook',
   'pub.gone': 'This recipe is no longer shared', 'pub.goneHint': 'The link was revoked or is wrong.', 'pub.sharedBy': 'From {n} · {i}', 'pub.save': 'Save to my recipes',
   'pub.saved': 'Saved to your recipes', 'pub.madeWith': 'Shared with {i}', 'pub.login': 'Sign in',
 };

@@ -1,4 +1,6 @@
 // Kochbücher: anlegen, umbenennen, Farbe, Mitglieder und Rollen, Einladungslink mit QR-Code, verlassen, löschen.
+import { InvitePeople } from '../views/InvitePeople';
+import { t } from '../i18n';
 import { useEffect, useState } from 'preact/hooks';
 import { Button, Field, Glyph, IconButton, Segmented, Sheet, Spinner, confirmDialog, copyText } from '../ui';
 import { del, get, patch, post } from '../api';
@@ -83,6 +85,13 @@ export function BookSheet({ id, onClose }: { id: string; onClose: () => void }) 
             </ul>
           )}
         </section>
+        {owner && (
+          <section class="r-invite">
+            <h3><Glyph name="users" size={18} />{t('share.people')}</h3>
+            <p class="hint">{t('share.peopleHintBook')}</p>
+            <InvitePeople kind="cookbook" targetId={id} onChanged={load} />
+          </section>
+        )}
         {owner && (
           <section class="r-invite">
             <h3><Glyph name="link" size={18} />{rt('books.invite')}</h3>

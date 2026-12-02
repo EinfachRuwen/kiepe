@@ -5,18 +5,18 @@ import { previewReset, resetIcons, restoreIcons } from '../iconreset';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { auth, destroySession, PASSWORD_MIN, requireScope } from '../auth';
-import { audit, getSettings, rateLimit, requireListRole } from '../db';
+import { audit, rateLimit } from '../db';
 import { hashPassword, verifyPassword } from '../crypto';
 import { HttpError, clientIp, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
-import { addItems, createList, logActivity, transferOwnedLists } from '../lists';
+import { addItems, createList, transferOwnedLists } from '../lists';
 import { loadCatalog, catalogOverrides } from '../catalog';
 import { normalize } from '../../shared/normalize';
 import { getVapidKeys, pushToUsers } from '../push';
 import { sendVerification } from './public';
 import { storeOrder, type StoreRow } from '../storeorder';
 import { ensureCookbooks, transferCookbooks } from '../recipebook';
-import { acceptListInvite, findInvite, pendingInvitation, pendingInvitations } from '../invites';
+import { acceptInvite, findInvite } from '../invites';
 
 export const meRoutes = new Hono<AppEnv>();
 
@@ -170,43 +170,9 @@ meRoutes.post('/me/delete', async (c) => {
 meRoutes.post('/invites/:code/accept', async (c) => {
   const a = requireScope(c, 'write');
   const inv = await findInvite(c.env, c.req.param('code'));
-  if (!inv || !inv.list_id) throw new HttpError(404, 'invalid_invite', 'Diese Einladung ist abgelaufen oder ungültig');
-  return c.json({ listId: await acceptListInvite(c.env, a.user, inv) });
-});
-
-// ---------- Einladungen in der App ----------
-meRoutes.get('/invitations', async (c) => {
-  const a = requireScope(c, 'read');
-  return c.json({ invitations: await pendingInvitations(c.env, a.user) });
-});
-
-meRoutes.post('/invitations/:id/accept', async (c) => {
-  const a = requireScope(c, 'write');
-  const inv = await pendingInvitation(c.env, a.user, c.req.param('id'));
-  return c.json({ listId: await acceptListInvite(c.env, a.user, inv) });
-});
-
-meRoutes.post('/invitations/:id/decline', async (c) => {
-  const a = requireScope(c, 'write');
-  const inv = await pendingInvitation(c.env, a.user, c.req.param('id'));
-  await c.env.DB.prepare('UPDATE invites SET declined_at = ? WHERE id = ?').bind(now(), inv.id).run();
-  await audit(c.env, a.user.id, 'list_invite_declined', inv.list_id ?? undefined);
-  return c.json({ ok: true });
-});
-
-// ---------- Personensuche (nur wenn der Admin sie eingeschaltet hat) ----------
-meRoutes.get('/users/search', async (c) => {
-  const a = requireScope(c, 'read');
-  if ((await getSettings(c.env)).user_directory !== 'true') throw new HttpError(403, 'directory_off', 'Die Personensuche ist auf dieser Instanz ausgeschaltet');
-  const q = (c.req.query('q') ?? '').trim().toLowerCase().slice(0, 60);
-  if (q.length < 2) return c.json({ users: [] });
-  await rateLimit(c.env, `user-search:${a.user.id}`, 120, 600_000);
-  const like = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
-  const { results } = await c.env.DB.prepare(
-    `SELECT id, name, email FROM users WHERE disabled = 0 AND id != ? AND (lower(name) LIKE ? ESCAPE '\\' OR lower(email) LIKE ? ESCAPE '\\')
-     ORDER BY CASE WHEN lower(name) LIKE ? ESCAPE '\\' THEN 0 ELSE 1 END, name LIMIT 8`,
-  ).bind(a.user.id, like, like, `${like.slice(1)}`).all<{ id: string; name: string; email: string }>();
-  return c.json({ users: results });
+  if (!inv) throw new HttpError(404, 'invalid_invite', 'Diese Einladung ist abgelaufen oder ungültig');
+  const r = await acceptInvite(c.env, a.user, inv);
+  return c.json({ ...r, listId: r.kind === 'list' ? r.id : undefined });
 });
 
 // ---------- Katalog (Admin-Änderungen für den Client) ----------
