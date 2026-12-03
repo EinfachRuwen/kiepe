@@ -180,6 +180,7 @@ adminRoutes.patch('/settings', async (c) => {
     email_webhook_url: z.union([z.url().max(500), z.literal('')]).optional(),
     resend_api_key: z.string().trim().max(200).refine((v) => v === '' || /^re_[A-Za-z0-9_-]{8,}$/.test(v), 'Ein Resend-Schlüssel beginnt mit „re_“').optional(),
     user_directory: z.enum(['true', 'false']).optional(),
+    extensions_enabled: z.enum(['true', 'false']).optional(),
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     welcome_text: z.string().max(500).optional(),
     imprint_mode: z.enum(['off', 'url', 'markdown']).optional(),

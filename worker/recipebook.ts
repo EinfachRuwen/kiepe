@@ -1,3 +1,4 @@
+import { bookAudience, emit } from './extensions';
 /**
  * Rezepte und Kochbücher: Rechte, Lesen, Schreiben. Jedes Rezept gehört zu einem Kochbuch; ein Kochbuch hat Mitglieder
  * (Besitz, Bearbeiten, Nur lesen) wie eine Liste. Wer noch keines hat, bekommt beim ersten Zugriff „Meine Rezepte“.
@@ -133,6 +134,7 @@ export async function createRecipe(env: Env, userId: string, cookbookId: string,
   const cols = ['id', 'owner_id', 'cookbook_id', ...Object.keys(v), 'image_id', 'source_uid', 'created_at', 'updated_at'];
   await env.DB.prepare(`INSERT INTO recipes (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`)
     .bind(id, userId, cookbookId, ...Object.values(v), opts.imageId ?? null, opts.sourceUid?.slice(0, 120) ?? null, t, t).run();
+  emit(env, 'recipe.created', { id, title: d.title, cookbookId }, bookAudience(env, cookbookId, userId));
   return id;
 }
 
@@ -144,6 +146,7 @@ export async function updateRecipe(env: Env, userId: string, id: string, patch: 
   const v = rowValues(merged);
   const keys = Object.keys(v) as Array<keyof typeof v>;
   await env.DB.prepare(`UPDATE recipes SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).bind(...keys.map((k) => v[k]), now(), id).run();
+  emit(env, 'recipe.updated', { id, title: merged.title, cookbookId: row.cookbook_id, before: { title: current.title } }, bookAudience(env, row.cookbook_id, row.owner_id));
 }
 
 export async function deleteRecipe(env: Env, userId: string, id: string): Promise<void> {
@@ -152,6 +155,9 @@ export async function deleteRecipe(env: Env, userId: string, id: string): Promis
     env.DB.prepare('UPDATE meal_plan SET recipe_id = NULL WHERE recipe_id = ?').bind(id),
     env.DB.prepare('DELETE FROM recipes WHERE id = ?').bind(id),
   ]);
+  // Empfänger vorher ermitteln: nach dem Löschen ist das Rezept weg, das Kochbuch aber noch da
+  const audience = await bookAudience(env, row.cookbook_id, row.owner_id)();
+  emit(env, 'recipe.deleted', { id, title: row.title, cookbookId: row.cookbook_id }, audience);
   if (row.image_id) await deletePhoto(env, row.image_id);
 }
 

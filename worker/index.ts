@@ -28,6 +28,8 @@ import { bumpLibraryRev, mayChangeLibrary } from './etag';
 import { blockedAt, budgetsFrom, guardDb, guardError, guardOf } from './d1guard';
 import { kindOfException, normalizePath, recordError } from './errors';
 import { dailyMaintenance } from './maintenance';
+import { extensionExchange, extensionRoutes } from './routes/extensions';
+import { withRequestContext } from './extensions';
 
 export { ListHub } from './hub';
 
@@ -42,6 +44,14 @@ app.onError((err, c) => {
   const rec = recordError(c.env, { kind: kindOfException(err), code: 'internal', message: String((err as Error)?.message ?? err), path: `${c.req.method} ${normalizePath(c.req.path)}`, userId: c.get('auth')?.user.id });
   try { c.executionCtx.waitUntil(rec); } catch { void rec; }
   return c.json({ error: 'internal', message: 'Da ist etwas schiefgelaufen. Bitte versuch es gleich noch einmal.' }, 500);
+});
+
+// Erweiterungen: welche Erweiterung handelt (kein Webhook-Echo) und Zustellungen, die nach der Antwort weiterlaufen
+app.use('*', async (c, next) => {
+  const { ctx, run } = withRequestContext(() => next());
+  try { await run; } finally {
+    if (ctx.tasks.length) { const all = Promise.allSettled(ctx.tasks); try { c.executionCtx.waitUntil(all); } catch { void all; } }
+  }
 });
 
 app.use('*', async (c, next) => {
@@ -139,6 +149,8 @@ app.get('/api/mealplan/calendar.ics', async (c) => {
 
 // Gast-Links: eigene Authentifizierung per Token-Header, daher vor der Sitzungs-/CSRF-Prüfung
 app.route('/api/guest', guestRoutes);
+// Erweiterung tauscht ihren Verbinden-Code gegen Token und Webhook-Schlüssel (ohne Sitzung)
+app.route('/api', extensionExchange);
 app.use('/api/*', authenticate);
 app.route('/api', publicRoutes);
 app.route('/api', meRoutes);
@@ -148,6 +160,7 @@ app.route('/api', receiptRoutes);
 app.route('/api', invitationRoutes);
 app.route('/api', recipeRoutes);
 app.route('/api', extraRoutes);
+app.route('/api', extensionRoutes);
 app.route('/api/lists', listRoutes);
 app.route('/api', quickAddRoutes);
 app.route('/api/admin', adminRoutes);

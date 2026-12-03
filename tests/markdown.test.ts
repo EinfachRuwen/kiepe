@@ -22,4 +22,15 @@ describe('Markdown für Impressum/Datenschutz', () => {
   it('Hervorhebungen und Code', () => {
     expect(parseInline('*kursiv* und `code`')).toEqual([{ t: 'em', c: [{ t: 'text', v: 'kursiv' }] }, { t: 'text', v: ' und ' }, { t: 'code', v: 'code' }]);
   });
+  it('liest Codeblöcke und Tabellen (für die Erweiterungs-Doku)', () => {
+    const b = parseMarkdown('Text\n```json\n{ "a": 1 }\n  <b>x</b>\n```\n| Recht | Bedeutung |\n|---|---|\n| `recipes:read` | Rezepte lesen |\n| a | b |\nDanach');
+    expect(b[0]).toEqual({ t: 'p', c: [{ t: 'text', v: 'Text' }] });
+    expect(b[1]).toEqual({ t: 'pre', lang: 'json', v: '{ "a": 1 }\n  <b>x</b>' });
+    expect(b[2]).toMatchObject({ t: 'table', head: [[{ t: 'text', v: 'Recht' }], [{ t: 'text', v: 'Bedeutung' }]] });
+    expect((b[2] as any).rows).toHaveLength(2);
+    expect((b[2] as any).rows[0][0]).toEqual([{ t: 'code', v: 'recipes:read' }]);
+    expect(b[3]).toEqual({ t: 'p', c: [{ t: 'text', v: 'Danach' }] });
+    // ohne Trennzeile ist es keine Tabelle
+    expect(parseMarkdown('| a | b |\nnoch Text')[0].t).toBe('p');
+  });
 });

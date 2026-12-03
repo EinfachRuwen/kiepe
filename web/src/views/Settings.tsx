@@ -15,8 +15,9 @@ import { aiIconUpload } from '../lib/aiimage';
 import { AiImageButton } from './AiImageButton';
 import { previewIconReset, runIconReset, type IconPreview } from '../lib/iconreset';
 import { APP_VERSION } from '../version';
+import { ExtensionsSection } from './Extensions';
 
-const GROUPS: [string, string, string][] = [['general', 'gear', 'group.general'], ['notify', 'bell', 'group.notify'], ['lists', 'list', 'group.lists'], ['integr', 'key', 'group.integr'], ['account', 'shield', 'group.account']];
+const GROUPS: [string, string, string][] = [['general', 'gear', 'group.general'], ['notify', 'bell', 'group.notify'], ['lists', 'list', 'group.lists'], ['integr', 'key', 'group.integr'], ['extensions', 'link', 'group.extensions'], ['account', 'shield', 'group.account']];
 
 export function Settings() {
   const fromHash = () => { const h = location.hash.slice(1); return GROUPS.some(([id]) => id === h) ? h : null; };
@@ -90,6 +91,9 @@ export function Settings() {
       <div class={'set-group-body lay-a'} id="grp-integr" hidden={!show('integr')}><h2 class="set-group-h">{t('group.integr')}</h2>
         <ApiTokens />
         <SiriShortcuts />
+      </div>
+      <div class={'set-group-body lay-a'} id="grp-extensions" hidden={!show('extensions')}><h2 class="set-group-h">{t('group.extensions')}</h2>
+        {show('extensions') && <ExtensionsSection />}
       </div>
       <div class={'set-group-body lay-a'} id="grp-account" hidden={!show('account')}><h2 class="set-group-h">{t('group.account')}</h2>
         <Account />

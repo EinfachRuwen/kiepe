@@ -1,4 +1,5 @@
 import { combineSpecs } from '../shared/recipe/combine';
+import { emit, listAudience } from './extensions';
 import type { Env, SessionUser } from './env';
 import { iconMapFor } from './icons';
 import { requireListRole, type ListRole } from './db';
@@ -403,6 +404,12 @@ export async function deleteItem(env: Env, actor: Actor, listId: string, itemId:
 export async function logActivity(env: Env, listId: string, userId: string | null, type: string, payload: unknown = {}) {
   await env.DB.prepare('INSERT INTO activity (id, list_id, user_id, type, payload, created_at) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(randomId(), listId, userId, type, JSON.stringify(payload), now()).run();
+  // Erweiterungen: Artikel hinzugefügt / abgehakt / wieder offen
+  const ev = ({ items_added: 'list.items_added', item_done: 'list.item_checked', item_reopened: 'list.item_unchecked' } as const)[type as 'items_added'];
+  if (ev) {
+    const p = (payload ?? {}) as { names?: string[]; name?: string };
+    emit(env, ev, { listId, ...(p.names ? { names: p.names } : {}), ...(p.name ? { name: p.name } : {}) }, listAudience(env, listId));
+  }
 }
 
 const NOTIFY_TEXT: Record<string, { de: string; en: string }> = {

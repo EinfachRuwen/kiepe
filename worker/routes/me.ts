@@ -105,7 +105,7 @@ meRoutes.get('/me/export', async (c) => {
   const a = requireScope(c, 'read');
   const uid = a.user.id;
   const q = (sql: string) => c.env.DB.prepare(sql).bind(uid).all().then((r) => r.results);
-  const [lists, recipes, meals, cards, stores, learned, purchases, tokens] = await Promise.all([
+  const [lists, recipes, meals, cards, stores, learned, purchases, tokens, extensions] = await Promise.all([
     q('SELECT l.* FROM lists l JOIN list_members m ON m.list_id = l.id WHERE m.user_id = ?'),
     q('SELECT * FROM recipes WHERE owner_id = ?'),
     q('SELECT * FROM meal_plan WHERE user_id = ?'),
@@ -113,12 +113,13 @@ meRoutes.get('/me/export', async (c) => {
     q('SELECT * FROM stores WHERE user_id = ?'),
     q('SELECT * FROM learned_terms WHERE user_id = ?'),
     q('SELECT * FROM purchases WHERE user_id = ?'),
-    q('SELECT id, name, prefix, scopes, created_at, last_used_at, revoked FROM api_tokens WHERE user_id = ?'),
+    q('SELECT id, name, prefix, scopes, created_at, last_used_at, revoked, extension_id FROM api_tokens WHERE user_id = ?'),
+    q('SELECT id, ext_id, name, version, manifest, source_url, enabled, connected_at, created_at FROM extensions WHERE user_id = ?'),
   ]);
   const items: Record<string, unknown[]> = {};
   for (const l of lists as Array<{ id: string }>) items[l.id] = (await c.env.DB.prepare('SELECT * FROM list_items WHERE list_id = ?').bind(l.id).all()).results;
   c.header('content-disposition', `attachment; filename="kiepe-export-${new Date().toISOString().slice(0, 10)}.json"`);
-  return c.json({ format: 'kiepe-export', version: 1, exportedAt: new Date().toISOString(), user: a.user, lists, items, recipes, mealPlan: meals, loyaltyCards: cards, stores, learnedTerms: learned, purchases, apiTokens: tokens });
+  return c.json({ format: 'kiepe-export', version: 1, exportedAt: new Date().toISOString(), user: a.user, lists, items, recipes, mealPlan: meals, loyaltyCards: cards, stores, learnedTerms: learned, purchases, apiTokens: tokens, extensions });
 });
 
 /** Import einer Kiepe-Exportdatei (Listen, Rezepte, Karten) */
@@ -378,7 +379,7 @@ meRoutes.get('/stats', async (c) => {
 meRoutes.get('/tokens', async (c) => {
   const a = auth(c);
   if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Nur in der App möglich');
-  const { results } = await c.env.DB.prepare('SELECT id, name, prefix, scopes, created_at, last_used_at, expires_at, revoked FROM api_tokens WHERE user_id = ? ORDER BY created_at DESC').bind(a.user.id).all();
+  const { results } = await c.env.DB.prepare('SELECT id, name, prefix, scopes, created_at, last_used_at, expires_at, revoked FROM api_tokens WHERE user_id = ? AND extension_id IS NULL ORDER BY created_at DESC').bind(a.user.id).all();
   return c.json({ tokens: results });
 });
 meRoutes.post('/tokens', async (c) => {

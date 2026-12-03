@@ -1,4 +1,5 @@
 // Rezeptseite: Skalieren (Portionen, Faktor, nach Zutat), Einheiten umrechnen, Zutaten abhaken, Schritte mit Timern.
+import { ExtLinkButtons } from '../views/Extensions';
 import { useIngredientImage, IngImg } from '../lib/ingimg';
 import { sessionGet, sessionRemove, sessionSet } from '../lib/storage';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -211,6 +212,7 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
           {canEdit && <li><button type="button" onClick={() => setTimeout(() => setSheet('folders'))}><Glyph name="folder" />{rt('folder.choose')}</button></li>}
           <li><button type="button" onClick={async () => { const res = await post<{ id: string }>(`/api/recipes/${r.id}/duplicate`, {}).catch(errorToast); if (res) { await loadLibrary(true); navigate(`/recipes/${res.id}/edit`); } }}><Glyph name="copy" />{rt('recipe.duplicate')}</button></li>
           {canEdit && (lib?.cookbooks.length ?? 0) > 1 && <li><button type="button" onClick={() => setTimeout(() => setSheet('move'))}><Glyph name="move" />{rt('recipe.move')}</button></li>}
+          <ExtLinkButtons place="recipe" vars={{ 'recipe.id': r.id, 'recipe.title': r.title }} asList />
           <li><button type="button" onClick={() => void printRecipe(r, { servings: r.servings ? sc.servings : null, system: sc.system, link: detail?.shareUrl ?? null })}><Glyph name="printer" />{rt('share.print')}</button></li>
           {ai && <li><button type="button" onClick={async () => { toast(rt('ai.translating')); const res = await post<{ recipe: any }>(`/api/recipes/${r.id}/translate`, { lang: lang() === 'de' && /\b(the|and|cup|tbsp|minutes)\b/i.test(r.steps.join(' ')) ? 'de' : lang() === 'de' ? 'en' : 'de' }).catch(errorToast); if (res) { setEditorDraft({ data: { ...res.recipe, title: res.recipe.title }, image: r.image }); navigate('/recipes/new'); } }}><Glyph name="globe" />{rt('ai.translate')}</button></li>}
           {ai && canEdit && nut.length > 0 && <li><button type="button" onClick={async () => { const res = await post<{ nutrition: Recipe['nutrition'] }>(`/api/recipes/${r.id}/nutrition`, {}).catch(errorToast); if (res) { reload(); toast(rt('ai.nutritionDone')); } }}><Glyph name="sparkles" />{rt('ai.nutritionAgain')}</button></li>}

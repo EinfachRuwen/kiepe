@@ -47,6 +47,8 @@ export interface AuthInfo {
   sessionId?: string;
   scopes: string[];
   tokenId?: string;
+  /** Token gehört zu einer Erweiterung: nur deren Rechte (siehe worker/extensions.ts) */
+  extension?: { id: string; extId: string; permissions: string[] };
 }
 
 export type AppEnv = { Bindings: Env; Variables: { auth?: AuthInfo } };

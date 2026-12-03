@@ -41,6 +41,7 @@ import { Profile } from './views/Profile';
 import { ShopMode } from './views/ShopMode';
 import { safeGet, safeSet } from './lib/storage';
 import { patch, post } from './api';
+import { EXT_DOCS_PATH, ExtensionDocs } from './views/Extensions';
 
 function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
@@ -286,6 +287,7 @@ function App() {
   else if (path === '/cards') view = <Cards />;
   else if (path === '/stats') view = <Stats />;
   else if (path === '/settings') view = <Settings />;
+  else if (path === EXT_DOCS_PATH) view = <ExtensionDocs />;
   else if (path === '/admin' && me.role === 'admin') view = <Admin />;
   else { navigate('/', true); return null; }
 
