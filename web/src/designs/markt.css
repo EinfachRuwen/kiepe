@@ -1,127 +1,292 @@
-/* Design „Markt“: bunt und freundlich wie ein Wochenmarktstand. Jeder Bereich hat seine eigene Farbe (Obst & Gemüse,
-   Milch, Brot …), Kacheln sind weich und rund, Überschriften in Vollkorn. Tomatenrot führt, Senfgelb setzt Akzente.
-   Gedacht für Familien und alle, die es lebendig mögen. */
+/* Design „Markt“: warm und rund wie ein Wochenmarkt. Kreide- und Papiertöne, Marktschild-Rot (#c33a1f) als Akzent,
+   Überschriften in Vollkorn. Kacheln und Zeilen tragen die Farbe ihres Bereichs (--cat-h, sonst eine feste Reihenfolge).
+   Räume: Tisch und Buch auf Papier bzw. Creme, Laden wie ein Marktstand am Abend (dunkles Holzbraun), Herd warm dunkel.
+   Farben mit light-dark(): ein Satz Variablen für Hell und Dunkel. */
 
-:root[data-design='markt'] {
-  --paper: #fff6e5;
-  --surface: #fffcf6;
-  --sunk: #f7ead2;
-  --ink: #2b1d14;
-  --ink-2: #5a4535;
-  --ink-3: #7a6352;
-  --line: #ecd9bb;
-  --accent: #c33a1f;
-  --accent-ink: #fffcf6;
-  --accent-soft: #fbdcd1;
-  --wicker: #d69a00;
-  --wicker-dark: #9a6b00;
-  --danger: #8f1c12;
-  --focus: #1c64c8;
-  --r-sm: 14px; --r-md: 20px; --r-lg: 28px; --r-img: 22px;
-  --shadow: 0 2px 4px rgb(120 60 10 / 0.06), 0 14px 34px rgb(120 60 10 / 0.12);
-  --tile-l: 0.9; --tile-c: 0.075; --tile-ink-l: 0.34;
+:root[data-design='markt'][data-design] {
+  --paper: light-dark(oklch(96.6% 0.022 88), oklch(20% 0.02 55));
+  --surface: light-dark(oklch(98.8% 0.012 90), oklch(24.5% 0.022 55));
+  --raised: var(--surface);
+  --sunk: light-dark(oklch(93% 0.03 85), oklch(16.5% 0.018 55));
+  --ink: light-dark(oklch(25% 0.035 50), oklch(95% 0.025 88));
+  --ink-2: light-dark(oklch(42% 0.035 55), oklch(79% 0.03 85));
+  --ink-3: light-dark(oklch(53% 0.035 60), oklch(65% 0.03 80));
+  --line: light-dark(oklch(86% 0.035 82), oklch(33% 0.025 55));
+  --rule: light-dark(oklch(30% 0.05 55 / 0.15), oklch(95% 0.03 85 / 0.14));
+  --accent: light-dark(#c33a1f, oklch(70% 0.16 38));
+  --accent-ink: light-dark(oklch(98.5% 0.01 90), oklch(18% 0.03 40));
+  --accent-soft: light-dark(oklch(92% 0.045 40), oklch(31% 0.06 35));
+  --wicker: light-dark(oklch(78% 0.14 85), oklch(80% 0.13 85));
+  --wicker-dark: light-dark(oklch(46% 0.1 75), oklch(80% 0.13 85));
+  --ochre: var(--wicker-dark);
+  --danger: light-dark(oklch(40% 0.15 20), oklch(76% 0.13 20));
+  --focus: var(--accent);
+  --r-sm: 12px; --r-md: 16px; --r-lg: 16px; --r-img: 16px;
+  --shadow: light-dark(0 1px 2px oklch(35% 0.06 55 / 0.08), 0 0 0 1px oklch(95% 0.03 85 / 0.1)), light-dark(0 6px 18px oklch(35% 0.06 55 / 0.1), 0 0 0 0 transparent);
+  --cutout-shadow: drop-shadow(0 3px 4px light-dark(oklch(35% 0.06 55 / 0.22), oklch(0% 0 0 / 0.45)));
+  --toast-bg: var(--ink); --toast-ink: var(--paper); --toast-action: light-dark(oklch(82% 0.12 60), #c33a1f); --toast-line: transparent;
+  --scrim: light-dark(oklch(30% 0.05 50 / 0.42), oklch(8% 0.02 50 / 0.62));
+  /* Räume */
+  --room-table: var(--paper); --table: var(--paper);
+  --room-book: light-dark(oklch(95.2% 0.036 88), oklch(21.5% 0.022 55)); --room-book-sunk: light-dark(oklch(91.5% 0.04 85), oklch(17.5% 0.02 55));
+  --room-book-ink: var(--ink); --room-book-ink-2: var(--ink-2); --room-book-ink-3: var(--ink-3); --room-book-rule: var(--rule);
+  --room-shop: oklch(22% 0.035 55); --room-shop-raised: oklch(27.5% 0.04 55); --room-shop-ink: oklch(95% 0.03 88); --room-shop-ink-2: oklch(80% 0.035 82);
+  --room-shop-ink-3: oklch(66% 0.035 75); --room-shop-rule: oklch(95% 0.03 88 / 0.16); --room-shop-accent: oklch(85% 0.12 88);
+  --room-herd: oklch(21% 0.028 50); --room-herd-raised: oklch(26.5% 0.032 50); --room-herd-ink: oklch(95% 0.03 88); --room-herd-ink-2: oklch(80% 0.035 82);
+  --room-herd-ink-3: oklch(66% 0.035 75); --room-herd-rule: oklch(95% 0.03 88 / 0.15); --room-herd-accent: oklch(72% 0.16 40);
 }
-:root[data-design='markt'][data-theme='dark'] {
-  --paper: #1a1410; --surface: #241c16; --sunk: #30251d; --ink: #fbefe0; --ink-2: #d9c4ad; --ink-3: #b29a83; --line: #3d3027;
-  --accent: #ff7a5c; --accent-ink: #1a1410; --accent-soft: #4a2418; --wicker: #f2b72e; --wicker-dark: #f2b72e; --danger: #ff8a7a; --focus: #8ab4ff;
-  --shadow: 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 34px rgb(0 0 0 / 0.45);
-  --tile-l: 0.33; --tile-c: 0.06; --tile-ink-l: 0.93;
+
+/* ---------- Schrift ---------- */
+[data-design='markt'] h1, [data-design='markt'] .list-name h1 { font-family: var(--serif); font-weight: 600; letter-spacing: 0; font-variant-numeric: lining-nums; }
+[data-design='markt'] h2 { font-weight: 600; }
+[data-design='markt'] h1 { line-height: 1.15; }
+[data-design='markt'] ::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+[data-design='markt'] .empty-state h2, [data-design='markt'] .r-empty h2 { font-weight: 600; }
+
+/* ---------- Gerüst ---------- */
+[data-design='markt'] .bottomnav { background: var(--surface); border-top: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -4px 18px light-dark(oklch(35% 0.06 55 / 0.1), oklch(0% 0 0 / 0.35)); padding-inline: 8px; }
+[data-design='markt'] .bottomnav a, [data-design='markt'] .bottomnav button { border-radius: 14px; margin: 0 2px; }
+[data-design='markt'] .bottomnav .is-on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+[data-design='markt'] .bottomnav .is-on .glyph { color: var(--accent); }
+@media (min-width: 1024px) {
+  [data-design='markt'] .sidebar { background: var(--sunk); border-right: 0; }
+  [data-design='markt'] .brand { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+  [data-design='markt'] .side-link { border-radius: 12px; }
+  [data-design='markt'] .side-link.is-on, [data-design='markt'] .side-lists .side-link.is-on { background: var(--surface); box-shadow: var(--shadow); font-weight: 600; }
+  [data-design='markt'] .side-nav, [data-design='markt'] .side-profile { border-top-color: var(--line); }
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-design='markt'][data-theme='system'] {
-    --paper: #1a1410; --surface: #241c16; --sunk: #30251d; --ink: #fbefe0; --ink-2: #d9c4ad; --ink-3: #b29a83; --line: #3d3027;
-    --accent: #ff7a5c; --accent-ink: #1a1410; --accent-soft: #4a2418; --wicker: #f2b72e; --wicker-dark: #f2b72e; --danger: #ff8a7a; --focus: #8ab4ff;
-    --shadow: 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 34px rgb(0 0 0 / 0.45);
-    --tile-l: 0.33; --tile-c: 0.06; --tile-ink-l: 0.93;
-  }
-}
+[data-design='markt'] .count { color: var(--ink-2); }
 
-[data-design='markt'] h1, [data-design='markt'] .page-head h1, [data-design='markt'] .list-title h1 { font-family: var(--serif); font-weight: 750; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
-[data-design='markt'] h2 { font-weight: 750; }
-
-/* Gerüst */
-[data-design='markt'] .sidebar { background: var(--sunk); border-right: 0; }
-[data-design='markt'] .brand { font-family: var(--serif); font-size: 1.35rem; }
-[data-design='markt'] .side-link { border-radius: 999px; padding-inline: 12px; }
-[data-design='markt'] .side-link:hover { background: color-mix(in oklab, var(--sunk) 60%, var(--line)); }
-[data-design='markt'] .side-link.is-on, [data-design='markt'] .side-lists .side-link.is-on { background: var(--surface); box-shadow: var(--shadow); font-weight: 700; }
-[data-design='markt'] .side-nav { border-top: 0; }
-[data-design='markt'] .bottomnav { background: var(--surface); border-top: 0; border-radius: 26px 26px 0 0; box-shadow: 0 -6px 24px rgb(120 60 10 / 0.1); padding-inline: 8px; }
-[data-design='markt'] .bottomnav a, [data-design='markt'] .bottomnav button { border-radius: 18px; margin: 0 2px; }
-[data-design='markt'] .bottomnav .is-on { background: var(--accent-soft); color: var(--accent); font-weight: 750; }
-[data-design='markt'] .count { background: var(--wicker); color: #2b1d14; font-weight: 700; }
-
-/* Bedienelemente: rund und satt */
-[data-design='markt'] .btn { border-radius: 999px; border: 2px solid var(--line); font-weight: 700; padding-inline: 20px; }
-[data-design='markt'] .btn-primary { border-color: var(--accent); }
+/* ---------- Bedienelemente ---------- */
+[data-design='markt'] .btn { border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; }
+[data-design='markt'] .btn:hover { background: var(--sunk); }
+[data-design='markt'] .btn:disabled { background: transparent; color: var(--ink-3); }
+[data-design='markt'] .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 [data-design='markt'] .btn-primary:hover { background: color-mix(in oklab, var(--accent) 88%, black); }
-[data-design='markt'] .btn-quiet { border-color: transparent; }
-[data-design='markt'] .icon-btn { border-radius: 999px; color: var(--ink-2); }
+[data-design='markt'] .btn-primary:disabled { background: var(--sunk); border-color: var(--sunk); color: var(--ink-3); }
+[data-design='markt'] .btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+[data-design='markt'] .btn-quiet:hover { background: var(--sunk); color: var(--ink); }
+[data-design='markt'] .btn-danger { color: var(--danger); }
+[data-design='markt'] .share-sheet .btn, [data-design='markt'] .more-sheet .btn { background: transparent; border-color: transparent; }
+[data-design='markt'] .icon-btn { border-radius: 14px; }
 [data-design='markt'] .icon-btn.is-active { background: var(--accent-soft); color: var(--accent); }
-[data-design='markt'] .input { border-radius: 16px; border-width: 2px; background: var(--surface); }
-[data-design='markt'] .segmented { border-radius: 999px; padding: 4px; }
-[data-design='markt'] .segmented button { border-radius: 999px; font-weight: 600; }
-[data-design='markt'] .segmented .is-on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+[data-design='markt'] .input { border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); }
+[data-design='markt'] .input:focus { outline-offset: 0; border-color: var(--accent); }
+[data-design='markt'] .segmented { border-radius: 14px; padding: 4px; background: var(--sunk); }
+[data-design='markt'] .segmented button { border-radius: 10px; font-weight: 500; }
+[data-design='markt'] .segmented .is-on { background: var(--accent); color: var(--accent-ink); box-shadow: none; font-weight: 600; }
 [data-design='markt'] .switch:checked { background: var(--accent); }
-[data-design='markt'] .pill { border-width: 2px; font-weight: 600; }
-[data-design='markt'] .chip, [data-design='markt'] .banner { border-radius: 16px; }
-[data-design='markt'] .avatar { background: var(--wicker); }
-[data-design='markt'] .sheet { border-radius: 32px 32px 0 0; }
-@media (min-width: 720px) { [data-design='markt'] .sheet { border-radius: 32px; } }
-[data-design='markt'] .sheet::backdrop { background: rgb(60 30 10 / 0.4); }
-[data-design='markt'] .sheet-head { border-bottom: 0; padding-top: var(--s4); }
-[data-design='markt'] .sheet-head h2 { font-family: var(--serif); font-size: 1.4rem; }
-[data-design='markt'] .toast { border-radius: 999px; }
+[data-design='markt'] .switch:checked::after { background: var(--accent-ink); }
+[data-design='markt'] .spinner { border-color: var(--line); border-top-color: var(--accent); }
+[data-design='markt'] .banner, [data-design='markt'] .quickspec, [data-design='markt'] .invite-box, [data-design='markt'] .token-fresh, [data-design='markt'] .guest-fresh, [data-design='markt'] .r-rule, [data-design='markt'] .invitation { border-radius: 16px; }
+[data-design='markt'] .banner { background: var(--accent-soft); }
+[data-design='markt'] .avatar { background: var(--wicker); color: oklch(25% 0.035 50); font-weight: 600; }
+[data-design='markt'] .tabs .is-on { border-bottom-color: var(--accent); font-weight: 600; }
+[data-design='markt'] .bar, [data-design='markt'] .bar > span { border-radius: 999px; }
+[data-design='markt'] .month .col { background: var(--wicker); border-radius: 8px 8px 0 0; }
+[data-design='markt'] .spec-chip { border-radius: 12px; background: var(--surface); border-width: 1.5px; border-color: var(--line); }
+[data-design='markt'] .spec-chip.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+[data-design='markt'] .qty-step .icon-btn { background: var(--sunk); }
+[data-design='markt'] .sheet { border-radius: 22px 22px 0 0; }
+@media (min-width: 720px) { [data-design='markt'] .sheet { border-radius: 22px; } }
+[data-design='markt'] .sheet-head { border-bottom: 1.5px dashed var(--line); padding-top: var(--s4); }
+[data-design='markt'] .sheet-head h2 { font-family: var(--serif); font-size: 1.375rem; line-height: 28px; font-weight: 600; }
+[data-design='markt'] .toast { border-radius: 16px; }
+[data-design='markt'] .hint-once { background: var(--accent-soft); border-radius: 12px; padding: var(--s2) var(--s3); color: var(--ink); }
+[data-design='markt'] .hint-x { color: var(--ink-2); }
+[data-design='markt'] .shop .hint-once, [data-design='markt'] .cook .hint-once { background: rgb(255 255 255 / 0.08); color: var(--room-shop-ink, #f6ead8); }
+[data-design='markt'] .shop .hint-x { color: inherit; }
+[data-design='markt'] .pill, [data-design='markt'] .set-nav-chip { border-radius: 12px; border-width: 1.5px; }
 
-/* Liste: Kacheln in der Farbe ihres Bereichs (Farbton kommt pro Abschnitt aus --cat-h) */
-[data-design='markt'] .weave { display: none; }
-[data-design='markt'] .list-head { padding-bottom: var(--s4); }
-[data-design='markt'] .list-title h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); }
-[data-design='markt'] .addbar-row { border-radius: 999px; border: 2px solid var(--line); padding-left: var(--s4); box-shadow: var(--shadow); }
-[data-design='markt'] .addbar-row:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-[data-design='markt'] .suggest { border-radius: 24px; border-width: 2px; }
-[data-design='markt'] .section-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 10px; }
-[data-design='markt'] .section .section-title::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: oklch(0.68 0.15 var(--cat-h, 40)); flex: none; }
-[data-design='markt'] .tiles { gap: 12px; }
-[data-design='markt'] .tile-hit { border-radius: 26px; box-shadow: inset 0 0 0 2px var(--line); background: var(--surface); }
-[data-design='markt'] .tile-hit:hover { transform: translateY(-2px); }
-[data-design='markt'] .tile-on .tile-hit { background: oklch(var(--tile-l) var(--tile-c) var(--cat-h, 40)); color: oklch(var(--tile-ink-l) 0.06 var(--cat-h, 40)); box-shadow: none; }
-[data-design='markt'] .tile-on .tile-hit .icon { filter: drop-shadow(0 3px 4px rgb(80 40 10 / 0.18)); transform: scale(1.08); }
-[data-design='markt'] .tile-on .tile-more, [data-design='markt'] .tile-on .tile-step, [data-design='markt'] .tile-on .tile-grip { color: inherit; }
-[data-design='markt'] .tile-on .tile-step { background: rgb(255 255 255 / 0.55); }
-[data-design='markt'][data-theme='dark'] .tile-on .tile-step { background: rgb(0 0 0 / 0.25); }
-[data-design='markt'] .tile-name { font-weight: 750; }
-[data-design='markt'] .recent .tile-hit { background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
-[data-design='markt'] .tile.is-pop .tile-hit { animation: markt-pop 380ms cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes markt-pop { 35% { transform: scale(0.9) rotate(-2deg); } 100% { transform: scale(1); } }
+/* ---------- Regal: Kacheln und Zeilen in der Farbe ihres Bereichs ---------- */
+[data-design='markt'] .section { --h: var(--cat-h, var(--nth-h, 60)); --tint: light-dark(oklch(93.5% 0.05 var(--h)), oklch(31% 0.05 var(--h))); --tint-hi: light-dark(oklch(89% 0.07 var(--h)), oklch(36% 0.06 var(--h))); --dot: light-dark(oklch(66% 0.15 var(--h)), oklch(72% 0.13 var(--h))); }
+[data-design='markt'] .section:nth-of-type(8n + 1) { --nth-h: 60; }
+[data-design='markt'] .section:nth-of-type(8n + 2) { --nth-h: 140; }
+[data-design='markt'] .section:nth-of-type(8n + 3) { --nth-h: 28; }
+[data-design='markt'] .section:nth-of-type(8n + 4) { --nth-h: 85; }
+[data-design='markt'] .section:nth-of-type(8n + 5) { --nth-h: 230; }
+[data-design='markt'] .section:nth-of-type(8n + 6) { --nth-h: 350; }
+[data-design='markt'] .section:nth-of-type(8n + 7) { --nth-h: 180; }
+[data-design='markt'] .section:nth-of-type(8n + 8) { --nth-h: 310; }
+[data-design='markt'] .list-name h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+[data-design='markt'] .list-sub { color: var(--ink-2); }
+[data-design='markt'] .list-shop { border-radius: 14px; }
+[data-design='markt'] .addbar-row { border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); border: 1.5px solid var(--line); }
+[data-design='markt'] .addbar-row:focus-within { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+[data-design='markt'] .suggest { border-radius: 18px; background: var(--surface); }
+[data-design='markt'] .section-title { font-family: var(--serif); font-size: 1.25rem; line-height: 28px; font-weight: 600; color: var(--ink); gap: var(--s2); margin-bottom: var(--s2); }
+[data-design='markt'] button.section-title { font-size: 1.125rem; }
+[data-design='markt'] .section:not(.basket) > .section-title::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--dot); }
+[data-design='markt'] .section-title::after { background: none; height: 0; border-top: 2px dotted var(--line); }
+[data-design='markt'] .section-title .n { font-family: var(--font); font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); background: var(--sunk); border-radius: 999px; padding: 0 9px; min-width: 24px; text-align: center; }
+[data-design='markt'] .tiles { gap: 10px; }
+[data-design='markt'] .tiles-rows { gap: 6px; }
+[data-design='markt'] .tile-grid .tile-hit { border-radius: 16px; background: var(--tint); padding: var(--s3) var(--s1) var(--s3); min-height: 100%; }
+[data-design='markt'] .tile-grid .tile-hit:hover { background: var(--tint-hi); }
+[data-design='markt'] .tile-grid .tile-name { font-weight: 600; margin-top: var(--s1); }
+[data-design='markt'] .tile-spec { color: var(--ink-2); }
+[data-design='markt'] .tile-row { border-radius: 14px; background: var(--tint); }
+[data-design='markt'] .tile-row .tile-hit { border-radius: 14px; border-bottom: 0; padding-inline: var(--s3); background: transparent; }
+[data-design='markt'] .tile-row .tile-hit:hover { background: var(--tint-hi); }
+[data-design='markt'] .tile-row .row-name { font-weight: 600; }
+[data-design='markt'] .tile-row .tile-photo-dot { left: 42px; }
+[data-design='markt'] .tile.has-swipe { border-radius: 14px; }
+[data-design='markt'] .row-qty { font-weight: 600; }
+[data-design='markt'] .tile-listed .tile-name { color: var(--accent); }
+[data-design='markt'] .tile.is-highlight .tile-hit { box-shadow: inset 0 0 0 2px var(--accent); }
+[data-design='markt'] .tile.is-dragging .tile-hit { background: var(--surface); }
+/* Abhaken: roter Strich wie auf dem Preisschild, die Kachel wird blass */
+[data-design='markt'] .t { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 58% / 0 3px; }
+[data-design='markt'] .is-done .t { background-size: 100% 3px; }
+[data-design='markt'] .tile.is-done .tile-grid, [data-design='markt'] .is-done.tile-grid .tile-hit, [data-design='markt'] .tile-row.is-done { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+[data-design='markt'] .is-done.tile-grid .tile-hit { background: transparent; }
+[data-design='markt'] .basket .tiles { padding-top: var(--s2); }
+[data-design='markt'] .swipe-bg.is-right { background: var(--accent); color: var(--accent-ink); }
+[data-design='markt'] .tile.swipe-armed.swipe-right .swipe-bg.is-right { background: color-mix(in oklab, var(--accent) 88%, black); }
 [data-design='markt'] .cat { border-bottom: 2px dashed var(--line); }
 [data-design='markt'] .list-footer { border-top: 2px dashed var(--line); }
+[data-design='markt'] .item-photo, [data-design='markt'] .icon-choose { border-radius: 16px; }
+[data-design='markt'] .notify-btn { border-radius: 16px; }
+[data-design='markt'] .empty-link { color: var(--accent); }
 
-/* Einstellungen */
-[data-design='markt'] .settings section { border-radius: 28px; border: 0; box-shadow: var(--shadow); }
-[data-design='markt'] .settings section > h2 { font-family: var(--serif); border-bottom: 0; }
+/* ---------- Tisch: Heute und Wochenzettel ---------- */
+[data-design='markt'] .today-date { color: var(--ink-2); font-weight: 500; }
+[data-design='markt'] .today-media, [data-design='markt'] .today-media .r-img { border-radius: 22px; }
+[data-design='markt'] .today-thumb, [data-design='markt'] .today-thumb .r-img { border-radius: 14px; }
+[data-design='markt'] .today-dish { font-weight: 600; letter-spacing: -0.005em; line-height: 1.1; font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem); }
+[data-design='markt'] .today-note { border-top: 2px dashed var(--line); font-size: 1.125rem; }
+[data-design='markt'] .today-h { font-family: var(--serif); font-size: 1.25rem; line-height: 28px; font-weight: 600; color: var(--ink); }
+[data-design='markt'] .today-row { border-radius: 16px; padding-inline: var(--s2); margin-inline: calc(-1 * var(--s2)); }
+[data-design='markt'] .today-row-title { font-weight: 600; }
+[data-design='markt'] .today-row-act { color: var(--accent); font-weight: 600; }
+[data-design='markt'] .today-missing li, [data-design='markt'] .today-suggest li { border-bottom-style: dashed; border-bottom-width: 1.5px; border-bottom-color: var(--line); }
+[data-design='markt'] .r-wz { border-top: 0; display: grid; gap: 8px; margin-top: var(--s3); }
+[data-design='markt'] .r-wz-row { border: 0; background: var(--surface); border-radius: 18px; padding: var(--s3) var(--s4) var(--s3) var(--s3); box-shadow: inset 0 0 0 1.5px var(--line); }
+[data-design='markt'] .r-wz-row.is-today { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+[data-design='markt'] .r-wz-row.is-drop { background: var(--sunk); }
+[data-design='markt'] .r-wz-day b { font-weight: 600; }
+[data-design='markt'] .r-wz-text strong { font-weight: 600; }
+[data-design='markt'] .r-wz-sug { color: var(--accent); font-weight: 600; }
+[data-design='markt'] .r-wz-foot { background: var(--paper); border-top: 2px dashed var(--line); }
+[data-design='markt'] .r-wz-entry.is-lifted { background: var(--surface); border-radius: 14px; }
+[data-design='markt'] .r-wz-img.r-img, [data-design='markt'] .r-wz-img.r-mise { border-radius: 12px; }
+[data-design='markt'] .r-library h1, [data-design='markt'] .r-lib-title h1, [data-design='markt'] .r-plan h1, [data-design='markt'] .r-wz-title h1 { font-weight: 600; font-size: 2rem; line-height: 38px; }
+
+/* ---------- Buch ---------- */
+[data-design='markt'] .r-mise { background: light-dark(oklch(var(--mise-l) 0.05 var(--mise-h, 82)), oklch(31% 0.04 var(--mise-h, 70))); }
+[data-design='markt'] .r-card-media { border-radius: 18px; }
+[data-design='markt'] .r-card-title, [data-design='markt'] .r-card-title-lg { font-weight: 600; }
+[data-design='markt'] .r-card-fav { background: var(--surface); }
+[data-design='markt'] .r-search { border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
+[data-design='markt'] .r-search:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+[data-design='markt'] .r-word.is-on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+[data-design='markt'] .r-tag { border-radius: 10px; }
+[data-design='markt'] .r-tag-folder { border: 1.5px dashed var(--line); }
+[data-design='markt'] button.r-tag.is-on { background: var(--accent); color: var(--accent-ink); }
+[data-design='markt'] .r-badge { border-radius: 8px; }
+[data-design='markt'] .r-grid.is-list > li, [data-design='markt'] .r-row-wrap, [data-design='markt'] .r-row, [data-design='markt'] .r-cooks li { border-bottom-style: dashed; }
+[data-design='markt'] .r-selbar { border-radius: 18px; }
+[data-design='markt'] .r-days button { border-radius: 14px; border-width: 1.5px; }
+[data-design='markt'] .r-drop { border-radius: 20px; border: 2px dashed var(--line); }
+[data-design='markt'] .r-imp-error { border-radius: 16px; }
+[data-design='markt'] .r-note-box, [data-design='markt'] .r-picked, [data-design='markt'] .r-text-result { border-radius: 14px; }
+[data-design='markt'] .r-title, [data-design='markt'] .pub-title { font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+[data-design='markt'] .r-hero-media .r-img, [data-design='markt'] .pub-media .r-img { border-radius: 22px; }
+[data-design='markt'] .r-serv { color: var(--accent); text-decoration-thickness: 2px; font-weight: 600; }
+[data-design='markt'] .r-sec-head { border-bottom: 2px dashed var(--line); padding-bottom: var(--s2); margin-bottom: var(--s1); }
+[data-design='markt'] .r-sec-head h2 { font-weight: 600; }
+[data-design='markt'] .r-ing { border-bottom-style: dashed; border-bottom-width: 1.5px; }
+[data-design='markt'] .r-ing-q { font-weight: 600; }
+[data-design='markt'] .r-ing-sec h3, [data-design='markt'] .r-step-sec h3 { font-weight: 600; }
+[data-design='markt'] .r-step-n { color: var(--accent); font-weight: 600; font-size: 1.75rem; }
+[data-design='markt'] .r-timer { color: var(--accent); font-weight: 600; background: color-mix(in oklab, var(--wicker) 22%, transparent); border-radius: 8px; padding: 0 6px; text-decoration: none; }
+[data-design='markt'] .r-timer:hover { background: color-mix(in oklab, var(--wicker) 40%, transparent); }
+[data-design='markt'] .r-temp.is-converted, [data-design='markt'] .r-qty.is-converted { color: var(--accent); }
+[data-design='markt'] .r-peek { border-radius: 12px; }
+[data-design='markt'] .r-stepper { border-radius: 14px; border-width: 1.5px; background: var(--surface); }
+[data-design='markt'] .r-factor button { border-radius: 12px; border-width: 1.5px; }
+[data-design='markt'] .r-factor button.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+[data-design='markt'] .r-dock { border-top: 0; border-radius: 20px 20px 0 0; background: var(--surface); box-shadow: 0 -4px 18px light-dark(oklch(35% 0.06 55 / 0.1), oklch(0% 0 0 / 0.35)); }
+[data-design='markt'] .r-dock-facts { color: var(--ink); font-weight: 500; }
+[data-design='markt'] .pub-foot, [data-design='markt'] .r-tips { border-top: 2px dashed var(--line); }
+[data-design='markt'] .stars .on, [data-design='markt'] .stars-edit button.on { color: var(--wicker-dark); }
+[data-design='markt'] .recipe-row { border-radius: 16px; }
+[data-design='markt'] .r-row.is-on, [data-design='markt'] .r-row.is-on .glyph { color: var(--accent); }
+
+/* ---------- Laden: Marktstand am Abend ---------- */
+[data-design='markt'] .shop { --sunk: oklch(31% 0.045 55); --accent-ink: oklch(22% 0.035 55); --cutout-shadow: drop-shadow(0 3px 4px oklch(10% 0.03 50 / 0.55)); }
+[data-design='markt'] .shop-head { border-bottom: 0; border-top: 8px solid var(--room-shop); box-shadow: inset 0 6px 0 #c33a1f; }
+[data-design='markt'] .shop-store { font-family: var(--serif); font-weight: 600; border-radius: 12px; font-size: 1.375rem; }
+[data-design='markt'] .shop-count b { font-family: var(--serif); font-weight: 600; }
+[data-design='markt'] .shop-count small { color: var(--ink-2); }
+[data-design='markt'] .shop-section h2 { font-family: var(--serif); font-size: 1.375rem; font-weight: 600; padding-bottom: var(--s2); }
+[data-design='markt'] .shop-section h2 small { font-family: var(--font); color: var(--accent); font-weight: 600; font-size: var(--fs-xs); }
+[data-design='markt'] .shop-section .shop-row + .shop-row, [data-design='markt'] .shop-section > .shop-row { margin-bottom: 6px; }
+[data-design='markt'] .shop-row { background: var(--room-shop-raised); border: 0; border-radius: 16px; padding: 0 var(--s4) 0 var(--s3); }
+[data-design='markt'] .shop-row:active { background: var(--sunk); }
+[data-design='markt'] .shop-qty { font-weight: 600; color: var(--accent); }
+[data-design='markt'] .shop-row.is-done { background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); }
+[data-design='markt'] .shop-row.is-done .shop-qty { color: var(--ink-3); }
+[data-design='markt'] .shop .t { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 58% / 0 3px; }
+[data-design='markt'] .shop .is-done .t { background-size: 100% 3px; }
+[data-design='markt'] .shop-foot { background: var(--room-shop-raised); border-top: 2px dashed var(--rule); border-radius: 22px 22px 0 0; }
+[data-design='markt'] .shop-cardbtn { border-radius: 14px; }
+[data-design='markt'] .shop .btn.shop-done { background: #c33a1f; border-color: #c33a1f; color: oklch(98% 0.01 90); border-radius: 14px; font-weight: 600; min-height: 56px; }
+[data-design='markt'] .shop .btn.shop-done:hover { background: color-mix(in oklab, #c33a1f 88%, black); }
+[data-design='markt'] .shop-opt { border-radius: 16px; }
+[data-design='markt'] .shop-ask h1, [data-design='markt'] .shop-empty p { font-family: var(--serif); font-weight: 600; }
+[data-design='markt'] .shop .btn { background: var(--room-shop-raised); border-color: var(--rule); color: var(--ink); }
+[data-design='markt'] .shop .btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+[data-design='markt'] .shop .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* ---------- Herd: warm dunkel ---------- */
+[data-design='markt'] .cook { --sunk: var(--room-herd-raised); --accent-ink: oklch(20% 0.03 45); }
+[data-design='markt'] .cook-progress li::after { height: 6px; margin-top: -3px; border-radius: 3px; }
+[data-design='markt'] .cook-num { color: var(--accent); font-weight: 600; }
+[data-design='markt'] .cook-text { font-weight: 500; }
+[data-design='markt'] .cook-text .r-timer { border-radius: 12px; font-weight: 600; background: color-mix(in oklab, var(--room-herd-accent) 20%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--room-herd-accent) 50%, transparent); }
+[data-design='markt'] .cook-step-ings { border-top: 2px dashed var(--rule); }
+[data-design='markt'] .cook-prev, [data-design='markt'] .cook-next-btn { border-radius: 16px; }
+[data-design='markt'] .cook-next-btn { font-weight: 600; background: var(--room-herd-accent); color: oklch(20% 0.03 45); }
+[data-design='markt'] .cook-mise label { border-bottom-style: dashed; }
+[data-design='markt'] .cook .btn { background: var(--room-herd-raised); border-color: var(--rule); color: var(--ink); }
+[data-design='markt'] .cook .btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+[data-design='markt'] .cook .btn-primary { background: var(--room-herd-accent); border-color: var(--room-herd-accent); color: oklch(20% 0.03 45); }
+[data-design='markt'] .cook-prep-head h1 { font-weight: 600; }
+[data-design='markt'] .cook-finish h1 { font-weight: 600; }
+[data-design='markt'] .cook-photos img, [data-design='markt'] .cook-prep-img { border-radius: 16px; }
+[data-design='markt'] .cook .stars-edit button.on { color: var(--room-herd-accent); }
+
+/* ---------- Timer ---------- */
+[data-design='markt'] .tchip { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+[data-design='markt'] .tchip .count { color: var(--accent-ink); }
+[data-design='markt'] .titem { border-radius: 14px; }
+[data-design='markt'] .titem.is-ringing { background: var(--danger); border-color: var(--danger); color: var(--paper); }
+[data-design='markt'] .tbtn { border-radius: 10px; }
+
+/* ---------- Einstieg, Kassenbon, Einstellungen ---------- */
+[data-design='markt'] .onb-step h1 { font-weight: 600; }
+[data-design='markt'] .onb-opt { border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
+[data-design='markt'] .onb-opt:hover { background: var(--sunk); }
+[data-design='markt'] .onb-skip, [data-design='markt'] .onb-link { color: var(--accent); font-weight: 600; }
+[data-design='markt'] .onb-row, [data-design='markt'] .rc-row { border-bottom-style: dashed; border-bottom-width: 1.5px; border-bottom-color: var(--line); }
+[data-design='markt'] .rc-check span { border-radius: 8px; border-width: 2px; }
+[data-design='markt'] .rc-row.is-unsure .rc-text small { color: var(--wicker-dark); font-weight: 600; }
+[data-design='markt'] .rc-sum { border-top: 2px dashed var(--line); }
+[data-design='markt'] .rc-link { color: var(--accent); }
+[data-design='markt'] .pr-up { color: var(--danger); }
+[data-design='markt'] .settings section { border-radius: 20px; border: 0; padding: var(--s4) var(--s4) var(--s4); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
+[data-design='markt'] .settings section > h2 { font-family: var(--serif); font-weight: 600; font-size: 1.375rem; }
+[data-design='markt'] .settings section.danger-zone { box-shadow: inset 0 0 0 1.5px var(--danger); }
 [data-design='markt'] .settings .sec-ico { border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
-[data-design='markt'] .settings section:nth-of-type(3n + 2) .sec-ico { background: color-mix(in oklab, var(--wicker) 25%, var(--surface)); color: var(--wicker-dark); }
-[data-design='markt'] .settings section:nth-of-type(3n + 3) .sec-ico { background: color-mix(in oklab, #2f7a4f 18%, var(--surface)); color: #2f7a4f; }
-[data-design='markt'] .set-nav-chip { border-width: 2px; }
-
-/* Rezepte */
-[data-design='markt'] .r-card-media { border-radius: 26px; }
-[data-design='markt'] .r-coll, [data-design='markt'] .r-factor button, [data-design='markt'] .r-days button { border-radius: 999px; }
-[data-design='markt'] .r-coll.is-on, [data-design='markt'] .r-coll-wrap.is-on, [data-design='markt'] .r-factor button.is-on { background: var(--accent); color: var(--accent-ink); }
-[data-design='markt'] .r-coll-wrap.is-on .icon-btn { color: var(--accent-ink); }
-[data-design='markt'] .r-search { border-radius: 999px; border-width: 2px; }
-[data-design='markt'] .r-tag { border-radius: 999px; }
-[data-design='markt'] .r-sec-head { border-bottom: 2px dashed var(--line); }
-[data-design='markt'] .r-step-n { color: var(--accent); }
-[data-design='markt'] .r-timer { background: color-mix(in oklab, var(--wicker) 28%, var(--surface)); color: var(--ink); }
-[data-design='markt'] .r-day { border-top: 0; background: var(--surface); border-radius: 24px; padding: var(--s3); box-shadow: var(--shadow); }
-[data-design='markt'] .r-day.is-today { box-shadow: 0 0 0 3px var(--accent), var(--shadow); }
-[data-design='markt'] .r-ings .r-ing { border-bottom-style: dashed; }
-[data-design='markt'] .cook-num { color: var(--accent); }
-[data-design='markt'] .cook-prev, [data-design='markt'] .cook-next-btn { border-radius: 999px; }
-[data-design='markt'] .cook-progress li { height: 6px; border-radius: 3px; }
-[data-design='markt'] .cook-progress li.now, [data-design='markt'] .cook-progress li.done { background: var(--accent); }
-[data-design='markt'] .cook-progress li.done { opacity: 0.5; }
-[data-design='markt'] .cook-step-ings button { border-radius: 999px; border-width: 2px; }
-[data-design='markt'] .titem { border-radius: 20px; }
+[data-design='markt'] .settings section:nth-of-type(3n + 2) .sec-ico { background: color-mix(in oklab, var(--wicker) 30%, var(--surface)); color: var(--wicker-dark); }
+[data-design='markt'] .settings section:nth-of-type(3n + 3) .sec-ico { background: light-dark(oklch(92% 0.05 145), oklch(32% 0.05 145)); color: light-dark(oklch(42% 0.1 145), oklch(80% 0.12 145)); }
+[data-design='markt'] .set-group-h { font-family: var(--serif); font-size: 1.125rem; font-weight: 600; color: var(--ink); }
+[data-design='markt'] .lay-a-list { border-top: 0; display: grid; gap: 8px; }
+[data-design='markt'] .lay-a-row { border: 0; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
+[data-design='markt'] .lay-a-row:last-child { border-bottom: 0; }
+[data-design='markt'] .lay-a-name { font-weight: 600; }
+[data-design='markt'] .more-list a, [data-design='markt'] .more-list button, [data-design='markt'] .plain-list li { border-bottom-style: dashed; }
+[data-design='markt'] .auth-card { border-radius: 24px; }
+[data-design='markt'] .auth-card h1 { font-weight: 600; }
+[data-design='markt'] .guest-qr, [data-design='markt'] .code-view { border-radius: 14px; }
