@@ -191,24 +191,46 @@ function Suggestions({ recipes, onPlanned }: { recipes: Recipe[]; onPlanned: () 
       onPlanned();
     } catch (e) { errorToast(e); } finally { setBusy(''); }
   };
+  if (!picks.length) return null;
+  const sub = (r: Recipe) => [r.totalMin ? mins(r.totalMin) : '', r.lastCookedAt ? t('today.last', { when: relTime(r.lastCookedAt, recipeLang()) }) : t('today.never')].filter(Boolean).join(' · ');
+  const [first, ...rest] = picks;
+  // Wie der Abend mit Plan: ein Gericht groß, darunter zwei leise Alternativen
   return (
-    <section class="today-suggest" aria-label={t('today.suggest')}>
-      <h2 class="today-h">{t('today.suggest')}</h2>
-      <ul>
-        {picks.map((r) => (
-          <li key={r.id}>
-            <button type="button" class="today-row" disabled={busy === r.id} onClick={() => plan(r)}>
-              <span class="today-thumb"><RecipeImage src={r.image} title={r.title} recipe={{ id: r.id, title: r.title, ingredients: r.ingredients }} /></span>
-              <span class="today-row-text">
-                <span class="today-row-title">{r.title}</span>
-                <span class="today-row-sub">{[r.totalMin ? mins(r.totalMin) : '', r.lastCookedAt ? t('today.last', { when: relTime(r.lastCookedAt, recipeLang()) }) : t('today.never')].filter(Boolean).join(' · ')}</span>
-              </span>
-              <span class="today-row-act">{t('today.planIt')}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <section class="today-hero" aria-label={first.title}>
+        <a class="today-media" href={`/recipes/${first.id}`} tabIndex={-1} aria-hidden="true">
+          <RecipeImage src={first.image} title={first.title} recipe={{ id: first.id, title: first.title, ingredients: first.ingredients }} eager />
+        </a>
+        <div class="today-body">
+          <p class="today-kicker">{t('today.idea')}</p>
+          <h1 class="today-dish">{first.title}</h1>
+          <p class="today-meta">{sub(first)}</p>
+          <div class="today-actions">
+            <Button variant="primary" disabled={busy === first.id} onClick={() => plan(first)}>{t('today.planFirst')}</Button>
+            <a class="btn" href={`/recipes/${first.id}`}>{t('today.toRecipe')}</a>
+          </div>
+        </div>
+      </section>
+      {rest.length > 0 && (
+        <section class="today-suggest" aria-label={t('today.orElse')}>
+          <h2 class="today-h">{t('today.orElse')}</h2>
+          <ul>
+            {rest.map((r) => (
+              <li key={r.id}>
+                <a class="today-row" href={`/recipes/${r.id}`}>
+                  <span class="today-thumb"><RecipeImage src={r.image} title={r.title} recipe={{ id: r.id, title: r.title, ingredients: r.ingredients }} /></span>
+                  <span class="today-row-text">
+                    <span class="today-row-title">{r.title}</span>
+                    <span class="today-row-sub">{sub(r)}</span>
+                  </span>
+                </a>
+                <button type="button" class="today-row-act" disabled={busy === r.id} onClick={() => plan(r)}>{t('today.planIt')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -287,8 +309,8 @@ export function Today({ onProfile }: { onProfile: () => void }) {
         ? <Tonight data={data.tonight} recipe={recipe} listId={listId} listName={listName} />
         : lib && !empty ? <Suggestions recipes={lib.recipes} onPlanned={() => void reload()} />
         : empty ? <EmptyState photo="basil" title={ix('empty.today.h')}>{ix('empty.today.b')}</EmptyState> : null}
-      <Hint id="today.omni" text={ix('hint.today')} active={!empty} />
       {data && data.note.length > 0 && <Note note={data.note} listId={listId} listName={listName} />}
+      <Hint id="today.omni" text={ix('hint.today')} active={!empty} />
       <OmniBar listId={listId} listName={listName} onNeedList={newList} />
     </div>
   );
