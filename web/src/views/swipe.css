@@ -1,0 +1,13 @@
+/* Wischen auf Zeilen (Zeilenansicht): rechts = abhaken, links = Details. Die Flächen liegen hinter der Zeile. */
+.tile.has-swipe { touch-action: pan-y; overflow: hidden; }
+.tile.has-swipe .tile-hit { position: relative; z-index: 1; }
+.swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s5); font-size: var(--fs-sm); font-weight: 500; opacity: 0; pointer-events: none; }
+.swipe-bg.is-right { justify-content: flex-start; background: color-mix(in oklab, var(--accent) 16%, var(--paper)); color: var(--accent); }
+.swipe-bg.is-left { justify-content: flex-end; background: var(--sunk); color: var(--ink-2); }
+.tile.has-swipe.is-swiping .tile-hit { background: var(--paper); }
+.tile.is-swiping.swipe-right .swipe-bg.is-right, .tile.is-swiping.swipe-left .swipe-bg.is-left { opacity: 1; }
+.tile.swipe-armed .swipe-bg { font-weight: 600; }
+.tile.swipe-armed.swipe-right .swipe-bg.is-right { background: color-mix(in oklab, var(--accent) 26%, var(--paper)); }
+
+/* „Einkaufen“ im Listenkopf: Primär, klein */
+.list-shop { min-height: 40px; padding: 0 var(--s4); margin-right: var(--s2); align-self: center; font-size: var(--fs-sm); }

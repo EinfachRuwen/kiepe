@@ -122,6 +122,10 @@ const de = {
   'lib.searchN': 'Suchen in {n} Rezepten', 'lib.allBooks': 'Alle Kochbücher', 'lib.switchBook': 'Kochbuch wechseln', 'lib.next': 'Als Nächstes geplant', 'lib.plannedToday': 'heute Abend geplant', 'lib.plannedTomorrow': 'morgen Abend geplant',
   'lib.plannedOn': 'geplant für {d}', 'lib.options': 'Optionen', 'lib.newRecipe': 'Neues Rezept', 'lib.timesCooked': '{n} mal gekocht', 'lib.noneFast': 'Kein Rezept unter 30 Minuten.',
   'cook.progress': '{n} von {total}', 'cook.timerFor': 'Timer: {t}',
+  'plan.week': 'Diese Woche', 'plan.weekNext': 'Nächste Woche', 'plan.weekPrev': 'Letzte Woche', 'plan.weekOf': 'Woche ab {d}', 'plan.range': '{a} bis {b}', 'plan.with': 'mit {names}',
+  'plan.open': 'Noch frei', 'plan.suggestion': 'Vorschlag', 'plan.note': 'Notiz', 'plan.ingN': '{n} Zutaten für die Woche', 'plan.ingNone': 'Noch nichts für die Woche geplant', 'plan.toListShort': 'Auf die Liste',
+  'plan.menu': 'Mehr zur Woche', 'plan.entryMenu': 'Mahlzeit', 'plan.moveDay': 'Auf einen anderen Tag', 'plan.moved': 'Verschoben auf {d}', 'plan.planned': '„{t}“ eingeplant', 'plan.addMore': 'Weitere Mahlzeit', 'plan.thisWeek': 'Zur aktuellen Woche', 'plan.dragHint': 'Gedrückt halten und auf einen anderen Tag ziehen', 'plan.cook': 'Kochen', 'plan.openRecipe': 'Rezept öffnen',
+  'imp.from': 'Aus {p}', 'imp.ingredients': 'Zutaten', 'imp.steps': 'Schritte', 'imp.servings': 'Portionen', 'imp.time': 'Zeit', 'imp.recognized': '{n} erkannt', 'imp.noneRecognized': 'keine erkannt', 'imp.notGiven': 'nicht angegeben', 'imp.original': 'Originaltext', 'imp.edit': 'Bearbeiten', 'imp.table': 'Was erkannt wurde', 'imp.recognizedIngs': 'Erkannte Zutaten', 'imp.web': 'Webseite',
 };
 
 type Key = keyof typeof de;
@@ -246,6 +250,10 @@ const en: Record<Key, string> = {
   'lib.searchN': 'Search {n} recipes', 'lib.allBooks': 'All cookbooks', 'lib.switchBook': 'Switch cookbook', 'lib.next': 'Planned next', 'lib.plannedToday': 'planned for tonight', 'lib.plannedTomorrow': 'planned for tomorrow night',
   'lib.plannedOn': 'planned for {d}', 'lib.options': 'Options', 'lib.newRecipe': 'New recipe', 'lib.timesCooked': 'cooked {n} times', 'lib.noneFast': 'No recipe under 30 minutes.',
   'cook.progress': '{n} of {total}', 'cook.timerFor': 'Timer: {t}',
+  'plan.week': 'This week', 'plan.weekNext': 'Next week', 'plan.weekPrev': 'Last week', 'plan.weekOf': 'Week of {d}', 'plan.range': '{a} to {b}', 'plan.with': 'with {names}',
+  'plan.open': 'Still free', 'plan.suggestion': 'Suggestion', 'plan.note': 'Note', 'plan.ingN': '{n} ingredients for the week', 'plan.ingNone': 'Nothing planned for the week yet', 'plan.toListShort': 'To the list',
+  'plan.menu': 'More for the week', 'plan.entryMenu': 'Meal', 'plan.moveDay': 'Move to another day', 'plan.moved': 'Moved to {d}', 'plan.planned': '“{t}” planned', 'plan.addMore': 'Another meal', 'plan.thisWeek': 'Go to this week', 'plan.dragHint': 'Press and hold, then drag to another day', 'plan.cook': 'Cook', 'plan.openRecipe': 'Open recipe',
+  'imp.from': 'From {p}', 'imp.ingredients': 'Ingredients', 'imp.steps': 'Steps', 'imp.servings': 'Servings', 'imp.time': 'Time', 'imp.recognized': '{n} found', 'imp.noneRecognized': 'none found', 'imp.notGiven': 'not given', 'imp.original': 'Original text', 'imp.edit': 'Edit', 'imp.table': 'What was found', 'imp.recognizedIngs': 'Recognized ingredients', 'imp.web': 'Website',
 };
 
 export type RecipeKey = Key;

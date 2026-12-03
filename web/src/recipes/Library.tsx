@@ -183,9 +183,9 @@ export function RecipeLibrary() {
 
       {featured && (
         <a class="r-feature" href={`/recipes/${featured.id}`}>
-          <span class="r-card-media"><RecipeImage src={featured.image} title={featured.title} recipe={featured} class="r-cover r-cover-wide" /></span>
+          <span class="r-card-media" data-vt="img"><RecipeImage src={featured.image} title={featured.title} recipe={featured} class="r-cover r-cover-wide" /></span>
           <span class="r-card-body">
-            <strong class="r-card-title r-card-title-lg">{featured.title}</strong>
+            <strong class="r-card-title r-card-title-lg" data-vt="title">{featured.title}</strong>
             <span class="r-card-meta">{[plannedLabel(planned!), totalTime(featured) ? mins(totalTime(featured)) : ''].filter(Boolean).join(' · ')}</span>
           </span>
         </a>
@@ -289,12 +289,12 @@ export function RecipeCard({ r, quick, selectable, selected, onSelect }: { r: Re
   ].filter(Boolean).join(' · ');
   const content = (
     <>
-      <span class="r-card-media">
+      <span class="r-card-media" data-vt="img">
         <RecipeImage src={r.image} title={r.title} recipe={r} class="r-cover" />
         {r.favorite && <span class="r-card-fav" role="img" aria-label={rt('coll.fav')}><Glyph name="heart" size={15} /></span>}
       </span>
       <span class="r-card-body">
-        <strong class="r-card-title">{r.title}</strong>
+        <strong class="r-card-title" data-vt="title">{r.title}</strong>
         {meta && <span class="r-card-meta">{meta}</span>}
       </span>
     </>

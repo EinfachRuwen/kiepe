@@ -98,10 +98,10 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
       </nav>
 
       <header class="r-hero">
-        <div class="r-hero-media"><RecipeImage src={r.image} title={r.title} recipe={r} eager /></div>
+        <div class="r-hero-media" data-vt="img"><RecipeImage src={r.image} title={r.title} recipe={r} eager /></div>
         <div class="r-hero-text">
           {r.tags.length > 0 && <p class="r-kicker">{r.tags.slice(0, 2).map((t, i) => <>{i > 0 && ' · '}<a href={`/recipes?q=${encodeURIComponent(`tag:${t}`)}`}>{t}</a></>)}</p>}
-          <h1 class="r-title">{r.title}</h1>
+          <h1 class="r-title" data-vt="title">{r.title}</h1>
           {r.description && <p class="r-desc">{r.description}</p>}
           {(prepared.length > 0 || r.servings || r.yieldText) && (
             <p class="r-meta-line">

@@ -1,0 +1,307 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import './shop.css';
+import { splitSpec } from '../../../shared/specs';
+import { categoryName, connectLive, errorToast, itemLabel, lastUndo, refreshList, removeItem, setState, setStatus, toast, undo, updateList, useStore, type Item, type ListDetail } from '../store';
+import { Checkoff } from '../lib/checkoff';
+import { renderCode } from '../lib/barcode';
+import { formatMoney } from '../lib/device';
+import { applyStoreAnswers, markAsked, QUESTIONS, sortCardsFor, wasAsked, type Card, type StoreAnswers } from '../lib/storeQuestions';
+import { st } from '../lib/shopText';
+import { navigate } from '../router';
+import { getLang } from '../i18n';
+import { Button, Glyph, IconButton, ItemPic, Segmented, Sheet, Spinner, Switch } from '../ui';
+import { get, patch, post } from '../api';
+
+interface StoreOpt { id: string; name: string }
+
+const PREF_GOING = 'kiepe.shop.notifyGoing';
+const goingOn = () => { try { return localStorage.getItem(PREF_GOING) !== '0'; } catch { return true; } };
+
+/** Reihenfolge der Bereiche: die des Ladens (gelernt oder eigene), sonst die der Liste; nicht genannte folgen. */
+function orderFor(detail: ListDetail, categories: { id: string }[]): string[] {
+  const own = detail.list.store?.sectionOrder?.length ? detail.list.store.sectionOrder : detail.list.sectionOrder;
+  const rest = categories.map((c) => c.id).filter((c) => !own.includes(c));
+  return [...new Set([...own, ...rest, 'other'])];
+}
+
+/** Bildschirm anlassen (Muster wie im Kochmodus) */
+function useWakeLock() {
+  useEffect(() => {
+    if (!('wakeLock' in navigator)) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    let alive = true;
+    const req = async () => { try { lock = await (navigator as any).wakeLock.request('screen'); } catch { /* z. B. Energiesparmodus */ } };
+    const onVis = () => { if (document.visibilityState === 'visible' && alive) void req(); };
+    void req();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { alive = false; document.removeEventListener('visibilitychange', onVis); void lock?.release().catch(() => undefined); };
+  }, []);
+}
+
+/** Einkaufsmodus (Raum „Laden“): dunkel, große Zeilen, nur was noch fehlt, Gänge in der Reihenfolge des Ladens. */
+export function ShopMode({ listId }: { listId: string }) {
+  const detail = useStore((s) => s.details[listId]);
+  const categories = useStore((s) => s.catalog.categories);
+  const [, tick] = useState(0);
+  const [sheet, setSheet] = useState<'' | 'store' | 'finish' | 'card'>('');
+  const [asking, setAsking] = useState(false);
+  const entries = useRef(new Map<string, string>());
+  const trip = useRef(new Set<string>());
+  const co = useRef<Checkoff | null>(null);
+  if (!co.current) co.current = new Checkoff(() => tick((n) => n + 1), () => tick((n) => n + 1));
+
+  useWakeLock();
+  useEffect(() => { void refreshList(listId); connectLive(listId); }, [listId]);
+  useEffect(() => () => co.current?.dispose(), []);
+  useEffect(() => {
+    document.body.dataset.shop = '1';
+    return () => { delete document.body.dataset.shop; };
+  }, []);
+
+  const list = detail?.list;
+  const canEdit = !!list && list.role !== 'viewer';
+  const storeId = list?.store?.id ?? null;
+
+  // Beim Betreten: „Ich gehe einkaufen“ (einmal pro Einkauf, abschaltbar)
+  useEffect(() => {
+    if (!detail || !canEdit || detail.members.length < 2 || !goingOn()) return;
+    const k = `kiepe.shop.going.${listId}`;
+    try { const at = Number(sessionStorage.getItem(k) ?? 0); if (Date.now() - at < 3 * 3600_000) return; sessionStorage.setItem(k, String(Date.now())); } catch { /* ignorieren */ }
+    void post(`/api/lists/${listId}/notify`, { type: 'going' }).catch(() => undefined);
+  }, [!!detail, canEdit, detail?.members.length]);
+
+  // Drei Fragen beim ersten Einkauf in diesem Laden
+  useEffect(() => { if (storeId && canEdit && !wasAsked(storeId)) setAsking(true); }, [storeId, canEdit]);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const data = useMemo(() => {
+    if (!detail) return null;
+    const pending = new Set(co.current!.ids());
+    const items = detail.items.filter((i) => !i.dueDate || i.dueDate <= today);
+    const visible = items.filter((i) => i.status === 'open' || (i.status === 'done' && pending.has(i.id)));
+    const order = orderFor(detail, categories);
+    const bucket = (i: Item) => (order.includes(i.category ?? '') ? i.category! : 'other');
+    const by = new Map<string, Item[]>();
+    for (const i of visible) by.set(bucket(i), [...(by.get(bucket(i)) ?? []), i]);
+    // Gangnummer = Position in der Reihenfolge des Ladens unter den Bereichen, in denen etwas liegt (offen oder schon im Korb)
+    const used = order.filter((c) => items.some((i) => bucket(i) === c));
+    const groups = order.filter((c) => by.has(c)).map((c) => ({ id: c, n: used.indexOf(c) + 1, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) }));
+    return { groups, items };
+  }, [detail, categories, today, co.current!.ids().join()]);
+
+  if (!detail || !list || !data) return <div class="shop"><div class="center-pad"><Spinner /></div></div>;
+
+  const openItems = data.items.filter((i) => i.status === 'open');
+  for (const i of openItems) trip.current.add(i.id);
+  const tripItems = data.items.filter((i) => trip.current.has(i.id));
+  const bought = tripItems.filter((i) => i.status === 'done');
+  const notBought = tripItems.filter((i) => i.status === 'open');
+  const priced = tripItems.filter((i) => i.priceCents);
+  const total = priced.reduce((s, i) => s + (i.priceCents ?? 0), 0);
+  const boughtSum = bought.reduce((s, i) => s + (i.priceCents ?? 0), 0);
+  const money = (c: number) => formatMoney(c, list.currency, getLang());
+
+  const tap = (i: Item) => {
+    if (!canEdit) return;
+    if (co.current!.cancel(i.id)) { // zweiter Tipp innerhalb der Frist: zurücknehmen
+      const eid = entries.current.get(i.id);
+      entries.current.delete(i.id);
+      void undo(list.id, eid).catch(errorToast);
+      return;
+    }
+    if (i.status === 'done') return;
+    navigator.vibrate?.(8);
+    co.current!.start(i.id);
+    void setStatus(list.id, i, 'done').catch(errorToast);
+    const entry = lastUndo(list.id);
+    if (entry) entries.current.set(i.id, entry.id);
+  };
+
+  const finish = async (remove: boolean) => {
+    try {
+      if (remove) for (const i of notBought) await removeItem(list.id, i.id);
+      if (detail.members.length > 1) await post(`/api/lists/${list.id}/notify`, { type: 'done' }).catch(() => undefined);
+      setSheet('');
+      toast(st('shop.finished'));
+      navigate(`/lists/${list.id}`);
+    } catch (e) { errorToast(e); }
+  };
+
+  if (asking && storeId && list.store) {
+    return (
+      <div class="shop">
+        <StoreQuestions detail={detail} categories={categories} onDone={() => { markAsked(storeId); setAsking(false); }} onClose={() => navigate(`/lists/${list.id}`)} />
+      </div>
+    );
+  }
+
+  return (
+    <div class="shop">
+      <header class="shop-head">
+        <IconButton icon="close" label={st('shop.close')} onClick={() => navigate(`/lists/${list.id}`)} />
+        <button type="button" class="shop-store" aria-haspopup="dialog" aria-label={`${list.store?.name ?? st('shop.noStore')}: ${st('shop.store')}`} onClick={() => setSheet('store')}>
+          <span>{list.store?.name ?? st('shop.noStore')}</span><Glyph name="chevron" size={16} />
+        </button>
+        <span class="shop-count" aria-label={`${openItems.length} ${st('shop.open')}`}><b>{openItems.length}</b><small>{st('shop.open')}</small></span>
+      </header>
+      <main class="shop-body">
+        {!data.groups.length ? (
+          <div class="shop-empty"><p>{st('shop.empty')}</p><small>{st('shop.emptyHint')}</small></div>
+        ) : data.groups.map((g) => (
+          <section class="shop-section" key={g.id}>
+            <h2><small>{st('shop.aisle', { n: g.n })}</small><span>{categoryName(g.id)}</span></h2>
+            {g.items.map((i) => {
+              const parts = splitSpec(i.spec ?? '');
+              return (
+                <button type="button" key={i.id} class={`shop-row ${i.status === 'done' ? 'is-done' : ''}`} disabled={!canEdit} onClick={() => tap(i)}>
+                  <ItemPic item={i} size={56} />
+                  <span class="shop-name"><span class="t">{itemLabel(i)}</span>{parts.rest.length > 0 && <small>{parts.rest.join(' · ')}</small>}</span>
+                  <span class="shop-qty">{parts.qty}</span>
+                </button>
+              );
+            })}
+          </section>
+        ))}
+      </main>
+      <footer class="shop-foot">
+        <div class="shop-sum">
+          <CardButton storeName={list.store?.name ?? ''} onOpen={() => setSheet('card')} />
+          {priced.length > 0 && <span class="shop-total"><small>{st('shop.sum')}</small><b>≈ {money(total)}</b></span>}
+        </div>
+        <Button variant="primary" class="shop-done" onClick={() => setSheet('finish')}>{st('shop.done')}</Button>
+      </footer>
+
+      <StoreSheet open={sheet === 'store'} detail={detail} onClose={() => setSheet('')} />
+      <Sheet open={sheet === 'finish'} onClose={() => setSheet('')} title={priced.length ? st('shop.finishSum', { bought: bought.length, total: tripItems.length, sum: money(boughtSum) }) : st('shop.finish', { bought: bought.length, total: tripItems.length })}>
+        <FinishBody notBought={notBought} onFinish={finish} onBack={() => setSheet('')} />
+      </Sheet>
+      <CardSheet open={sheet === 'card'} storeName={list.store?.name ?? ''} onClose={() => setSheet('')} />
+    </div>
+  );
+}
+
+function FinishBody({ notBought, onFinish, onBack }: { notBought: Item[]; onFinish: (remove: boolean) => void; onBack: () => void }) {
+  const [mode, setMode] = useState<'keep' | 'remove'>('keep');
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      {notBought.length > 0 ? (
+        <>
+          <h3 class="shop-sheet-h">{st('shop.rest')}</h3>
+          <ul class="shop-rest">{notBought.map((i) => <li key={i.id}><ItemPic item={i} size={40} /><span>{itemLabel(i)}</span><small>{splitSpec(i.spec ?? '').qty}</small></li>)}</ul>
+          <Segmented label={st('shop.rest')} value={mode} options={[{ value: 'keep', label: st('shop.keep') }, { value: 'remove', label: st('shop.remove') }]} onChange={setMode} />
+        </>
+      ) : <p>{st('shop.allBought')}</p>}
+      <div class="sheet-actions split">
+        <Button variant="quiet" onClick={onBack}>{st('shop.back')}</Button>
+        <Button variant="primary" disabled={busy} onClick={() => { setBusy(true); void Promise.resolve(onFinish(mode === 'remove')).finally(() => setBusy(false)); }}>{st('shop.complete')}</Button>
+      </div>
+    </>
+  );
+}
+
+/** Ladenwahl: vorhandene Läden, „kein Laden“, neuer Laden, Benachrichtigung an/aus */
+function StoreSheet({ open, detail, onClose }: { open: boolean; detail: ListDetail; onClose: () => void }) {
+  const [stores, setStores] = useState<StoreOpt[] | null>(null);
+  const [name, setName] = useState('');
+  const [going, setGoing] = useState(goingOn());
+  const cur = detail.list.store?.id ?? '';
+  useEffect(() => { if (open) get<{ stores: StoreOpt[] }>('/api/stores').then((r) => setStores(r.stores)).catch(() => setStores([])); }, [open]);
+  const choose = (id: string) => { onClose(); void updateList(detail.list.id, { storeId: id || null }).catch(errorToast); };
+  const create = async () => {
+    const n = name.trim();
+    if (!n) return;
+    try { const r = await post<{ id: string }>('/api/stores', { name: n }); setName(''); choose(r.id); } catch (e) { errorToast(e); }
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title={st('shop.storeTitle')}>
+      <p class="hint">{st('shop.storeHint')}</p>
+      <div class="lines">
+        {[{ id: '', name: st('shop.storeNone') }, ...(stores ?? [])].map((s) => (
+          <button type="button" class="line no-lead" key={s.id || 'none'} aria-current={s.id === cur ? 'true' : undefined} onClick={() => choose(s.id)}>
+            <span>{s.name}</span>{s.id === cur ? <Glyph name="check" size={18} /> : <span />}
+          </button>
+        ))}
+      </div>
+      <div class="shop-newstore">
+        <input class="input" value={name} placeholder={st('shop.storeNewPh')} aria-label={st('shop.storeNew')} onInput={(e) => setName((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') void create(); }} />
+        <Button disabled={!name.trim()} onClick={() => void create()}>{st('shop.storeAdd')}</Button>
+      </div>
+      {detail.members.length > 1 && (
+        <Switch checked={going} onChange={(v) => { setGoing(v); try { localStorage.setItem(PREF_GOING, v ? '1' : '0'); } catch { /* ignorieren */ } }} label={st('shop.going')} />
+      )}
+    </Sheet>
+  );
+}
+
+// ---------- Kundenkarte ----------
+function useCards(enabled: boolean, storeName: string): Card[] {
+  const [cards, setCards] = useState<Card[]>([]);
+  useEffect(() => { if (enabled) get<{ cards: Card[] }>('/api/cards').then((r) => setCards(sortCardsFor(r.cards, storeName))).catch(() => undefined); }, [enabled, storeName]);
+  return cards;
+}
+function CardButton({ storeName, onOpen }: { storeName: string; onOpen: () => void }) {
+  const cards = useCards(true, storeName);
+  if (!cards.length) return null;
+  return <button type="button" class="shop-cardbtn" aria-label={st('shop.card')} onClick={onOpen}><Glyph name="card" size={20} /></button>;
+}
+function CardSheet({ open, storeName, onClose }: { open: boolean; storeName: string; onClose: () => void }) {
+  const cards = useCards(open, storeName);
+  const [pick, setPick] = useState(0);
+  useEffect(() => { if (open) setPick(0); }, [open]);
+  const c = cards[pick];
+  return (
+    <Sheet open={open} onClose={onClose} title={c?.name ?? st('shop.card')}>
+      {!c ? <p class="hint">{st('shop.cardNone')}</p> : (
+        <>
+          <div class={`code-view code-${c.format}`} dangerouslySetInnerHTML={{ __html: renderCode(c.format, c.code) ?? '' }} />
+          <p class="code-text">{c.code}</p>
+          {cards.length > 1 && (
+            <div class="lines" aria-label={st('shop.cardOther')}>
+              {cards.map((x, n) => n === pick ? null : <button type="button" class="line no-lead" key={x.id} onClick={() => setPick(n)}><span>{x.name}</span><Glyph name="forward" size={18} /></button>)}
+            </div>
+          )}
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+// ---------- Drei Ladenfragen ----------
+function StoreQuestions({ detail, categories, onDone, onClose }: { detail: ListDetail; categories: { id: string }[]; onDone: () => void; onClose: () => void }) {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<StoreAnswers>({});
+  const store = detail.list.store!;
+  const q = QUESTIONS[step];
+
+  const finish = async (a: StoreAnswers) => {
+    if (Object.keys(a).length) {
+      try {
+        await patch(`/api/stores/${store.id}`, { sectionOrder: applyStoreAnswers(orderFor(detail, categories), a) });
+        await refreshList(detail.list.id);
+      } catch (e) { errorToast(e); }
+    }
+    onDone();
+  };
+  const next = (a: StoreAnswers) => { if (step + 1 >= QUESTIONS.length) void finish(a); else { setAnswers(a); setStep(step + 1); } };
+  const answer = (v: string) => next({ ...answers, [q.id]: v } as StoreAnswers);
+
+  return (
+    <>
+      <header class="shop-head">
+        <IconButton icon="close" label={st('shop.close')} onClick={onClose} />
+        <span class="shop-store is-plain"><span>{store.name}</span></span>
+        <span />
+      </header>
+      <main class="shop-body shop-ask" key={q.id}>
+        <p class="shop-ask-n">{st('shop.q.of', { n: step + 1, total: QUESTIONS.length })}</p>
+        <h1>{st(`shop.q.${q.id}` as any)}</h1>
+        <div class="shop-ask-opts">
+          {q.options.map((o) => <button type="button" class="shop-opt" key={o} onClick={() => answer(o)}>{st(`shop.q.${q.id}.${o}` as any)}</button>)}
+        </div>
+        <button type="button" class="shop-skip" onClick={() => next(answers)}>{st('shop.q.skip')}</button>
+        <p class="shop-ask-why">{st('shop.q.why')}</p>
+      </main>
+    </>
+  );
+}

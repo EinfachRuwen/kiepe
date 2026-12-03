@@ -37,6 +37,7 @@ export function ItemPic({ item, size = 72 }: { item: { name: string; icon: strin
 /** Einfache Strich-Symbole für die Oberfläche (eigene, 24px, currentColor). */
 const GLYPHS: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
+  home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6',
   close: 'M6 6l12 12M18 6 6 18',
   mic: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
   scan: 'M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16.5 8v8',

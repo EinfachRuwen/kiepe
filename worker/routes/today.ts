@@ -6,6 +6,7 @@ import { requireScope } from '../auth';
 import { repurchase } from '../insights';
 import { makeAheadStep } from '../../shared/recipe/steps';
 import { buildToday, type TodayInput } from '../../shared/today';
+import { etagMatches, makeEtag } from '../etag';
 
 export const todayRoutes = new Hono<AppEnv>();
 
@@ -50,7 +51,7 @@ todayRoutes.get('/today', async (c) => {
   };
 
   c.header('cache-control', 'private, no-cache');
-  return c.json({
+  const body = {
     day,
     note: buildToday(input),
     tonight: tonight ? {
@@ -61,5 +62,10 @@ todayRoutes.get('/today', async (c) => {
     list: input.list,
     shopper: input.shopper,
     repurchase: input.repurchase,
-  });
+  };
+  // unverändert seit dem letzten Abruf: 304 ohne Körper (der Client fragt höchstens minütlich)
+  const etag = await makeEtag(JSON.stringify(body));
+  c.header('etag', etag);
+  if (etagMatches(c, etag)) return c.body(null, 304);
+  return c.json(body);
 });

@@ -18,6 +18,10 @@ import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, 
 import { ItemSheet } from './ItemSheet';
 import { ListSettings, NotifySheet, ActivitySheet } from './ListSettings';
 import { get, post } from '../api';
+import { navigate } from '../router';
+import { attachSwipe } from '../lib/swipe';
+import { st } from '../lib/shopText';
+import './swipe.css';
 
 // Vorrat: Tippen zählt den Bestand herunter (voll -> genug -> wenig -> leer -> voll)
 const nextStock = (s: number | null) => (s === null ? 2 : s === 0 ? 3 : s - 1);
@@ -102,6 +106,9 @@ export function ListView({ id }: { id: string }) {
           </p>
         </div>
         <div class="list-actions">
+          {list.kind === 'shopping' && canEdit && openN > 0 && (
+            <Button variant="primary" class="list-shop" onClick={() => navigate(`/lists/${id}/shop`)}>{st('shop.go')}</Button>
+          )}
           <IconButton icon={nextLayout === 'zeilen' ? 'rows' : 'grid'} label={t(nextLayout === 'zeilen' ? 'layout.toRows' : 'layout.toGrid')} onClick={() => setListLayout(nextLayout)} />
           <IconButton icon="share" label={t('list.share')} onClick={() => setSheet('share')} />
           <IconButton icon="more" label={t('list.more')} onClick={() => setSheet('more')} />
@@ -468,15 +475,30 @@ type TileItem = { icon: string | null; iconManual?: number | boolean | null; nam
  * Ein Artikel im Regal: freigestelltes Foto mit Name und Menge darunter (Raster) oder Zeile mit Foto 40, Name, Angabe und Menge rechts.
  * state „done“ zeigt den Federstrich (Linie durch den Namen, Foto blass). Details: langes Drücken am Handy, „…“ am Desktop.
  */
-export function Tile({ item, state, layout = 'raster', onTap, onEdit, drag, dragId, disabled, extra, highlight, listed }: { item: TileItem; state: TileState; layout?: ListLayout; onTap: () => void; onEdit?: () => void; drag?: DragHandle; dragId?: string; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean; listed?: boolean }) {
+export function Tile({ item, state, layout = 'raster', onTap, onEdit, drag, dragId, disabled, extra, highlight, listed, swipe }: { item: TileItem; state: TileState; layout?: ListLayout; onTap: () => void; onEdit?: () => void; drag?: DragHandle; dragId?: string; disabled?: boolean; extra?: preact.ComponentChildren; highlight?: boolean; listed?: boolean; swipe?: { onRight: () => void; onLeft: () => void } }) {
   const lp = useLongPress(() => onEdit?.());
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (highlight) ref.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [highlight]);
   const rows = layout === 'zeilen';
+  const swipeRef = useRef(swipe);
+  swipeRef.current = swipe;
+  const swipeOn = !!swipe && rows && !disabled && !drag;
+  useEffect(() => {
+    const root = ref.current;
+    const move = root?.querySelector<HTMLElement>('.tile-hit');
+    if (!swipeOn || !root || !move) return;
+    return attachSwipe(root, { move, onRight: () => swipeRef.current?.onRight(), onLeft: () => swipeRef.current?.onLeft() });
+  }, [swipeOn]);
   const label = itemLabel({ catalogId: item.catalogId, name: item.name });
   const parts = rows ? splitSpec(item.spec ?? '') : null;
   return (
-    <div ref={ref} data-item-id={drag ? dragId : undefined} data-flip={dragId} class={`tile ${rows ? 'tile-row' : 'tile-grid'} tile-${state} ${state === 'done' ? 'is-done' : ''} ${listed ? 'tile-listed' : ''} ${highlight ? 'is-highlight' : ''} ${drag ? 'has-grip' : ''} ${drag?.dragging ? 'is-dragging' : ''}`}>
+    <div ref={ref} data-item-id={drag ? dragId : undefined} data-flip={dragId} class={`tile ${rows ? 'tile-row' : 'tile-grid'} tile-${state} ${state === 'done' ? 'is-done' : ''} ${listed ? 'tile-listed' : ''} ${highlight ? 'is-highlight' : ''} ${drag ? 'has-grip' : ''} ${drag?.dragging ? 'is-dragging' : ''} ${swipeOn ? 'has-swipe' : ''}`}>
+      {swipeOn && (
+        <>
+          <span class="swipe-bg is-right" aria-hidden="true"><Glyph name="check" size={20} />{st('swipe.check')}</span>
+          <span class="swipe-bg is-left" aria-hidden="true">{st('swipe.details')}<Glyph name="more" size={20} /></span>
+        </>
+      )}
       <button
         type="button"
         class="tile-hit"
@@ -712,6 +734,7 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
               {g.items.map((i) => (
                 <Tile key={i.id} item={i} layout={layout} highlight={i.id === highlightId} state={i.status === 'done' ? 'done' : list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}
                   drag={dragFor(i)} dragId={i.id}
+                  swipe={layout === 'zeilen' && canEdit && list.kind !== 'pantry' && i.status === 'open' ? { onRight: () => tap(i), onLeft: () => onEdit(i) } : undefined}
                   extra={list.kind === 'pantry' ? <span class={`stock stock-${i.stock ?? 2}`}>{t(`stock.${i.stock ?? 2}` as any)}</span> : undefined} />
               ))}
             </div>
