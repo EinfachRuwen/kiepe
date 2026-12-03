@@ -16,6 +16,28 @@
     <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/icons.svg" as="image" type="image/svg+xml" />
     <script>try{var d=localStorage.getItem("kiepe.design");if(d)document.documentElement.dataset.design=d;var z={l:"112.5%",xl:"125%",xxl:"140%"}[localStorage.getItem("kiepe.textSize")];if(z)document.documentElement.style.fontSize=z;if(localStorage.getItem("kiepe.contrast")==="1")document.documentElement.dataset.contrast="high";var u=JSON.parse(localStorage.getItem("kiepe.me")||"null");if(u&&u.theme)document.documentElement.dataset.theme=u.theme}catch(e){}</script>
+    <script>
+      /* Notfall: Startet die App nicht (z. B. nach einem Update hängt ein alter Zwischenspeicher), einmal automatisch
+         Service Worker und Zwischenspeicher leeren und neu laden. Klappt auch das nicht, einen Knopf zeigen statt Weiß. */
+      (function(){
+        var KEY="kiepe.rescue";
+        function repair(){
+          var jobs=[];
+          try{ if(navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))})); }catch(e){}
+          try{ if(window.caches) jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))})); }catch(e){}
+          Promise.all(jobs).catch(function(){}).then(function(){ location.reload(); });
+        }
+        window.__kiepeRepair=repair;
+        setTimeout(function(){
+          var app=document.getElementById("app");
+          if(!app||app.childElementCount>0){ try{sessionStorage.removeItem(KEY)}catch(e){} return; }
+          var tried=false; try{tried=sessionStorage.getItem(KEY)==="1"; sessionStorage.setItem(KEY,"1");}catch(e){}
+          if(!tried){ repair(); return; }
+          app.innerHTML='<div style="font:16px/1.5 system-ui,sans-serif;max-width:28rem;margin:20vh auto;padding:0 24px;color:#221c15"><p style="font-size:20px;margin:0 0 8px">Kiepe startet gerade nicht.</p><p style="margin:0 0 20px;color:#6b6258">Meist hilft es, den Zwischenspeicher zu leeren. Deine Listen bleiben erhalten.</p><button type="button" style="font:inherit;padding:12px 20px;border:0;border-radius:10px;background:#2f6b4f;color:#fff">Neu laden</button></div>';
+          app.querySelector("button").onclick=function(){ try{sessionStorage.removeItem(KEY)}catch(e){} repair(); };
+        }, 10000);
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

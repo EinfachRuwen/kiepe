@@ -716,3 +716,9 @@ button.section-title[aria-expanded='true'] .glyph { transform: rotate(180deg); }
 .today .empty-state { padding: 0; }
 .r-empty-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); width: 100%; align-items: center; }
 .r-empty-form .empty-link { grid-column: 1 / -1; justify-self: start; }
+
+/* Notfall: Fehler beim Zeichnen und zu langes Laden */
+.crash { max-width: 28rem; margin: 20vh auto 0; padding: 0 var(--s5); display: grid; gap: var(--s3); justify-items: start; }
+.crash-h { margin: 0; font-family: var(--serif); font-size: var(--fs-xl); line-height: 1.25; }
+.crash-b { margin: 0 0 var(--s2); color: var(--ink-2); }
+.spinner-slow { display: block; margin-top: var(--s3); color: var(--ink-2); font-size: var(--fs-sm); text-align: center; }
