@@ -35,7 +35,7 @@ export function InviteLink({ listId, listName }: { listId: string; listName: str
   ) : <Button icon="link" onClick={make}>{t('settings.list.inviteLink')}</Button>;
 }
 
-export function ShareList({ open, detail, onClose, onGuest }: { open: boolean; detail: ListDetail; onClose: () => void; onGuest: () => void }) {
+export function ShareList({ open, detail, onClose, onGuest, onNotify }: { open: boolean; detail: ListDetail; onClose: () => void; onGuest: () => void; onNotify?: () => void }) {
   const { list } = detail;
   const owner = list.role === 'owner';
   return (
@@ -65,6 +65,12 @@ export function ShareList({ open, detail, onClose, onGuest }: { open: boolean; d
             <h3><Glyph name="share" size={18} />{t('list.shareText')}</h3>
             <Button icon="share" onClick={() => void shareListText(detail).catch(errorToast)}>{t('list.shareText')}</Button>
           </section>
+          {onNotify && (
+            <section>
+              <h3><Glyph name="bell" size={18} />{t('list.notify')}</h3>
+              <Button icon="bell" onClick={onNotify}>{t('share.notify')}</Button>
+            </section>
+          )}
         </div>
       )}
     </Sheet>

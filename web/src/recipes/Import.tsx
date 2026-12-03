@@ -92,7 +92,7 @@ function LinkImport({ initial }: { initial: string }) {
       {r && (
         <article class="r-preview">
           <div class="r-preview-media">
-            <RecipeImage src={image} title={r.title} eager />
+            <RecipeImage src={image} title={r.title} recipe={{ ingredients: r.ingredients }} eager />
             {r.images.length > 1 && (
               <div class="r-preview-pick" role="radiogroup" aria-label={rt('import.pickImage')}>
                 {r.images.map((src, i) => <button type="button" role="radio" aria-checked={i === imgIdx} class={i === imgIdx ? 'is-on' : ''} onClick={() => setImgIdx(i)}><img src={src} alt="" referrerpolicy="no-referrer" loading="lazy" /></button>)}

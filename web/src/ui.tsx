@@ -1,6 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { extraIcons, picIcons, iconStyle, allIcons, useStore, setState } from './store';
+import { extraIcons, picIcons, iconStyle, allIcons, useStore, setState, catalogItem, itemIcon, itemIconKind } from './store';
+import { useIngredientImage } from './lib/ingimg';
+import { photoLookupName } from './lib/itemphoto';
 import { t } from './i18n';
 import { normalize } from '../../shared/normalize';
 
@@ -17,6 +19,19 @@ export function Icon({ name, size = 40, label }: { name: string | null | undefin
       <use href={`${file}#${key}`} />
     </svg>
   );
+}
+
+/**
+ * Bild eines Artikels: im Stil „Fotos“ das freigestellte Zutatenfoto (Katalogname), sonst oder ohne Treffer das Icon.
+ * Von Hand gewählte Icons bleiben unverändert.
+ */
+export function ItemPic({ item, size = 72 }: { item: { name: string; icon: string | null; iconManual?: number | boolean | null; catalogId: string | null }; size?: number }) {
+  const ingImg = useIngredientImage();
+  const lookup = photoLookupName(iconStyle, itemIconKind(item), { name: item.name, catalogId: item.catalogId, catalogDe: catalogItem(item.catalogId)?.de });
+  const photo = lookup ? ingImg(lookup) : null;
+  return photo
+    ? <img class="icon ing-photo" src={photo} width={size} height={size} alt="" loading="lazy" decoding="async" draggable={false} />
+    : <Icon name={itemIcon(item)} size={size} />;
 }
 
 /** Einfache Strich-Symbole für die Oberfläche (eigene, 24px, currentColor). */
@@ -84,7 +99,7 @@ const GLYPHS: Record<string, string> = {
 };
 export function Glyph({ name, size = 20 }: { name: keyof typeof GLYPHS | string; size?: number }) {
   return (
-    <svg class="glyph" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class="glyph" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={name === 'more' ? 3 : 1.5} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d={GLYPHS[name] ?? ''} />
     </svg>
   );

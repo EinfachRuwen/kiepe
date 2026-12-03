@@ -13,7 +13,10 @@ const MARKT_TILES = ['#f4c7a8', '#cfe6b8', '#f6e3a1'];
 
 export function DesignPicker() {
   const current = useDesign();
+  // Mit nur einem Design gibt es nichts zu wählen: der Hinweis genügt
+  if (DESIGNS.length < 2) return <p class="hint">{t('design.revising')}</p>;
   return (
+    <>
     <div class="design-picker" role="radiogroup" aria-label={t('settings.design')}>
       {DESIGNS.map((d) => {
         const p = PREVIEW[d];
@@ -32,6 +35,8 @@ export function DesignPicker() {
         );
       })}
     </div>
+    <p class="hint">{t('design.revising')}</p>
+    </>
   );
 }
 

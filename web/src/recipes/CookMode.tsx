@@ -116,14 +116,14 @@ export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = []
     <div class="cook" role="dialog" aria-modal="true" aria-label={rt('cook.title', { t: r.title })} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <header class="cook-top">
         <IconButton icon="close" label={rt('cook.exit')} onClick={onExit} />
-        <div class="cook-title"><strong>{r.title}</strong><span>{page === 0 ? rt('cook.prepare') : page > steps.length ? rt('cook.finish') : rt('cook.stepOf', { n: page, total: steps.length })}</span></div>
+        <ol class="cook-progress" aria-hidden="true">
+          {steps.map((_, i) => <li class={page > i + 1 ? 'done' : page === i + 1 ? 'now' : ''} onClick={() => go(i + 1)} />)}
+        </ol>
+        <span class="cook-count">{page === 0 ? rt('cook.prepare') : page > steps.length ? rt('cook.finish') : rt('cook.progress', { n: page, total: steps.length })}</span>
         <IconButton icon="list" label={rt('cook.allIngredients')} active={showIngs} onClick={() => setShowIngs(!showIngs)} />
         <IconButton icon="volume" label={rt('cook.readAloud')} active={prefs.readAloud} onClick={() => { setPrefs({ readAloud: !prefs.readAloud }); if (!prefs.readAloud && step) speak(step.text); else speechSynthesis?.cancel?.(); }} />
         {hasSpeechRecognition() && <IconButton icon="mic" label={listening ? rt('cook.voiceOff') : rt('cook.voiceOn')} active={listening} onClick={() => { unlockAudio(); setListening(!listening); }} />}
       </header>
-      <ol class="cook-progress" aria-hidden="true">
-        {Array.from({ length: total }, (_, i) => <li class={i < page ? 'done' : i === page ? 'now' : ''} onClick={() => go(i)} />)}
-      </ol>
       {listening && <p class="cook-listening" role="status"><Glyph name="mic" size={16} />{rt('cook.listening')}</p>}
 
       <div class={`cook-main ${showIngs ? 'with-side' : ''}`}>
@@ -131,7 +131,7 @@ export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = []
           {page === 0 && (
             <div class="cook-prep">
               <div class="cook-prep-head">
-                <RecipeImage src={r.image} title={r.title} class="cook-prep-img" eager />
+                <RecipeImage src={r.image} title={r.title} recipe={r as any} class="cook-prep-img" eager />
                 <div>
                   <h1>{rt('cook.prepareTitle')}</h1>
                   <p class="muted">{rt('cook.prepareHint')}</p>
@@ -149,7 +149,7 @@ export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = []
               {photos?.some((p) => p.step === step.number) && <div class="cook-photos">{photos.filter((p) => p.step === step.number).map((p) => <img src={p.url} alt="" />)}</div>}
               {stepIngs.length > 0 && (
                 <ul class="cook-step-ings" aria-label={rt('cook.forThisStep')}>
-                  {stepIngs.map((i) => { const f = formatIngredient(ings[i], { factor, system: prefs.units, lang: lang() }); return <li class={mise.has(i) ? 'is-done' : ''}><button type="button" onClick={() => toggleMise(i)}><IngImg src={img(ings[i].name)} size={44} />{f.quantity && <strong>{f.quantity}</strong>}<span>{f.name}</span></button></li>; })}
+                  {stepIngs.map((i) => { const f = formatIngredient(ings[i], { factor, system: prefs.units, lang: lang() }); return <li class={mise.has(i) ? 'is-done' : ''}><button type="button" onClick={() => toggleMise(i)}><IngImg src={img(ings[i].name)} size={48} />{f.quantity && <strong>{f.quantity}</strong>}<span>{f.name}</span></button></li>; })}
                 </ul>
               )}
               {nextSection && <p class="cook-next muted">{rt('cook.nextSection', { s: nextSection })}</p>}
@@ -167,10 +167,9 @@ export function CookMode({ r, initialFactor = 1, onExit, publicMode, photos = []
 
       <TimerDock inCook onJump={(n) => go(n)} recipeId={r.id} />
       <footer class="cook-nav">
-        <button type="button" class="cook-prev" disabled={page === 0} onClick={() => go(page - 1)} aria-label={rt('cook.prev')}><Glyph name="back" size={26} /></button>
+        <button type="button" class="cook-prev" disabled={page === 0} onClick={() => go(page - 1)}>{rt('cook.prev')}</button>
         <button type="button" class="cook-next-btn" onClick={() => (page >= total - 1 ? onExit() : go(page + 1))}>
           <span>{page === 0 ? rt('cook.begin') : page === steps.length ? rt('cook.toFinish') : page > steps.length ? rt('cook.close') : rt('cook.next')}</span>
-          <Glyph name="forward" size={24} />
         </button>
       </footer>
     </div>

@@ -151,7 +151,6 @@ export function GuestView({ token }: { token: string }) {
             </div>
           </div>
         </header>
-        <div class="weave" aria-hidden="true" />
         {link.permission === 'edit' && (
           <form class="addbar" onSubmit={(e) => { e.preventDefault(); add(); }}>
             <div class="addbar-row">
@@ -174,7 +173,7 @@ export function GuestView({ token }: { token: string }) {
           {done.length > 0 && (
             <div class="section recent">
               <h2 class="section-title">{t('guest.inBasket')}</h2>
-              <div class="tiles">{done.map((i) => <Tile key={i.id} item={i} state="off" disabled={!canCheck} onTap={() => toggle(i)} />)}</div>
+              <div class="tiles">{done.map((i) => <Tile key={i.id} item={i} state="done" disabled={!canCheck} onTap={() => toggle(i)} />)}</div>
             </div>
           )}
         </section>

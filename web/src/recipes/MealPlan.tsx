@@ -85,7 +85,7 @@ export function MealPlan() {
                     <li class="r-meal">
                       {e.recipeId ? (
                         <a href={`/recipes/${e.recipeId}`} class="r-meal-link">
-                          <RecipeImage src={e.image} title={e.title} class="r-meal-img" />
+                          <RecipeImage src={e.image} title={e.title} recipe={lib?.recipes.find((x) => x.id === e.recipeId)} class="r-meal-img" />
                           <span><small>{rt(`slot.${e.slot}`)}{e.minutes ? ` · ${mins(e.minutes)}` : ''}{e.by ? ` · ${e.by}` : ''}</small><strong>{e.title}</strong><small>{rt('plan.servingsN', { n: e.servings })}</small>{e.makeAhead && <small class="r-prep-badge" title={e.makeAhead}>{rt('plan.prep')}: {e.makeAhead.slice(0, 60)}</small>}</span>
                         </a>
                       ) : <span class="r-meal-link r-meal-free"><span><small>{rt(`slot.${e.slot}`)}</small><strong>{e.title}</strong></span></span>}
@@ -126,7 +126,7 @@ function AddMeal({ day, recipes, onClose, onDone }: { day: string; recipes: Reci
         <Segmented label={rt('plan.slot')} value={slot} onChange={setSlot} options={SLOTS.map((s) => ({ value: s, label: rt(`slot.${s}`) }))} />
         {pick ? (
           <div class="r-picked">
-            <RecipeImage src={pick.image} title={pick.title} class="r-thumb" />
+            <RecipeImage src={pick.image} title={pick.title} recipe={pick} class="r-thumb" />
             <strong class="grow">{pick.title}</strong>
             <button type="button" class="link" onClick={() => setPick(null)}>{rt('plan.change')}</button>
           </div>
@@ -134,7 +134,7 @@ function AddMeal({ day, recipes, onClose, onDone }: { day: string; recipes: Reci
           <>
             <label class="r-search"><Glyph name="search" size={18} /><input type="search" autoFocus value={q} placeholder={rt('lib.search')} aria-label={rt('lib.searchLabel')} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></label>
             <ul class="r-pick-grid">
-              {shown.map((r) => <li><button type="button" onClick={() => { setPick(r); setServings(r.servings ?? 2); }}><RecipeImage src={r.image} title={r.title} class="r-thumb" /><span><strong>{r.title}</strong><small>{totalTime(r) ? mins(totalTime(r)) : ''}</small></span></button></li>)}
+              {shown.map((r) => <li><button type="button" onClick={() => { setPick(r); setServings(r.servings ?? 2); }}><RecipeImage src={r.image} title={r.title} recipe={r} class="r-thumb" /><span><strong>{r.title}</strong><small>{totalTime(r) ? mins(totalTime(r)) : ''}</small></span></button></li>)}
             </ul>
             <Field label={rt('plan.free')}><input class="input" value={free} placeholder={rt('plan.freePh')} onInput={(e) => setFree((e.target as HTMLInputElement).value)} /></Field>
           </>

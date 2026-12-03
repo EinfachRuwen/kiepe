@@ -45,7 +45,7 @@ const de = {
   'toList.done': '{n} Zutaten auf „{list}“', 'toList.scaled': 'Mengen für das {f}-fache Rezept.',
   'plan.day': 'Tag', 'plan.today': 'Heute', 'plan.tomorrow': 'Morgen', 'plan.otherDay': 'Anderer Tag', 'plan.slot': 'Mahlzeit', 'plan.added': 'Eingeplant',
   'slot.breakfast': 'Frühstück', 'slot.lunch': 'Mittag', 'slot.dinner': 'Abend', 'slot.snack': 'Zwischendurch',
-  'cooked.mark': 'Heute gekocht', 'cooked.title': 'Gekocht!', 'cooked.note': 'Notiz', 'cooked.noteHint': 'Was hast du geändert? Wie war es?', 'cooked.notePlaceholder': 'z. B. weniger Salz, doppelt Knoblauch',
+  'cooked.mark': 'Heute gekocht', 'cooked.title': 'Gekocht', 'cooked.note': 'Notiz', 'cooked.noteHint': 'Was hast du geändert? Wie war es?', 'cooked.notePlaceholder': 'z. B. weniger Salz, doppelt Knoblauch',
   'cooked.save': 'Vermerken', 'cooked.saved': 'Im Kochverlauf vermerkt',
 
   'editor.new': 'Neues Rezept', 'editor.edit': 'Rezept bearbeiten', 'editor.title': 'Titel', 'editor.titlePh': 'Omas Apfelkuchen', 'editor.description': 'Kurzbeschreibung',
@@ -72,7 +72,7 @@ const de = {
   'import.dups': 'Schon vorhanden', 'import.dupSkip': 'Überspringen', 'import.dupUpdate': 'Aktualisieren', 'import.dupCopy': 'Doppelt anlegen',
   'import.refetch': 'Leere Rezepte neu von der Webseite holen', 'import.refetchHint': 'Manche Einträge haben nur einen Link (z. B. weil die Seite damals blockierte). Kiepe versucht es noch einmal.',
   'import.found': '{n} Rezepte gefunden', 'import.importN': '{n} importieren', 'import.skippedFiles': '{n} Dateien übersprungen', 'import.phaseSave': 'speichere Rezepte', 'import.phaseImages': 'verkleinere Fotos',
-  'import.keepOpen': 'Lass die Seite offen, bis alles fertig ist. Fotos werden im Browser verkleinert.', 'import.doneTitle': 'Fertig!', 'import.doneBody': '{c} Rezepte übernommen, {s} übersprungen, {i} Fotos gespeichert.',
+  'import.keepOpen': 'Lass die Seite offen, bis alles fertig ist. Fotos werden im Browser verkleinert.', 'import.doneTitle': 'Fertig', 'import.doneBody': '{c} Rezepte übernommen, {s} übersprungen, {i} Fotos gespeichert.',
   'import.toLibrary': 'Zu den Rezepten', 'import.more': 'Weitere Dateien', 'import.dropHere': 'Loslassen zum Importieren', 'import.untitled': 'Rezept',
   'warn.empty': 'leer', 'warn.empty_web': 'nur Link', 'warn.blocked_page': 'Sperrseite',
   'tips.title': 'Schneller importieren', 'tips.desktop': 'Am Computer', 'tips.desktopBody': 'Zieh diesen Link in deine Lesezeichenleiste. Ein Klick darauf auf einer Rezeptseite holt das Rezept in Kiepe:',
@@ -85,8 +85,8 @@ const de = {
   'cook.listening': 'Sag „weiter“, „zurück“, „Timer“, „vorlesen“ oder „Zutaten“', 'cook.voiceDenied': 'Kein Zugriff aufs Mikrofon.',
   'cook.prepareTitle': 'Alles bereitstellen', 'cook.prepareHint': 'Hake ab, was schon auf der Arbeitsfläche steht. Der Bildschirm bleibt an.',
   'cook.forThisStep': 'Für diesen Schritt', 'cook.nextSection': 'Danach: {s}', 'cook.prev': 'Zurück', 'cook.next': 'Weiter', 'cook.begin': 'Los geht’s', 'cook.toFinish': 'Fertig', 'cook.close': 'Schließen',
-  'cook.enjoy': 'Guten Appetit!', 'cook.enjoyPublic': 'Schön, dass du es nachgekocht hast.', 'cook.logHint': 'Wie war es? Bewertung und Notiz landen im Kochverlauf.',
-  'timer.title': 'Timer', 'timer.start': 'Timer starten', 'timer.startFor': 'Timer für {t} starten', 'timer.started': 'Timer läuft: {t}', 'timer.done': 'Die Zeit ist um.', 'timer.ring': 'Zeit!',
+  'cook.enjoy': 'Guten Appetit', 'cook.enjoyPublic': 'Schön, dass du es nachgekocht hast.', 'cook.logHint': 'Wie war es? Bewertung und Notiz landen im Kochverlauf.',
+  'timer.title': 'Timer', 'timer.start': 'Timer starten', 'timer.startFor': 'Timer für {t} starten', 'timer.started': 'Timer läuft: {t}', 'timer.done': 'Die Zeit ist um.', 'timer.ring': 'Zeit',
   'timer.stop': 'Aus', 'timer.min': 'Min.', 'timer.plusMinute': 'Eine Minute mehr', 'timer.pause': 'Pausieren', 'timer.resume': 'Weiter', 'timer.remove': 'Timer entfernen',
   'timer.showAll': 'Alle Timer zeigen', 'timer.collapse': 'Einklappen', 'timer.custom': 'Eigener Timer', 'timer.minutes': 'Minuten', 'timer.name': 'Name', 'timer.namePlaceholder': 'z. B. Nudeln', 'timer.go': 'Start',
 
@@ -116,6 +116,12 @@ const de = {
   'pub.gone': 'Dieses Rezept ist nicht mehr geteilt', 'pub.goneHint': 'Der Link wurde widerrufen oder ist falsch.', 'pub.sharedBy': 'Von {n} · {i}', 'pub.save': 'In meine Rezepte',
   'pub.saved': 'In deinen Rezepten gespeichert', 'pub.madeWith': 'Mit {i} geteilt', 'pub.login': 'Anmelden',
   'pub.cook': 'Kochmodus starten', 'pub.download': 'PDF herunterladen', 'pub.yield': 'Ergibt', 'pub.energy': 'Energie',
+  'recipe.missingToList': 'Fehlende auf die Liste ({n})', 'recipe.allToList': 'Auf die Liste', 'recipe.forN': 'für', 'recipe.pdf': 'PDF herunterladen', 'recipe.where': 'Kochbuch', 'recipe.adjust': 'Menge anpassen',
+  'recipe.ratingLabel': 'Bewertung', 'recipe.photos': 'Fotos',
+  'filter.all': 'Alle', 'filter.fast': 'Schnell', 'filter.veg': 'Vegetarisch', 'filter.old': 'Lange her', 'filter.more': 'Mehr', 'filter.label': 'Filter', 'filter.moreTitle': 'Sammlungen und Tags',
+  'lib.searchN': 'Suchen in {n} Rezepten', 'lib.allBooks': 'Alle Kochbücher', 'lib.switchBook': 'Kochbuch wechseln', 'lib.next': 'Als Nächstes geplant', 'lib.plannedToday': 'heute Abend geplant', 'lib.plannedTomorrow': 'morgen Abend geplant',
+  'lib.plannedOn': 'geplant für {d}', 'lib.options': 'Optionen', 'lib.newRecipe': 'Neues Rezept', 'lib.timesCooked': '{n} mal gekocht', 'lib.noneFast': 'Kein Rezept unter 30 Minuten.',
+  'cook.progress': '{n} von {total}', 'cook.timerFor': 'Timer: {t}',
 };
 
 type Key = keyof typeof de;
@@ -163,7 +169,7 @@ const en: Record<Key, string> = {
   'toList.done': 'Added {n} ingredients to “{list}”', 'toList.scaled': 'Amounts for {f}× the recipe.',
   'plan.day': 'Day', 'plan.today': 'Today', 'plan.tomorrow': 'Tomorrow', 'plan.otherDay': 'Other day', 'plan.slot': 'Meal', 'plan.added': 'Planned',
   'slot.breakfast': 'Breakfast', 'slot.lunch': 'Lunch', 'slot.dinner': 'Dinner', 'slot.snack': 'Snack',
-  'cooked.mark': 'Cooked it today', 'cooked.title': 'Cooked!', 'cooked.note': 'Note', 'cooked.noteHint': 'What did you change? How was it?', 'cooked.notePlaceholder': 'e.g. less salt, double garlic',
+  'cooked.mark': 'Cooked it today', 'cooked.title': 'Cooked', 'cooked.note': 'Note', 'cooked.noteHint': 'What did you change? How was it?', 'cooked.notePlaceholder': 'e.g. less salt, double garlic',
   'cooked.save': 'Log it', 'cooked.saved': 'Added to your cooking log',
 
   'editor.new': 'New recipe', 'editor.edit': 'Edit recipe', 'editor.title': 'Title', 'editor.titlePh': 'Grandma’s apple cake', 'editor.description': 'Short description',
@@ -190,7 +196,7 @@ const en: Record<Key, string> = {
   'import.dups': 'Already there', 'import.dupSkip': 'Skip', 'import.dupUpdate': 'Update', 'import.dupCopy': 'Add again',
   'import.refetch': 'Fetch empty recipes from the website again', 'import.refetchHint': 'Some entries only have a link (e.g. because the site blocked access back then). Kiepe tries again.',
   'import.found': 'Found {n} recipes', 'import.importN': 'Import {n}', 'import.skippedFiles': 'Skipped {n} files', 'import.phaseSave': 'saving recipes', 'import.phaseImages': 'shrinking photos',
-  'import.keepOpen': 'Keep this page open until everything is done. Photos are resized in your browser.', 'import.doneTitle': 'Done!', 'import.doneBody': 'Imported {c} recipes, skipped {s}, saved {i} photos.',
+  'import.keepOpen': 'Keep this page open until everything is done. Photos are resized in your browser.', 'import.doneTitle': 'Done', 'import.doneBody': 'Imported {c} recipes, skipped {s}, saved {i} photos.',
   'import.toLibrary': 'To recipes', 'import.more': 'More files', 'import.dropHere': 'Drop to import', 'import.untitled': 'Recipe',
   'warn.empty': 'empty', 'warn.empty_web': 'link only', 'warn.blocked_page': 'block page',
   'tips.title': 'Import faster', 'tips.desktop': 'On a computer', 'tips.desktopBody': 'Drag this link to your bookmarks bar. Clicking it on a recipe page brings the recipe into Kiepe:',
@@ -203,8 +209,8 @@ const en: Record<Key, string> = {
   'cook.listening': 'Say “next”, “back”, “timer”, “read” or “ingredients”', 'cook.voiceDenied': 'No access to the microphone.',
   'cook.prepareTitle': 'Get everything ready', 'cook.prepareHint': 'Tick off what’s already on the counter. The screen stays on.',
   'cook.forThisStep': 'For this step', 'cook.nextSection': 'Next: {s}', 'cook.prev': 'Back', 'cook.next': 'Next', 'cook.begin': 'Let’s go', 'cook.toFinish': 'Finish', 'cook.close': 'Close',
-  'cook.enjoy': 'Enjoy your meal!', 'cook.enjoyPublic': 'Glad you cooked it.', 'cook.logHint': 'How was it? Rating and note go to your cooking log.',
-  'timer.title': 'Timer', 'timer.start': 'Start timer', 'timer.startFor': 'Start timer for {t}', 'timer.started': 'Timer running: {t}', 'timer.done': 'Time’s up.', 'timer.ring': 'Time!',
+  'cook.enjoy': 'Enjoy your meal', 'cook.enjoyPublic': 'Glad you cooked it.', 'cook.logHint': 'How was it? Rating and note go to your cooking log.',
+  'timer.title': 'Timer', 'timer.start': 'Start timer', 'timer.startFor': 'Start timer for {t}', 'timer.started': 'Timer running: {t}', 'timer.done': 'Time’s up.', 'timer.ring': 'Time',
   'timer.stop': 'Stop', 'timer.min': 'min', 'timer.plusMinute': 'One more minute', 'timer.pause': 'Pause', 'timer.resume': 'Resume', 'timer.remove': 'Remove timer',
   'timer.showAll': 'Show all timers', 'timer.collapse': 'Collapse', 'timer.custom': 'Custom timer', 'timer.minutes': 'Minutes', 'timer.name': 'Name', 'timer.namePlaceholder': 'e.g. pasta', 'timer.go': 'Start',
 
@@ -234,6 +240,12 @@ const en: Record<Key, string> = {
   'pub.gone': 'This recipe is no longer shared', 'pub.goneHint': 'The link was revoked or is wrong.', 'pub.sharedBy': 'From {n} · {i}', 'pub.save': 'Save to my recipes',
   'pub.saved': 'Saved to your recipes', 'pub.madeWith': 'Shared with {i}', 'pub.login': 'Sign in',
   'pub.cook': 'Start cooking mode', 'pub.download': 'Download PDF', 'pub.yield': 'Makes', 'pub.energy': 'Energy',
+  'recipe.missingToList': 'Add missing to list ({n})', 'recipe.allToList': 'Add to list', 'recipe.forN': 'serves', 'recipe.pdf': 'Download PDF', 'recipe.where': 'Cookbook', 'recipe.adjust': 'Adjust amounts',
+  'recipe.ratingLabel': 'Rating', 'recipe.photos': 'Photos',
+  'filter.all': 'All', 'filter.fast': 'Quick', 'filter.veg': 'Vegetarian', 'filter.old': 'Not lately', 'filter.more': 'More', 'filter.label': 'Filter', 'filter.moreTitle': 'Collections and tags',
+  'lib.searchN': 'Search {n} recipes', 'lib.allBooks': 'All cookbooks', 'lib.switchBook': 'Switch cookbook', 'lib.next': 'Planned next', 'lib.plannedToday': 'planned for tonight', 'lib.plannedTomorrow': 'planned for tomorrow night',
+  'lib.plannedOn': 'planned for {d}', 'lib.options': 'Options', 'lib.newRecipe': 'New recipe', 'lib.timesCooked': 'cooked {n} times', 'lib.noneFast': 'No recipe under 30 minutes.',
+  'cook.progress': '{n} of {total}', 'cook.timerFor': 'Timer: {t}',
 };
 
 export type RecipeKey = Key;

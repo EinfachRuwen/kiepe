@@ -1,7 +1,7 @@
 import { STORE_TEMPLATES, templateForName, templateOrder } from '../../../shared/storeTemplates';
 import { useEffect, useState } from 'preact/hooks';
 import { safeSet } from '../lib/storage';
-import { applyUser, categoryName, errorToast, getState, addPos, iconStyle, logout, setAddPos, setIconStyle, setState, toast, useStore, type AddPos, type IconStyle } from '../store';
+import { applyUser, categoryName, errorToast, getState, addPosFor, iconStyle, logout, setAddPos, setIconStyle, setState, toast, useStore, type AddPos, type IconStyle } from '../store';
 import { t, getLang } from '../i18n';
 import { A11yOptions, DesignPicker } from './DesignPicker';
 import { HouseholdSection } from './Household';
@@ -61,16 +61,15 @@ export function Settings() {
           <Segmented label={t('settings.theme')} value={me.theme} options={[{ value: 'system', label: t('theme.system') }, { value: 'light', label: t('theme.light') }, { value: 'dark', label: t('theme.dark') }]} onChange={(v) => save({ theme: v }, { theme: v })} />
         </Field>
         <Field label={t('settings.icons')}>
-          <Segmented label={t('settings.icons')} value={iconStyle} options={[{ value: 'frisch', label: t('icons.frisch') }, { value: 'klassisch', label: t('icons.klassisch') }]} onChange={(v) => setIconStyle(v as IconStyle)} />
+          <Segmented label={t('settings.icons')} value={iconStyle} options={[{ value: 'fotos', label: t('icons.fotos') }, { value: 'frisch', label: t('icons.frisch') }, { value: 'klassisch', label: t('icons.klassisch') }]} onChange={(v) => setIconStyle(v as IconStyle)} />
         </Field>
         <IconReset />
         <Field label={t('settings.addPos')}>
-          <Segmented label={t('settings.addPos')} value={addPos} options={[{ value: 'top', label: t('addpos.top') }, { value: 'bottom', label: t('addpos.bottom') }]} onChange={(v) => setAddPos(v as AddPos)} />
+          <Segmented label={t('settings.addPos')} value={addPosFor(window.innerWidth)} options={[{ value: 'top', label: t('addpos.top') }, { value: 'bottom', label: t('addpos.bottom') }]} onChange={(v) => setAddPos(v as AddPos)} />
         </Field>
       </section>
       <section>
         <h2><span class="sec-ico"><Glyph name="sparkles" size={18} /></span><span>{t('settings.design')}</span></h2>
-        <p class="hint">{t('settings.designHint')}</p>
         <DesignPicker />
         <A11yOptions />
       </section>

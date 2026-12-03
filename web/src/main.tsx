@@ -21,9 +21,7 @@ import { TimerDock } from './recipes/TimerDock';
 import { HouseholdInvite } from './views/Household';
 import { Discover } from './recipes/Discover';
 import './recipes/recipes.css';
-import './designs/apple.css';
-import './designs/klar.css';
-import './designs/markt.css';
+// Apple, Klar und Markt (designs/*.css) werden überarbeitet und sind vorerst nicht eingebunden
 import './designs/picker.css';
 import './designs/a11y.css';
 import { applyA11y, applyDesign } from './designs';
@@ -108,21 +106,6 @@ function BottomNav({ path, onNew }: { path: string; onNew: () => void }) {
         </ul>
       </Sheet>
     </>
-  );
-}
-
-function ListSwitcher({ current, onNew }: { current: string; onNew: () => void }) {
-  const lists = useStore((s) => s.lists);
-  return (
-    <nav class="list-switcher" aria-label={t('nav.lists')}>
-      {lists.length > 1 && lists.map((l) => (
-        <a key={l.id} href={`/lists/${l.id}`} class={`pill theme-${l.theme} ${l.id === current ? 'is-on' : ''}`} aria-current={l.id === current ? 'page' : undefined}>
-          {l.name}{!!l.openCount && <span class="count">{l.openCount}</span>}
-        </a>
-      ))}
-      {/* Auf dem Handy fehlt die Seitenleiste – ohne diesen Knopf konnte man dort keine Liste anlegen */}
-      <button type="button" class="pill pill-new" onClick={onNew}><Glyph name="plus" size={16} />{t('nav.newList')}</button>
-    </nav>
   );
 }
 
@@ -212,6 +195,8 @@ function App() {
   const lists = useStore((s) => s.lists);
   const path = usePath();
   const [newList, setNewList] = useState(false);
+  // Die Listenauswahl (Blatt unter dem Listennamen) legt neue Listen über dieses Ereignis an
+  useEffect(() => { const f = () => setNewList(true); window.addEventListener('kiepe:newlist', f); return () => window.removeEventListener('kiepe:newlist', f); }, []);
 
   // Gast-Link: ohne Konto, unabhängig von Anmeldung und Einrichtung
   const guest = match('/g/:token', path);
@@ -248,7 +233,6 @@ function App() {
   }
 
   let view: preact.ComponentChildren = null;
-  let listId: string | null = null;
   const lm = match('/lists/:id', path);
   const rm = match('/recipes/:id', path);
   const rem = match('/recipes/:id/edit', path);
@@ -261,7 +245,7 @@ function App() {
     view = (
       <div class="page"><div class="empty"><Icon name="basket" size={64} /><h3>{t('list.empty.title')}</h3><Button variant="primary" icon="plus" onClick={() => setNewList(true)}>{t('nav.newList')}</Button></div></div>
     );
-  } else if (lm) { listId = lm.id; view = <ListView id={lm.id} key={lm.id} />; }
+  } else if (lm) { view = <ListView id={lm.id} key={lm.id} />; }
   else if (path === '/add') view = <QuickAdd />;
   else if (path === '/recipes') view = <RecipeLibrary />;
   else if (path === '/recipes/import') view = <RecipeImport />;
@@ -285,7 +269,6 @@ function App() {
       <main class="content" id="main">
         <VerifyBanner />
         <InvitationsBanner />
-        {listId && <ListSwitcher current={listId} onNew={() => setNewList(true)} />}
         {view}
       </main>
       <BottomNav path={path} onNew={() => setNewList(true)} />

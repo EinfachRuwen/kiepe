@@ -6,13 +6,14 @@
  * Mehrere Rezepte werden zum Kochbuch mit Titelblatt und Inhaltsverzeichnis.
  * Wird nur bei Bedarf geladen (pdf-lib + fontkit sind groß).
  */
-import { PDFDocument, rgb, setCharacterSpacing, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
+import { PDFDocument, degrees, rgb, setCharacterSpacing, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import qrcode from 'qrcode-generator';
 import { formatIngredient, parseIngredient } from '../../../shared/recipe/ingredient';
 import { structureSteps, formatMinutes } from '../../../shared/recipe/steps';
 import { NUTRITION_KEYS, hostName, totalTime, type RecipeData } from '../../../shared/recipe/model';
 import { nutritionLabels, scaleFactor } from '../../../shared/recipe/export';
+import { composeMise, miseHue, pickMiseIds } from './mise-core';
 import { makeIngredientImageMatcher } from '../../../shared/recipe/ingredient-image';
 import type { UnitSystem } from '../../../shared/recipe/units';
 
@@ -47,6 +48,22 @@ const C = {
   panel: hex(0xf6f2e9),
   white: rgb(1, 1, 1),
 };
+
+/** OKLCH-Farbton (wie in der Oberfläche) grob in einen HSL-Farbton umrechnen. */
+function hslHue(h: number): number {
+  const pts: Array<[number, number]> = [[38, 12], [52, 22], [62, 30], [82, 45], [90, 50], [142, 135], [235, 225]];
+  if (h <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (h <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + ((h - a[0]) / (b[0] - a[0])) * (b[1] - a[1]); }
+  return pts[pts.length - 1][1];
+}
+
+/** HSL (0..1) → RGB-Tripel für die Tönung des Mise-en-place-Bilds. */
+function hslToRgb(h: number, sat: number, light: number): [number, number, number] {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = sat * Math.min(light, 1 - light);
+  const f = (n: number) => light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0), f(8), f(4)];
+}
 
 const M = 48; // Seitenrand
 const FOOT_LINE = 66; // Höhe der Fußlinie
@@ -269,9 +286,10 @@ interface Ctx {
 }
 interface PageInfo { page: PDFPage; r: PdfRecipe | null; index: number }
 
-const caps = (ctx: Ctx, page: PDFPage, text: string, x: number, y: number, size: number, color: RGB, track = 0.14 * size, fam: Family = ctx.f.bold) =>
-  fam.draw(page, text.toUpperCase(), x, y, size, color, track);
-const capsWidth = (fam: Family, text: string, size: number, track = 0.14 * size) => fam.width(text.toUpperCase(), size, track);
+/** Beschriftung in Satzschreibung (keine Großbuchstaben, keine Sperrung); gibt die Breite zurück. */
+const caps = (ctx: Ctx, page: PDFPage, text: string, x: number, y: number, size: number, color: RGB, _track = 0, fam: Family = ctx.f.body) =>
+  fam.draw(page, text, x, y, size, color);
+const capsWidth = (fam: Family, text: string, size: number, _track = 0) => fam.width(text, size);
 
 /** Zutatenbilder für alle Zeilen laden (jedes Bild nur einmal) und einbetten. */
 async function prepareIngredientImages(ctx: Ctx, recipes: PdfRecipe[]) {
@@ -297,76 +315,60 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
 
   const eyebrowText = (r.tags.slice(0, 2).join('  ·  ') || r.sourceName || hostName(r.sourceUrl) || o.bookTitle || '').trim();
   const runHead = (p: PDFPage) => {
-    p.drawRectangle({ x: M, y: H - 33, width: 5, height: 5, color: C.accent });
     const title = ellipsize(f.title, r.title, 10.5, W - 2 * M - 160);
-    f.title.draw(p, title, M + 12, H - 34, 10.5, C.ink2);
-    if (eyebrowText) { const t = ellipsize(f.bold, eyebrowText.toUpperCase(), 6.4, 150, 0.9); const w = f.bold.width(t, 6.4, 0.9); f.bold.draw(p, t, W - M - w, H - 33.5, 6.4, C.wicker, 0.9); }
+    f.title.draw(p, title, M, H - 34, 10.5, C.ink2);
+    if (eyebrowText) { const t = ellipsize(f.body, eyebrowText, 7.6, 150); const w = f.body.width(t, 7.6); f.body.draw(p, t, W - M - w, H - 33.5, 7.6, C.ink3); }
     p.drawLine({ start: { x: M, y: H - 44 }, end: { x: W - M, y: H - 44 }, thickness: 0.5, color: C.line });
   };
   const addPage = () => { const page = doc.addPage(ctx.size); infos.push({ page, r, index: infos.length }); if (infos.length > 1) runHead(page); return page; };
   addPage();
   const pageAt = (i: number) => { while (infos.length <= i) addPage(); return infos[i].page; };
 
-  // ----- Kopf -----
+  // ----- Kopf: Titel links, Foto (oder Mise en place) rechts oben, darunter eine ruhige Metazeile -----
   let y = H - M;
-  const bandH = Math.round(H * 0.3);
-  const jpg = r.image ? await coverJpeg(r.image, W, bandH) : null;
   const first = infos[0].page;
-  const tSize = r.title.length > 60 ? 27 : r.title.length > 40 ? 31 : r.title.length > 24 ? 36 : 42;
-  const titleLines = wrapPlain(f.title, r.title, tSize, W - 2 * M - 20);
-  const descLines = r.description ? wrapPlain(f.italic, bind(r.description), 12.5, Math.min(W - 2 * M, 440), C.ink2).slice(0, 4) : [];
-  const titleBlock = titleLines.length * tSize * 1.1 + (descLines.length ? 8 + descLines.length * 17.5 : 0);
+  const picW = Math.round((W - 2 * M) * 0.4);
+  const picH = Math.round(picW * 0.75);
+  const picX = W - M - picW;
+  const jpg = r.image ? await coverJpeg(r.image, picW, picH) : null;
+  const miseIds = jpg ? [] : pickMiseIds(r.ingredients, ctx.imageId).filter((id) => ctx.images.get(id));
+  const hasPic = !!jpg || miseIds.length > 0;
+  const headW = hasPic ? picX - M - 24 : W - 2 * M;
+  const tSize = (r.title.length > 60 ? 24 : r.title.length > 40 ? 28 : r.title.length > 24 ? 33 : 40) * (hasPic ? 1 : 1.15);
+  const titleLines = wrapPlain(f.title, r.title, tSize, headW);
+  const descLines = r.description ? wrapPlain(f.italic, bind(r.description), 12, Math.min(headW, 440), C.ink2).slice(0, hasPic ? 6 : 4) : [];
   if (jpg) {
-    const img = await doc.embedJpg(jpg);
-    first.drawImage(img, { x: 0, y: H - bandH, width: W, height: bandH });
-    first.drawRectangle({ x: 0, y: H - bandH - 3, width: W, height: 3, color: C.accent });
-    y = H - bandH - 3 - 36;
-  } else {
-    // ruhiger Kopf ohne Foto: getönte Fläche, grüner Balken, Vollkorn-Titel
-    const panelH = 54 + (eyebrowText ? 6 : -6) + titleBlock + 22;
-    first.drawRectangle({ x: 0, y: H - panelH, width: W, height: panelH, color: C.paper });
-    first.drawRectangle({ x: 0, y: H - 7, width: W, height: 7, color: C.accent });
-    y = H - 30 - 24;
+    first.drawImage(await doc.embedJpg(jpg), { x: picX, y: H - M - picH, width: picW, height: picH });
+  } else if (miseIds.length) {
+    const [hr, hg, hb] = hslToRgb(hslHue(miseHue(miseIds)), 0.32, 0.92);
+    first.drawRectangle({ x: picX, y: H - M - picH, width: picW, height: picH, color: rgb(hr, hg, hb) });
+    for (const it of composeMise(r.title, miseIds)) {
+      const img = ctx.images.get(it.id);
+      if (!img) continue;
+      const sz = (it.size / 100) * picH;
+      first.drawImage(img, { x: picX + (it.x / 100) * picW - sz / 2, y: H - M - (it.y / 100) * picH - sz / 2, width: sz, height: sz, rotate: degrees(-it.rot) });
+    }
   }
-  if (eyebrowText) {
-    const w = caps(ctx, first, eyebrowText, M, y, 7.4, C.wicker, 1.5);
-    first.drawLine({ start: { x: M + w + 10, y: y + 2.6 }, end: { x: M + w + 10 + 26, y: y + 2.6 }, thickness: 0.8, color: C.wicker });
-    y -= 6;
-  } else y += 6;
+  if (eyebrowText) { f.body.draw(first, eyebrowText, M, y - 8, 9, C.ink3); y -= 14; }
   for (const line of titleLines) { y -= tSize * 1.02; drawLine(first, line, M, y, tSize); y -= tSize * 0.08; }
   if (descLines.length) {
     y -= 8;
-    for (const line of descLines) { y -= 17.5; drawLine(first, line, M, y, 12.5); }
+    for (const line of descLines) { y -= 17; drawLine(first, line, M, y, 12); }
   }
-  const headBottom = y;
-
-  // ----- Kennzahlen: ruhige Zahlen zwischen zwei Haarlinien -----
   const factor = scaleFactor(r, o.servings);
   const servings = o.servings ?? r.servings;
-  const facts: Array<[string, string]> = [];
-  if (servings) facts.push([l.servings, String(servings)]);
-  else if (r.yieldText) facts.push([l.yield, r.yieldText]);
-  if (r.prepMin) facts.push([l.prep, formatMinutes(r.prepMin, o.lang)]);
-  if (r.cookMin) facts.push([l.cook, formatMinutes(r.cookMin, o.lang)]);
+  const meta: string[] = [];
+  if (r.prepMin) meta.push(`${l.prep} ${formatMinutes(r.prepMin, o.lang).replace(/\./g, '')}`);
+  if (r.cookMin) meta.push(`${l.cook} ${formatMinutes(r.cookMin, o.lang).replace(/\./g, '')}`);
   const tt = totalTime(r);
-  if (tt && tt !== r.prepMin && tt !== r.cookMin) facts.push([l.total, formatMinutes(tt, o.lang)]);
-  if (r.nutrition.calories && facts.length < 5) facts.push([l.energy, /\d\s*$/.test(r.nutrition.calories) ? `${r.nutrition.calories} kcal` : r.nutrition.calories]);
-  y = headBottom - (jpg ? 24 : 22);
-  if (facts.length) {
-    const colGap = 30;
-    const bandTop = y;
-    first.drawLine({ start: { x: M, y: bandTop }, end: { x: W - M, y: bandTop }, thickness: 0.6, color: C.ink });
-    let fx = M;
-    facts.forEach(([k, v], i) => {
-      const w = Math.max(capsWidth(f.bold, k, 6.4, 0.9), f.title.width(v, 18)) ;
-      if (i) { first.drawLine({ start: { x: fx - colGap / 2, y: bandTop - 9 }, end: { x: fx - colGap / 2, y: bandTop - 47 }, thickness: 0.5, color: C.line }); }
-      caps(ctx, first, k, fx, bandTop - 19, 6.4, C.ink3, 0.9);
-      f.title.draw(first, v, fx, bandTop - 40, 18, C.ink);
-      fx += w + colGap;
-    });
-    y = bandTop - 56;
-    first.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.5, color: C.line });
-  }
+  if (!r.prepMin && !r.cookMin && tt) meta.push(`${l.total} ${formatMinutes(tt, o.lang).replace(/\./g, '')}`);
+  if (servings) meta.push(l.forServings.replace('{n}', String(servings)));
+  else if (r.yieldText) meta.push(`${l.yield} ${r.yieldText}`);
+  if (r.nutrition.calories) meta.push(/\d\s*$/.test(r.nutrition.calories) ? `${r.nutrition.calories} kcal` : r.nutrition.calories);
+  y -= 18;
+  if (meta.length) { f.body.draw(first, meta.join('  ·  '), M, y, 9.5, C.ink2); y -= 8; }
+  y = Math.min(y, hasPic ? H - M - picH - 10 : y) - 4;
+  first.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.5, color: C.line });
   const top0 = y; // Oberkante des zweispaltigen Teils
 
   // ----- Zwei Spalten -----
@@ -389,7 +391,6 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
     const p = room(c, 70);
     const yy = st[c].y;
     f.title.draw(p, title, x, yy - 17, 21, C.ink);
-    p.drawRectangle({ x, y: yy - 28, width: 22, height: 2, color: C.accent });
     if (sub) { const sw = f.body.width(sub, 8.2); f.body.draw(p, sub, x + w - sw, yy - 16, 8.2, C.ink3); }
     st[c].y -= 46;
   };
@@ -397,7 +398,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
     const p = room(c, 62);
     st[c].y -= c === 'L' ? 6 : 8;
     const yy = st[c].y;
-    const tw = caps(ctx, p, title, x, yy - 8, 7.2, C.accent, 1.1);
+    const tw = caps(ctx, p, title, x, yy - 9, 9.5, C.ink2, 0, ctx.f.bold);
     p.drawLine({ start: { x: x + tw + 8, y: yy - 6 }, end: { x: x + w, y: yy - 6 }, thickness: 0.4, color: C.line });
     st[c].y -= c === 'L' ? 20 : 22;
   };
@@ -462,7 +463,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
       }
       const p = room('R', take * LH);
       const top = st.R.y;
-      if (!numberDone) { f.title.draw(p, String(s.number), rightX, top - 19.5, 27, C.accent); numberDone = true; }
+      if (!numberDone) { f.title.draw(p, String(s.number), rightX, top - 19.5, 27, C.ink3); numberDone = true; }
       lines.slice(from, from + take).forEach((ln, i) => drawLine(p, ln, rightX + numW, top - 11.5 - i * LH, SZ));
       st.R.y -= from + take >= lines.length ? Math.max(take * LH, 26) : take * LH;
       from += take;
@@ -488,9 +489,8 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
       const p = pageAt(st.R.i);
       const boxH = 22 + (firstChunk ? 22 : 0) + n * NL + 8;
       p.drawRectangle({ x: rightX, y: st.R.y - boxH, width: rightW, height: boxH, color: C.paper });
-      p.drawRectangle({ x: rightX, y: st.R.y - boxH, width: 3, height: boxH, color: C.accent });
       let ty = st.R.y - 20;
-      if (firstChunk) { caps(ctx, p, l.notes, rightX + 16, ty, 7.2, C.accent, 1.1); ty -= 20; }
+      if (firstChunk) { caps(ctx, p, l.notes, rightX + 16, ty, 9.5, C.ink2, 0, ctx.f.bold); ty -= 20; }
       lines.slice(from, from + n).forEach((ln, i) => drawLine(p, ln, rightX + 16, ty - i * NL, NS));
       st.R.y -= boxH + 8;
       from += n;
@@ -515,7 +515,7 @@ async function layoutRecipe(ctx: Ctx, r: PdfRecipe, o: PdfOpts): Promise<PageInf
     room(c, 26 + perCol * rh);
     let p = pageAt(st[c].i);
     let yy = st[c].y;
-    caps(ctx, p, l.nutrition, x, yy - 8, 7.2, C.accent, 1.1);
+    caps(ctx, p, l.nutrition, x, yy - 8, 9.5, C.ink2, 0, ctx.f.bold);
     const pw = f.body.width(l.perServing, 7.6);
     f.body.draw(p, l.perServing, x + w - pw, yy - 8, 7.6, C.ink3);
     yy -= 16;
@@ -615,7 +615,6 @@ export async function recipePdf(recipes: PdfRecipe[], o: PdfOpts): Promise<Blob>
     tocPages.forEach((p, ti) => {
       if (ti === 0) {
         f.title.draw(p, l.contents, M, H - M - 30, 30, C.ink);
-        p.drawRectangle({ x: M, y: H - M - 44, width: 26, height: 2.2, color: C.accent });
       } else f.title.draw(p, `${l.contents} · ${bookTitle}`, M, H - M - 12, 10.5, C.ink2);
     });
     recipes.forEach((r, i) => {
@@ -626,7 +625,7 @@ export async function recipePdf(recipes: PdfRecipe[], o: PdfOpts): Promise<Blob>
       const nw = f.title.width(n, 12.5);
       const t = ellipsize(f.title, r.title, 12.5, W - 2 * M - nw - 60);
       f.title.draw(p, t, M, yy, 12.5, C.ink);
-      f.title.draw(p, n, W - M - nw, yy, 12.5, C.accent);
+      f.title.draw(p, n, W - M - nw, yy, 12.5, C.ink3);
       const tw = f.title.width(t, 12.5);
       for (let x = M + tw + 8; x < W - M - nw - 8; x += 4.5) p.drawCircle({ x, y: yy + 2.6, size: 0.45, color: C.line });
       const sub = [r.tags.slice(0, 2).join(' · '), totalTime(r) ? formatMinutes(totalTime(r), o.lang) : ''].filter(Boolean).join('   ·   ');
@@ -680,10 +679,9 @@ async function coverPage(ctx: Ctx, recipes: PdfRecipe[], title: string, date: st
   const hasPhoto = drawn > 0;
   if (!hasPhoto) {
     cover.drawRectangle({ x: 0, y: 0, width: W, height: H, color: C.paper });
-    cover.drawRectangle({ x: 0, y: 0, width: 14, height: H, color: C.accent });
-  } else cover.drawRectangle({ x: 0, y: H - mh - 4, width: W, height: 4, color: C.accent });
+  }
   let y = hasPhoto ? H - mh - 4 - 62 : H * 0.62;
-  caps(ctx, cover, `${l.cookbook}  ·  ${instance}`, M, y, 8, C.wicker, 2);
+  caps(ctx, cover, `${l.cookbook}  ·  ${instance}`, M, y, 10, C.ink3);
   y -= 8;
   const size = title.length > 36 ? 38 : 50;
   for (const line of wrapPlain(f.title, title, size, W - 2 * M)) { y -= size * 1.02; drawLine(cover, line, M, y, size); y -= size * 0.08; }

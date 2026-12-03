@@ -1,13 +1,19 @@
-// Rezeptbibliothek: Kochbücher, Ordner (auch intelligente), Tags, Suche, Sortierung, Auswahl für Sammelaktionen.
-import { useEffect, useMemo, useState } from 'preact/hooks';
-import { Button, Glyph, IconButton, Segmented, Sheet, Spinner, Switch, Field, confirmDialog } from '../ui';
+// Rezeptbibliothek als Bücherregal: Suche, Filter als Wörter, das nächste geplante Gericht breit, darunter Cover.
+// Kochbücher, Ordner (auch intelligente), Tags, Sortierung und Mehrfachauswahl liegen hinter „Mehr“ und „Optionen“.
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Button, Glyph, IconButton, Segmented, Sheet, Spinner, Switch, Field, confirmDialog, relTime } from '../ui';
 import { navigate } from '../router';
-import { del, patch, post } from '../api';
+import { del, get, patch, post } from '../api';
 import { errorToast, toast } from '../store';
+import { useIngredientImage } from '../lib/ingimg';
 import { rt } from './i18n';
 import { loadLibrary, recentlyViewed, removeLocal, useLibrary, usePrefs, type Folder, type Library, type Recipe } from './data';
-import { RecipeImage, Stars, TagChip, TimeFacts, lang } from './parts';
+import { RecipeImage, TagChip, lang, mins } from './parts';
+import { isOld, isQuick, isVegetarian, type QuickFilter } from './filters';
+import { ingredientIdFromUrl } from './mise-core';
 import { matchQuery, matchRule, score, sortRecipes, tagCounts, type FolderRule, type SortMode } from '../../../shared/recipe/search';
+import { totalTime } from '../../../shared/recipe/model';
+import { parseIngredient } from '../../../shared/recipe/ingredient';
 import { BookSheet, NewBookSheet } from './Books';
 import { exportRecipes } from './share';
 
@@ -17,17 +23,54 @@ export const setPendingFiles = (f: File[]) => { pendingFiles = f; };
 export const takePendingFiles = () => { const f = pendingFiles; pendingFiles = []; return f; };
 
 type Collection = { kind: 'all' } | { kind: 'fav' } | { kind: 'recent' } | { kind: 'folder'; id: string };
+interface PlannedEntry { recipeId: string; day: string; slot: string }
+
+const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Das nächste geplante Gericht ab heute (Abendessen vor anderen Mahlzeiten des Tages). */
+function useNextPlanned(): PlannedEntry | null {
+  const [next, setNext] = useState<PlannedEntry | null>(null);
+  useEffect(() => {
+    const from = isoDay(new Date());
+    const to = isoDay(new Date(Date.now() + 14 * 864e5));
+    get<{ entries: Array<PlannedEntry & { recipeId: string | null }> }>(`/api/mealplan?from=${from}&to=${to}`)
+      .then((r) => {
+        const rank = (s: string) => (s === 'dinner' ? 0 : s === 'lunch' ? 1 : 2);
+        const e = r.entries.filter((x) => x.recipeId && x.day >= from).sort((a, b) => a.day.localeCompare(b.day) || rank(a.slot) - rank(b.slot))[0];
+        setNext(e ? { recipeId: e.recipeId!, day: e.day, slot: e.slot } : null);
+      })
+      .catch(() => setNext(null));
+  }, []);
+  return next;
+}
+
+/** „heute Abend geplant“, „morgen Mittag geplant“, „Do., 5. Dez. Abend geplant“. */
+function plannedLabel(p: PlannedEntry): string {
+  const today = isoDay(new Date());
+  const tomorrow = isoDay(new Date(Date.now() + 864e5));
+  const de = lang() === 'de';
+  const slot = rt(`slot.${p.slot}` as any).toLowerCase();
+  const day = p.day === today ? (de ? 'heute' : 'today') : p.day === tomorrow ? (de ? 'morgen' : 'tomorrow') : new Date(`${p.day}T12:00:00`).toLocaleDateString(lang(), { weekday: 'short', day: 'numeric', month: 'short' });
+  return de ? `${day} ${p.slot === 'dinner' ? 'Abend' : slot} geplant` : `planned for ${day}, ${slot}`;
+}
 
 export function RecipeLibrary() {
   const lib = useLibrary();
   const [prefs, setPrefs] = usePrefs();
   const [q, setQ] = useState(() => new URLSearchParams(location.search).get('q') ?? '');
   const [coll, setColl] = useState<Collection>({ kind: 'all' });
+  const [quick, setQuick] = useState<QuickFilter>('all');
   const [tags, setTags] = useState<string[]>([]);
   const [select, setSelect] = useState<Set<string> | null>(null);
   const [folderSheet, setFolderSheet] = useState<Folder | 'new' | null>(null);
   const [bookSheet, setBookSheet] = useState<string | null>(null);
   const [newBook, setNewBook] = useState(false);
+  const [sheet, setSheet] = useState<'books' | 'more' | 'options' | null>(null);
+  const planned = useNextPlanned();
+  const img = useIngredientImage();
+  const vegCache = useRef(new Map<string, boolean>());
+  const imgReady = img('Zwiebel') !== null;
+  useEffect(() => { vegCache.current.clear(); }, [imgReady]);
   // /recipes?book=<id> (z. B. nach dem Annehmen einer Kochbuch-Einladung): dieses Kochbuch zeigen
   useEffect(() => {
     const b = new URLSearchParams(location.search).get('book');
@@ -48,9 +91,16 @@ export function RecipeLibrary() {
 
   const books = lib?.cookbooks ?? [];
   const bookFilter = prefs.book !== 'all' && books.some((b) => b.id === prefs.book) ? prefs.book : 'all';
+  const activeBook = books.find((b) => b.id === bookFilter);
   const inBook = useMemo(() => (lib?.recipes ?? []).filter((r) => bookFilter === 'all' || r.cookbookId === bookFilter || !!r.sharedIn?.includes(bookFilter)), [lib, bookFilter]);
   const folders = (lib?.folders ?? []).filter((f) => bookFilter === 'all' || f.cookbookId === bookFilter);
   const tagColor = (name: string) => lib?.tagColors.find((t) => t.name.toLowerCase() === name.toLowerCase())?.color;
+  const veg = (r: Recipe) => {
+    const key = `${r.id}:${r.updatedAt}`;
+    let v = vegCache.current.get(key);
+    if (v === undefined) { v = isVegetarian(r.tags, r.ingredients.map((l) => { const g = parseIngredient(l); return g.section ? null : ingredientIdFromUrl(img(g.name)); })); vegCache.current.set(key, v); }
+    return v;
+  };
 
   const shown = useMemo(() => {
     let list = inBook;
@@ -60,13 +110,18 @@ export function RecipeLibrary() {
       const f = folders.find((x) => x.id === coll.id);
       if (f) list = list.filter((r) => (f.rule ? r.cookbookId === f.cookbookId && matchRule(r, f.rule) : r.folderIds.includes(f.id)));
     }
+    if (quick === 'fast') list = list.filter(isQuick);
+    if (quick === 'veg') list = list.filter(veg);
+    if (quick === 'old') list = list.filter((r) => isOld(r));
     if (tags.length) list = list.filter((r) => matchRule(r, { tags }));
     if (q.trim()) list = list.filter((r) => matchQuery(r, q)).sort((a, b) => score(b, q) - score(a, q));
+    else if (quick === 'old') list = [...list].sort((a, b) => (a.lastCookedAt ?? 0) - (b.lastCookedAt ?? 0));
+    else if (quick === 'fast') list = [...list].sort((a, b) => (totalTime(a) ?? 0) - (totalTime(b) ?? 0));
     else if (coll.kind !== 'recent') list = sortRecipes(list, prefs.sort as SortMode, lang());
     return list;
-  }, [inBook, coll, tags, q, prefs.sort, folders]);
+  }, [inBook, coll, quick, tags, q, prefs.sort, folders, imgReady]);
 
-  const topTags = useMemo(() => tagCounts(inBook).slice(0, 16), [inBook]);
+  const topTags = useMemo(() => tagCounts(inBook).slice(0, 24), [inBook]);
   const folderCount = (f: Folder) => (f.rule ? inBook.filter((r) => r.cookbookId === f.cookbookId && matchRule(r, f.rule)).length : inBook.filter((r) => r.folderIds.includes(f.id)).length);
 
   const onDrop = (e: DragEvent) => {
@@ -78,81 +133,71 @@ export function RecipeLibrary() {
     else if (url && /^https?:/.test(url.trim())) navigate(`/recipes/import?url=${encodeURIComponent(url.trim())}`);
   };
 
-  if (!lib) return <div class="page"><Spinner /></div>;
+  if (!lib) return <div class="page r-room r-room-book"><Spinner /></div>;
   const toggleSel = (id: string) => { const s = new Set(select); s.has(id) ? s.delete(id) : s.add(id); setSelect(s); };
   const selected = select ? shown.filter((r) => select.has(r.id)) : [];
+  const plain = quick === 'all' && coll.kind === 'all' && !tags.length && !q.trim() && !select;
+  const featured = plain && planned ? shown.find((r) => r.id === planned.recipeId) ?? null : null;
+  const grid = featured ? shown.filter((r) => r.id !== featured.id) : shown;
+  const activeColl = coll.kind === 'fav' ? rt('coll.fav') : coll.kind === 'recent' ? rt('coll.recent') : coll.kind === 'folder' ? folders.find((f) => f.id === coll.id)?.name ?? '' : '';
+  const word = (id: QuickFilter, label: string) => (
+    <button type="button" class={`r-word ${quick === id && coll.kind === 'all' ? 'is-on' : ''}`} aria-pressed={quick === id && coll.kind === 'all'} onClick={() => { setQuick(id); setColl({ kind: 'all' }); setTags([]); }}>{label}</button>
+  );
 
   return (
-    <div class={`page r-library ${dragging ? 'is-dragging' : ''}`} onDragOver={(e) => { if (e.dataTransfer?.types.includes('Files') || e.dataTransfer?.types.includes('text/uri-list')) { e.preventDefault(); setDragging(true); } }} onDragLeave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) setDragging(false); }} onDrop={onDrop}>
+    <div class={`page r-library r-room r-room-book ${dragging ? 'is-dragging' : ''}`} onDragOver={(e) => { if (e.dataTransfer?.types.includes('Files') || e.dataTransfer?.types.includes('text/uri-list')) { e.preventDefault(); setDragging(true); } }} onDragLeave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) setDragging(false); }} onDrop={onDrop}>
       <header class="r-lib-head">
-        <div class="r-lib-title">
-          <h1>{rt('lib.title')}</h1>
-          <span class="muted">{rt('lib.count', { n: inBook.length })}</span>
+        <div class="r-lib-top">
+          {books.length > 0 ? (
+            <button type="button" class="r-switch" aria-haspopup="dialog" aria-label={rt('lib.switchBook')} onClick={() => setSheet('books')}>
+              <span>{activeBook ? activeBook.name : rt('lib.allBooks')}</span><Glyph name="chevron" size={16} />
+            </button>
+          ) : <span />}
+          <span class="grow" />
+          <IconButton icon="plus" label={rt('lib.add')} class="r-lib-add" onClick={() => navigate('/recipes/import')} />
+          <IconButton icon="more" label={rt('lib.options')} onClick={() => setSheet('options')} />
         </div>
-        <div class="r-lib-actions">
-          <Button variant="quiet" icon="globe" onClick={() => navigate('/recipes/discover')}>{rt('discover.open')}</Button>
-          <Button variant="quiet" icon="calendar" onClick={() => navigate('/plan')}>{rt('plan.short')}</Button>
-          <Button variant="primary" icon="plus" onClick={() => navigate('/recipes/import')}><span class="long">{rt('lib.add')}</span><span class="short">{rt('lib.addShort')}</span></Button>
-        </div>
+        <h1>{rt('lib.title')}</h1>
+        <p class="r-lib-count">{rt('lib.count', { n: inBook.length })}</p>
       </header>
 
-      {books.length > 0 ? (
-        <nav class="r-books" aria-label={rt('books.title')}>
-          <button type="button" class={`pill ${bookFilter === 'all' ? 'is-on theme-weide' : ''}`} onClick={() => setPrefs({ book: 'all' })}>{rt('books.all')}</button>
-          {books.map((b) => (
-            <span class={`r-book-pill theme-${b.color}`}>
-              <button type="button" class={`pill theme-${b.color} ${bookFilter === b.id ? 'is-on' : ''}`} onClick={() => setPrefs({ book: b.id })}>
-                {b.memberCount > 1 && <Glyph name="users" size={15} />}{b.name}<span class="count">{b.recipeCount}</span>
-              </button>
-              {bookFilter === b.id && <IconButton icon="gear" label={rt('books.settings')} onClick={() => setBookSheet(b.id)} />}
-            </span>
-          ))}
-          <button type="button" class="pill pill-add" onClick={() => setNewBook(true)}><Glyph name="plus" size={15} />{rt('books.new')}</button>
-        </nav>
-      ) : null}
-
       {lib.recipes.length > 0 && <>
-      <div class="r-toolbar">
         <label class="r-search">
           <Glyph name="search" size={18} />
-          <input type="search" value={q} placeholder={rt('lib.search')} aria-label={rt('lib.searchLabel')} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+          <input type="search" value={q} placeholder={rt('lib.searchN', { n: inBook.length })} aria-label={rt('lib.searchLabel')} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
         </label>
-        <select class="input r-sort" value={prefs.sort} aria-label={rt('lib.sort')} onChange={(e) => setPrefs({ sort: (e.target as HTMLSelectElement).value })}>
-          {(['recent', 'added', 'title', 'cooked', 'lastCooked', 'time', 'rating'] as const).map((s) => <option value={s}>{rt(`sort.${s}`)}</option>)}
-        </select>
-        <div class="r-view-toggle" role="group" aria-label={rt('lib.view')}>
-          <IconButton icon="grid" label={rt('lib.grid')} active={prefs.view === 'grid'} onClick={() => setPrefs({ view: 'grid' })} />
-          <IconButton icon="rows" label={rt('lib.list')} active={prefs.view === 'list'} onClick={() => setPrefs({ view: 'list' })} />
-        </div>
-        <Button variant="quiet" onClick={() => setSelect(select ? null : new Set())}>{select ? rt('common.done') : rt('lib.select')}</Button>
-        <OfflineButton lib={lib} />
-      </div>
 
-      <nav class="r-colls" aria-label={rt('lib.collections')}>
-        <CollBtn on={coll.kind === 'all'} onClick={() => setColl({ kind: 'all' })} label={rt('coll.all')} n={inBook.length} />
-        <CollBtn on={coll.kind === 'fav'} onClick={() => setColl({ kind: 'fav' })} label={rt('coll.fav')} icon="heart" n={inBook.filter((r) => r.favorite).length} />
-        <CollBtn on={coll.kind === 'recent'} onClick={() => setColl({ kind: 'recent' })} label={rt('coll.recent')} icon="history" />
-        {folders.map((f) => (
-          <CollBtn on={coll.kind === 'folder' && coll.id === f.id} onClick={() => setColl({ kind: 'folder', id: f.id })} onEdit={() => setFolderSheet(f)} label={f.name} icon={f.rule ? 'sort' : 'folder'} n={folderCount(f)} />
-        ))}
-        <button type="button" class="r-coll r-coll-add" onClick={() => setFolderSheet('new')}><Glyph name="plus" size={16} />{rt('folder.new')}</button>
-      </nav>
+        <nav class="r-words" aria-label={rt('filter.label')}>
+          {word('all', rt('filter.all'))}
+          {word('fast', rt('filter.fast'))}
+          {word('veg', rt('filter.veg'))}
+          {word('old', rt('filter.old'))}
+          <button type="button" class={`r-word r-word-more ${coll.kind !== 'all' ? 'is-on' : ''}`} aria-haspopup="dialog" onClick={() => setSheet('more')}>
+            <span>{activeColl || rt('filter.more')}</span><Glyph name="chevron" size={14} />
+          </button>
+        </nav>
+        {tags.length > 0 && (
+          <p class="r-tagline">{tags.join(' · ')} <button type="button" class="link" onClick={() => setTags([])}>{rt('lib.clearTags')}</button></p>
+        )}
       </>}
 
-      {topTags.length > 0 && (
-        <div class="r-tagbar" role="group" aria-label={rt('lib.tags')}>
-          {topTags.map((t) => <TagChip name={t.name} color={tagColor(t.name)} active={tags.includes(t.name)} onClick={() => setTags(tags.includes(t.name) ? tags.filter((x) => x !== t.name) : [...tags, t.name])} />)}
-          {tags.length > 0 && <button type="button" class="link" onClick={() => setTags([])}>{rt('lib.clearTags')}</button>}
-        </div>
+      {featured && (
+        <a class="r-feature" href={`/recipes/${featured.id}`}>
+          <span class="r-card-media"><RecipeImage src={featured.image} title={featured.title} recipe={featured} class="r-cover r-cover-wide" /></span>
+          <span class="r-card-body">
+            <strong class="r-card-title r-card-title-lg">{featured.title}</strong>
+            <span class="r-card-meta">{[plannedLabel(planned!), totalTime(featured) ? mins(totalTime(featured)) : ''].filter(Boolean).join(' · ')}</span>
+          </span>
+        </a>
       )}
 
-      {!lib.recipes.length ? <EmptyLibrary /> : !shown.length ? (
-        <div class="r-none"><p>{q ? rt('lib.noMatch', { q }) : rt('lib.emptyColl')}</p>{q && <button type="button" class="link" onClick={() => setQ('')}>{rt('lib.clearSearch')}</button>}</div>
+      {!lib.recipes.length ? <EmptyLibrary /> : !grid.length && !featured ? (
+        <div class="r-none"><p>{q ? rt('lib.noMatch', { q }) : quick === 'fast' ? rt('lib.noneFast') : rt('lib.emptyColl')}</p>{q && <button type="button" class="link" onClick={() => setQ('')}>{rt('lib.clearSearch')}</button>}</div>
       ) : (
         <ul class={`r-grid ${prefs.view === 'list' ? 'is-list' : ''}`}>
-          {shown.map((r) => (
+          {grid.map((r) => (
             <li key={r.id}>
-              <RecipeCard r={r} tagColor={tagColor} selectable={!!select} selected={!!select?.has(r.id)} onSelect={() => toggleSel(r.id)} />
+              <RecipeCard r={r} quick={quick} selectable={!!select} selected={!!select?.has(r.id)} onSelect={() => toggleSel(r.id)} />
             </li>
           ))}
         </ul>
@@ -173,8 +218,58 @@ export function RecipeLibrary() {
             toast(rt('lib.deleted', { n: selected.length }));
             void loadLibrary(true);
           }}>{rt('common.delete')}</Button>
+          <Button variant="quiet" onClick={() => setSelect(null)}>{rt('common.done')}</Button>
         </div>
       )}
+
+      <Sheet open={sheet === 'books'} onClose={() => setSheet(null)} title={rt('books.title')}>
+        <ul class="r-rows">
+          <li><button type="button" class={`r-row ${bookFilter === 'all' ? 'is-on' : ''}`} onClick={() => { setPrefs({ book: 'all' }); setColl({ kind: 'all' }); setSheet(null); }}><Glyph name="book" /><span class="grow">{rt('lib.allBooks')}</span><small>{lib.recipes.length}</small></button></li>
+          {books.map((b) => (
+            <li><button type="button" class={`r-row ${bookFilter === b.id ? 'is-on' : ''}`} onClick={() => { setPrefs({ book: b.id }); setColl({ kind: 'all' }); setSheet(null); }}><Glyph name={b.memberCount > 1 ? 'users' : 'book'} /><span class="grow">{b.name}</span><small>{b.recipeCount}</small></button></li>
+          ))}
+          {activeBook && <li><button type="button" class="r-row" onClick={() => { setSheet(null); setBookSheet(activeBook.id); }}><Glyph name="gear" /><span class="grow">{rt('books.settings')}</span></button></li>}
+          <li><button type="button" class="r-row" onClick={() => { setSheet(null); setNewBook(true); }}><Glyph name="plus" /><span class="grow">{rt('books.new')}</span></button></li>
+        </ul>
+      </Sheet>
+
+      <Sheet open={sheet === 'more'} onClose={() => setSheet(null)} title={rt('filter.moreTitle')}>
+        <ul class="r-rows">
+          <li><button type="button" class={`r-row ${coll.kind === 'all' ? 'is-on' : ''}`} onClick={() => { setColl({ kind: 'all' }); setSheet(null); }}><Glyph name="book" /><span class="grow">{rt('coll.all')}</span><small>{inBook.length}</small></button></li>
+          <li><button type="button" class={`r-row ${coll.kind === 'fav' ? 'is-on' : ''}`} onClick={() => { setColl({ kind: 'fav' }); setQuick('all'); setSheet(null); }}><Glyph name="heart" /><span class="grow">{rt('coll.fav')}</span><small>{inBook.filter((r) => r.favorite).length}</small></button></li>
+          <li><button type="button" class={`r-row ${coll.kind === 'recent' ? 'is-on' : ''}`} onClick={() => { setColl({ kind: 'recent' }); setQuick('all'); setSheet(null); }}><Glyph name="history" /><span class="grow">{rt('coll.recent')}</span></button></li>
+          {folders.map((f) => (
+            <li class="r-row-wrap">
+              <button type="button" class={`r-row ${coll.kind === 'folder' && coll.id === f.id ? 'is-on' : ''}`} onClick={() => { setColl({ kind: 'folder', id: f.id }); setQuick('all'); setSheet(null); }}><Glyph name={f.rule ? 'sort' : 'folder'} /><span class="grow">{f.name}</span><small>{folderCount(f)}</small></button>
+              <IconButton icon="edit" label={rt('folder.edit')} onClick={() => { setSheet(null); setFolderSheet(f); }} />
+            </li>
+          ))}
+          <li><button type="button" class="r-row" onClick={() => { setSheet(null); setFolderSheet('new'); }}><Glyph name="plus" /><span class="grow">{rt('folder.new')}</span></button></li>
+        </ul>
+        {topTags.length > 0 && (
+          <div class="r-tagbar" role="group" aria-label={rt('lib.tags')}>
+            {topTags.map((t) => <TagChip name={t.name} color={tagColor(t.name)} active={tags.includes(t.name)} onClick={() => setTags(tags.includes(t.name) ? tags.filter((x) => x !== t.name) : [...tags, t.name])} />)}
+          </div>
+        )}
+      </Sheet>
+
+      <Sheet open={sheet === 'options'} onClose={() => setSheet(null)} title={rt('lib.options')}>
+        <div class="form">
+          <Field label={rt('lib.sort')}>
+            <select class="input r-sort" value={prefs.sort} onChange={(e) => setPrefs({ sort: (e.target as HTMLSelectElement).value })}>
+              {(['recent', 'added', 'title', 'cooked', 'lastCooked', 'time', 'rating'] as const).map((s) => <option value={s}>{rt(`sort.${s}`)}</option>)}
+            </select>
+          </Field>
+          <Field label={rt('lib.view')}>
+            <Segmented label={rt('lib.view')} value={prefs.view} onChange={(v) => setPrefs({ view: v })} options={[{ value: 'grid', label: rt('lib.grid') }, { value: 'list', label: rt('lib.list') }]} />
+          </Field>
+        </div>
+        <ul class="r-rows">
+          <li><button type="button" class="r-row" onClick={() => { setSheet(null); setSelect(new Set()); }}><Glyph name="check" /><span class="grow">{rt('lib.select')}</span></button></li>
+          <li><button type="button" class="r-row" onClick={() => navigate('/recipes/discover')}><Glyph name="globe" /><span class="grow">{rt('discover.open')}</span></button></li>
+          <li><OfflineRow lib={lib} /></li>
+        </ul>
+      </Sheet>
 
       {dragging && <div class="r-dropzone" aria-hidden="true"><Glyph name="upload" size={40} /><p>{rt('import.dropHere')}</p></div>}
       {folderSheet && <FolderSheet lib={lib} folder={folderSheet === 'new' ? null : folderSheet} defaultBook={bookFilter !== 'all' ? bookFilter : lib.cookbooks[0]?.id} onClose={() => setFolderSheet(null)} onDeleted={() => setColl({ kind: 'all' })} />}
@@ -184,32 +279,23 @@ export function RecipeLibrary() {
   );
 }
 
-function CollBtn({ on, onClick, onEdit, label, n, icon }: { on: boolean; onClick: () => void; onEdit?: () => void; label: string; n?: number; icon?: string }) {
-  return (
-    <span class={`r-coll-wrap ${on ? 'is-on' : ''}`}>
-      <button type="button" class={`r-coll ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={onClick}>
-        {icon && <Glyph name={icon} size={16} />}<span>{label}</span>{n !== undefined && <span class="r-coll-n">{n}</span>}
-      </button>
-      {on && onEdit && <IconButton icon="edit" label={rt('folder.edit')} onClick={onEdit} />}
-    </span>
-  );
-}
-
-export function RecipeCard({ r, tagColor, selectable, selected, onSelect }: { r: Recipe; tagColor: (n: string) => string | undefined; selectable?: boolean; selected?: boolean; onSelect?: () => void }) {
+/** Cover: Foto oder Mise en place, Titel in Vollkorn, darunter eine Meta-Zeile (Herkunft, Zeit oder „7 mal gekocht“). */
+export function RecipeCard({ r, quick, selectable, selected, onSelect }: { r: Recipe; quick?: QuickFilter; selectable?: boolean; selected?: boolean; onSelect?: () => void }) {
+  const t = totalTime(r);
+  const origin = r.sourceName || r.tags[0] || '';
+  const meta = [
+    quick === 'old' ? (r.lastCookedAt ? relTime(r.lastCookedAt, lang()) : '') : origin || (r.cookedCount > 0 ? rt('lib.timesCooked', { n: r.cookedCount }) : ''),
+    t ? mins(t) : '',
+  ].filter(Boolean).join(' · ');
   const content = (
     <>
       <span class="r-card-media">
-        <RecipeImage src={r.image} title={r.title} />
-        {r.favorite && <span class="r-card-fav" aria-label={rt('coll.fav')}><Glyph name="heart" size={16} /></span>}
+        <RecipeImage src={r.image} title={r.title} recipe={r} class="r-cover" />
+        {r.favorite && <span class="r-card-fav" role="img" aria-label={rt('coll.fav')}><Glyph name="heart" size={15} /></span>}
       </span>
       <span class="r-card-body">
         <strong class="r-card-title">{r.title}</strong>
-        <span class="r-card-meta">
-          <TimeFacts r={r} compact />
-          {r.rating > 0 && <Stars value={r.rating} size={13} />}
-          {r.cookedCount > 0 && <span class="r-fact">{rt('card.cooked', { n: r.cookedCount })}</span>}
-        </span>
-        {r.tags.length > 0 && <span class="r-card-tags">{r.tags.slice(0, 3).map((t) => <TagChip name={t} color={tagColor(t)} />)}</span>}
+        {meta && <span class="r-card-meta">{meta}</span>}
       </span>
     </>
   );
@@ -327,10 +413,10 @@ function clean(r: FolderRule): FolderRule {
 }
 
 /** Alle Rezepte samt Bildern einmal laden: Der Service Worker legt sie dabei für offline ab. */
-function OfflineButton({ lib }: { lib: Library }) {
+function OfflineRow({ lib }: { lib: Library }) {
   const [state, setState] = useState<string | null>(null);
   return (
-    <IconButton icon="download" label={state ?? rt('offline.go')} onClick={async () => {
+    <button type="button" class="r-row" onClick={async () => {
       if (state) return;
       const all = lib.recipes;
       let n = 0;
@@ -345,6 +431,6 @@ function OfflineButton({ lib }: { lib: Library }) {
       }
       setState(null);
       toast(rt('offline.done', { n }));
-    }} />
+    }}><Glyph name="download" />{state ?? rt('offline.go')}</button>
   );
 }

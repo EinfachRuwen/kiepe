@@ -168,6 +168,14 @@ const de = {
   'version.title': 'Version & Updates', 'version.running': 'Läuft: Kiepe {version}', 'version.available': 'Update verfügbar.', 'version.upstream': 'Neu: Kiepe {version}',
   'version.upToDate': 'Auf dem neuesten Stand von {repo}.', 'version.checkFailed': 'Update-Prüfung gerade nicht möglich (GitHub nicht erreichbar).',
   'version.check': 'Jetzt prüfen', 'version.guide': 'Anleitung: Kiepe aktualisieren', 'version.howTo': 'So aktualisierst du deine Installation →',
+  'icons.fotos': 'Fotos', 'design.revising': 'Kiepe ist vorerst das einzige Design. Apple, Klar und Markt werden überarbeitet.',
+  'list.sub.open': '{open} von {total} offen', 'list.sub.openOnly': '{n} offen', 'list.sub.allBasket': 'Alles im Korb', 'list.sub.nothing': 'Noch nichts auf der Liste',
+  'list.sub.with': 'mit {names}', 'list.sub.here': '{n} gerade dabei', 'list.sub.items': '{n} Artikel',
+  'list.pick': 'Liste wählen', 'list.pick.title': 'Deine Listen', 'list.basket': 'Im Korb', 'list.basket.toggle': 'Im Korb: {n} Artikel',
+  'list.more': 'Mehr', 'list.more.view': 'Ansicht', 'list.more.store': 'Geschäft', 'list.more.undo': 'Rückgängig-Verlauf',
+  'layout.raster': 'Raster', 'layout.zeilen': 'Zeilen', 'layout.toGrid': 'Ansicht: Raster', 'layout.toRows': 'Ansicht: Zeilen',
+  'share.notify': 'Mitglieder benachrichtigen', 'share.qr': 'Mit QR-Code teilen',
+  'item.qty': 'Menge ändern',
 } as const;
 
 type Key = keyof typeof de;
@@ -340,6 +348,14 @@ const en: Record<Key, string> = {
   'version.title': 'Version & updates', 'version.running': 'Running: Kiepe {version}', 'version.available': 'Update available.', 'version.upstream': 'New: Kiepe {version}',
   'version.upToDate': 'Up to date with {repo}.', 'version.checkFailed': 'Update check not possible right now (GitHub unreachable).',
   'version.check': 'Check now', 'version.guide': 'Guide: updating Kiepe', 'version.howTo': 'How to update your installation →',
+  'icons.fotos': 'Photos', 'design.revising': 'Kiepe is the only design for now. Apple, Clear and Market are being reworked.',
+  'list.sub.open': '{open} of {total} open', 'list.sub.openOnly': '{n} open', 'list.sub.allBasket': 'All in the basket', 'list.sub.nothing': 'Nothing on the list yet',
+  'list.sub.with': 'with {names}', 'list.sub.here': '{n} here now', 'list.sub.items': '{n} items',
+  'list.pick': 'Choose list', 'list.pick.title': 'Your lists', 'list.basket': 'In the basket', 'list.basket.toggle': 'In the basket: {n} items',
+  'list.more': 'More', 'list.more.view': 'View', 'list.more.store': 'Store', 'list.more.undo': 'Undo history',
+  'layout.raster': 'Grid', 'layout.zeilen': 'Rows', 'layout.toGrid': 'View: grid', 'layout.toRows': 'View: rows',
+  'share.notify': 'Notify members', 'share.qr': 'Share with QR code',
+  'item.qty': 'Change amount',
 };
 
 let lang: Lang = 'de';

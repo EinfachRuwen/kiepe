@@ -12,6 +12,7 @@ import { normalize } from '../../shared/normalize';
 import type { Catalog, CatalogItem, Lang } from '../../shared/types';
 import { parseEntry, type ParsedEntry } from '../../shared/parser';
 import { getLang, setLang, t } from './i18n';
+import { resolveAddPos, resolveIconStyle, resolveListLayout, type AddPos, type IconStyle, type ListLayout } from './lib/prefs';
 import iconData from '../../shared/icons.json';
 import picData from '../../shared/pics.json';
 import { classifyIcon, displayIcon, type IconContext, type IconKind } from '../../shared/iconrules';
@@ -74,13 +75,20 @@ export const getMatcher = () => matcher;
 export const extraIcons = new Set<string>(iconData.extra);
 /** Bild-Icons „Frisch“ (public/i/<key>.webp) mit ihrem Gegenstück im Emoji-Sprite „Klassisch“. */
 export const picIcons: Record<string, string> = picData;
-export type AddPos = 'top' | 'bottom';
-export let addPos: AddPos = (() => { try { return localStorage.getItem('kiepe.addPos') === 'bottom' ? 'bottom' : 'top'; } catch { return 'top'; } })();
-export function setAddPos(v: AddPos) { addPos = v; try { localStorage.setItem('kiepe.addPos', v); } catch { /* egal */ } setState({}); }
-export type IconStyle = 'frisch' | 'klassisch';
-export let iconStyle: IconStyle = (() => { try { return localStorage.getItem('kiepe.iconStyle') === 'klassisch' ? 'klassisch' : 'frisch'; } catch { return 'frisch'; } })();
-export function setIconStyle(v: IconStyle) { iconStyle = v; try { localStorage.setItem('kiepe.iconStyle', v); } catch { /* egal */ } setState({}); }
-export const allIcons = (): string[] => iconStyle === 'frisch' ? [...Object.keys(picData), ...iconData.main, ...iconData.extra] : [...iconData.main, ...iconData.extra];
+export type { AddPos, IconStyle, ListLayout };
+const readPref = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
+const writePref = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* egal */ } };
+/** Eingabefeld unten (Handy) oder oben (Desktop), solange nichts gewählt wurde; am Desktop-Fenster wird beim Rendern neu entschieden. */
+let addPosChoice: string | null = readPref('kiepe.addPos');
+export function addPosFor(width: number): AddPos { return resolveAddPos(addPosChoice, width); }
+export function setAddPos(v: AddPos) { addPosChoice = v; writePref('kiepe.addPos', v); setState({}); }
+export let iconStyle: IconStyle = resolveIconStyle(readPref('kiepe.iconStyle'), readPref('kiepe.me') !== null || readPref('kiepe.lists') !== null);
+// Die erste Entscheidung festhalten: sonst hielte ein neues Gerät nach der Anmeldung (dann liegen Daten vor) plötzlich „Frisch“ für seine Wahl
+if (readPref('kiepe.iconStyle') === null) writePref('kiepe.iconStyle', iconStyle);
+export function setIconStyle(v: IconStyle) { iconStyle = v; writePref('kiepe.iconStyle', v); setState({}); }
+export let listLayout: ListLayout = resolveListLayout(readPref('kiepe.listLayout'));
+export function setListLayout(v: ListLayout) { listLayout = v; writePref('kiepe.listLayout', v); setState({}); }
+export const allIcons = (): string[] => iconStyle !== 'klassisch' ? [...Object.keys(picData), ...iconData.main, ...iconData.extra] : [...iconData.main, ...iconData.extra];
 /** Kontext für die Icon-Regeln (shared/iconrules.ts): Katalog, Namens-Treffer und altes Klassisch-Icon. */
 const iconCtx: IconContext = { catalogIcon: (id) => matcher.get(id)?.i, guess: (name) => matcher.guessIcon(name), classic: (i) => picIcons[i] };
 /**
