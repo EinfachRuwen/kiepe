@@ -100,15 +100,17 @@ export function ListView({ id }: { id: string }) {
           <button type="button" class="list-name" aria-haspopup="dialog" aria-label={`${list.name}: ${t('list.pick')}`} onClick={() => setSheet('pick')}>
             <h1>{list.name}</h1><Glyph name="chevron" size={20} />
           </button>
+          <div class="list-subrow">
           <p class="list-sub">
-            {sub}
-            {others.length > 0 && <span class="live-dot" title={detail.members.filter((m) => others.includes(m.id)).map((m) => m.name).join(', ')}> · {t('list.sub.here', { n: others.length })}</span>}
-          </p>
+              {sub}
+              {others.length > 0 && <span class="live-dot" title={detail.members.filter((m) => others.includes(m.id)).map((m) => m.name).join(', ')}> · {t('list.sub.here', { n: others.length })}</span>}
+            </p>
+            {list.kind === 'shopping' && canEdit && openN > 0 && (
+              <Button variant="primary" class="list-shop" onClick={() => navigate(`/lists/${id}/shop`)}>{st('shop.go')}</Button>
+            )}
+          </div>
         </div>
         <div class="list-actions">
-          {list.kind === 'shopping' && canEdit && openN > 0 && (
-            <Button variant="primary" class="list-shop" onClick={() => navigate(`/lists/${id}/shop`)}>{st('shop.go')}</Button>
-          )}
           <IconButton icon={nextLayout === 'zeilen' ? 'rows' : 'grid'} label={t(nextLayout === 'zeilen' ? 'layout.toRows' : 'layout.toGrid')} onClick={() => setListLayout(nextLayout)} />
           <IconButton icon="share" label={t('list.share')} onClick={() => setSheet('share')} />
           <IconButton icon="more" label={t('list.more')} onClick={() => setSheet('more')} />

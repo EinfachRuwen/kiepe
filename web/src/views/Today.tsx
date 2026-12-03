@@ -51,18 +51,21 @@ function useToday() {
     if (busy.current || (!force && c && c.day === day && Date.now() - c.at < FRESH_MS)) return;
     busy.current = true;
     try {
-      const res = await getIfChanged<TodayData>(`/api/today?day=${day}`, !force && c && c.day === day ? c.etag : undefined);
+      const res = await getIfChanged<TodayData>(`/api/today?day=${day}`, c && c.day === day ? c.etag : undefined);
       const next: Cache = res.changed ? { at: Date.now(), day, etag: res.etag, data: res.data } : { ...c!, at: Date.now() };
       safeSet(KEY, JSON.stringify(next));
       setCache(next); setOffline(false);
     } catch { setOffline(true); } finally { busy.current = false; }
   };
   useEffect(() => {
-    void load();
+    // beim Öffnen immer frisch fragen (mit ETag: unverändert = 304), nur das Nachladen im Hintergrund ist gedrosselt
+    void load(true);
     const f = () => { if (document.visibilityState === 'visible') void load(); };
+    const dirty = () => { setTimeout(() => void load(true), 400); };
     document.addEventListener('visibilitychange', f);
     window.addEventListener('online', f);
-    return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('online', f); };
+    window.addEventListener('kiepe:today-dirty', dirty);
+    return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('online', f); window.removeEventListener('kiepe:today-dirty', dirty); };
   }, []);
   return { data: cache && cache.day === localDay() ? cache.data : cache?.data ?? null, offline, reload: () => load(true) };
 }
@@ -75,7 +78,7 @@ const dateLine = () => {
 const namesToInputs = (names: string[]) => names.map((n) => entryToInput(parseEntry(n, getMatcher())));
 
 /** Eine Zutat bzw. mehrere auf die Standardliste legen; Rückmeldung als Hinweis mit „Rückgängig“. */
-async function addToDefault(listId: string, listName: string, inputs: AddInput[]) {
+async function addToDefaultRaw(listId: string, listName: string, inputs: AddInput[]) {
   const before = new Set((getState().details[listId]?.items ?? []).map((i) => i.id));
   const { already } = await addItems(listId, inputs);
   const wanted = new Set(inputs.map((i) => normalize(i.name)));
@@ -83,6 +86,11 @@ async function addToDefault(listId: string, listName: string, inputs: AddInput[]
   if (!created.length) { if (already.length) toast(t('add.already', { name: already[0].name })); return; }
   const text = created.length === 1 ? t('omni.addedOne', { name: created[0].name, list: listName }) : t('omni.addedMany', { n: created.length, list: listName });
   toast(text, { label: t('undo.button'), run: () => { for (const c of created) void removeItem(listId, c.id, { record: false }).catch(errorToast); } });
+}
+async function addToDefault(listId: string, listName: string, inputs: AddInput[]) {
+  await addToDefaultRaw(listId, listName, inputs);
+  // Notiz und „es fehlt“ sofort neu berechnen lassen
+  window.dispatchEvent(new Event('kiepe:today-dirty'));
 }
 
 function Note({ note, listId, listName }: { note: Piece[][]; listId: string | null; listName: string }) {

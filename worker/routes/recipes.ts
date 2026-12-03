@@ -648,17 +648,20 @@ recipeRoutes.get('/mealplan', async (c) => {
 
 recipeRoutes.post('/mealplan', async (c) => {
   const a = requireScope(c, 'write');
-  const b = await parseBody(c, z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), slot: z.enum(['breakfast', 'lunch', 'dinner', 'snack']).default('dinner'), recipeId: z.string().max(40).nullable().optional(), title: z.string().trim().max(200).optional(), servings: z.number().int().min(1).max(999).default(2), note: z.string().max(300).optional() }));
+  const b = await parseBody(c, z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), slot: z.enum(['breakfast', 'lunch', 'dinner', 'snack']).default('dinner'), recipeId: z.string().max(40).nullable().optional(), title: z.string().trim().max(200).optional(), servings: z.number().int().min(1).max(999).optional(), note: z.string().max(300).optional() }));
   let title = b.title;
+  let servings = b.servings ?? 2;
   let book: string | null = null;
   if (b.recipeId) {
     const { row } = await recipeFor(c.env, a.user.id, b.recipeId, 'viewer');
     title = title || row.title;
     book = row.cookbook_id;
+    // ohne Angabe: Portionen des Rezepts statt fest 2
+    if (b.servings === undefined && row.servings) servings = row.servings;
   }
   if (!title) throw new HttpError(400, 'validation', 'Titel fehlt');
   const id = randomId();
-  await c.env.DB.prepare('INSERT INTO meal_plan (id, user_id, day, slot, recipe_id, title, servings, created_at, cookbook_id, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, a.user.id, b.day, b.slot, b.recipeId ?? null, title, b.servings, now(), book, b.note ?? '').run();
+  await c.env.DB.prepare('INSERT INTO meal_plan (id, user_id, day, slot, recipe_id, title, servings, created_at, cookbook_id, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, a.user.id, b.day, b.slot, b.recipeId ?? null, title, servings, now(), book, b.note ?? '').run();
   return c.json({ id }, 201);
 });
 

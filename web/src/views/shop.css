@@ -19,7 +19,7 @@ body[data-shop] .toasts { bottom: calc(112px + env(safe-area-inset-bottom)); z-i
 .shop-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s5) var(--s6); max-width: 720px; width: 100%; margin-inline: auto; animation: fade-up var(--dur-3) var(--ease); }
 .shop-section { padding-top: var(--s6); }
 .shop-section h2 { display: grid; gap: 0; padding-bottom: var(--s2); font-size: var(--fs-lg); line-height: 28px; font-weight: 500; color: var(--ink); }
-.shop-section h2 small { font-size: var(--fs-xs); line-height: 16px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.shop-section h2 small { font-size: var(--fs-xs); line-height: 16px; font-weight: 400; color: var(--ink-3); }
 .shop-row {
   display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: var(--s4); width: 100%; height: 76px; padding: 0 var(--s1);
   border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
@@ -43,7 +43,7 @@ body[data-shop] .toasts { bottom: calc(112px + env(safe-area-inset-bottom)); z-i
 .shop-sum { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
 .shop-total { display: grid; min-width: 0; }
 .shop-total small { font-size: var(--fs-xs); line-height: 16px; color: var(--ink-2); }
-.shop-total b { font-size: var(--fs-lg); line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shop-total b { font-size: var(--fs-lg); line-height: 28px; font-weight: 600; font-variant-numeric: lining-nums proportional-nums; white-space: nowrap; }
 .shop-cardbtn { grid-row: 1 / span 2; }
 .shop-cardbtn { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-sm); background: var(--sunk); color: var(--ink-2); cursor: pointer; transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
 .shop-cardbtn:active { transform: scale(0.98); }

@@ -10,4 +10,7 @@
 .tile.swipe-armed.swipe-right .swipe-bg.is-right { background: color-mix(in oklab, var(--accent) 26%, var(--paper)); }
 
 /* „Einkaufen“ im Listenkopf: Primär, klein */
-.list-shop { min-height: 40px; padding: 0 var(--s4); margin-right: var(--s2); align-self: center; font-size: var(--fs-sm); }
+.list-shop { min-height: 40px; padding: 0 var(--s4); flex: none; font-size: var(--fs-sm); }
+.list-head .list-title-block { flex: 1; }
+.list-subrow { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.list-subrow .list-sub { min-width: 0; }
