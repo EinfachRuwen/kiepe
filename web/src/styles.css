@@ -699,3 +699,18 @@ button.section-title[aria-expanded='true'] .glyph { transform: rotate(180deg); }
 .store-detail { display: grid; gap: var(--s3); padding: var(--s2) 0 var(--s3); flex-basis: 100%; }
 
 .share-sheet .btn, .more-sheet .btn { justify-self: start; padding-left: 0; }
+
+/* ---------- Hinweise beim ersten Mal und leere Zustände (DESIGN.md §7) ---------- */
+.hint-once { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin: 0 0 var(--s3); padding-left: var(--s1); color: var(--ink-2); font-size: var(--fs-sm); line-height: 20px; animation: fade-up var(--dur-2) var(--ease); }
+.hint-x { flex: none; width: 44px; height: 44px; margin: -10px -6px -10px 0; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-3); cursor: pointer; }
+.hint-x:hover { color: var(--ink); }
+.empty-state { display: grid; justify-items: start; gap: var(--s2); max-width: 420px; padding: var(--s6) 0; }
+.empty-state .empty-photo { width: 120px; height: 120px; object-fit: contain; filter: var(--cutout-shadow); margin-bottom: var(--s2); }
+.empty-state h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: var(--fs-xl); line-height: 32px; }
+.empty-state p { margin: 0; color: var(--ink-2); text-wrap: pretty; }
+.empty-act { margin-top: var(--s3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); width: 100%; }
+.empty-act .input { flex: 1 1 200px; min-width: 0; }
+.empty-link { min-height: 48px; padding: 0 var(--s1); border: 0; border-radius: var(--r-sm); background: none; color: var(--accent); font: inherit; font-weight: 500; cursor: pointer; }
+.today .empty-state { padding: 0; }
+.r-empty-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); width: 100%; align-items: center; }
+.r-empty-form .empty-link { grid-column: 1 / -1; justify-self: start; }

@@ -47,15 +47,29 @@ export interface SocialPost {
   links: string[];
   /** Die Plattform gibt ohne Anmeldung nur einen gekürzten Text heraus (Facebook): Zutaten und Schritte können fehlen. */
   truncated?: boolean;
+  /** Veröffentlichungsdatum des Beitrags (ISO 8601, UTC), falls die Seite es liefert */
+  postedAt?: string;
 }
 
 // ---------- Hilfen ----------
 const meta = (html: string, name: string): string | null => {
-  const re = new RegExp(`<meta[^>]+(?:property|name)=["']${name.replace(/[:.]/g, '\\$&')}["'][^>]*>`, 'i');
+  const re = new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${name.replace(/[:.]/g, '\\$&')}["'][^>]*>`, 'i');
   const tag = re.exec(html)?.[0];
   const c = tag && /content=(["'])([\s\S]*?)\1/i.exec(tag);
   return c ? decodeEntities(c[2]) : null;
 };
+
+/**
+ * Veröffentlichungsdatum als ISO-Zeichenkette (UTC). Nimmt Unix-Sekunden (auch als Text, Instagram taken_at_timestamp, TikTok createTime)
+ * oder ein Datum als Text (YouTube publishDate, og article:published_time). Unplausibles (vor 2004 oder in der Zukunft) wird verworfen.
+ */
+export function toPostedAt(v: unknown): string | undefined {
+  if (v === null || v === undefined || v === '') return undefined;
+  const raw = typeof v === 'string' ? v.trim() : v;
+  const ms = typeof raw === 'number' || (typeof raw === 'string' && /^\d{9,11}$/.test(raw)) ? Number(raw) * 1000 : typeof raw === 'string' ? Date.parse(raw) : NaN;
+  if (!Number.isFinite(ms) || ms < Date.UTC(2004, 0, 1) || ms > Date.now() + 864e5) return undefined;
+  return new Date(ms).toISOString();
+}
 
 /** JSON-String-Inhalt aus `"key":"…"` (mit Escapes) lesen. */
 function jsonString(html: string, key: string, from = 0): string | null {
@@ -118,6 +132,9 @@ export function parseInstagram(html: string, url: string): SocialPost {
   if (og) post.images.push(og);
   post.images = [...new Set(post.images.filter((u) => /^https:/.test(u)))];
   post.links = linksIn(post.caption);
+  const ts = /"taken_at_timestamp"\s*:\s*"?(\d{9,11})/.exec(html) ?? /"taken_at"\s*:\s*"?(\d{9,11})/.exec(html);
+  post.postedAt = toPostedAt(ts?.[1]) ?? toPostedAt(meta(html, 'article:published_time'));
+  if (!post.postedAt) delete post.postedAt;
   return post;
 }
 
@@ -138,6 +155,8 @@ export function parseTikTok(html: string, url: string): SocialPost {
   }
   post.images = [...new Set(post.images.filter((u): u is string => typeof u === 'string' && /^https:/.test(u)))];
   post.links = linksIn(post.caption);
+  const at = toPostedAt(item?.createTime) ?? toPostedAt(/"createTime"\s*:\s*"?(\d{9,11})/.exec(html)?.[1]) ?? toPostedAt(meta(html, 'article:published_time'));
+  if (at) post.postedAt = at;
   return post;
 }
 
@@ -163,6 +182,8 @@ export function parseYouTube(html: string, url: string): SocialPost {
   if (author) post.author = author;
   if (id) post.images.push(`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
   post.links = linksIn(post.caption);
+  const at = toPostedAt(jsonString(html, 'publishDate')) ?? toPostedAt(jsonString(html, 'uploadDate')) ?? toPostedAt(meta(html, 'datePublished')) ?? toPostedAt(meta(html, 'article:published_time'));
+  if (at) post.postedAt = at;
   return post;
 }
 
@@ -174,6 +195,8 @@ export function parsePinterest(html: string, url: string): SocialPost {
   const src = meta(html, 'og:see_also') ?? jsonString(html, 'link') ?? jsonString(html, 'tracked_link');
   const u = src && httpUrlOrNull(src);
   post.links = [...(u && !detectPlatform(u) ? [u] : []), ...linksIn(post.caption)];
+  const at = toPostedAt(meta(html, 'article:published_time'));
+  if (at) post.postedAt = at;
   return post;
 }
 
@@ -183,7 +206,8 @@ export function parseGeneric(html: string, url: string, platform: Platform): Soc
   const img = meta(html, 'og:image') ?? meta(html, 'twitter:image');
   // Facebook kürzt og:description ohne Anmeldung auf ca. 200 Zeichen und hängt "..." an.
   const truncated = platform === 'facebook' && /(?:\.{3}|…)\s*$/.test(caption) && caption.length < 400;
-  return { platform, url, caption, title: meta(html, 'og:title') ?? undefined, images: img ? [img] : [], links: linksIn(caption), ...(truncated ? { truncated } : {}) };
+  const postedAt = toPostedAt(meta(html, 'article:published_time'));
+  return { platform, url, caption, title: meta(html, 'og:title') ?? undefined, images: img ? [img] : [], links: linksIn(caption), ...(truncated ? { truncated } : {}), ...(postedAt ? { postedAt } : {}) };
 }
 
 export function parseSocialPage(platform: Platform, html: string, url: string): SocialPost {
@@ -272,6 +296,7 @@ export function finishSocial(r: ImportedRecipe, post: SocialPost): ImportedRecip
   r.sourceUrl = post.url;
   r.sourceName = PLATFORM_NAMES[post.platform] + (post.author ? ` · ${post.author}` : '');
   if (post.author && !r.author) r.author = post.author;
+  if (post.postedAt) r.postedAt = post.postedAt;
   if (!r.images.length) r.images = post.images.slice(0, 6);
   if (!r.imageUrl && r.images[0]) r.imageUrl = r.images[0];
   const original = post.caption.trim();

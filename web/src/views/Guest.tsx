@@ -26,6 +26,8 @@ export function GuestView({ token }: { token: string }) {
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const busy = useRef(0);
+  // ETag des zuletzt geladenen Stands: unveränderte Liste = 304, der Server liest dafür kaum Zeilen (D1-Kontingent)
+  const etag = useRef('');
   const categories = useStore((s) => s.catalog.categories);
 
   useEffect(() => { if (!safeGet('kiepe.me')) setLang(navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'de'); }, []);
@@ -43,7 +45,13 @@ export function GuestView({ token }: { token: string }) {
   const load = async () => {
     if (busy.current > 0) return; // eigene Änderung unterwegs: nicht mit altem Stand überschreiben
     try {
-      const d = await call('GET', '');
+      const headers: Record<string, string> = { accept: 'application/json', 'x-guest-token': token, 'x-kiepe-client': CLIENT_ID };
+      if (etag.current) headers['if-none-match'] = etag.current;
+      const r = await fetch('/api/guest', { headers, credentials: 'omit' });
+      if (r.status === 304) { setError(null); return; }
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { const e: any = new Error(d.message ?? `Fehler ${r.status}`); e.status = r.status; throw e; }
+      etag.current = r.headers.get('etag') ?? '';
       setData(d);
       setError(null);
       document.documentElement.style.setProperty('--brand-accent', d.instance.accent);
@@ -81,6 +89,7 @@ export function GuestView({ token }: { token: string }) {
   const mutate = async (fn: () => Promise<unknown>) => {
     busy.current++;
     try { await fn(); } catch (e: any) { setNote(e.message || t('common.error')); } finally { busy.current--; }
+    etag.current = ''; // nach eigener Änderung immer den echten Stand holen (die Anzeige war optimistisch)
     await load();
   };
 

@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { requireAdmin, PASSWORD_MIN } from '../auth';
-import { audit, getSettings, setSetting, DEFAULT_SETTINGS } from '../db';
+import { audit, getSettings, setSetting, invalidateSettings, DEFAULT_SETTINGS } from '../db';
 import { budgetsFrom, CRITICAL_AT, guardOf, SAVER_AT } from '../d1guard';
 import { hashPassword } from '../crypto';
 import { HttpError, baseUrl, clientIp, now, randomId, sha256 } from '../util';
@@ -12,6 +12,9 @@ import { bumpCatalogVersion } from '../catalog';
 import { createList, transferOwnedLists } from '../lists';
 import { hasAI } from '../ai';
 import { imageQuota, imageSettings, usageOverview } from '../aiusage';
+import { createBackup, hasBackup, listBackups, previewRestore, restoreBackup, checkName } from '../backup';
+import { listErrors } from '../errors';
+import { bumpLibraryRev } from '../etag';
 import { buildInfo, updateAvailable, upstreamInfo, upstreamRepo } from '../version';
 
 export const adminRoutes = new Hono<AppEnv>();
@@ -239,6 +242,51 @@ adminRoutes.post('/photos/migrate-r2', async (c) => {
   const more = !!(await c.env.DB.prepare('SELECT 1 FROM photos WHERE r2 = 0 AND data IS NOT NULL LIMIT 1').first());
   if (migrated) await audit(c.env, a.user.id, 'photos_migrated_r2', undefined, { migrated, failed, bytes }, clientIp(c.req.raw));
   return c.json({ migrated, failed, bytes, done: !more || (results.length === 0) });
+});
+
+// ---------- Sicherungen (R2, siehe worker/backup.ts) ----------
+/** Sparmodus: Vorschau und Wiederherstellen lesen die ganze Datenbank, deshalb ab Stufe 1 gesperrt; Sichern erst ab Stufe 2. */
+async function saverLevel(c: { env: AppEnv['Bindings'] }): Promise<number> {
+  const g = guardOf(c.env.DB);
+  return g ? g.status(budgetsFrom(await getSettings(c.env))).level : 0;
+}
+
+adminRoutes.get('/backups', async (c) => {
+  if (!hasBackup(c.env)) return c.json({ available: false, backups: [] });
+  return c.json({ available: true, backups: await listBackups(c.env) });
+});
+
+adminRoutes.post('/backups', async (c) => {
+  const a = requireAdmin(c);
+  if (!hasBackup(c.env)) throw new HttpError(409, 'no_r2', 'Für Sicherungen braucht Kiepe einen R2-Bucket (Binding PHOTOS). Siehe DEPLOY.md.');
+  if ((await saverLevel(c)) >= 2) throw new HttpError(503, 'limit_critical', 'Das Tageslimit der Datenbank ist fast erreicht. Die Sicherung läuft morgen wieder.');
+  const r = await createBackup(c.env, 'manual');
+  await audit(c.env, a.user.id, 'backup_created', r.name, { rows: r.rows, size: r.size }, clientIp(c.req.raw));
+  return c.json(r, 201);
+});
+
+adminRoutes.get('/backups/:name/restore', async (c) => {
+  if ((await saverLevel(c)) >= 1) throw new HttpError(503, 'saver_mode', 'Diese Funktion ist heute pausiert, damit das Tageskontingent der Datenbank reicht.');
+  return c.json(await previewRestore(c.env, checkName(c.req.param('name'))));
+});
+
+adminRoutes.post('/backups/:name/restore', async (c) => {
+  const a = requireAdmin(c);
+  if ((await saverLevel(c)) >= 1) throw new HttpError(503, 'saver_mode', 'Diese Funktion ist heute pausiert, damit das Tageskontingent der Datenbank reicht.');
+  const b = await parseBody(c, z.object({ token: z.string().min(8).max(80) }));
+  const name = checkName(c.req.param('name'));
+  const r = await restoreBackup(c.env, name, b.token);
+  invalidateSettings(c.env);
+  await bumpLibraryRev(c.env).catch(() => undefined);
+  await bumpCatalogVersion(c.env).catch(() => undefined);
+  await audit(c.env, a.user.id, 'backup_restored', name, { undo: r.undo, ...r.total }, clientIp(c.req.raw));
+  return c.json(r);
+});
+
+// ---------- Fehlerübersicht (siehe worker/errors.ts) ----------
+adminRoutes.get('/errors', async (c) => {
+  const days = Number(c.req.query('days')) || 7;
+  return c.json({ days, errors: await listErrors(c.env, days) });
 });
 
 adminRoutes.post('/email/test', async (c) => {

@@ -26,14 +26,21 @@ import { openApiSpec } from './openapi';
 import { sendMail } from './email';
 import { bumpLibraryRev, mayChangeLibrary } from './etag';
 import { blockedAt, budgetsFrom, guardDb, guardError, guardOf } from './d1guard';
+import { kindOfException, normalizePath, recordError } from './errors';
+import { dailyMaintenance } from './maintenance';
 
 export { ListHub } from './hub';
 
 const app = new Hono<AppEnv>();
+/** Zuletzt gesehene Stufe der D1-Schutzschaltung in diesem Isolate (nur ein Wechsel nach oben kommt in die Fehlerübersicht). */
+let lastSaverLevel = 0;
 
 app.onError((err, c) => {
   if (err instanceof HttpError) return c.json({ error: err.code, message: err.message }, err.status as 400);
   console.error(err);
+  // Fehlerübersicht (gedrosselt, siehe worker/errors.ts); Pfad ohne IDs, Meldung gekürzt
+  const rec = recordError(c.env, { kind: kindOfException(err), code: 'internal', message: String((err as Error)?.message ?? err), path: `${c.req.method} ${normalizePath(c.req.path)}`, userId: c.get('auth')?.user.id });
+  try { c.executionCtx.waitUntil(rec); } catch { void rec; }
   return c.json({ error: 'internal', message: 'Da ist etwas schiefgelaufen. Bitte versuch es gleich noch einmal.' }, 500);
 });
 
@@ -47,6 +54,11 @@ app.use('*', async (c, next) => {
     const st = guard.status(budgetsFrom(await getSettings(c.env)));
     level = st.level;
     if (level) c.header('x-kiepe-saver', String(level));
+    if (level > lastSaverLevel) {
+      const rec = recordError(c.env, { kind: 'd1', code: level === 2 ? 'critical' : 'saver', message: level === 2 ? `D1-Tageslimit fast erreicht (${Math.round(st.pct * 100)} %): kritischer Modus` : `D1-Tageskontingent zu ${Math.round(st.pct * 100)} % verbraucht: Sparmodus`, path: '' });
+      try { c.executionCtx.waitUntil(rec); } catch { void rec; }
+    }
+    lastSaverLevel = level;
     const blocked = blockedAt(st.level, c.req.method, c.req.path);
     if (blocked) { c.header('retry-after', '3600'); throw guardError(st.level, blocked); }
   }
@@ -161,6 +173,7 @@ async function daily(env: Env) {
     env.DB.prepare('DELETE FROM cookbook_invites WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
   ]);
   await makeAheadReminders(env).catch((e) => console.error('Vorbereiten-Erinnerung', e));
+  await dailyMaintenance(env, critical); // Kaufhistorie, Fehlerübersicht, Sicherung nach R2
   if (critical) return; // Tageslimit fast erreicht: Tagesüberblick-Mails entfallen heute
   const settings = await getSettings(env);
   const url = env.PUBLIC_URL ?? '';

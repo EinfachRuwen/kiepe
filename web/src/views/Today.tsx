@@ -19,6 +19,10 @@ import { classifyOmni, omniPath } from '../lib/omni';
 import { haveSet, missingIngredients } from '../lib/missing';
 import { listen, speechSupported } from '../lib/device';
 import { safeGet, safeSet } from '../lib/storage';
+import { dismissHint } from '../lib/hints';
+import { ix } from '../lib/introText';
+import { Hint } from './Hint';
+import { EmptyState } from './EmptyState';
 
 interface TodayData {
   day: string;
@@ -218,6 +222,7 @@ export function OmniBar({ listId, listName, onNeedList }: { listId: string | nul
     const o = classifyOmni(raw);
     if (!o) return;
     const path = omniPath(o);
+    dismissHint('today.omni');
     if (path) { setText(''); navigate(path); return; }
     setText('');
     try {
@@ -281,7 +286,8 @@ export function Today({ onProfile }: { onProfile: () => void }) {
       {data?.tonight
         ? <Tonight data={data.tonight} recipe={recipe} listId={listId} listName={listName} />
         : lib && !empty ? <Suggestions recipes={lib.recipes} onPlanned={() => void reload()} />
-        : empty ? <p class="today-empty">{t('today.empty')}</p> : null}
+        : empty ? <EmptyState photo="basil" title={ix('empty.today.h')}>{ix('empty.today.b')}</EmptyState> : null}
+      <Hint id="today.omni" text={ix('hint.today')} active={!empty} />
       {data && data.note.length > 0 && <Note note={data.note} listId={listId} listName={listName} />}
       <OmniBar listId={listId} listName={listName} onNeedList={newList} />
     </div>

@@ -41,7 +41,13 @@ const hasContent = (p: SocialPost) => p.caption.trim().length > 20 || p.links.le
 export async function fetchPost(platform: Platform, url: string, html?: string): Promise<SocialPost> {
   if (html) return parseSocialPage(platform, html, url);
   let best: SocialPost | null = null;
-  const take = (p: SocialPost) => { if (!best || p.caption.length > best.caption.length) best = { ...p, images: [...new Set([...(p.images ?? []), ...(best?.images ?? [])])] }; };
+  const take = (p: SocialPost) => {
+    const prev = best as SocialPost | null;
+    if (!prev || p.caption.length > prev.caption.length) best = { ...p, images: [...new Set([...(p.images ?? []), ...(prev?.images ?? [])])] };
+    // das Datum behalten, auch wenn es von der Seite mit dem kürzeren Text kommt
+    const at = (best as SocialPost).postedAt ?? p.postedAt ?? prev?.postedAt;
+    if (at) (best as SocialPost).postedAt = at;
+  };
 
   if (platform === 'instagram') {
     const code = instagramShortcode(url);
@@ -138,6 +144,7 @@ export async function importAny(env: Env, url: string, meter: Meter, opt: Import
       const web = await importRecipe(link);
       if (recipeQuality(web) >= 2) {
         if (!web.images.length) web.images = post.images.slice(0, 6);
+        if (post.postedAt) web.postedAt = post.postedAt;
         web.notes = [web.notes, `Gefunden über ${platformName(platform)}${post.author ? ` (${post.author})` : ''}: ${post.url}`].filter(Boolean).join('\n\n');
         return web;
       }

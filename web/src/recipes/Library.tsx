@@ -19,6 +19,8 @@ import { exportRecipes } from './share';
 import { useCookHave, useIngredientId } from './pantry';
 import { availability, cmpAvailability, seasonCounts, type Availability } from './suggest';
 import { normalize } from '../../../shared/normalize';
+import { EmptyState } from '../views/EmptyState';
+import { ix } from '../lib/introText';
 import { seasonName } from '../../../shared/seasons';
 
 /** Dateien, die per Drag & Drop auf der Bibliothek landen, wandern zur Import-Seite. */
@@ -384,17 +386,16 @@ function SelFolderMenu({ lib, recipes, onDone }: { lib: Library; recipes: Recipe
 }
 
 function EmptyLibrary() {
+  const [url, setUrl] = useState('');
+  const go = () => { const u = url.trim(); navigate(u ? `/recipes/import?url=${encodeURIComponent(u)}` : '/recipes/import'); };
   return (
-    <div class="r-empty">
-      <h2>{rt('empty.title')}</h2>
-      <p>{rt('empty.body')}</p>
-      <div class="r-empty-actions">
-        <Button variant="primary" icon="link" onClick={() => navigate('/recipes/import')}>{rt('empty.link')}</Button>
-        <Button icon="upload" onClick={() => navigate('/recipes/import?tab=files')}>{rt('empty.files')}</Button>
-        <Button icon="edit" onClick={() => navigate('/recipes/new')}>{rt('empty.write')}</Button>
-      </div>
-      <p class="muted">{rt('empty.drop')}</p>
-    </div>
+    <EmptyState photo="tomato" title={ix('empty.recipes.h')} action={
+      <form class="r-empty-form" onSubmit={(e) => { e.preventDefault(); go(); }}>
+        <input class="input" type="url" inputMode="url" autocomplete="off" autocapitalize="off" spellcheck={false} value={url} placeholder={ix('empty.recipes.ph')} aria-label={ix('empty.recipes.b')} onInput={(e) => setUrl((e.target as HTMLInputElement).value)} />
+        <Button variant="primary" type="submit">{ix('empty.recipes.act')}</Button>
+        <button type="button" class="empty-link" onClick={() => navigate('/recipes/new')}>{ix('empty.recipes.more')}</button>
+      </form>
+    }>{ix('empty.recipes.b')}</EmptyState>
   );
 }
 

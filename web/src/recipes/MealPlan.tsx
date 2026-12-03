@@ -10,6 +10,8 @@ import { RecipeImage, Stepper, lang, mins } from './parts';
 import { usePantry } from './pantry';
 import { suggestForDays, weekIngredientCount } from './suggest';
 import { normalize } from '../../../shared/normalize';
+import { EmptyState } from '../views/EmptyState';
+import { ix } from '../lib/introText';
 import { matchQuery, sortRecipes } from '../../../shared/recipe/search';
 import { totalTime } from '../../../shared/recipe/model';
 
@@ -185,6 +187,9 @@ export function MealPlan() {
           <IconButton icon="more" label={rt('plan.menu')} onClick={() => setMenu(true)} />
         </div>
       </header>
+      {entries && entries.length === 0 && (
+        <EmptyState photo="baguette" title={ix('empty.plan.h')} action={<Button variant="primary" onClick={() => setAdding({ day: today >= from && today <= to ? today : from, slot: 'dinner' })}>{ix('empty.plan.act')}</Button>}>{ix('empty.plan.b')}</EmptyState>
+      )}
       {!entries ? <Spinner /> : (
         <ol class={`r-wz ${lift ? 'is-dragging' : ''}`} onTouchStart={(ev) => { const t = ev.touches[0]; swipe.current = { x: t.clientX, y: t.clientY }; }} onTouchEnd={swipeEnd}>
           {days.map((d) => {

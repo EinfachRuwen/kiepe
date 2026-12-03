@@ -13,7 +13,7 @@ import { createTapGuard, type TapGuard } from '../lib/tapguard';
 import { t, getLang } from '../i18n';
 import { QuickShare } from './QuickShare';
 import { ShareList } from './ShareList';
-import { Button, Empty, Field, Glyph, Icon, IconButton, ItemPic, Segmented, Sheet, Spinner } from '../ui';
+import { Button, Field, Glyph, Icon, IconButton, ItemPic, Segmented, Sheet, Spinner } from '../ui';
 import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
 import { ItemSheet } from './ItemSheet';
 import { ReceiptSheet, useAiEnabled } from './Receipt';
@@ -22,6 +22,10 @@ import { get, post } from '../api';
 import { navigate } from '../router';
 import { attachSwipe } from '../lib/swipe';
 import { st } from '../lib/shopText';
+import { dismissHint } from '../lib/hints';
+import { ix } from '../lib/introText';
+import { Hint } from './Hint';
+import { EmptyState } from './EmptyState';
 import './swipe.css';
 
 // Vorrat: Tippen zählt den Bestand herunter (voll -> genug -> wenig -> leer -> voll)
@@ -581,6 +585,7 @@ function flyToBasket(ghost: HTMLElement, from: DOMRect) {
 }
 
 function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdit: (i: Item) => void; canEdit: boolean; layout: ListLayout }) {
+  const edit = (i: Item) => { dismissHint('list.longpress'); onEdit(i); };
   const categories = useStore((s) => s.catalog.categories);
   const hl = useStore((s) => s.highlight);
   const [, tick] = useState(0);
@@ -728,19 +733,32 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
   return (
     <div class="onlist" ref={rootRef}>
       {list.kind === 'pantry' && <p class="hint">{t('list.pantry.hint')}</p>}
+      {open.length > 0 && canEdit && list.kind !== 'pantry' && <Hint id="list.longpress" text={ix('hint.list')} />}
       {list.kind === 'template' && <TemplateBar detail={detail} />}
       {manual && open.length > 1 && <p class="hint">{t('list.dragHint')}</p>}
       {!open.length ? (
-        <Empty icon="basket" title={t('list.empty.title')}>{t('list.empty.body')}</Empty>
+        detail.items.some((i) => i.status === 'done') && list.kind === 'shopping'
+          ? (
+            <EmptyState photo="bread" title={ix('empty.basket.h')} action={canEdit && (
+              <Button variant="primary" onClick={async () => {
+                try { await post(`/api/lists/${list.id}/bulk`, { action: 'clear_recent' }); await refreshList(list.id); toast(ix('empty.basket.done')); } catch (e) { errorToast(e); }
+              }}>{ix('empty.basket.act')}</Button>
+            )}>{ix('empty.basket.b')}</EmptyState>
+          )
+          : (
+            <EmptyState photo="apple" title={ix('empty.list.h')} action={canEdit && (
+              <Button variant="primary" icon="plus" onClick={() => document.querySelector<HTMLInputElement>('.addbar-input')?.focus()}>{ix('empty.list.act')}</Button>
+            )}>{ix('empty.list.b')}</EmptyState>
+          )
       ) : (
         groups.map((g) => (
           <div class="section" key={g.id}>
             {g.id && <h2 class="section-title"><span>{g.label ?? categoryName(g.id)}</span><span class="n">{g.items.filter((i) => i.status === 'open').length}</span></h2>}
             <div class={gridClass}>
               {g.items.map((i) => (
-                <Tile key={i.id} item={i} layout={layout} highlight={i.id === highlightId} state={i.status === 'done' ? 'done' : list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => onEdit(i)}
+                <Tile key={i.id} item={i} layout={layout} highlight={i.id === highlightId} state={i.status === 'done' ? 'done' : list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => edit(i)}
                   drag={dragFor(i)} dragId={i.id}
-                  swipe={layout === 'zeilen' && canEdit && list.kind !== 'pantry' && i.status === 'open' ? { onRight: () => tap(i), onLeft: () => onEdit(i) } : undefined}
+                  swipe={layout === 'zeilen' && canEdit && list.kind !== 'pantry' && i.status === 'open' ? { onRight: () => tap(i), onLeft: () => edit(i) } : undefined}
                   extra={list.kind === 'pantry' ? <span class={`stock stock-${i.stock ?? 2}`}>{t(`stock.${i.stock ?? 2}` as any)}</span> : undefined} />
               ))}
             </div>
@@ -762,7 +780,7 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
           <h2 class="section-title"><span>{t('list.planned')}</span><span class="n">{planned.length}</span></h2>
           <div class={gridClass}>
             {planned.map((i) => (
-              <Tile key={i.id} item={{ ...i, spec: new Date(i.dueDate!).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' }) }} layout={layout} state="off" disabled={!canEdit} onTap={() => updateItem(list.id, i.id, { dueDate: null })} onEdit={() => onEdit(i)} />
+              <Tile key={i.id} item={{ ...i, spec: new Date(i.dueDate!).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' }) }} layout={layout} state="off" disabled={!canEdit} onTap={() => updateItem(list.id, i.id, { dueDate: null })} onEdit={() => edit(i)} />
             ))}
           </div>
         </div>

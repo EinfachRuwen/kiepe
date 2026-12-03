@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { importAny } from '../social';
+import { recordError } from '../errors';
 import type { Meter } from '../ai';
 import { recordUsage } from '../aiusage';
 import { z } from 'zod';
@@ -133,7 +134,12 @@ recipeRoutes.post('/recipes/import', async (c) => {
   const b = await parseBody(c, z.object({ url: z.url({ protocol: /^https?$/ }).max(2000), html: z.string().max(4_000_000).optional(), ai: z.enum(['auto', 'force', 'off']).optional() }));
   const meter: Meter = { neurons: 0 };
   let recipe;
-  try { recipe = await importAny(c.env, b.url, meter, { html: b.html, ai: b.ai }); } finally { await recordUsage(c.env, a.user.id, 'import', meter.neurons, meter.neurons ? 1 : 0); }
+  try { recipe = await importAny(c.env, b.url, meter, { html: b.html, ai: b.ai }); } catch (e) {
+    // Fehlgeschlagene Importe für die Fehlerübersicht (Art „import“, Pfad = Host, damit z. B. „Instagram blockiert“ zusammenfällt)
+    let host = ''; try { host = new URL(b.url).hostname.replace(/^www\./, ''); } catch { /* ungültig */ }
+    await recordError(c.env, { kind: 'import', code: e instanceof HttpError ? e.code : 'import_failed', message: (e as Error)?.message, path: host, userId: a.user.id });
+    throw e;
+  } finally { await recordUsage(c.env, a.user.id, 'import', meter.neurons, meter.neurons ? 1 : 0); }
   const existing = await c.env.DB.prepare('SELECT r.id FROM recipes r JOIN cookbook_members m ON m.cookbook_id = r.cookbook_id AND m.user_id = ? WHERE r.source_url = ? LIMIT 1').bind(a.user.id, recipe.sourceUrl).first<{ id: string }>();
   return c.json({ recipe, existingId: existing?.id ?? null });
 });

@@ -72,3 +72,7 @@ body[data-shop] .toasts { bottom: calc(112px + env(safe-area-inset-bottom)); z-i
   .shop-row, .shop-opt, .shop-cardbtn { transition: background-color var(--dur-1) var(--ease); }
   .shop-row:active, .shop-opt:active, .shop-cardbtn:active { transform: none; }
 }
+/* Gangüberschrift: langes Drücken öffnet das Blatt zum Umbenennen und Verschieben */
+.shop-aisle { justify-self: start; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: default; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; border-radius: var(--r-sm); }
+.shop-aisle-move { display: flex; gap: var(--s2); }
+.shop-body > .hint-once { margin-top: var(--s2); }

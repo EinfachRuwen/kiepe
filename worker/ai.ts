@@ -8,6 +8,7 @@ import { HttpError } from './util';
 import { emptyImport, sanitizeRecipe, type ImportedRecipe, type Nutrition, type RecipeData } from '../shared/recipe/model';
 import { parseRecipeText } from '../shared/recipe/textimport';
 import { NEURONS_PER_IMAGE, textNeurons } from './aiusage';
+import { recordError } from './errors';
 
 /** Zählt den Verbrauch eines Vorgangs mit (Neurons), damit die Limits für KI-Bilder ihn kennen. */
 export interface Meter { neurons: number; /** davon für Bilder */ imageNeurons?: number }
@@ -34,7 +35,13 @@ export function extractJson(res: unknown): any {
 
 async function ask(env: Env, system: string, content: unknown, maxTokens = 2500, meter?: Meter): Promise<any> {
   const ai = need(env);
-  const res = await ai.run(model(env), { messages: [{ role: 'system', content: system }, { role: 'user', content }], max_tokens: maxTokens, temperature: 0.1 });
+  let res: any;
+  try {
+    res = await ai.run(model(env), { messages: [{ role: 'system', content: system }, { role: 'user', content }], max_tokens: maxTokens, temperature: 0.1 });
+  } catch (e) {
+    await recordError(env, { kind: 'ai', code: 'text_failed', message: String((e as Error)?.message ?? e), path: 'ask' });
+    throw e;
+  }
   if (meter) {
     const parts = Array.isArray(content) ? content : [content];
     const chars = system.length + parts.reduce((n: number, p: any) => n + (typeof p === 'string' ? p.length : typeof p?.text === 'string' ? p.text.length : 0), 0);
@@ -75,6 +82,7 @@ export async function scanRecipe(env: Env, input: { images?: string[]; text?: st
   if (!images.length && !text.trim()) throw new HttpError(400, 'empty', 'Kein Bild und kein Text');
   const content = [{ type: 'text', text: text ? `Rezepttext:\n${text}` : 'Lies das Rezept auf den Bildern.' }, ...images.map((url) => ({ type: 'image_url', image_url: { url } }))];
   const r = recipeFromAi(await ask(env, SCAN_PROMPT, content, 2500, meter));
+  if (!r.ingredients.length && !r.steps.length) await recordError(env, { kind: 'ai', code: 'no_recipe', message: 'Auf Bild oder Text wurde kein Rezept erkannt', path: 'scan' });
   if (!r.ingredients.length && !r.steps.length) throw new HttpError(422, 'no_recipe', 'Darauf wurde kein Rezept erkannt. Ein schärferes Foto mit dem ganzen Rezept hilft.');
   return r;
 }
@@ -142,6 +150,7 @@ export async function generateImage(env: Env, input: { kind: ImageKind; subject:
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     console.error('KI-Bild fehlgeschlagen:', msg);
+    await recordError(env, { kind: 'ai', code: /3036|daily|allocation|quota|limit/i.test(msg) ? 'quota' : /nsfw|safety|flagged/i.test(msg) ? 'refused' : 'image_failed', message: msg, path: `image/${input.kind}` });
     const why = debug ? ` (Workers AI: ${msg.slice(0, 300)})` : '';
     if (/3036|daily|allocation|quota|limit/i.test(msg)) throw new HttpError(429, 'ai_quota', 'Das KI-Kontingent dieser Kiepe ist für heute aufgebraucht. Morgen geht es wieder.' + why);
     if (/nsfw|safety|flagged/i.test(msg)) throw new HttpError(422, 'ai_refused', 'Dazu erstellt die KI kein Bild. Versuch eine andere Beschreibung.');
@@ -163,6 +172,7 @@ export async function generateImage(env: Env, input: { kind: ImageKind; subject:
   if (!mime) {
     const shape = res === null || res === undefined ? String(res) : typeof res === 'object' ? `Felder: ${Object.keys(res).slice(0, 8).join(', ') || '(keine)'}` : typeof res;
     console.error('KI-Bild: unerwartete Antwort', shape);
+    await recordError(env, { kind: 'ai', code: 'image_empty', message: `Unerwartete Antwort: ${shape}`, path: `image/${input.kind}` });
     throw new HttpError(502, 'ai_failed', 'Die KI hat kein Bild geliefert. Versuch es noch einmal.' + (debug ? ` (Antwort: ${shape})` : ''));
   }
   return `data:${mime};base64,${b64}`;
@@ -186,6 +196,7 @@ export async function receiptAi(env: Env, image: string, meter?: Meter): Promise
     const q = Number(it?.quantity);
     lines.push({ text, quantity: Number.isInteger(q) && q > 1 && q < 100 ? q : null, priceCents });
   }
+  if (!lines.length) await recordError(env, { kind: 'ai', code: 'no_receipt', message: 'Auf dem Kassenbon wurden keine Positionen erkannt', path: 'receipt' });
   if (!lines.length) throw new HttpError(422, 'no_receipt', 'Auf dem Foto wurden keine Positionen erkannt. Ein schärferes Foto, auf dem der ganze Bon zu sehen ist, hilft.');
   const date = typeof j?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.date) ? j.date : null;
   return { store: String(j?.store ?? '').trim().slice(0, 60), date, totalCents: cents(j?.total), lines };

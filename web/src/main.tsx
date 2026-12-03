@@ -1,8 +1,10 @@
 import { render } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import './styles.css';
 import { answerInvitation, boot, createList, errorToast, refreshInvitations, toast, useStore, getState } from './store';
-import { loadLibrary } from './recipes/data';
+import { loadLibrary, useLibrary } from './recipes/data';
+import { Onboarding } from './views/Onboarding';
+import { hasData, isOnboarded, markOnboarded, needsOnboarding } from './lib/hints';
 import { t } from './i18n';
 import { match, navigate, onLink, usePath } from './router';
 import { startServiceWorkerUpdates } from './lib/swupdate';
@@ -167,6 +169,21 @@ function Shortcuts({ onNew }: { onNew: () => void }) {
   );
 }
 
+/** „Heute“, bei einem neuen, leeren Konto zuerst der Einstieg in drei Schritten (einmal, Merker pro Konto). */
+function Home({ onProfile }: { onProfile: () => void }) {
+  const me = useStore((s) => s.me)!;
+  const lists = useStore((s) => s.lists);
+  const lib = useLibrary();
+  const [over, setOver] = useState(false);
+  const shown = useRef(false); // einmal gestartet, bleibt der Einstieg, auch wenn die erste Liste dabei Artikel bekommt
+  const input = { done: over || isOnboarded(me.id), lists, recipes: lib ? lib.recipes.length : null, createdAt: (me as { created_at?: number }).created_at ?? null, now: Date.now() };
+  if (needsOnboarding(input)) shown.current = true;
+  // Konto mit Daten: Merker still setzen, damit der Einstieg später nie erscheint
+  useEffect(() => { if (!input.done && !shown.current && lib && hasData(input)) markOnboarded(me.id); }, [input.done, !!lib, lists]);
+  if (shown.current && !over) return <Onboarding onDone={() => setOver(true)} />;
+  return <Today onProfile={onProfile} />;
+}
+
 /** Wurde die App direkt auf „/“ geöffnet? Dann greift die Einstellung „Beim Öffnen“. */
 const openedOnRoot = location.pathname === '/';
 let startHandled = false;
@@ -233,7 +250,7 @@ function App() {
       const target = safeGet('kiepe.start') === 'list' && openedOnRoot ? shopTarget() : undefined;
       if (target) { navigate(`/lists/${target}`, true); return null; }
     }
-    view = <Today onProfile={() => setProfile(true)} />;
+    view = <Home onProfile={() => setProfile(true)} />;
   } else if (path === '/lists') {
     const target = shopTarget();
     if (target) { navigate(`/lists/${target}`, true); return null; }

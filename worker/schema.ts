@@ -11,6 +11,7 @@ import m0010 from '../migrations/0010_ki_bilder.sql';
 import m0011 from '../migrations/0011_einladungen_einheitlich.sql';
 import m0012 from '../migrations/0012_indizes.sql';
 import m0013 from '../migrations/0013_preise.sql';
+import m0014 from '../migrations/0014_fehler_und_kaufhistorie.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -115,6 +116,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0013_preise.sql',
     sql: m0013,
     applied: (db) => indexExists(db, 'idx_prices_user_norm', 'idx_prices_store'),
+  },
+  {
+    name: '0014_fehler_und_kaufhistorie.sql',
+    sql: m0014,
+    applied: async (db) => (await tableSql(db, 'errors')) !== null && (await indexExists(db, 'idx_purchases_time')),
   },
 ];
 

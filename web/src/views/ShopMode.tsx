@@ -7,9 +7,14 @@ import { renderCode } from '../lib/barcode';
 import { formatMoney } from '../lib/device';
 import { applyStoreAnswers, markAsked, QUESTIONS, sortCardsFor, wasAsked, type Card, type StoreAnswers } from '../lib/storeQuestions';
 import { st } from '../lib/shopText';
+import { dismissHint } from '../lib/hints';
+import { ix } from '../lib/introText';
+import { moveAisle, numberAisles, readAisleNames, writeAisleName } from '../lib/aisles';
+import { createTapGuard, type TapGuard } from '../lib/tapguard';
+import { Hint } from './Hint';
 import { navigate } from '../router';
 import { getLang } from '../i18n';
-import { Button, Glyph, IconButton, ItemPic, Segmented, Sheet, Spinner, Switch } from '../ui';
+import { Button, Field, Glyph, IconButton, ItemPic, Segmented, Sheet, Spinner, Switch } from '../ui';
 import { get, patch, post } from '../api';
 import { ReceiptEntry } from './Receipt';
 
@@ -19,6 +24,8 @@ const PREF_GOING = 'kiepe.shop.notifyGoing';
 const goingOn = () => { try { return localStorage.getItem(PREF_GOING) !== '0'; } catch { return true; } };
 
 /** Reihenfolge der Bereiche: die des Ladens (gelernt oder eigene), sonst die der Liste; nicht genannte folgen. */
+const storeIdOf = (d?: ListDetail) => d?.list.store?.id ?? null;
+
 function orderFor(detail: ListDetail, categories: { id: string }[]): string[] {
   const own = detail.list.store?.sectionOrder?.length ? detail.list.store.sectionOrder : detail.list.sectionOrder;
   const rest = categories.map((c) => c.id).filter((c) => !own.includes(c));
@@ -46,6 +53,10 @@ export function ShopMode({ listId }: { listId: string }) {
   const [, tick] = useState(0);
   const [sheet, setSheet] = useState<'' | 'store' | 'finish' | 'card'>('');
   const [asking, setAsking] = useState(false);
+  const [aisle, setAisle] = useState('');
+  const aisleScope = storeIdOf(detail) ?? `list.${listId}`;
+  const [aisleNames, setAisleNames] = useState(() => readAisleNames(aisleScope));
+  useEffect(() => { setAisleNames(readAisleNames(aisleScope)); }, [aisleScope]);
   const entries = useRef(new Map<string, string>());
   const trip = useRef(new Set<string>());
   const co = useRef<Checkoff | null>(null);
@@ -84,10 +95,9 @@ export function ShopMode({ listId }: { listId: string }) {
     const bucket = (i: Item) => (order.includes(i.category ?? '') ? i.category! : 'other');
     const by = new Map<string, Item[]>();
     for (const i of visible) by.set(bucket(i), [...(by.get(bucket(i)) ?? []), i]);
-    // Gangnummer = Position in der Reihenfolge des Ladens unter den Bereichen, in denen etwas liegt (offen oder schon im Korb)
-    const used = order.filter((c) => items.some((i) => bucket(i) === c));
-    const groups = order.filter((c) => by.has(c)).map((c) => ({ id: c, n: used.indexOf(c) + 1, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) }));
-    return { groups, items };
+    // Gangnummer = fortlaufend über die Gänge dieses Einkaufs (kein „Gang 2“ ohne „Gang 1“)
+    const groups = numberAisles(order.filter((c) => by.has(c)).map((c) => ({ id: c, items: by.get(c)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) })));
+    return { groups, items, order };
   }, [detail, categories, today, co.current!.ids().join()]);
 
   if (!detail || !list || !data) return <div class="shop"><div class="center-pad"><Spinner /></div></div>;
@@ -112,6 +122,7 @@ export function ShopMode({ listId }: { listId: string }) {
     }
     if (i.status === 'done') return;
     navigator.vibrate?.(8);
+    dismissHint('shop.strike');
     co.current!.start(i.id);
     void setStatus(list.id, i, 'done').catch(errorToast);
     const entry = lastUndo(list.id);
@@ -148,9 +159,10 @@ export function ShopMode({ listId }: { listId: string }) {
       <main class="shop-body">
         {!data.groups.length ? (
           <div class="shop-empty"><p>{st('shop.empty')}</p><small>{st('shop.emptyHint')}</small></div>
-        ) : data.groups.map((g) => (
+        ) : <Hint id="shop.strike" text={ix('hint.shop')} />}
+        {data.groups.map((g) => (
           <section class="shop-section" key={g.id}>
-            <h2><small>{st('shop.aisle', { n: g.n })}</small><span>{categoryName(g.id)}</span></h2>
+            <AisleHead n={g.n} name={aisleNames[g.id] ?? categoryName(g.id)} editable={canEdit} onOpen={() => setAisle(g.id)} />
             {g.items.map((i) => {
               const parts = splitSpec(i.spec ?? '');
               return (
@@ -172,6 +184,8 @@ export function ShopMode({ listId }: { listId: string }) {
         <Button variant="primary" class="shop-done" onClick={() => setSheet('finish')}>{st('shop.done')}</Button>
       </footer>
 
+      <AisleSheet id={aisle} detail={detail} order={data.order} visible={data.groups.map((g) => g.id)} names={aisleNames} scope={aisleScope}
+        onNames={setAisleNames} onClose={() => setAisle('')} />
       <StoreSheet open={sheet === 'store'} detail={detail} onClose={() => setSheet('')} />
       <Sheet open={sheet === 'finish'} onClose={() => setSheet('')} title={priced.length ? st('shop.finishSum', { bought: bought.length, total: tripItems.length, sum: money(boughtSum) }) : st('shop.finish', { bought: bought.length, total: tripItems.length })}>
         <FinishBody listId={list.id} notBought={notBought} onFinish={finish} onBack={() => setSheet('')} />
@@ -305,5 +319,61 @@ function StoreQuestions({ detail, categories, onDone, onClose }: { detail: ListD
         <p class="shop-ask-why">{st('shop.q.why')}</p>
       </main>
     </>
+  );
+}
+
+// ---------- Gänge: umbenennen und verschieben ----------
+/** Gangüberschrift: langes Drücken (oder Enter) öffnet das Blatt zum Umbenennen und Verschieben. */
+function AisleHead({ n, name, editable, onOpen }: { n: number; name: string; editable: boolean; onOpen: () => void }) {
+  const cb = useRef(onOpen);
+  cb.current = onOpen;
+  const g = useRef<TapGuard | null>(null);
+  if (!g.current) g.current = createTapGuard(() => cb.current());
+  const guard = g.current;
+  return (
+    <h2>
+      <small>{st('shop.aisle', { n })}</small>
+      {editable ? (
+        <button type="button" class="shop-aisle" aria-haspopup="dialog" aria-label={`${name}: ${ix('aisle.rename')}`}
+          onPointerDown={(e) => guard.down(e.clientX, e.clientY)} onPointerMove={(e) => guard.move(e.clientX, e.clientY)}
+          onPointerUp={() => guard.up()} onPointerLeave={() => guard.cancel()} onPointerCancel={() => guard.cancel()}
+          onContextMenu={(e) => { e.preventDefault(); guard.contextMenu(); }}
+          onClick={(e) => { if (e.detail === 0) onOpen(); }}>{name}</button>
+      ) : <span>{name}</span>}
+    </h2>
+  );
+}
+
+function AisleSheet({ id, detail, order, visible, names, scope, onNames, onClose }: { id: string; detail: ListDetail; order: string[]; visible: string[]; names: Record<string, string>; scope: string; onNames: (n: Record<string, string>) => void; onClose: () => void }) {
+  const [text, setText] = useState('');
+  const last = useRef('');
+  if (id && last.current !== id) { last.current = id; setText(names[id] ?? ''); }
+  if (!id) last.current = '';
+  const storeId = detail.list.store?.id ?? null;
+  const at = visible.indexOf(id);
+  const move = async (dir: 'up' | 'down') => {
+    const next = moveAisle(order, visible, id, dir);
+    if (!next || !storeId) return;
+    try { await patch(`/api/stores/${storeId}`, { sectionOrder: next }); await refreshList(detail.list.id); } catch (e) { errorToast(e); }
+  };
+  const save = () => { onNames(writeAisleName(scope, id, text)); onClose(); };
+  return (
+    <Sheet open={!!id} onClose={onClose} title={ix('aisle.rename')}>
+      <form class="form" onSubmit={(e) => { e.preventDefault(); save(); }}>
+        <Field label={ix('aisle.name')}>
+          <input class="input" value={text} maxLength={40} placeholder={categoryName(id)} onInput={(e) => setText((e.target as HTMLInputElement).value)} />
+        </Field>
+        <p class="hint">{ix('aisle.local')}</p>
+        <div class="shop-aisle-move">
+          <Button type="button" icon="up" disabled={!storeId || at <= 0} onClick={() => void move('up')}>{ix('aisle.up')}</Button>
+          <Button type="button" icon="down" disabled={!storeId || at < 0 || at >= visible.length - 1} onClick={() => void move('down')}>{ix('aisle.down')}</Button>
+        </div>
+        {!storeId && <p class="hint">{ix('aisle.noStore')}</p>}
+        <div class="sheet-actions split">
+          {names[id] ? <Button type="button" variant="quiet" onClick={() => { onNames(writeAisleName(scope, id, '')); onClose(); }}>{ix('aisle.reset')}</Button> : <span />}
+          <Button variant="primary" type="submit">{ix('aisle.save')}</Button>
+        </div>
+      </form>
+    </Sheet>
   );
 }

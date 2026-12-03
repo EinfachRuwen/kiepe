@@ -10,6 +10,7 @@ import { HttpError } from '../util';
 import { parseBody } from '../validate';
 import { library } from '../recipebook';
 import { aiBudgetLeft, recordUsage, textNeurons } from '../aiusage';
+import { recordError } from '../errors';
 import { parseIngredient, isStaple } from '../../shared/recipe/ingredient';
 
 export const aiWeekRoutes = new Hono<AppEnv>();
@@ -107,6 +108,7 @@ aiWeekRoutes.post('/mealplan/ai-week', async (c) => {
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     console.error('KI-Woche fehlgeschlagen:', msg);
+    await recordError(c.env, { kind: 'ai', code: /3036|daily|allocation|quota|limit/i.test(msg) ? 'quota' : 'week_failed', message: msg, path: 'ai-week', userId: a.user.id });
     if (/3036|daily|allocation|quota|limit/i.test(msg)) throw new HttpError(503, 'ai_quota', 'Das KI-Kontingent dieser Kiepe ist für heute aufgebraucht. Morgen geht es wieder.');
     throw new HttpError(502, 'ai_failed', 'Die KI hat gerade nicht geantwortet. Versuch es gleich noch einmal.');
   } finally { /* Verbrauch unten, auch ohne Antwort ist er klein */ }

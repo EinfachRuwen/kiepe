@@ -38,6 +38,8 @@ export interface ImportedRecipe extends RecipeData {
   sourceUid: string | null;
   /** Hinweise (z. B. „leer“), nur für die Vorschau */
   warnings: string[];
+  /** Datum des Social-Beitrags (ISO 8601, UTC), falls die Plattformseite es liefert. Nur bei Importen aus Instagram, TikTok, YouTube und Seiten mit article:published_time. */
+  postedAt?: string;
 }
 
 export function emptyRecipe(): RecipeData {
