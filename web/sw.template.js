@@ -7,7 +7,10 @@ const API_CACHE = 'kiepe-api';
 self.addEventListener('install', (e) => {
   // Jedes Asset einzeln: Ein einziger Ladefehler (z. B. kurz offline) darf das ganze Update
   // nicht scheitern lassen, sonst bleibt die App auf dem alten Stand hängen.
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((p) => c.add(p)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((p) => fetch(p, { cache: 'no-cache' }).then((res) => {
+    const html = (res.headers.get('content-type') || '').includes('text/html');
+    if (res.ok && (!html || p.endsWith('.html'))) return c.put(p, res);
+  })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -35,10 +38,19 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).catch(() => caches.match('/index.html')));
     return;
   }
-  e.respondWith(caches.match(req).then((r) => r || fetch(req).then((res) => {
-    if (res.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/') || url.pathname.startsWith('/i/'))) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-    return res;
-  })));
+  // Dateien: aus dem Zwischenspeicher, sonst vom Netz. Fehlt eine Datei auf dem Server (z. B. altes Skript nach einem
+  // Update), liefert Cloudflare die Startseite (HTML) aus – die darf nie als Skript gespeichert werden, sonst bleibt die
+  // App weiß, egal wie oft man neu lädt. Dann ehrlich 404, damit die App neu laden kann.
+  const isHtml = (r) => (r.headers.get('content-type') || '').includes('text/html');
+  const isFile = url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/') || url.pathname.startsWith('/i/');
+  e.respondWith(caches.match(req).then((r) => {
+    if (r && !(isFile && isHtml(r))) return r;
+    return fetch(req).then((res) => {
+      if (isFile && isHtml(res)) return new Response('', { status: 404, statusText: 'Not Found' });
+      if (res.ok && isFile) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    });
+  }));
 });
 
 self.addEventListener('push', (e) => {

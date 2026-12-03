@@ -1,4 +1,4 @@
-import { render } from 'preact';
+import { Component, render, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './styles.css';
 import { answerInvitation, boot, createList, errorToast, refreshInvitations, toast, useStore, getState, setState } from './store';
@@ -306,8 +306,36 @@ function App() {
   );
 }
 
+/** Fehler beim Zeichnen einer Seite: statt weißer Fläche ein Hinweis mit „Neu laden“. */
+class Guard extends Component<{ children: ComponentChildren }, { failed: boolean }> {
+  state = { failed: false };
+  componentDidCatch(e: unknown) { console.error(e); this.setState({ failed: true }); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div class="crash">
+        <p class="crash-h">{t('crash.h')}</p>
+        <p class="crash-b">{t('crash.b')}</p>
+        <button type="button" class="btn btn-primary" onClick={() => location.reload()}>{t('crash.reload')}</button>
+      </div>
+    );
+  }
+}
+
+/** Ein nachgeladenes Skript fehlt (meist direkt nach einem Update): einmal neu laden, dann gibt es die neue Version. */
+function reloadOnceForUpdate() {
+  try { if (sessionStorage.getItem('kiepe.chunkReload') === '1') return; sessionStorage.setItem('kiepe.chunkReload', '1'); } catch { return; }
+  location.reload();
+}
+window.addEventListener('vite:preloadError', (e) => { e.preventDefault(); reloadOnceForUpdate(); });
+window.addEventListener('unhandledrejection', (e) => {
+  const m = String((e.reason as Error)?.message ?? e.reason ?? '');
+  if (/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(m)) reloadOnceForUpdate();
+});
+setTimeout(() => { try { sessionStorage.removeItem('kiepe.chunkReload'); } catch { /* egal */ } }, 15000);
+
 function Root() {
-  return (<div onClick={onLink as any}><App /><Toasts /></div>);
+  return (<Guard><div onClick={onLink as any}><App /><Toasts /></div></Guard>);
 }
 
 applyDesign();

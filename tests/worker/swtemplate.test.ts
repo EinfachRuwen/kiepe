@@ -15,6 +15,7 @@ function loadSw(shell: string[], failing: string[] = []) {
   const cache = {
     add: vi.fn((p: string) => { added.push(p); return failing.includes(p) ? Promise.reject(new Error('404')) : Promise.resolve(); }),
     addAll: vi.fn(() => Promise.resolve()),
+    put: vi.fn((p: string) => { added.push(p); return Promise.resolve(); }),
   };
   const cachesMock = {
     open: vi.fn(() => Promise.resolve(cache)),
@@ -29,7 +30,10 @@ function loadSw(shell: string[], failing: string[] = []) {
     location: new URL('https://kiepe.example/'),
   };
   const fn = new Function('self', 'caches', 'fetch', 'Response', 'URL', 'location', src);
-  fn(self, cachesMock, () => Promise.reject(new Error('offline')), Response, URL, self.location);
+  // Netz: fehlende Dateien liefert Cloudflare als Startseite (HTML) aus, „failing“ ist offline
+  const net = (r: string | Request) => { const p = typeof r === 'string' ? r : new URL(r.url).pathname; return failing.includes(p) ? Promise.reject(new Error('offline'))
+    : Promise.resolve(new Response('x', { headers: { 'content-type': p.endsWith('.html') || p.includes('missing') ? 'text/html' : 'text/javascript' } })); };
+  fn(self, cachesMock, net, Response, URL, self.location);
   return { handlers, added, deleted, skipWaiting, claim, cachesMock, cache };
 }
 
@@ -42,9 +46,20 @@ describe('Service Worker (sw.template.js)', () => {
     let done: Promise<unknown> = Promise.resolve();
     sw.handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } } as never);
     await done;
-    expect(sw.cache.add).toHaveBeenCalledTimes(3);
-    expect(sw.added).toEqual(['/index.html', '/assets/app.js', '/assets/bad.js']);
+    expect(sw.added).toEqual(['/index.html', '/assets/app.js']);
     expect(sw.skipWaiting).toHaveBeenCalledTimes(1); // trotz des Fehlers
+  });
+
+  it('speichert nie die Startseite (HTML) als Skript', async () => {
+    // Fehlt eine Datei auf dem Server, liefert Cloudflare index.html aus – das darf nicht als JS im Cache landen
+    const sw = loadSw(['/index.html', '/assets/missing-old.js']);
+    let done: Promise<unknown> = Promise.resolve();
+    sw.handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } } as never);
+    await done;
+    expect(sw.added).toEqual(['/index.html']);
+    let res: Promise<Response> | undefined;
+    sw.handlers.fetch({ request: new Request('https://kiepe.example/assets/missing-old.js'), respondWith: (p: Promise<Response>) => { res = p; } } as never);
+    expect((await res!).status).toBe(404);
   });
 
   it('aktiviert sofort, löscht nur alte Kiepe-Caches und übernimmt die Clients', async () => {

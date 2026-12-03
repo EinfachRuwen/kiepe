@@ -233,7 +233,15 @@ export function IconPicker({ value, onPick, query: initial = '' }: { value: stri
 }
 
 export function Spinner() {
-  return <span class="spinner" role="progressbar" aria-label={t('common.loading')} />;
+  // Dauert das Laden ungewöhnlich lange, einen Ausweg zeigen statt endlos zu kreisen
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const id = setTimeout(() => setSlow(true), 12000); return () => clearTimeout(id); }, []);
+  return (
+    <>
+      <span class="spinner" role="progressbar" aria-label={t('common.loading')} />
+      {slow && <span class="spinner-slow">{t('spinner.slow')} <button type="button" class="link" onClick={() => location.reload()}>{t('crash.reload')}</button></span>}
+    </>
+  );
 }
 
 export async function copyText(text: string): Promise<boolean> {
