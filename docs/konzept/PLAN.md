@@ -34,12 +34,13 @@ Jede Etappe ist ein eigener PR. Vor jedem PR: `npm run check` und Screenshots (h
 
 ## Etappe 4: Einstieg, Sicherheit, Pflege
 - **Einstieg in 3 Schritten**, illustrierte leere Zustände.
-- **Tägliche Sicherung** (Cron) als JSON nach R2, falls das Binding `PHOTOS` existiert. Wiederherstellen in Verwaltung → Datenbank.
-- **Fehlerübersicht für Admins:** Tabelle `errors` (gedrosselt, Sparmodus beachten), Ansicht in der Verwaltung.
+- **Tägliche Sicherung** (Cron) als JSON nach R2, falls das Binding `PHOTOS` existiert. Wiederherstellen in Verwaltung → Datenbank. Umgesetzt: `worker/backup.ts`, Admin-API `/api/admin/backups`, Details in DEPLOY.md und `docs/D1-LAST.md`.
+- **Fehlerübersicht für Admins:** Tabelle `errors` (gedrosselt, Sparmodus beachten), Ansicht in der Verwaltung. Umgesetzt: `worker/errors.ts`, Migration 0014, `GET /api/admin/errors?days=7`, Tab „Fehler“.
 
 ## Offene Kleinigkeiten
-- Gast-Ansicht pollt ohne ETag (`web/src/views/Guest.tsx`).
-- Kaufhistorie nie bereinigt: Aufbewahrung ca. 3 Jahre im Cron.
+- ~~Gast-Ansicht pollt ohne ETag~~ erledigt: `GET /api/guest` mit ETag/304, `Guest.tsx` schickt If-None-Match.
+- ~~Kaufhistorie nie bereinigt~~ erledigt: Cron löscht Käufe älter als 3 Jahre in Batches (`worker/maintenance.ts`, Index `idx_purchases_time`).
+- Import: Datum des Social-Beitrags als optionales Feld `postedAt` (ISO 8601) in `ImportedRecipe` und in der Antwort von `POST /api/recipes/import`, sofern die Plattformseite es liefert (Instagram `taken_at_timestamp`, TikTok `createTime`, YouTube `publishDate`/`uploadDate`/`datePublished`, og `article:published_time`). Die Anzeige in der Import-Ansicht fehlt noch (Etappe 4, Oberfläche).
 
 ## Nachzuziehen (aus PR „Druck, PDF, öffentlicher Link“)
 - PDF und öffentliche Seite an `DESIGN.md` angleichen:

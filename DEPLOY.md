@@ -253,6 +253,17 @@ npx wrangler d1 export kiepe-db --remote --output=kiepe-backup.sql
 ```
 Jede Person kann außerdem unter *Einstellungen → Deine Daten* ihre Daten als JSON exportieren und wieder importieren.
 
+### Tägliche Sicherung nach R2 (automatisch)
+
+Ist der R2-Bucket (Binding `PHOTOS`, siehe „Fotos in R2“) eingerichtet, schreibt der tägliche Cron eine Sicherung der ganzen Instanz nach `backups/JJJJ-MM-TT.json.gz` (gzip-JSON). Ohne R2 passiert nichts; die Sicherung ist dann nur über `wrangler d1 export` möglich.
+
+- **Inhalt:** alle Tabellen außer Sitzungen, Rate-Limits, Idempotenz-Schlüssel, KI-Verbrauch, Fehlerübersicht und den D1-Zählern. Fotos werden nicht kopiert (sie liegen ohnehin in R2 unter `photos/…`); gesichert werden nur die Verweise darauf. Fotos, die noch als Base64 in D1 liegen (nicht nach R2 verschoben), sind **nicht** Teil der Sicherung: erst nach R2 verschieben (`docs/D1-LAST.md`) oder zusätzlich `wrangler d1 export` nutzen.
+- **Aufbewahrung:** 14 tägliche Sicherungen und die 8 jüngsten Sonntage davor; ältere werden gelöscht. „Von Hand“-Sicherungen und Rückgängig-Punkte bleiben 14 Tage.
+- **D1-Last:** Eine Sicherung liest jede Zeile einmal und schreibt nichts nach D1 (Abschätzung in `docs/D1-LAST.md`). Im kritischen Stand der Schutzschaltung (ab 95 %) entfällt sie für den Tag.
+- **Verwalten:** *Verwaltung → Datenbank → Sicherungen*: Liste, „Jetzt sichern“ und „Wiederherstellen“. Vor dem Wiederherstellen zeigt Kiepe je Tabelle, was neu, geändert oder entfernt wird, und legt automatisch eine frische Sicherung („vor dem Wiederherstellen“) als Rückgängig-Punkt an. Wiederhergestellt wird je Tabelle in einer Transaktion; Sitzungen und Fotos bleiben unberührt, das Änderungsprotokoll wird nur ergänzt.
+- **Datenschutz:** Die Sicherung enthält Passwort-Hashes, Token-Hashes und Einstellungen (auch einen im Admin-Bereich eingetragenen E-Mail-Schlüssel). Den Bucket nie öffentlich machen.
+- **API:** `GET/POST /api/admin/backups`, `GET/POST /api/admin/backups/:name/restore` (Vorschau mit Token, dann Bestätigung mit demselben Token). Nur Admin-Sitzungen, keine API-Tokens.
+
 ## Fehlersuche
 
 - **„Diese Instanz ist bereits eingerichtet“** beim ersten Öffnen: Jemand war schneller. Datenbank leeren

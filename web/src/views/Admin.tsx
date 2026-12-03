@@ -9,16 +9,19 @@ import { applyOverrides } from '../../../shared/overrides';
 import { Matcher } from '../../../shared/matcher';
 import { Markdown, LEGAL_PATH } from './Legal';
 
-type Tab = 'overview' | 'users' | 'invites' | 'instance' | 'email' | 'ai' | 'db' | 'legal' | 'catalog' | 'audit' | 'tokens';
+type Tab = 'overview' | 'users' | 'invites' | 'instance' | 'email' | 'ai' | 'db' | 'errors' | 'legal' | 'catalog' | 'audit' | 'tokens';
+
+/** Texte der Pflege-Bereiche (Fehler, Sicherungen) liegen hier und nicht in i18n.ts. */
+const L = (de: string, en: string) => (getLang() === 'en' ? en : de);
 
 export function Admin() {
   const [tab, setTab] = useState<Tab>('overview');
-  const tabs: Tab[] = ['overview', 'users', 'invites', 'instance', 'email', 'ai', 'db', 'legal', 'catalog', 'audit', 'tokens'];
+  const tabs: Tab[] = ['overview', 'users', 'invites', 'instance', 'email', 'ai', 'db', 'errors', 'legal', 'catalog', 'audit', 'tokens'];
   return (
     <div class="page admin">
       <header class="page-head"><h1>{t('admin.title')}</h1></header>
       <nav class="tabs" role="tablist">
-        {tabs.map((x) => <button type="button" role="tab" aria-selected={tab === x} class={tab === x ? 'is-on' : ''} onClick={() => setTab(x)}>{t(`admin.${x}` as any)}</button>)}
+        {tabs.map((x) => <button type="button" role="tab" aria-selected={tab === x} class={tab === x ? 'is-on' : ''} onClick={() => setTab(x)}>{x === 'errors' ? L('Fehler', 'Errors') : t(`admin.${x}` as any)}</button>)}
       </nav>
       {tab === 'overview' && <Overview />}
       {tab === 'users' && <Users />}
@@ -27,6 +30,7 @@ export function Admin() {
       {tab === 'email' && <Email />}
       {tab === 'ai' && <AiAdmin />}
       {tab === 'db' && <DbAdmin />}
+      {tab === 'errors' && <ErrorsAdmin />}
       {tab === 'legal' && <LegalAdmin />}
       {tab === 'catalog' && <CatalogAdmin />}
       {tab === 'audit' && <Audit />}
@@ -300,6 +304,131 @@ function DbAdmin() {
       <h3>{t('dbadmin.r2')}</h3>
       <p class="hint">{t('dbadmin.r2Hint')}</p>
       <div class="row-actions"><Button onClick={migrate} disabled={mig.endsWith('…')}>{t('dbadmin.migrate')}</Button>{mig && <span class="muted">{mig}</span>}</div>
+      <Backups />
+    </section>
+  );
+}
+
+interface BackupRow { name: string; kind: 'daily' | 'manual' | 'undo'; size: number; at: number }
+interface RestoreRow { table: string; now: number; backup: number; add: number; change: number; remove: number }
+interface RestorePreview { name: string; createdAt: number; tables: RestoreRow[]; unchanged: number; skipped: string[]; total: { add: number; change: number; remove: number }; token: string }
+
+/** Sicherungen in R2: Liste, „Jetzt sichern“, Wiederherstellen mit Vorschau (was ersetzt wird) und Bestätigung. */
+function Backups() {
+  const [info, setInfo] = useState<{ available: boolean; backups: BackupRow[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [pv, setPv] = useState<RestorePreview | null>(null);
+  const [loadingPv, setLoadingPv] = useState('');
+  const load = () => get('/api/admin/backups').then(setInfo).catch(errorToast);
+  useEffect(() => { void load(); }, []);
+  if (!info) return <Spinner />;
+  const kindWord = (k: BackupRow['kind']) => (k === 'daily' ? L('täglich', 'daily') : k === 'manual' ? L('von Hand', 'manual') : L('vor dem Wiederherstellen', 'before restore'));
+  const size = (n: number) => (n > 1e6 ? `${(n / 1e6).toLocaleString(getLang(), { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
+  const stamp = (b: BackupRow) => {
+    const m = /^(\d{4}-\d{2}-\d{2})(?:-(\d{2})(\d{2})\d{2})?/.exec(b.name);
+    const d = new Date(m ? `${m[1]}T${m[2] ? `${m[2]}:${m[3]}` : '12:00'}:00Z` : b.at);
+    return m?.[2] ? d.toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }) : d.toLocaleDateString(getLang(), { dateStyle: 'medium', timeZone: 'UTC' });
+  };
+  const backupNow = async () => {
+    setBusy(true);
+    try { const r = await post<{ rows: number }>('/api/admin/backups'); toast(L(`Gesichert (${r.rows.toLocaleString(getLang())} Zeilen)`, `Backed up (${r.rows.toLocaleString(getLang())} rows)`)); await load(); } catch (e) { errorToast(e); } finally { setBusy(false); }
+  };
+  const openRestore = async (b: BackupRow) => {
+    setLoadingPv(b.name);
+    try { setPv(await get<RestorePreview>(`/api/admin/backups/${encodeURIComponent(b.name)}/restore`)); } catch (e) { errorToast(e); } finally { setLoadingPv(''); }
+  };
+  const restore = async () => {
+    if (!pv) return;
+    setBusy(true);
+    try {
+      const r = await post<{ undo: string }>(`/api/admin/backups/${encodeURIComponent(pv.name)}/restore`, { token: pv.token });
+      setPv(null);
+      toast(L('Wiederhergestellt. Rückgängig-Punkt angelegt.', 'Restored. An undo point was saved.'));
+      void r; await load();
+    } catch (e) { errorToast(e); } finally { setBusy(false); }
+  };
+  const total = pv ? pv.total.add + pv.total.change + pv.total.remove : 0;
+  return (
+    <>
+      <h3>{L('Sicherungen', 'Backups')}</h3>
+      <p class="hint">{L('Jede Nacht sichert Kiepe alle Daten (ohne Fotos und Sitzungen) nach R2: 14 Tage täglich, dazu 8 Wochen sonntags.', 'Every night Kiepe backs up all data (without photos and sessions) to R2: 14 days daily plus 8 weeks of Sundays.')}</p>
+      {!info.available ? <p class="banner">{L('Ohne R2-Bucket (Binding PHOTOS) gibt es keine Sicherung. Siehe DEPLOY.md.', 'Backups need an R2 bucket (binding PHOTOS). See DEPLOY.md.')}</p> : (
+        <>
+          <div class="row-actions"><Button disabled={busy} onClick={backupNow}>{busy ? L('Sichert …', 'Backing up …') : L('Jetzt sichern', 'Back up now')}</Button></div>
+          {!info.backups.length ? <p class="muted">{L('Noch keine Sicherung.', 'No backups yet.')}</p> : (
+            <ol class="plain-list">
+              {info.backups.map((b) => (
+                <li key={b.name}>
+                  <div><div>{stamp(b)}</div><small>{kindWord(b.kind)} · {size(b.size)}</small></div>
+                  <Button variant="quiet" disabled={busy || !!loadingPv} onClick={() => openRestore(b)}>{loadingPv === b.name ? '…' : L('Wiederherstellen', 'Restore')}</Button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
+      )}
+      <Sheet open={!!pv} onClose={() => setPv(null)} title={L('Wiederherstellen', 'Restore')}>
+        {pv && (
+          <div class="form">
+            <p>{L('Stand vom', 'State from')} {new Date(pv.createdAt).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' })}</p>
+            {!total ? <p class="muted">{L('Nichts zu ersetzen: Die Daten sind schon auf diesem Stand.', 'Nothing to replace: the data already matches this state.')}</p> : (
+              <>
+                <p>{L('Das wird ersetzt:', 'This will be replaced:')}</p>
+                <table class="table">
+                  <thead><tr><th>{L('Tabelle', 'Table')}</th><th>{L('Jetzt', 'Now')}</th><th>{L('Sicherung', 'Backup')}</th><th>{L('Neu', 'Added')}</th><th>{L('Geändert', 'Changed')}</th><th>{L('Entfällt', 'Removed')}</th></tr></thead>
+                  <tbody>{pv.tables.map((r) => <tr key={r.table}><td><code>{r.table}</code></td><td>{r.now}</td><td>{r.backup}</td><td>{r.add}</td><td>{r.change}</td><td>{r.remove}</td></tr>)}</tbody>
+                </table>
+                <p class="hint">{L('Vorher legt Kiepe automatisch eine frische Sicherung als Rückgängig-Punkt an. Sitzungen und Fotos bleiben unberührt.', 'Kiepe first saves a fresh backup as an undo point. Sessions and photos are left alone.')}</p>
+              </>
+            )}
+            <div class="sheet-actions">
+              <Button variant="quiet" onClick={() => setPv(null)}>{t('common.cancel' as any)}</Button>
+              {total > 0 && <Button variant="primary" disabled={busy} onClick={restore}>{busy ? '…' : L('Jetzt ersetzen', 'Replace now')}</Button>}
+            </div>
+          </div>
+        )}
+      </Sheet>
+    </>
+  );
+}
+
+type ErrKind = 'import' | 'ai' | 'd1' | 'email' | 'push' | 'other';
+interface ErrRow { id: string; at: number; kind: ErrKind; code: string; message: string; path: string; count: number }
+const ERR_WORDS = (): Record<ErrKind, [string, string]> => ({
+  import: [L('Import', 'Import'), L('Importe', 'imports')], ai: [L('KI', 'AI'), L('KI-Fehler', 'AI errors')], d1: [L('Datenbank', 'Database'), L('Datenbank-Meldungen', 'database notices')],
+  email: [L('E-Mail', 'Email'), L('E-Mail-Fehler', 'email errors')], push: [L('Push', 'Push'), L('Push-Fehler', 'push errors')], other: [L('Sonstiges', 'Other'), L('sonstige Fehler', 'other errors')],
+});
+
+/** Fehlerübersicht: fehlgeschlagene Importe, KI-Fehler, D1-Sparmodus, E-Mail und Push, gedrosselt gezählt (siehe worker/errors.ts). */
+function ErrorsAdmin() {
+  const [days, setDays] = useState('7');
+  const [kind, setKind] = useState<'all' | ErrKind>('all');
+  const [rows, setRows] = useState<ErrRow[] | null>(null);
+  useEffect(() => { setRows(null); get(`/api/admin/errors?days=${days}`).then((r) => setRows(r.errors)).catch(errorToast); }, [days]);
+  if (!rows) return <Spinner />;
+  const words = ERR_WORDS();
+  const todayStart = new Date().setHours(0, 0, 0, 0);
+  const today = (Object.keys(words) as ErrKind[]).map((k) => [k, rows.filter((r) => r.kind === k && r.at >= todayStart).reduce((n, r) => n + r.count, 0)] as const).filter(([, n]) => n > 0);
+  const shown = rows.filter((r) => kind === 'all' || r.kind === kind);
+  return (
+    <section class="form">
+      <p class="hint">{L('Fehlgeschlagene Importe, KI-Fehler, Sparmodus der Datenbank sowie E-Mail- und Push-Fehler. Gleiche Fehler werden zusammengezählt; nach 30 Tagen verschwinden sie.', 'Failed imports, AI errors, database saver mode, and email and push errors. Identical errors are counted together and disappear after 30 days.')}</p>
+      <p>{today.length ? `${L('Heute', 'Today')}: ${today.map(([k, n]) => `${n} ${words[k][1]}`).join(' · ')}` : L('Heute ist nichts schiefgegangen.', 'Nothing has gone wrong today.')}</p>
+      <Segmented label={L('Zeitraum', 'Period')} value={days} options={[{ value: '1', label: L('Heute', 'Today') }, { value: '7', label: L('7 Tage', '7 days') }, { value: '30', label: L('30 Tage', '30 days') }]} onChange={setDays} />
+      <Segmented label={L('Art', 'Kind')} value={kind} options={[{ value: 'all' as const, label: L('Alle', 'All') }, ...(Object.keys(words) as ErrKind[]).map((k) => ({ value: k, label: words[k][0] }))]} onChange={setKind} />
+      {!shown.length ? <p class="muted">{L('Keine Einträge.', 'No entries.')}</p> : (
+        <ol class="plain-list">
+          {shown.map((r) => (
+            <li key={r.id}>
+              <div>
+                <div>{r.message || r.code}</div>
+                <small title={new Date(r.at).toLocaleString(getLang())}>{relTime(r.at, getLang())} · {words[r.kind][0]}{r.path ? ` · ${r.path}` : ''}{r.code ? ` · ${r.code}` : ''}</small>
+              </div>
+              {r.count > 1 && <span class="muted" title={L('Anzahl', 'Count')}>×{r.count}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }
