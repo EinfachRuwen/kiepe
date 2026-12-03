@@ -62,7 +62,6 @@ export function ShareList({ open, detail, onClose, onGuest, onNotify }: { open: 
             </>
           ) : <p class="hint">{t('share.notOwner')}</p>}
           <section>
-            <h3><Glyph name="share" size={18} />{t('list.shareText')}</h3>
             <Button icon="share" onClick={() => void shareListText(detail).catch(errorToast)}>{t('list.shareText')}</Button>
           </section>
           {onNotify && (

@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { todayRoutes } from './routes/today';
 import { iconResponse } from './icons';
 import type { AppEnv, Env } from './env';
 import { ensureSchema, getSetting, getSettings } from './db';
@@ -127,6 +128,7 @@ app.route('/api/guest', guestRoutes);
 app.use('/api/*', authenticate);
 app.route('/api', publicRoutes);
 app.route('/api', meRoutes);
+app.route('/api', todayRoutes);
 app.route('/api', invitationRoutes);
 app.route('/api', recipeRoutes);
 app.route('/api', extraRoutes);

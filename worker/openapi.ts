@@ -105,6 +105,7 @@ const ops: Op[] = [
   ['patch', '/api/mealplan/{id}', 'Mahlzeit verschieben / ändern', 'write', S({ day: s, slot: s, servings: n, note: s })],
   ['delete', '/api/mealplan/{id}', 'Mahlzeit entfernen', 'write'],
   ['post', '/api/mealplan/to-list', 'Zutaten eines Zeitraums auf Liste', 'write', S({ listId: s, from: s, to: s, ids: { type: 'array', items: s } }, ['listId', 'from', 'to'])],
+  ['get', '/api/today', 'Startbildschirm „Heute“: Notiz (Textstücke mit Links), Gericht des Abends, Stand der Standardliste; ?day=YYYY-MM-DD (Datum des Geräts)', 'read'],
   ['get', '/api/ai', 'Ist Workers AI eingerichtet? Mit Kontingent für KI-Bilder', 'read'],
   ['get', '/api/ai/images', 'Kontingent für KI-Bilder (Tageslimit, verbraucht, übrig; passt sich automatisch an)', 'read'],
   ['post', '/api/ai/image', 'KI-Bild erstellen (Icon, Rezeptfoto, Produktfoto); Antwort: data:-URL, wird nicht gespeichert', 'write', S({ kind: { type: 'string', enum: ['icon', 'recipe', 'photo'] }, subject: s, details: s }, ['kind', 'subject'])],
