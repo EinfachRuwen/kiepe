@@ -87,3 +87,12 @@ describe('scaleEntry', () => {
     expect(scaleEntry(parseEntry('3 Eier', m), 2)).toBe('6');
   });
 });
+
+import { splitInput as splitInputDecimal } from '../shared/parser';
+describe('Dezimalkomma', () => {
+  it('trennt nicht in „1,5 kg“, aber zwischen Artikeln', () => {
+    expect(splitInputDecimal('1,5 kg Kartoffeln, 0,5 l Sahne')).toEqual(['1,5 kg Kartoffeln', '0,5 l Sahne']);
+    expect(splitInputDecimal('Eier,2 Milch')).toEqual(['Eier', '2 Milch']);
+    expect(splitInputDecimal('Milch 3,5 %, Brot')).toEqual(['Milch 3,5 %', 'Brot']);
+  });
+});

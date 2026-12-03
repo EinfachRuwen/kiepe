@@ -119,7 +119,7 @@ const de = {
   'recipe.missingToList': 'Fehlende auf die Liste ({n})', 'recipe.allToList': 'Auf die Liste', 'recipe.forN': 'für', 'recipe.pdf': 'PDF herunterladen', 'recipe.where': 'Kochbuch', 'recipe.adjust': 'Menge anpassen',
   'recipe.ratingLabel': 'Deine Bewertung', 'recipe.photos': 'Fotos',
   'filter.season': 'Saison', 'filter.cook': 'Was kann ich kochen?', 'lib.nowGood': 'Jetzt gut: {list}', 'lib.uses': 'Rezepte mit {x}', 'lib.clearUses': 'Alle zeigen', 'lib.noUses': 'Kein Rezept mit {x} gefunden.', 'lib.noSeason': 'Gerade keine Rezepte mit Saisonzutaten.',
-  'cook.all': 'Alles da', 'cook.one': 'Dir fehlt nur {a}', 'cook.two': 'Dir fehlen {a} und {b}', 'cook.n': '{n} fehlen', 'omni.cook': 'Was du kochen kannst, nach Vorrat sortiert',
+  'cook.all': 'Alles da', 'cook.one': 'Fehlt nur: {a}', 'cook.two': 'Fehlen: {a} und {b}', 'cook.n': '{n} fehlen', 'omni.cook': 'Was du kochen kannst, nach Vorrat sortiert',
   'item.cookWith': 'Was kann ich damit kochen?',
   'week.menu': 'Woche vorschlagen (KI)', 'week.title': 'Woche vorschlagen', 'week.lede': 'Kiepe wählt Rezepte aus deiner Sammlung für die freien Tage. Gesendet werden nur Titel, Hauptzutaten, Zeit und Bewertung.', 'week.wishes': 'Wünsche', 'week.wishesPh': 'z. B. 2× vegetarisch, unter der Woche schnell',
   'week.go': 'Vorschlagen', 'week.working': 'Kiepe plant …', 'week.preview': 'Vorschlag für die Woche', 'week.apply': 'Übernehmen', 'week.applied': '{n} Tage eingeplant', 'week.swap': 'Tauschen', 'week.remove': 'Entfernen', 'week.again': 'Neu vorschlagen', 'week.empty': 'Keine freien Tage in dieser Woche.',

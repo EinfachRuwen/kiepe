@@ -146,7 +146,7 @@ export function ListView({ id }: { id: string }) {
           </button>
         </div>
       </Sheet>
-      <Sheet open={sheet === 'more'} onClose={close} title={t('list.more')}>
+      <Sheet open={sheet === 'more'} onClose={() => setSheet((v) => (v === 'more' ? '' : v))} title={t('list.more')}>
         <div class="more-sheet">
           <div class="lines">
             <button type="button" class="line" onClick={() => setSheet('activity')}><Glyph name="history" size={24} /><span>{t('list.activity')}</span><Glyph name="forward" size={18} /></button>
@@ -164,7 +164,7 @@ export function ListView({ id }: { id: string }) {
           {list.kind === 'shopping' && canEdit && <StorePicker detail={detail} />}
         </div>
       </Sheet>
-      <ReceiptSheet open={sheet === 'receipt'} listId={id} onClose={close} />
+      <ReceiptSheet open={sheet === 'receipt'} listId={id} onClose={() => setSheet((v) => (v === 'receipt' ? '' : v))} />
       <ListSettings open={sheet === 'settings'} detail={detail} lists={lists} onClose={close} />
       {list.role === 'owner' && <QuickShare open={sheet === 'qshare'} listId={id} listName={list.name} onClose={close} />}
       <ShareList open={sheet === 'share'} detail={detail} onClose={close} onGuest={() => setSheet('qshare')} onNotify={list.kind === 'shopping' ? () => setSheet('notify') : undefined} />
