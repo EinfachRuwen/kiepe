@@ -27,7 +27,7 @@ adminRoutes.use('*', async (c, next) => {
 // ---------- Nutzer ----------
 adminRoutes.get('/users', async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT u.id, u.email, u.name, u.role, u.disabled, u.email_verified, u.created_at, u.last_login_at,
+    `SELECT u.id, u.email, u.name, u.role, u.disabled, u.show_intro, u.email_verified, u.created_at, u.last_login_at,
       (SELECT COUNT(*) FROM list_members m WHERE m.user_id = u.id) AS lists,
       (SELECT COUNT(*) FROM api_tokens t WHERE t.user_id = u.id AND t.revoked = 0) AS tokens
      FROM users u ORDER BY u.created_at`,
@@ -72,10 +72,11 @@ async function createResetLink(env: AppEnv['Bindings'], req: Request, userId: st
 adminRoutes.patch('/users/:id', async (c) => {
   const a = requireAdmin(c);
   const id = c.req.param('id');
-  const b = await parseBody(c, z.object({ name: z.string().trim().min(1).max(60).optional(), role: z.enum(['user', 'admin']).optional(), disabled: z.boolean().optional() }));
+  const b = await parseBody(c, z.object({ name: z.string().trim().min(1).max(60).optional(), role: z.enum(['user', 'admin']).optional(), disabled: z.boolean().optional(), showIntro: z.boolean().optional() }));
   if (id === a.user.id && (b.role === 'user' || b.disabled)) throw new HttpError(400, 'self', 'Du kannst dich nicht selbst herabstufen oder sperren');
   await c.env.DB.prepare('UPDATE users SET name = COALESCE(?, name), role = COALESCE(?, role), disabled = COALESCE(?, disabled) WHERE id = ?')
     .bind(b.name ?? null, b.role ?? null, b.disabled === undefined ? null : +b.disabled, id).run();
+  if (b.showIntro !== undefined) await c.env.DB.prepare('UPDATE users SET show_intro = ? WHERE id = ?').bind(+b.showIntro, id).run();
   if (b.disabled) await c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
   await audit(c.env, a.user.id, 'admin_user_updated', id, b, clientIp(c.req.raw));
   return c.json({ ok: true });

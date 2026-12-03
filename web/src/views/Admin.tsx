@@ -111,9 +111,10 @@ function Users() {
           {users.map((u) => (
             <tr key={u.id} class={u.disabled ? 'is-disabled' : ''}>
               <td>{u.name}</td><td>{u.email}</td>
-              <td>{u.role === 'admin' ? 'Admin' : getLang() === 'en' ? 'User' : 'Nutzer'}{u.disabled ? ` · ${t('admin.disable')}` : ''}</td>
+              <td>{u.role === 'admin' ? 'Admin' : getLang() === 'en' ? 'User' : 'Nutzer'}{u.disabled ? ` · ${t('admin.disable')}` : ''}{u.show_intro ? ` · ${L('Einstieg ausstehend', 'Intro pending')}` : ''}</td>
               <td>{u.last_login_at ? relTime(u.last_login_at, getLang()) : t('admin.never')}</td>
               <td class="actions">
+                <Button variant="quiet" onClick={() => act(() => patch(`/api/admin/users/${u.id}`, { showIntro: !u.show_intro }))}>{u.show_intro ? L('Einstieg nicht mehr zeigen', 'Don’t show intro') : L('Einstieg erneut zeigen', 'Show intro again')}</Button>
                 {u.id !== me?.id && (
                   <>
                     <Button variant="quiet" onClick={() => act(() => patch(`/api/admin/users/${u.id}`, { role: u.role === 'admin' ? 'user' : 'admin' }))}>{u.role === 'admin' ? t('admin.demote') : t('admin.promote')}</Button>

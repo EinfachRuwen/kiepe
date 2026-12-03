@@ -7,7 +7,7 @@ import type { Actor } from './lists';
 export const SESSION_COOKIE = 'kiepe_session';
 const SESSION_DAYS = 60;
 const TOKEN_TOUCH_MS = 5 * 60_000;
-const USER_COLS = 'u.id, u.email, u.name, u.role, u.lang, u.theme, u.email_verified, u.notify_push, u.notify_digest, u.default_list_id, u.created_at';
+const USER_COLS = 'u.id, u.email, u.name, u.role, u.lang, u.theme, u.email_verified, u.notify_push, u.notify_digest, u.default_list_id, u.created_at, u.show_intro';
 
 export async function createSession(c: Context<AppEnv>, userId: string): Promise<string> {
   const token = randomId(32);

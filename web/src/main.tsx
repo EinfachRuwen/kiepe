@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './styles.css';
-import { answerInvitation, boot, createList, errorToast, refreshInvitations, toast, useStore, getState } from './store';
+import { answerInvitation, boot, createList, errorToast, refreshInvitations, toast, useStore, getState, setState } from './store';
 import { loadLibrary, useLibrary } from './recipes/data';
 import { Onboarding } from './views/Onboarding';
 import { hasData, isOnboarded, markOnboarded, needsOnboarding } from './lib/hints';
@@ -37,7 +37,7 @@ import { Today } from './views/Today';
 import { Profile } from './views/Profile';
 import { ShopMode } from './views/ShopMode';
 import { safeGet, safeSet } from './lib/storage';
-import { post } from './api';
+import { patch, post } from './api';
 
 function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
@@ -177,10 +177,20 @@ function Home({ onProfile }: { onProfile: () => void }) {
   const [over, setOver] = useState(false);
   const shown = useRef(false); // einmal gestartet, bleibt der Einstieg, auch wenn die erste Liste dabei Artikel bekommt
   const input = { done: over || isOnboarded(me.id), lists, recipes: lib ? lib.recipes.length : null, createdAt: (me as { created_at?: number }).created_at ?? null, now: Date.now() };
-  if (needsOnboarding(input)) shown.current = true;
+  // Vom Admin erneut angefordert: Einstieg zeigen, egal wie viele Daten schon da sind
+  const again = !over && !!me.show_intro;
+  if (again || needsOnboarding(input)) shown.current = true;
   // Konto mit Daten: Merker still setzen, damit der Einstieg später nie erscheint
   useEffect(() => { if (!input.done && !shown.current && lib && hasData(input)) markOnboarded(me.id); }, [input.done, !!lib, lists]);
-  if (shown.current && !over) return <Onboarding onDone={() => setOver(true)} />;
+  const done = () => {
+    setOver(true);
+    if (me.show_intro) {
+      const u = { ...me, show_intro: 0 };
+      setState({ me: u }); safeSet('kiepe.me', JSON.stringify(u));
+      void patch('/api/me', { introSeen: true }).catch(() => undefined);
+    }
+  };
+  if (shown.current && !over) return <Onboarding onDone={done} />;
   return <Today onProfile={onProfile} />;
 }
 

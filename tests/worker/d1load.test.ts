@@ -45,7 +45,7 @@ describe.skipIf(!hasSqlite)('Migration 0012 und Schema-Prüfung', () => {
     const { env } = createEnv();
     await migrate(env.DB);
     for (const n of ['idx_items_list_upd', 'idx_stores_user']) env.DB.raw.exec(`DROP INDEX ${n}`);
-    env.DB.raw.exec("DELETE FROM d1_migrations WHERE name IN ('0012_indizes.sql', '0013_preise.sql', '0014_fehler_und_kaufhistorie.sql')");
+    env.DB.raw.exec("DELETE FROM d1_migrations WHERE name IN ('0012_indizes.sql', '0013_preise.sql', '0014_fehler_und_kaufhistorie.sql', '0015_einstieg_erneut.sql')");
     expect(await migrate(env.DB)).toEqual(['0012_indizes.sql']);
     expect(await migrate(env.DB)).toEqual([]);
   });
@@ -54,7 +54,7 @@ describe.skipIf(!hasSqlite)('Migration 0012 und Schema-Prüfung', () => {
     const { env } = createEnv();
     await migrate(env.DB);
     env.DB.raw.exec('DROP TABLE prices');
-    env.DB.raw.exec("DELETE FROM d1_migrations WHERE name IN ('0013_preise.sql', '0014_fehler_und_kaufhistorie.sql')");
+    env.DB.raw.exec("DELETE FROM d1_migrations WHERE name IN ('0013_preise.sql', '0014_fehler_und_kaufhistorie.sql', '0015_einstieg_erneut.sql')");
     expect(await migrate(env.DB)).toEqual(['0013_preise.sql']);
     const idx = (await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'prices'").all()).results.map((r: any) => r.name);
     expect(idx).toEqual(expect.arrayContaining(['idx_prices_user_norm', 'idx_prices_store']));

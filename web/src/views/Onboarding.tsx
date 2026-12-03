@@ -117,6 +117,7 @@ function ListStep({ onDone }: { onDone: () => void }) {
   const [listId, setListId] = useState<string | null>(null);
   const detail = useStore((s) => (listId ? s.details[listId] : undefined));
   const started = useRef(false);
+  const addedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (started.current) return;
     started.current = true;
@@ -124,7 +125,11 @@ function ListStep({ onDone }: { onDone: () => void }) {
       try {
         const id = await targetList();
         await refreshList(id);
-        await addItems(id, STARTER_ITEMS.map((n) => entryToInput(parseEntry(n, getMatcher()))));
+        // Steht ein Artikel schon auf der Liste (Einstieg erneut gezeigt), bleibt er unberührt: nur Fehlende anlegen
+        const have = new Set((getState().details[id]?.items ?? []).map((i) => normalize(i.name)));
+        const missing = STARTER_ITEMS.filter((n) => !have.has(normalize(n)));
+        addedRef.current = new Set(missing.map((n) => normalize(n)));
+        if (missing.length) await addItems(id, missing.map((n) => entryToInput(parseEntry(n, getMatcher()))));
         setListId(id);
       } catch (e) { errorToast(e); }
     })();
@@ -132,7 +137,7 @@ function ListStep({ onDone }: { onDone: () => void }) {
   const mine = (detail?.items ?? []).filter((i) => (STARTER_ITEMS as readonly string[]).some((n) => normalize(n) === normalize(i.name)));
   const rows: Array<Item | string> = STARTER_ITEMS.map((n) => mine.find((i) => normalize(i.name) === normalize(n)) ?? n);
   const without = async () => {
-    if (listId) for (const i of mine) await removeItem(listId, i.id, { record: false }).catch(() => undefined);
+    if (listId) for (const i of mine.filter((x) => addedRef.current.has(normalize(x.name)))) await removeItem(listId, i.id, { record: false }).catch(() => undefined);
     onDone();
   };
   return (
