@@ -326,6 +326,22 @@ export function openCount(d: ListDetail) {
   return d.items.filter((i) => i.status === 'open' && (!i.dueDate || i.dueDate <= today)).length;
 }
 
+/**
+ * „Einkauf abschließen“: Erledigte verschwinden sofort, gelöscht wird erst nach der Rückgängig-Frist.
+ * Rückgängig innerhalb der Frist holt sie einfach zurück, ohne dass der Server etwas gelöscht hat.
+ */
+export function clearDoneWithUndo(listId: string, doneText: string, undoLabel: string) {
+  const before = state.details[listId];
+  if (!before) return;
+  mutateDetail(listId, (d) => ({ ...d, items: d.items.filter((i) => i.status !== 'done') }));
+  let cancelled = false;
+  toast(doneText, { label: undoLabel, run: () => { cancelled = true; mutateDetail(listId, () => before); void refreshList(listId); } });
+  setTimeout(() => {
+    if (cancelled) return;
+    post(`/api/lists/${listId}/bulk`, { action: 'clear_recent' }).then(() => refreshList(listId)).catch((e) => { errorToast(e); void refreshList(listId); });
+  }, 6000);
+}
+
 function mutateDetail(listId: string, fn: (d: ListDetail) => ListDetail) {
   const d = state.details[listId];
   if (!d) return;

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { applyQty, hasOpt, hasQty, splitSpec, suggestSpecs, toggleOpt } from '../../../shared/specs';
 import { categoryHue } from '../designs';
 import { recipesOfSpec } from '../../../shared/recipe/combine';
-import { addPosFor, realCatalogId, rememberOwn, addItems, bumpQuantity, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, listLayout, refreshList, reorderItems, setListLayout, setState, setStatus, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail, type ListLayout } from '../store';
+import { clearDoneWithUndo, addPosFor, realCatalogId, rememberOwn, addItems, bumpQuantity, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, listLayout, refreshList, reorderItems, setListLayout, setState, setStatus, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail, type ListLayout } from '../store';
 import { Checkoff } from '../lib/checkoff';
 import { DESKTOP_MIN } from '../lib/prefs';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
@@ -740,9 +740,7 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
         detail.items.some((i) => i.status === 'done') && list.kind === 'shopping'
           ? (
             <EmptyState photo="bread" title={ix('empty.basket.h')} action={canEdit && (
-              <Button variant="primary" onClick={async () => {
-                try { await post(`/api/lists/${list.id}/bulk`, { action: 'clear_recent' }); await refreshList(list.id); toast(ix('empty.basket.done')); } catch (e) { errorToast(e); }
-              }}>{ix('empty.basket.act')}</Button>
+              <Button variant="primary" onClick={() => clearDoneWithUndo(list.id, ix('empty.basket.done'), t('undo.button'))}>{ix('empty.basket.act')}</Button>
             )}>{ix('empty.basket.b')}</EmptyState>
           )
           : (
