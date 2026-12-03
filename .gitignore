@@ -20,3 +20,4 @@ Thumbs.db
 .idea/
 .vscode/
 wrangler.local*.jsonc
+wrangler.local-test.jsonc

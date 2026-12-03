@@ -18,44 +18,56 @@
 }
 
 :root {
-  /* Farben */
-  --paper: #f3efe6;
-  --surface: #fbf9f4;
-  --sunk: #ebe5d8;
-  --ink: #221c15;
-  --ink-2: #5a4f42;
-  --ink-3: #7d7060;
-  --line: #ddd3c1;
-  --accent: #2f6b4f;
-  --accent-ink: #ffffff;
-  --accent-soft: #dfeadf;
+  /* Farben nach docs/konzept/DESIGN.md §4 (warm getönte Neutralfarben, ein Akzent) */
+  --paper: oklch(97.2% 0.010 80);
+  --surface: oklch(99.2% 0.005 85);
+  --raised: oklch(99.2% 0.005 85);
+  --sunk: oklch(94.2% 0.012 80);
+  --ink: oklch(23% 0.018 60);
+  --ink-2: oklch(45% 0.016 60);
+  --ink-3: oklch(60% 0.012 60);
+  --line: oklch(88% 0.012 80);
+  --rule: oklch(24% 0.02 60 / 0.10);
+  --accent: oklch(47% 0.075 155);
+  --accent-ink: oklch(98.5% 0.01 150);
+  --accent-soft: oklch(93% 0.03 155);
   --wicker: #c9a46a;
   --wicker-dark: #a9824a;
-  --danger: #a8321f;
-  --focus: #1d5fd0;
-  /* Typo */
+  --danger: oklch(52% 0.15 30);
+  --focus: var(--accent);
+  /* Räume (DESIGN.md §7a) */
+  --room-book: oklch(95.4% 0.022 84); --room-book-sunk: oklch(92% 0.026 82); --room-book-ink: oklch(24% 0.025 55); --room-book-ink-2: oklch(44% 0.025 55); --room-book-ink-3: oklch(58% 0.02 55); --room-book-rule: oklch(30% 0.03 60 / 0.14);
+  --room-shop: oklch(17% 0.012 250); --room-shop-raised: oklch(21% 0.014 250); --room-shop-ink: oklch(95% 0.008 250); --room-shop-ink-2: oklch(75% 0.012 250); --room-shop-ink-3: oklch(56% 0.012 250); --room-shop-rule: oklch(95% 0.01 250 / 0.10); --room-shop-accent: oklch(76% 0.1 155);
+  --room-herd: oklch(19% 0.018 60); --room-herd-raised: oklch(24% 0.02 60); --room-herd-ink: oklch(95% 0.02 85); --room-herd-ink-2: oklch(78% 0.03 80); --room-herd-ink-3: oklch(58% 0.03 70); --room-herd-rule: oklch(95% 0.02 80 / 0.10); --room-herd-accent: oklch(78% 0.11 75);
+  /* Typo (DESIGN.md §3) */
   --font: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.1875rem; --fs-xl: 1.5rem; --fs-2xl: 2rem;
-  /* Abstände */
+  --serif: 'Vollkorn', Georgia, 'Times New Roman', serif;
+  --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.625rem; --fs-2xl: 2.125rem; --fs-3xl: 3rem;
+  /* Abstände (4-px-Raster) und Radien */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
-  --r-sm: 8px; --r-md: 12px; --r-lg: 18px;
-  --shadow: 0 1px 2px rgb(60 40 10 / 0.08), 0 6px 20px rgb(60 40 10 / 0.08);
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --r-sm: 10px; --r-md: 16px; --r-lg: 20px;
+  --shadow: 0 1px 2px oklch(24% 0.02 60 / 0.06), 0 4px 12px oklch(24% 0.02 60 / 0.05);
+  --cutout-shadow: drop-shadow(0 3px 4px oklch(24% 0.02 60 / 0.18));
+  /* Bewegung (DESIGN.md §6): eine Kurve, drei Dauern */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 320ms;
   --sidebar: 264px;
   color-scheme: light;
 }
-:root[data-design='kiepe'] { --accent: var(--brand-accent, #2f6b4f); }
+:root[data-design='kiepe'] { --accent: var(--brand-accent, oklch(47% 0.075 155)); }
 :root[data-theme='dark'] {
-  --paper: #15120e; --surface: #1e1a15; --sunk: #2a251e; --ink: #f2ece1; --ink-2: #c3b7a3; --ink-3: #9c8f7b; --line: #3a3329;
-  --accent-soft: #24382c; --wicker: #8c6c3d; --wicker-dark: #6e5330; --focus: #8ab4ff; --danger: #ef7a63;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  --paper: oklch(17.5% 0.008 70); --surface: oklch(21.5% 0.009 70); --raised: oklch(21.5% 0.009 70); --sunk: oklch(14.5% 0.007 70); --ink: oklch(94% 0.012 80); --ink-2: oklch(76% 0.012 80); --ink-3: oklch(58% 0.01 80); --line: oklch(28% 0.01 70); --rule: oklch(95% 0.01 80 / 0.09);
+    --accent: oklch(74% 0.09 155); --accent-soft: oklch(30% 0.04 155); --wicker: #8c6c3d; --wicker-dark: #6e5330; --focus: var(--accent); --danger: oklch(72% 0.13 30); --accent-ink: oklch(18% 0.03 155);
+    --room-book: oklch(20% 0.014 70); --room-book-sunk: oklch(17% 0.012 70); --room-book-ink: oklch(93% 0.02 85); --room-book-ink-2: oklch(77% 0.02 80); --room-book-ink-3: oklch(60% 0.015 75); --room-book-rule: oklch(95% 0.02 80 / 0.10);
+    --shadow: none; --cutout-shadow: drop-shadow(0 3px 5px oklch(0% 0 0 / 0.45));
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
-    --paper: #15120e; --surface: #1e1a15; --sunk: #2a251e; --ink: #f2ece1; --ink-2: #c3b7a3; --ink-3: #9c8f7b; --line: #3a3329;
-    --accent-soft: #24382c; --wicker: #8c6c3d; --wicker-dark: #6e5330; --focus: #8ab4ff; --danger: #ef7a63;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+    --paper: oklch(17.5% 0.008 70); --surface: oklch(21.5% 0.009 70); --raised: oklch(21.5% 0.009 70); --sunk: oklch(14.5% 0.007 70); --ink: oklch(94% 0.012 80); --ink-2: oklch(76% 0.012 80); --ink-3: oklch(58% 0.01 80); --line: oklch(28% 0.01 70); --rule: oklch(95% 0.01 80 / 0.09);
+    --accent: oklch(74% 0.09 155); --accent-soft: oklch(30% 0.04 155); --wicker: #8c6c3d; --wicker-dark: #6e5330; --focus: var(--accent); --danger: oklch(72% 0.13 30); --accent-ink: oklch(18% 0.03 155);
+    --room-book: oklch(20% 0.014 70); --room-book-sunk: oklch(17% 0.012 70); --room-book-ink: oklch(93% 0.02 85); --room-book-ink-2: oklch(77% 0.02 80); --room-book-ink-3: oklch(60% 0.015 75); --room-book-rule: oklch(95% 0.02 80 / 0.10);
+    --shadow: none; --cutout-shadow: drop-shadow(0 3px 5px oklch(0% 0 0 / 0.45));
     color-scheme: dark;
   }
 }
