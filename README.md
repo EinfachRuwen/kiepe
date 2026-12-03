@@ -105,13 +105,21 @@ Katalog ändern: `data/catalog.txt` bearbeiten, dann `npm run catalog:build && n
 
 In Kiepe unter **Einstellungen → Integrationen → API & MCP** ein Token erzeugen. Endpunkt: `https://DEINE-ADRESSE/mcp` (Streamable HTTP), Header `Authorization: Bearer kp_…`.
 
-Werkzeuge für Listen: `list_lists`, `get_list`, `create_list`, `add_items`, `remove_items`, `complete_item`, `search_catalog`, `notify_list`.
+Werkzeuge für Listen und Artikel: `list_lists`, `get_list`, `create_list`, `update_list` (umbenennen, archivieren, Laden, Budget), `delete_list`, `apply_template`, `quick_add` (Freitext, Liste per Name), `add_items`, `update_item` (Angabe, Fälligkeit, Preis, Wiederholung, Vorrat, Stückzahl), `remove_items`, `complete_item`, `complete_items` (mehrere, alle, Erledigte wegräumen), `get_list_activity`, `get_list_history`, `search_catalog`, `notify_list`.
 
-Werkzeuge für Rezepte: `list_cookbooks`, `list_recipes` (Suche und Filter), `get_recipe` (auch skaliert und umgerechnet), `create_recipe`, `update_recipe`, `delete_recipe`, `import_recipe` (Webseite samt Foto), `import_recipe_text`, `add_recipe_to_list`, `export_recipe` (Markdown/Text), `share_recipe` (öffentlicher Link), `list_recipe_folders`, `create_recipe_folder`, `plan_meal`, `get_meal_plan`, `log_cooked`. Damit kann eine KI Rezepte aus Fotos, PDFs oder Kochbüchern abtippen und mit Foto anlegen, die Woche planen oder die Sammlung aufräumen.
+Werkzeuge für Einkauf und Preise: `scan_receipt`, `apply_receipt` (Kassenbon übernehmen), `get_prices`, `get_price_trends`, `list_stores`, `create_store`, `update_store`, `delete_store` (Läden und Reihenfolge der Gänge), `get_stats`, `get_purchase_history`, `get_repurchase_suggestions`.
 
-Werkzeuge für Statistik und Nachkauf: `get_stats`, `get_purchase_history`, `get_repurchase_suggestions`. Damit kann eine KI die Einkaufsstatistik auswerten und den Nachkauf-Rhythmus erklären.
+Werkzeuge für den Alltag: `get_today` (wie der Heute-Bildschirm), `plan_meal`, `get_meal_plan`, `update_meal`, `delete_meal`, `meal_plan_to_list`, `suggest_meals` (ohne KI), `suggest_week_ai`, `what_can_i_cook` (nach Vorrat, auch „Reste verwerten“), `get_seasonal`.
 
-Werkzeuge für Icons: `get_icon_style` (Stilvorlage im Kiepe-Look), `create_icon` (PNG/WebP/SVG, mit Prüfung und Größenlimit), `list_icons`, `delete_icon`. Damit kann eine KI passende Icons für eigene Artikel malen und direkt einrichten.
+Werkzeuge für Rezepte: `list_cookbooks`, `list_recipes` (Suche und Filter), `get_recipe` (auch skaliert und umgerechnet), `create_recipe`, `update_recipe`, `delete_recipe`, `duplicate_recipe`, `move_recipe`, `import_recipe` (Webseite samt Foto), `import_recipe_text`, `add_recipe_to_list`, `export_recipe` (Markdown/Text), `share_recipe` (öffentlicher Link), `translate_recipe`, `estimate_nutrition`, `add_recipe_photo`, `get_recipe_comments`, `add_recipe_comment`, `delete_recipe_comment`, `rename_recipe_tag`, `list_recipe_folders`, `create_recipe_folder`, `list_cookbook_members`, `invite_to_cookbook`, `log_cooked`.
+
+Werkzeuge für Icons: `get_icon_style` (Stilvorlage im Kiepe-Look), `create_icon` (PNG/WebP/SVG, mit Prüfung und Größenlimit), `list_icons`, `delete_icon`.
+
+Jedes Werkzeug hat einen Anzeigenamen und Hinweise für den Client (nur lesend, löscht etwas, greift aufs Web zu). Ein Token nur mit „lesen“ sieht nur die lesenden Werkzeuge.
+
+Fertige Abläufe (Prompts, im Client meist als Befehl wählbar): `wocheneinkauf`, `woche_planen`, `rezept_erfassen`, `was_koche_ich`, `einkauf_abschliessen`.
+
+Ressourcen zum Anhängen als Kontext: `kiepe://today`, `kiepe://mealplan/week`, `kiepe://list/{id}` (offene Artikel als Markdown), `kiepe://recipe/{id}` (Rezept als Markdown).
 
 Claude Desktop (`claude_desktop_config.json`):
 ```json

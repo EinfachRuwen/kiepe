@@ -21,6 +21,7 @@ import { pushToUsers } from './push';
 import { sha256 } from './util';
 import { photoResponse } from './photos';
 import { mcpHandler } from './mcp';
+import { setRestApp } from './mcp-kit';
 import { guestRoutes } from './guest';
 import { openApiSpec } from './openapi';
 import { sendMail } from './email';
@@ -34,6 +35,7 @@ import { withRequestContext } from './extensions';
 export { ListHub } from './hub';
 
 const app = new Hono<AppEnv>();
+setRestApp(app);
 /** Zuletzt gesehene Stufe der D1-Schutzschaltung in diesem Isolate (nur ein Wechsel nach oben kommt in die Fehlerübersicht). */
 let lastSaverLevel = 0;
 

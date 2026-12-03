@@ -9,7 +9,7 @@ import { rt } from './i18n';
 import { aiAvailable, useLibrary, type Recipe } from './data';
 import { RecipeImage, Stepper, lang, mins } from './parts';
 import { usePantry } from './pantry';
-import { suggestForDays, weekIngredientCount } from './suggest';
+import { suggestForDays, weekIngredientCount } from '../../../shared/recipe/suggest';
 import { normalize } from '../../../shared/normalize';
 import { EmptyState } from '../views/EmptyState';
 import { ix } from '../lib/introText';

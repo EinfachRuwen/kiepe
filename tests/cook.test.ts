@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { availability, cmpAvailability, scoreRecipe, seasonCounts, type SuggestRecipe } from '../web/src/recipes/suggest';
+import { availability, cmpAvailability, scoreRecipe, seasonCounts, type SuggestRecipe } from '../shared/recipe/suggest';
 import { makeIngredientImageMatcher } from '../shared/recipe/ingredient-image';
 import { INGREDIENT_TERMS } from '../shared/recipe/ingredient-images.generated';
 import { normalize } from '../shared/normalize';

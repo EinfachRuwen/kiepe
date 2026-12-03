@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isCandidate, isWeekday, mainIngredient, scoreRecipe, suggestForDays, type SuggestRecipe } from '../web/src/recipes/suggest';
+import { isCandidate, isWeekday, mainIngredient, scoreRecipe, suggestForDays, type SuggestRecipe } from '../shared/recipe/suggest';
 
 const NOW = Date.parse('2026-12-03T12:00:00Z');
 const base = (o: Partial<SuggestRecipe>): SuggestRecipe => ({ id: 'a', title: 'Testgericht', tags: [], ingredients: ['200 g Linsen', '1 Zwiebel'], steps: ['Kochen'], prepMin: null, cookMin: null, totalMin: 45, rating: 0, favorite: false, lastCookedAt: null, ...o });
@@ -58,7 +58,7 @@ describe('Vorschläge für freie Tage', () => {
   });
 });
 
-import { weekIngredientCount } from '../web/src/recipes/suggest';
+import { weekIngredientCount } from '../shared/recipe/suggest';
 describe('Zutaten der Woche', () => {
   it('zählt gleiche Zutaten einmal, ohne Grundzutaten und Vorrat', () => {
     const a = { ingredients: ['# Soße', '200 g Linsen', '1 Zwiebel', 'Salz', '2 EL Olivenöl'] };

@@ -1,0 +1,299 @@
+// MCP-Werkzeuge für Listen, Artikel, Katalog, Icons, Statistik, Kassenbon, Preise und Läden.
+import type { Context } from 'hono';
+import type { AppEnv, AuthInfo } from './env';
+import { addItems, createList, deleteItem, listDetail, listsForUser, notifyMembers, setItemStatus } from './lists';
+import { loadCatalog } from './catalog';
+import { parseInput } from '../shared/parser';
+import { normalize } from '../shared/normalize';
+import { HttpError } from './util';
+import { ICON_STYLE, createIcon, deleteIcon, listIcons } from './icons';
+import { fullStats, purchaseHistory, repurchase } from './insights';
+import { type McpTool, arr, bool, cents, defined, num, obj, rest, str, DAY } from './mcp-kit';
+
+const LIST = str('ID der Liste (aus list_lists)');
+const enc = encodeURIComponent;
+
+async function findItem(c: Context<AppEnv>, a: AuthInfo, listId: string, ref: string) {
+  const d = await listDetail(c.env, a.user.id, listId);
+  const n = normalize(ref);
+  return d.items.find((i) => i.id === ref) ?? d.items.find((i) => normalize(i.name) === n && i.status === 'open') ?? d.items.find((i) => normalize(i.name) === n);
+}
+async function needItem(c: Context<AppEnv>, a: AuthInfo, listId: string, ref: string) {
+  const it = await findItem(c, a, listId, ref);
+  if (!it) throw new HttpError(404, 'not_found', `„${ref}“ steht nicht auf der Liste`);
+  return it;
+}
+const itemOut = (i: any) => i && ({ id: i.id, name: i.name, spec: i.spec, category: i.category, status: i.status, due: i.dueDate, price: i.priceCents != null ? i.priceCents / 100 : null, stock: i.stock, recurDays: i.recurDays });
+
+export const listTools: McpTool[] = [
+  // ---------- Listen ----------
+  {
+    name: 'list_lists', title: 'Listen anzeigen',
+    description: 'Alle Einkaufslisten des Kontos mit Anzahl offener Artikel. / All shopping lists of the account.',
+    inputSchema: obj({}), scope: 'read',
+    run: async (a, _args, c) => (await listsForUser(c.env, a.user.id)).map((l) => ({ id: l.id, name: l.name, kind: l.kind, openItems: l.openCount, members: l.memberCount, role: l.role })),
+  },
+  {
+    name: 'get_list', title: 'Liste lesen',
+    description: 'Eine Liste mit offenen Artikeln (Name, Angabe, Kategorie, Fälligkeit, Preis, Vorrat). Optional auch zuletzt gekaufte Artikel.',
+    inputSchema: obj({ list_id: LIST, include_done: bool('auch gekaufte/zuletzt verwendete Artikel') }, ['list_id']), scope: 'read',
+    run: async (a, args, c) => {
+      const d = await listDetail(c.env, a.user.id, String(args.list_id));
+      return { id: d.list.id, name: d.list.name, kind: d.list.kind, members: d.members.map((m) => m.name), items: d.items.filter((i) => args.include_done || i.status === 'open').map(itemOut) };
+    },
+  },
+  {
+    name: 'create_list', title: 'Liste anlegen',
+    description: 'Neue Liste anlegen: shopping (Einkauf), pantry (Vorrat) oder template (Vorlage).',
+    inputSchema: obj({ name: str('Name der Liste'), kind: { type: 'string', enum: ['shopping', 'pantry', 'template'] } }, ['name']), scope: 'write',
+    run: async (a, args, c) => ({ id: await createList(c.env, a.user, { name: String(args.name).slice(0, 60), kind: args.kind }) }),
+  },
+  {
+    name: 'update_list', title: 'Liste ändern',
+    description: 'Liste umbenennen, archivieren, einem Laden zuordnen (Gänge-Reihenfolge), Budget oder Sortierung setzen. Nur übergebene Felder ändern sich.',
+    inputSchema: obj({ list_id: LIST, name: str('neuer Name'), archived: bool('archivieren / zurückholen'), store_id: str('Laden-ID aus list_stores, leer = keiner'), budget: num('Budget in Euro, 0 = keins'), sort_mode: { type: 'string', enum: ['section', 'alpha', 'added', 'manual', 'recipe'] } }, ['list_id']), scope: 'write',
+    run: async (_a, args, c) => {
+      const d = await rest(c, 'PATCH', `/api/lists/${enc(args.list_id)}`, defined({ name: args.name, archived: args.archived, storeId: args.store_id === undefined ? undefined : args.store_id || null, budgetCents: args.budget === undefined ? undefined : Number(args.budget) > 0 ? cents(args.budget) : null, sortMode: args.sort_mode }));
+      return { id: d.list.id, name: d.list.name, archived: d.list.archived };
+    },
+  },
+  {
+    name: 'delete_list', title: 'Liste löschen',
+    description: 'Liste endgültig löschen (als Besitzer) oder verlassen (als Mitglied). Vorher nachfragen.',
+    inputSchema: obj({ list_id: LIST }, ['list_id']), scope: 'write', destructive: true,
+    run: async (_a, args, c) => rest(c, 'DELETE', `/api/lists/${enc(args.list_id)}`),
+  },
+  {
+    name: 'apply_template', title: 'Vorlage übernehmen',
+    description: 'Artikel einer anderen Liste (z. B. einer Vorlage "Wocheneinkauf") auf diese Liste setzen.',
+    inputSchema: obj({ list_id: str('Zielliste'), source_list_id: str('Vorlage bzw. Quellliste'), only_open: bool('nur offene Artikel der Quelle') }, ['list_id', 'source_list_id']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', `/api/lists/${enc(args.list_id)}/apply`, { sourceListId: String(args.source_list_id), onlyOpen: args.only_open }),
+  },
+  {
+    name: 'get_list_activity', title: 'Aktivität einer Liste',
+    description: 'Wer hat zuletzt was auf der Liste gemacht (hinzugefügt, abgehakt, beigetreten …), neueste zuerst.',
+    inputSchema: obj({ list_id: LIST, limit: num('max. Einträge (Standard 30, höchstens 80)') }, ['list_id']), scope: 'read',
+    run: async (_a, args, c) => ({ activity: ((await rest(c, 'GET', `/api/lists/${enc(args.list_id)}/activity`)).activity as any[]).slice(0, Math.min(Number(args.limit) || 30, 80)).map((x) => ({ type: x.type, who: x.userName, item: x.payload?.name ?? x.payload?.items, at: new Date(x.createdAt).toISOString() })) }),
+  },
+  {
+    name: 'get_list_history', title: 'Gekauft auf dieser Liste',
+    description: 'Kaufverlauf einer einzelnen Liste (neueste zuerst) mit Preis und wer gekauft hat. Für alle Listen: get_purchase_history.',
+    inputSchema: obj({ list_id: LIST, limit: num('max. Einträge (Standard 50, höchstens 300)') }, ['list_id']), scope: 'read',
+    run: async (_a, args, c) => ({ purchases: ((await rest(c, 'GET', `/api/lists/${enc(args.list_id)}/history`)).purchases as any[]).slice(0, Math.min(Number(args.limit) || 50, 300)).map((p) => ({ name: p.name, spec: p.spec, price: p.priceCents != null ? p.priceCents / 100 : null, who: p.userName, at: new Date(p.purchasedAt).toISOString() })) }),
+  },
+  {
+    name: 'notify_list', title: 'Mitglieder benachrichtigen',
+    description: 'Mitglieder einer Liste benachrichtigen: going (ich gehe einkaufen), done (Einkauf erledigt), add_request (fehlt noch was?), message (eigener Text).',
+    inputSchema: obj({ list_id: LIST, type: { type: 'string', enum: ['going', 'done', 'add_request', 'changed', 'message'] }, message: str('Text bei type=message') }, ['list_id', 'type']), scope: 'write',
+    run: async (a, args, c) => notifyMembers(c.env, a.user, String(args.list_id), args.type, args.message ? String(args.message).slice(0, 200) : undefined),
+  },
+
+  // ---------- Artikel ----------
+  {
+    name: 'quick_add', title: 'Schnell hinzufügen',
+    description: 'Artikel per Freitext hinzufügen, ohne vorher die Liste zu suchen: list per Name oder ID, ohne list die Standardliste. Versteht "2 kg Äpfel, Milch und Brot". Antwortet mit einem vorlesbaren Satz.',
+    inputSchema: obj({ text: str('Freitext mit einem oder mehreren Artikeln'), list: str('Name oder ID der Liste (optional)') }, ['text']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', '/api/add', defined({ text: String(args.text), list: args.list ? String(args.list) : undefined })),
+  },
+  {
+    name: 'add_items', title: 'Artikel hinzufügen',
+    description: 'Artikel hinzufügen. Versteht Freitext wie "2 kg Äpfel, 3x Milch fettarm und Brot" und erkennt Katalogartikel, Mengen und Angaben automatisch.',
+    inputSchema: obj({ list_id: LIST, items: arr('einzelne Einträge, z. B. ["2 kg Äpfel", "Milch fettarm"]'), text: str('alternativ: Freitext mit mehreren Artikeln') }, ['list_id']), scope: 'write',
+    run: async (a, args, c) => {
+      const { matcher } = await loadCatalog(c.env);
+      const input = [...(Array.isArray(args.items) ? args.items.map(String) : []), ...(args.text ? [String(args.text)] : [])].join('\n');
+      const parsed = parseInput(input, matcher).slice(0, 100);
+      if (!parsed.length) throw new HttpError(400, 'empty', 'Keine Artikel angegeben');
+      const added = await addItems(c.env, a.user, String(args.list_id), parsed.map((p) => ({ name: p.name, catalogId: p.item?.id ?? null, icon: p.item?.i ?? p.hint?.i ?? null, category: p.item?.c ?? p.hint?.c ?? null, spec: p.spec })), 'mcp');
+      return { added: added.map((i) => ({ id: i.id, name: i.name, spec: i.spec, category: i.category })) };
+    },
+  },
+  {
+    name: 'update_item', title: 'Artikel ändern',
+    description: 'Einen Artikel ändern: Name, Angabe (Menge/Sorte), Kategorie, Fälligkeit, Preis, Wiederholung, Vorratsstand. quantity_change erhöht/verringert die Stückzahl (z. B. +1). Nur übergebene Felder ändern sich; leere Zeichenkette bzw. null löscht Fälligkeit, Preis oder Wiederholung.',
+    inputSchema: obj({
+      list_id: LIST, item: str('Artikel-ID oder Name'), name: str('neuer Name'), spec: str('Angabe, z. B. "2 kg" oder "fettarm"'), category: str('Kategorie-ID (Bereich)'),
+      due: str('fällig ab JJJJ-MM-TT (vorher ausgeblendet)'), price: num('Preis in Euro'), recur_days: num('alle N Tage wiederkehrend'),
+      stock: num('Vorrat: 0 leer, 1 wenig, 2 genug, 3 voll (nur Vorratslisten)'), quantity_change: num('Stückzahl ändern, −20 bis +20'),
+    }, ['list_id', 'item']), scope: 'write',
+    run: async (a, args, c) => {
+      const listId = String(args.list_id);
+      const it = await needItem(c, a, listId, String(args.item));
+      const nul = (v: unknown) => (v === '' || v === null ? null : v);
+      const patch = defined({ name: args.name, spec: args.spec, category: args.category, dueDate: args.due === undefined ? undefined : nul(args.due), priceCents: args.price === undefined ? undefined : cents(nul(args.price)), recurDays: args.recur_days === undefined ? undefined : nul(args.recur_days), stock: args.stock });
+      let out: any = it;
+      if (Object.keys(patch).length) out = (await rest(c, 'PATCH', `/api/lists/${enc(listId)}/items/${enc(it.id)}`, patch)).item;
+      if (Number(args.quantity_change)) out = (await rest(c, 'POST', `/api/lists/${enc(listId)}/items/${enc(it.id)}/quantity`, { delta: Math.trunc(Number(args.quantity_change)) })).item ?? out;
+      return { item: itemOut(out) };
+    },
+  },
+  {
+    name: 'remove_items', title: 'Artikel löschen',
+    description: 'Artikel von der Liste löschen (per ID oder Name).',
+    inputSchema: obj({ list_id: LIST, items: arr('Artikel-IDs oder Namen') }, ['list_id', 'items']), scope: 'write', destructive: true,
+    run: async (a, args, c) => {
+      const removed: string[] = [];
+      const missing: string[] = [];
+      for (const ref of (args.items ?? []).map(String).slice(0, 100)) {
+        const it = await findItem(c, a, String(args.list_id), ref);
+        if (!it) { missing.push(ref); continue; }
+        await deleteItem(c.env, a.user, String(args.list_id), it.id);
+        removed.push(it.name);
+      }
+      return { removed, missing };
+    },
+  },
+  {
+    name: 'complete_item', title: 'Artikel abhaken',
+    description: 'Einen Artikel als gekauft abhaken (oder mit reopen=true zurück auf die Liste). Für mehrere: complete_items.',
+    inputSchema: obj({ list_id: LIST, item: str('Artikel-ID oder Name'), reopen: bool('zurück auf die Liste') }, ['list_id', 'item']), scope: 'write',
+    run: async (a, args, c) => {
+      const it = await needItem(c, a, String(args.list_id), String(args.item));
+      await setItemStatus(c.env, a.user, String(args.list_id), it.id, args.reopen ? 'open' : 'done');
+      return { item: it.name, status: args.reopen ? 'open' : 'done' };
+    },
+  },
+  {
+    name: 'complete_items', title: 'Mehrere abhaken',
+    description: 'Mehrere Artikel auf einmal abhaken (items) oder alle offenen (all=true); mit reopen=true zurück auf die Liste. clear_done=true räumt stattdessen die erledigten Artikel weg (Einkauf abschließen).',
+    inputSchema: obj({ list_id: LIST, items: arr('Artikel-IDs oder Namen'), all: bool('alle offenen abhaken'), reopen: bool('zurück auf die Liste'), clear_done: bool('erledigte entfernen') }, ['list_id']), scope: 'write',
+    run: async (a, args, c) => {
+      const listId = String(args.list_id);
+      const path = `/api/lists/${enc(listId)}/bulk`;
+      if (args.clear_done) { await rest(c, 'POST', path, { action: 'clear_recent' }); return { ok: true, action: 'clear_done' }; }
+      if (args.all) { await rest(c, 'POST', path, { action: 'complete_all' }); return { ok: true, action: 'complete_all' }; }
+      const ids: string[] = []; const missing: string[] = [];
+      for (const ref of (Array.isArray(args.items) ? args.items : []).map(String).slice(0, 200)) { const it = await findItem(c, a, listId, ref); if (it) ids.push(it.id); else missing.push(ref); }
+      if (ids.length) await rest(c, 'POST', path, { action: args.reopen ? 'reopen_ids' : 'complete_ids', ids });
+      return { changed: ids.length, missing };
+    },
+  },
+  {
+    name: 'search_catalog', title: 'Katalog durchsuchen',
+    description: 'Im Artikelkatalog suchen (tolerant gegenüber Tippfehlern, Synonymen, Plural, Dialekt).',
+    inputSchema: obj({ query: str('Suchbegriff'), limit: num('max. Treffer (Standard 10)') }, ['query']), scope: 'read',
+    run: async (_a, args, c) => {
+      const { matcher } = await loadCatalog(c.env);
+      return matcher.search(String(args.query), Math.min(Number(args.limit) || 10, 50)).map((r) => ({ id: r.item.id, de: r.item.de, en: r.item.en, category: r.item.c, score: Math.round(r.score * 100) / 100 }));
+    },
+  },
+
+  // ---------- Statistik, Preise, Kassenbon ----------
+  {
+    name: 'get_stats', title: 'Einkaufsstatistik',
+    description: 'Statistiken über das Einkaufsverhalten: Gesamtkäufe, Ausgaben, häufigste Artikel, Bereiche, Monate, Wochentage, Läden, Budgets, Artikel pro Einkauf. Grundlage, um eine fertige Einkaufsliste zu bauen. / Shopping statistics.',
+    inputSchema: obj({ days: num('Zeitraum in Tagen (Standard 365)') }), scope: 'read',
+    run: async (a, args, c) => fullStats(c.env, a.user.id, Math.min(Math.max(Number(args.days) || 365, 7), 3650)),
+  },
+  {
+    name: 'get_purchase_history', title: 'Kaufverlauf',
+    description: 'Kaufverlauf aller Listen (neueste zuerst) mit Name, Angabe, Bereich, Preis, Laden und Zeit.',
+    inputSchema: obj({ days: num('Zeitraum in Tagen (Standard 90)'), limit: num('max. Einträge (Standard 200, höchstens 2000)') }), scope: 'read',
+    run: async (a, args, c) => ({ purchases: await purchaseHistory(c.env, a.user.id, Math.min(Math.max(Number(args.days) || 90, 1), 3650), Number(args.limit) || 200) }),
+  },
+  {
+    name: 'get_repurchase_suggestions', title: 'Bald wieder fällig',
+    description: 'Artikel, die voraussichtlich bald wieder gebraucht werden, mit Vertrauen (0 bis 1), Muster (weekly, regular, alternating) und Begründung. Liefert in den ersten Wochen bewusst nichts (learning=true). Offene Artikel sind ausgenommen. Gute Basis für eine fertige Einkaufsliste mit add_items.',
+    inputSchema: obj({ limit: num('max. Vorschläge (Standard 8)'), min_confidence: num('Mindest-Vertrauen 0 bis 1 (Standard 0,5)') }), scope: 'read',
+    run: async (a, args, c) => repurchase(c.env, a.user.id, { limit: Number(args.limit) || undefined, minConfidence: Number(args.min_confidence) || undefined }),
+  },
+  {
+    name: 'get_prices', title: 'Gespeicherte Preise',
+    description: 'Zuletzt bezahlte Preise (aus Kassenbons und Eingaben), optional für einen Artikel. Preise in Cent.',
+    inputSchema: obj({ name: str('Artikelname (optional)') }), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', '/api/prices', undefined, { name: args.name }),
+  },
+  {
+    name: 'get_price_trends', title: 'Preisentwicklung',
+    description: 'Wie sich Preise häufig gekaufter Artikel im Zeitraum entwickelt haben (teurer/billiger). Preise in Cent.',
+    inputSchema: obj({ days: num('Zeitraum 7 bis 365 Tage (Standard 90)') }), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', '/api/prices/trends', undefined, { days: args.days }),
+  },
+  {
+    name: 'scan_receipt', title: 'Kassenbon lesen',
+    description: 'Foto eines Kassenbons lesen (Kiepe-KI) und den Positionen der Liste zuordnen. Speichert nichts; Ergebnis prüfen und mit apply_receipt übernehmen. Kannst du das Bild selbst lesen, direkt apply_receipt nutzen.',
+    inputSchema: obj({ list_id: LIST, image_base64: str('JPEG/PNG/WebP als Base64 oder data:-URL, höchstens ca. 3 MB'), store_id: str('Laden (optional)') }, ['list_id', 'image_base64']), scope: 'write',
+    run: async (_a, args, c) => {
+      const raw = String(args.image_base64);
+      const image = raw.startsWith('data:') ? raw : `data:image/jpeg;base64,${raw}`;
+      return rest(c, 'POST', `/api/lists/${enc(args.list_id)}/receipt`, defined({ image, storeId: args.store_id }));
+    },
+  },
+  {
+    name: 'apply_receipt', title: 'Kassenbon übernehmen',
+    description: 'Positionen eines Kassenbons übernehmen: Preise speichern und (check=true) passende Artikel der Liste abhaken. item ist der Artikel auf der Liste (ID oder Name), falls zugeordnet.',
+    inputSchema: obj({
+      list_id: LIST,
+      lines: { type: 'array', description: 'Positionen', items: obj({ name: str('Name auf dem Bon'), price: num('Preis in Euro'), item: str('Artikel der Liste (ID oder Name, optional)'), check: bool('abhaken (Standard true)'), quantity: num('Anzahl') }, ['name', 'price']) },
+      store_id: str('Laden (optional)'), date: DAY,
+    }, ['list_id', 'lines']), scope: 'write',
+    run: async (a, args, c) => {
+      const listId = String(args.list_id);
+      const lines = [];
+      for (const l of (Array.isArray(args.lines) ? args.lines : []).slice(0, 150)) {
+        const it = l.item ? await findItem(c, a, listId, String(l.item)) : undefined;
+        lines.push(defined({ itemId: it?.id, name: String(l.name).slice(0, 120), priceCents: Math.max(1, cents(l.price) ?? 1), check: l.check !== false && !!it, quantity: l.quantity ? Math.round(Number(l.quantity)) : undefined }));
+      }
+      return rest(c, 'POST', `/api/lists/${enc(listId)}/receipt/apply`, defined({ lines, storeId: args.store_id, date: args.date }));
+    },
+  },
+
+  // ---------- Läden ----------
+  {
+    name: 'list_stores', title: 'Läden anzeigen',
+    description: 'Eigene Läden mit Reihenfolge der Gänge (Bereiche), nach der Listen im Einkaufsmodus sortiert werden.',
+    inputSchema: obj({}), scope: 'read',
+    run: async (_a, _args, c) => rest(c, 'GET', '/api/stores'),
+  },
+  {
+    name: 'create_store', title: 'Laden anlegen',
+    description: 'Laden anlegen, optional mit Reihenfolge der Gänge als Liste von Kategorie-IDs. Ohne Reihenfolge lernt Kiepe sie beim Einkaufen.',
+    inputSchema: obj({ name: str('Name, z. B. "Rewe Hauptstraße"'), section_order: arr('Kategorie-IDs in Laufreihenfolge') }, ['name']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', '/api/stores', { name: String(args.name), sectionOrder: Array.isArray(args.section_order) ? args.section_order.map(String) : [] }),
+  },
+  {
+    name: 'update_store', title: 'Laden ändern',
+    description: 'Laden umbenennen, Gänge-Reihenfolge setzen oder das Mitlernen beim Einkaufen ein-/ausschalten. forget_learned=true vergisst die gelernte Reihenfolge.',
+    inputSchema: obj({ store_id: str('ID des Ladens'), name: str('neuer Name'), section_order: arr('Kategorie-IDs in Laufreihenfolge'), learn: bool('Reihenfolge beim Einkaufen mitlernen'), forget_learned: bool('gelernte Reihenfolge vergessen') }, ['store_id']), scope: 'write',
+    run: async (_a, args, c) => {
+      const id = enc(args.store_id);
+      const patch = defined({ name: args.name, sectionOrder: Array.isArray(args.section_order) ? args.section_order.map(String) : undefined, learn: args.learn });
+      if (Object.keys(patch).length) await rest(c, 'PATCH', `/api/stores/${id}`, patch);
+      if (args.forget_learned) await rest(c, 'DELETE', `/api/stores/${id}/learned`);
+      return { ok: true };
+    },
+  },
+  {
+    name: 'delete_store', title: 'Laden löschen',
+    description: 'Laden löschen (Listen verlieren die Zuordnung).',
+    inputSchema: obj({ store_id: str('ID des Ladens') }, ['store_id']), scope: 'write', destructive: true,
+    run: async (_a, args, c) => rest(c, 'DELETE', `/api/stores/${enc(args.store_id)}`),
+  },
+
+  // ---------- Icons ----------
+  {
+    name: 'get_icon_style', title: 'Icon-Stilvorlage',
+    description: 'Design-Vorlage für Kiepe-Icons (Format, Farben, Stilregeln, Beispiel-SVG). Vor create_icon aufrufen und im Kiepe-Stil zeichnen, außer die Nutzerin oder der Nutzer will ausdrücklich einen anderen Stil.',
+    inputSchema: obj({}), scope: 'read',
+    run: async () => ICON_STYLE,
+  },
+  {
+    name: 'create_icon', title: 'Icon anlegen',
+    description: 'Eigenes Icon anlegen oder hochladen und einem Artikel zuordnen. Entweder svg (Text, bereinigt, höchstens 40 KB) oder png_base64/webp_base64/jpeg_base64 (höchstens 150 KB, am besten 256x256, der Server verkleinert nicht). Mit for_item (Artikelname) nutzt Kiepe das Icon künftig automatisch für diesen Artikel und setzt es bei offenen Artikeln mit gleichem Namen.',
+    inputSchema: obj({ label: str('Anzeigename des Icons'), for_item: str('Artikelname, für den das Icon gilt (z. B. "Hafermilch")'), svg: str('SVG-Quelltext'), png_base64: str('PNG als Base64'), webp_base64: str('WebP als Base64'), jpeg_base64: str('JPEG als Base64') }, ['label']), scope: 'write',
+    run: async (a, args, c) => createIcon(c.env, a.user.id, { label: String(args.label ?? args.for_item ?? ''), forName: args.for_item ? String(args.for_item) : null, svg: args.svg ? String(args.svg) : undefined, base64: args.png_base64 || args.webp_base64 || args.jpeg_base64 ? String(args.png_base64 || args.webp_base64 || args.jpeg_base64) : undefined, source: 'mcp' }),
+  },
+  {
+    name: 'list_icons', title: 'Eigene Icons',
+    description: 'Eigene Icons des Kontos mit Zuordnung zu Artikeln.',
+    inputSchema: obj({}), scope: 'read',
+    run: async (a, _args, c) => ({ icons: await listIcons(c.env, a.user.id) }),
+  },
+  {
+    name: 'delete_icon', title: 'Icon löschen',
+    description: 'Eigenes Icon löschen (Artikel fallen auf das normale Icon zurück).',
+    inputSchema: obj({ icon_id: str('ID des Icons, beginnt mit ci_') }, ['icon_id']), scope: 'write', destructive: true,
+    run: async (a, args, c) => { await deleteIcon(c.env, a.user.id, String(args.icon_id)); return { ok: true }; },
+  },
+];
+
