@@ -73,7 +73,7 @@ Zwei Familien, beide liegen schon in `public/fonts`:
 | 2xl | 34 / 40 | Rezepttitel | Vollkorn 500, Tracking −0.01em |
 | 3xl | 48 / 52 | Rezepttitel im Kochmodus und PDF | Vollkorn 500, Tracking −0.02em |
 
-- **Mengen und Preise:** immer `font-variant-numeric: tabular-nums`, rechtsbündig in eigener Spalte, deutsches Format (`1,5 kg`, `23,40 €`).
+- **Mengen und Preise:** rechtsbündig in eigener Spalte, deutsches Format (`1,5 kg`, `23,40 €`). `tabular-nums` nur für ganze Zahlen (Anzahl, Uhrzeit-Timer); Beträge, Dezimalzahlen und Fließtext mit `lining-nums proportional-nums`, weil das tabellarische Komma der Schibsted Grotesk zu breit ist („2 , 49 €“).
 - **Brüche:** echte Zeichen (½, ¼).
 - **Satzzeichen:** typografische Anführungszeichen („…“) und Gedankenstriche (–).
 - **Fließtext:** höchstens 68ch breit.

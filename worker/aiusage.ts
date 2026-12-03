@@ -24,7 +24,7 @@ export const AUTO_MAX_PER_USER = 50;
 /** Mindestens so viele Bilder pro Person und Tag, solange das Gesamtbudget reicht. */
 export const AUTO_MIN_PER_USER = 3;
 
-export type UsageKind = 'image' | 'scan' | 'nutrition' | 'translate' | 'prompt' | 'import';
+export type UsageKind = 'image' | 'scan' | 'nutrition' | 'translate' | 'prompt' | 'import' | 'receipt';
 
 /** UTC-Tag wie bei Workers AI (Neustart 00:00 UTC). */
 export const utcDay = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);

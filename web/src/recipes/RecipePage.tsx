@@ -8,14 +8,14 @@ import { del, get, patch, post } from '../api';
 import { errorToast, refreshList, toast, useStore } from '../store';
 import { rt } from './i18n';
 import { getLibrary, loadLibrary, patchLocal, rememberViewed, removeLocal, usePrefs, useLibrary, type Recipe, type RecipeDetail } from './data';
-import { RecipeImage, Section, Stars, StepText, Stepper, TagChip, TimeFacts, lang, mins } from './parts';
+import { RecipeImage, Section, Stars, StepText, Stepper, lang, mins } from './parts';
 import { formatIngredient, isStaple, parseIngredient, type Ingredient } from '../../../shared/recipe/ingredient';
 import { structureSteps } from '../../../shared/recipe/steps';
-import { hostName, NUTRITION_KEYS } from '../../../shared/recipe/model';
+import { hostName, NUTRITION_KEYS, totalTime } from '../../../shared/recipe/model';
 import { nutritionLabels } from '../../../shared/recipe/export';
 import { safeHttpUrl } from '../../../shared/safe-url';
 import type { UnitSystem } from '../../../shared/recipe/units';
-import { ShareSheet, printRecipe } from './share';
+import { ShareSheet, downloadBlob, makePdf, printRecipe, slug } from './share';
 import { relTime } from '../ui';
 import { usePantry, needsBuying } from './pantry';
 import { LinkedText } from './parts';
@@ -73,7 +73,6 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
     input.click();
   };
   const toggle = (i: number) => { const s = new Set(checked); s.has(i) ? s.delete(i) : s.add(i); setChecked(s); sessionSet(`kiepe.mise.${r.id}`, JSON.stringify([...s])); };
-  const tagColor = (n: string) => lib?.tagColors.find((t) => t.cookbookId === r.cookbookId && t.name.toLowerCase() === n.toLowerCase())?.color;
   const book = lib?.cookbooks.find((b) => b.id === r.cookbookId);
   const folders = lib?.folders.filter((f) => r.folderIds.includes(f.id)) ?? [];
   const setField = async (p: Partial<Recipe>) => { patchLocal(r.id, p); try { await patch(`/api/recipes/${r.id}`, p); reload(); } catch (e) { errorToast(e); } };
@@ -81,54 +80,42 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
   const nl = nutritionLabels(lang());
   const src = safeHttpUrl(r.sourceUrl);
 
+  const tTotal = totalTime(r);
+  const prepared = [r.prepMin ? `${rt('time.prep')} ${mins(r.prepMin)}` : '', r.cookMin ? `${rt('time.cook')} ${mins(r.cookMin)}` : '', !r.prepMin && !r.cookMin && tTotal ? `${rt('time.total')} ${mins(tTotal)}` : ''].filter(Boolean);
+  const hasIngs = ings.some((i) => !i.section);
+  const missing = ings.filter((g) => needsBuying(g, inPantry)).length;
+  const dockFacts = [r.servings ? `${rt('recipe.forN')} ${sc.servings}` : r.yieldText, tTotal ? mins(tTotal) : ''].filter(Boolean).join(' · ');
+
   return (
-    <article class="page r-page">
+    <article class="page r-page r-room r-room-book">
       <nav class="r-page-nav">
         <IconButton icon="back" label={rt('recipe.backToLib')} onClick={() => (history.length > 1 ? history.back() : navigate('/recipes'))} />
         <span class="grow" />
         <IconButton icon="heart" label={r.favorite ? rt('recipe.unfav') : rt('recipe.fav')} active={r.favorite} class="r-fav-btn" onClick={() => setField({ favorite: !r.favorite })} />
-        {canEdit && <IconButton icon="edit" label={rt('common.edit')} onClick={() => navigate(`/recipes/${r.id}/edit`)} />}
+        <IconButton icon="calendar" label={rt('recipe.plan')} onClick={() => setSheet('plan')} />
         <IconButton icon="share" label={rt('share.title')} onClick={() => setSheet('share')} />
         <IconButton icon="more" label={rt('common.more')} onClick={() => setSheet('more')} />
       </nav>
 
       <header class="r-hero">
-        <div class="r-hero-media"><RecipeImage src={r.image} title={r.title} eager /></div>
+        <div class="r-hero-media" data-vt="img"><RecipeImage src={r.image} title={r.title} recipe={r} eager /></div>
         <div class="r-hero-text">
-          {book && (lib?.cookbooks.length ?? 0) > 1 && <p class="r-eyebrow"><Glyph name={book.memberCount > 1 ? 'users' : 'book'} size={15} />{book.name}</p>}
-          <h1 class="r-title">{r.title}</h1>
+          {r.tags.length > 0 && <p class="r-kicker">{r.tags.slice(0, 2).map((t, i) => <>{i > 0 && ' · '}<a href={`/recipes?q=${encodeURIComponent(`tag:${t}`)}`}>{t}</a></>)}</p>}
+          <h1 class="r-title" data-vt="title">{r.title}</h1>
           {r.description && <p class="r-desc">{r.description}</p>}
-          <div class="r-facts">
-            <TimeFacts r={r} />
-            {r.yieldText && <span class="r-yield">{r.yieldText}</span>}
-          </div>
-          <div class="r-meta-row">
-            <Stars value={r.rating} onChange={canEdit ? (v) => setField({ rating: v }) : undefined} />
-            {r.cookedCount > 0 && <span class="muted">{rt('recipe.cookedTimes', { n: r.cookedCount })}{r.lastCookedAt ? ` · ${relTime(r.lastCookedAt, lang())}` : ''}</span>}
-          </div>
-          {(r.tags.length > 0 || folders.length > 0) && (
-            <div class="r-tags">
-              {folders.map((f) => <a class="r-tag r-tag-folder" href="/recipes"><Glyph name="folder" size={14} />{f.name}</a>)}
-              {r.tags.map((t) => <a href={`/recipes?q=${encodeURIComponent(`tag:${t}`)}`} class="r-tag-link"><TagChip name={t} color={tagColor(t)} /></a>)}
-            </div>
+          {(prepared.length > 0 || r.servings || r.yieldText) && (
+            <p class="r-meta-line">
+              {prepared.map((p, i) => <>{i > 0 && ' · '}<span>{p}</span></>)}
+              {r.servings ? <>{prepared.length > 0 && ' · '}<span>{rt('recipe.forN')} <button type="button" class="r-serv" aria-label={`${rt('recipe.servings')}: ${sc.servings}. ${rt('recipe.adjust')}`} onClick={() => setSheet('scale')}>{sc.servings}</button></span></>
+                : <>{prepared.length > 0 && ' · '}{r.yieldText ? <span>{r.yieldText} · </span> : null}<button type="button" class="r-serv r-serv-text" onClick={() => setSheet('scale')}>{rt('recipe.adjust')}</button></>}
+            </p>
           )}
-          <div class="r-cta">
-            <Button variant="primary" icon="pot" class="r-cook-btn" disabled={!steps.length && !ings.length} onClick={() => navigate(`/recipes/${r.id}/cook${sc.factor !== 1 ? `?f=${sc.factor}` : ''}`)}>{rt('cook.start')}</Button>
-            <Button icon="basket" onClick={() => setSheet('list')} disabled={!ings.some((i) => !i.section)}>{rt('recipe.toList')}</Button>
-            <Button icon="calendar" onClick={() => setSheet('plan')}>{rt('recipe.plan')}</Button>
-          </div>
         </div>
       </header>
 
-      {(photos.some((p) => !p.step) || canEdit) && (
-        <div class="r-gallery" aria-label={rt('photos.gallery')}>
-          {photos.filter((p) => !p.step).map((p) => <span class="r-gal-item"><a href={p.url} target="_blank" rel="noopener"><img src={p.url} alt="" loading="lazy" /></a>{canEdit && <IconButton icon="close" label={rt('common.remove')} onClick={async () => { await del(`/api/recipe-photos/${p.id}`).catch(errorToast); reload(); }} />}</span>)}
-          {canEdit && photos.length < 40 && <button type="button" class="r-gal-add" onClick={() => addPhoto()} aria-label={rt('photos.add')}><Glyph name="camera" /></button>}
-        </div>
-      )}
-
       <div class="r-body">
-        <Section id="zutaten" title={rt('recipe.ingredients')} aside={<ScaleControls r={r} sc={sc} onOpen={() => setSheet('scale')} />}>
+        <Section id="zutaten" title={rt('recipe.ingredients')}>
+          {hasIngs && <button type="button" class="link r-tolist-link" onClick={() => setSheet('list')}>{missing > 0 ? rt('recipe.missingToList', { n: missing }) : rt('recipe.allToList')}</button>}
           {pantryCount > 0 && <p class="r-pantry-sum">{rt('pantry.sum', { n: pantryCount, total: ings.filter((g) => !g.section).length })}</p>}
           <IngredientList ings={ings} factor={sc.factor} system={sc.system} checked={checked} onToggle={toggle} onScaleBy={(i) => setScaleIng(i)} inPantry={inPantry} />
           {checked.size > 0 && <button type="button" class="link r-reset" onClick={() => { setChecked(new Set()); sessionRemove(`kiepe.mise.${r.id}`); }}>{rt('recipe.uncheckAll')}</button>}
@@ -153,36 +140,60 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
           ) : <p class="muted">{rt('recipe.noSteps')}</p>}
         </Section>
 
-        {(true) ? (
-          <div class="r-extra">
-            {r.notes && <Section title={rt('recipe.notes')}><div class="r-notes">{r.notes.split(/\n{2,}/).map((p) => <p>{linkify(p)}</p>)}</div></Section>}
-            {nut.length === 0 && ai && canEdit && (
-              <p><Button icon="sparkles" onClick={async () => { const res = await post<{ nutrition: Recipe['nutrition'] }>(`/api/recipes/${r.id}/nutrition`, {}).catch(errorToast); if (res) { patchLocal(r.id, { nutrition: res.nutrition }); reload(); toast(rt('ai.nutritionDone')); } }}>{rt('ai.nutrition')}</Button></p>
-            )}
-            {nut.length > 0 && (
-              <Section title={rt('recipe.nutrition')}>
-                <dl class="r-nutri">{nut.map((k) => <div><dt>{nl[k]}</dt><dd>{r.nutrition[k]}</dd></div>)}</dl>
-                <p class="hint">{rt('recipe.perServing')}</p>
-              </Section>
-            )}
-            {(detail?.cooks.length ?? 0) > 0 && (
-              <Section title={rt('recipe.history')}>
-                <ul class="r-cooks">
-                  {detail!.cooks.map((k) => (
-                    <li><time>{new Date(k.at).toLocaleDateString(lang(), { day: 'numeric', month: 'short', year: 'numeric' })}</time><span>{k.note || (k.by ? rt('recipe.cookedBy', { n: k.by }) : '')}</span>
-                      {canEdit && <IconButton icon="close" label={rt('common.remove')} onClick={async () => { await del(`/api/recipes/${r.id}/cooked/${k.id}`).catch(errorToast); reload(); }} />}
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-            )}
-            <Comments recipeId={r.id} comments={detail?.comments ?? []} meId={me?.id} isOwner={role === 'owner'} onChange={reload} />
-            {src && <p class="r-source">{rt('recipe.source')}: <a href={src} target="_blank" rel="noopener noreferrer">{r.sourceName || hostName(src)}</a>{r.author ? ` · ${r.author}` : ''}</p>}
-            {!src && r.sourceName && <p class="r-source">{rt('recipe.source')}: {r.sourceName}</p>}
-          </div>
-        ) : null}
-        <p class="r-cooked-cta"><Button icon="check" onClick={() => setSheet('cooked')}>{rt('cooked.mark')}</Button></p>
+        <div class="r-extra">
+          {(r.rating > 0 || canEdit || r.cookedCount > 0) && (
+            <div class="r-rating-line">
+              <span>{rt('recipe.ratingLabel')}</span>
+              <Stars value={r.rating} onChange={canEdit ? (v) => setField({ rating: v }) : undefined} />
+              {r.cookedCount > 0 && <span>{rt('recipe.cookedTimes', { n: r.cookedCount })}{r.lastCookedAt ? ` · ${relTime(r.lastCookedAt, lang())}` : ''}</span>}
+            </div>
+          )}
+          {(photos.some((p) => !p.step) || canEdit) && (
+            <Section title={rt('photos.gallery')} aside={canEdit && photos.length < 40 ? <button type="button" class="link r-photo-add" onClick={() => addPhoto()}>{rt('photos.add')}</button> : undefined}>
+              {photos.some((p) => !p.step) && (
+                <div class="r-gallery">
+                  {photos.filter((p) => !p.step).map((p) => <span class="r-gal-item"><a href={p.url} target="_blank" rel="noopener"><img src={p.url} alt="" loading="lazy" /></a>{canEdit && <IconButton icon="close" label={rt('common.remove')} onClick={async () => { await del(`/api/recipe-photos/${p.id}`).catch(errorToast); reload(); }} />}</span>)}
+                </div>
+              )}
+            </Section>
+          )}
+          {r.notes && <Section title={rt('recipe.notes')}><div class="r-notes">{r.notes.split(/\n{2,}/).map((p) => <p>{linkify(p)}</p>)}</div></Section>}
+          {nut.length === 0 && ai && canEdit && (
+            <p><Button icon="sparkles" onClick={async () => { const res = await post<{ nutrition: Recipe['nutrition'] }>(`/api/recipes/${r.id}/nutrition`, {}).catch(errorToast); if (res) { patchLocal(r.id, { nutrition: res.nutrition }); reload(); toast(rt('ai.nutritionDone')); } }}>{rt('ai.nutrition')}</Button></p>
+          )}
+          {nut.length > 0 && (
+            <Section title={rt('recipe.nutrition')}>
+              <dl class="r-nutri">{nut.map((k) => <div><dt>{nl[k]}</dt><dd>{r.nutrition[k]}</dd></div>)}</dl>
+              <p class="hint">{rt('recipe.perServing')}</p>
+            </Section>
+          )}
+          {(detail?.cooks.length ?? 0) > 0 && (
+            <Section title={rt('recipe.history')}>
+              <ul class="r-cooks">
+                {detail!.cooks.map((k) => (
+                  <li><time>{new Date(k.at).toLocaleDateString(lang(), { day: 'numeric', month: 'short', year: 'numeric' })}</time><span>{k.note || (k.by ? rt('recipe.cookedBy', { n: k.by }) : '')}</span>
+                    {canEdit && <IconButton icon="close" label={rt('common.remove')} onClick={async () => { await del(`/api/recipes/${r.id}/cooked/${k.id}`).catch(errorToast); reload(); }} />}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+          <Comments recipeId={r.id} comments={detail?.comments ?? []} meId={me?.id} isOwner={role === 'owner'} onChange={reload} />
+          {(book && (lib?.cookbooks.length ?? 0) > 1) || folders.length > 0 ? (
+            <p class="r-source">{book && (lib?.cookbooks.length ?? 0) > 1 ? `${rt('recipe.where')} ${book.name}` : ''}{book && (lib?.cookbooks.length ?? 0) > 1 && folders.length > 0 ? ' · ' : ''}{folders.map((f, i) => <>{i > 0 && ', '}<a href="/recipes">{f.name}</a></>)}</p>
+          ) : null}
+          {src && <p class="r-source">{rt('recipe.source')}: <a href={src} target="_blank" rel="noopener noreferrer">{r.sourceName || hostName(src)}</a>{r.author ? ` · ${r.author}` : ''}</p>}
+          {!src && r.sourceName && <p class="r-source">{rt('recipe.source')}: {r.sourceName}</p>}
+        </div>
+        <p class="r-cooked-cta"><button type="button" class="link" onClick={() => setSheet('cooked')}>{rt('cooked.mark')}</button></p>
       </div>
+
+      <footer class="r-dock">
+        <div class="r-dock-in">
+          <span class="r-dock-facts">{dockFacts}</span>
+          <Button variant="primary" class="r-cook-btn" disabled={!steps.length && !ings.length} onClick={() => navigate(`/recipes/${r.id}/cook${sc.factor !== 1 ? `?f=${sc.factor}` : ''}`)}>{rt('cook.start')}</Button>
+        </div>
+      </footer>
 
       {sheet === 'list' && <ToListSheet r={r} ings={ings} servings={sc.servings} factor={sc.factor} inPantry={inPantry} onClose={() => setSheet(null)} />}
       {sheet === 'plan' && <PlanSheet r={r} servings={r.servings ? sc.servings : 2} onClose={() => setSheet(null)} />}
@@ -195,6 +206,8 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
       <Sheet open={sheet === 'more'} onClose={() => setSheet(null)} title={r.title}>
         <ul class="more-list" onClick={(e) => { if ((e.target as HTMLElement).closest('button,a')) setSheet((s) => (s === 'more' ? null : s)); }}>
           {canEdit && <li><a href={`/recipes/${r.id}/edit`}><Glyph name="edit" />{rt('common.edit')}</a></li>}
+          <li><button type="button" onClick={() => setTimeout(() => setSheet('plan'))}><Glyph name="calendar" />{rt('recipe.plan')}</button></li>
+          <li><button type="button" onClick={async () => { try { downloadBlob(`${slug(r.title)}.pdf`, await makePdf([r], { servings: r.servings ? sc.servings : null, system: sc.system, link: detail?.shareUrl ?? null })); } catch (e) { errorToast(e); } }}><Glyph name="download" />{rt('recipe.pdf')}</button></li>
           {canEdit && <li><button type="button" onClick={() => setTimeout(() => setSheet('folders'))}><Glyph name="folder" />{rt('folder.choose')}</button></li>}
           <li><button type="button" onClick={async () => { const res = await post<{ id: string }>(`/api/recipes/${r.id}/duplicate`, {}).catch(errorToast); if (res) { await loadLibrary(true); navigate(`/recipes/${res.id}/edit`); } }}><Glyph name="copy" />{rt('recipe.duplicate')}</button></li>
           {canEdit && (lib?.cookbooks.length ?? 0) > 1 && <li><button type="button" onClick={() => setTimeout(() => setSheet('move'))}><Glyph name="move" />{rt('recipe.move')}</button></li>}
@@ -242,7 +255,7 @@ export function IngredientList({ ings, factor, system, checked, onToggle, onScal
         const done = checked?.has(i);
         return (
           <li class={`r-ing ${done ? 'is-done' : ''}`}>
-            <IngImg src={img(ing.name)} size={compact ? 40 : 52} />
+            <IngImg src={img(ing.name)} size={40} />
             {f.quantity && onScaleBy ? <button type="button" class="r-ing-q" title={rt('scale.byIngredient')} onClick={() => onScaleBy(i)}>{f.quantity}</button> : <span class="r-ing-q">{f.quantity}</span>}
             <button type="button" class="r-ing-name" aria-pressed={!!done} onClick={() => onToggle?.(i)} disabled={!onToggle}>
               <span><LinkedText text={f.name} /></span>{inPantry?.(ing) && <span class="r-pantry"> · {rt('pantry.have')}</span>}{f.note && <em>{f.note}</em>}

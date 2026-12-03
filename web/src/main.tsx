@@ -1,8 +1,10 @@
 import { render } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import './styles.css';
-import { answerInvitation, boot, createList, errorToast, refreshInvitations, toast, useStore, getState } from './store';
-import { loadLibrary } from './recipes/data';
+import { answerInvitation, boot, createList, errorToast, refreshInvitations, toast, useStore, getState, setState } from './store';
+import { loadLibrary, useLibrary } from './recipes/data';
+import { Onboarding } from './views/Onboarding';
+import { hasData, isOnboarded, markOnboarded, needsOnboarding } from './lib/hints';
 import { t } from './i18n';
 import { match, navigate, onLink, usePath } from './router';
 import { startServiceWorkerUpdates } from './lib/swupdate';
@@ -21,9 +23,7 @@ import { TimerDock } from './recipes/TimerDock';
 import { HouseholdInvite } from './views/Household';
 import { Discover } from './recipes/Discover';
 import './recipes/recipes.css';
-import './designs/apple.css';
-import './designs/klar.css';
-import './designs/markt.css';
+// Apple, Klar und Markt (designs/*.css) werden überarbeitet und sind vorerst nicht eingebunden
 import './designs/picker.css';
 import './designs/a11y.css';
 import { applyA11y, applyDesign } from './designs';
@@ -33,7 +33,11 @@ import { Admin } from './views/Admin';
 import { GuestView } from './views/Guest';
 import { LegalPage } from './views/Legal';
 import { QuickAdd } from './views/QuickAdd';
-import { post } from './api';
+import { Today } from './views/Today';
+import { Profile } from './views/Profile';
+import { ShopMode } from './views/ShopMode';
+import { safeGet, safeSet } from './lib/storage';
+import { patch, post } from './api';
 
 function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
@@ -54,74 +58,34 @@ function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
-function Sidebar({ path, onNew }: { path: string; onNew: () => void }) {
-  const lists = useStore((s) => s.lists);
-  const me = useStore((s) => s.me);
+/** Die vier Bereiche (docs/konzept/KONZEPT.md §2). Einkauf führt zur zuletzt geöffneten bzw. Standardliste (/lists). */
+function mainNav(): Array<[string, string, string]> {
+  return [['/', 'home', t('nav.today')], ['/lists', 'basket', t('nav.shop')], ['/recipes', 'book', t('nav.recipes')], ['/plan', 'calendar', t('nav.planTab')]];
+}
+const isOn = (href: string, path: string) => href === '/' ? path === '/' : href === '/lists' ? path.startsWith('/lists') || path === '/add' : path.startsWith(href);
+
+function Sidebar({ path, onProfile }: { path: string; onProfile: () => void }) {
   const instance = useStore((s) => s.instance);
-  const nav: Array<[string, string, string]> = [['/recipes', 'book', t('nav.recipes')], ['/plan', 'calendar', t('nav.plan')], ['/cards', 'card', t('nav.cards')], ['/stats', 'chart', t('nav.stats')], ['/settings', 'gear', t('nav.settings')]];
-  if (me?.role === 'admin') nav.push(['/admin', 'shield', t('nav.admin')]);
+  const me = useStore((s) => s.me);
   return (
-    <nav class="sidebar" aria-label={t('nav.lists')}>
+    <nav class="sidebar" aria-label={t('nav.main')}>
       <a class="brand" href="/"><img src="/logo.svg" alt="" width="32" height="32" /><span>{instance?.name ?? 'Kiepe'}</span></a>
-      <h2 class="side-h">{t('nav.lists')}</h2>
-      <ul class="side-lists">
-        {lists.map((l) => (
-          <li key={l.id}>
-            <a href={`/lists/${l.id}`} class={`side-link theme-${l.theme} ${path === `/lists/${l.id}` ? 'is-on' : ''}`} aria-current={path === `/lists/${l.id}` ? 'page' : undefined}>
-              <Icon name={l.icon} size={24} />
-              <span class="grow">{l.name}</span>
-              {!!l.openCount && <span class="count">{l.openCount}</span>}
-            </a>
-          </li>
+      <ul class="side-nav side-main">
+        {mainNav().map(([href, icon, label]) => (
+          <li key={href}><a href={href} class={`side-link ${isOn(href, path) ? 'is-on' : ''}`} aria-current={isOn(href, path) ? 'page' : undefined}><Glyph name={icon} /><span>{label}</span></a></li>
         ))}
       </ul>
-      <button type="button" class="side-link side-new" onClick={onNew}><Glyph name="plus" /><span>{t('nav.newList')}</span></button>
-      <ul class="side-nav">
-        {nav.map(([href, icon, label]) => (
-          <li key={href}><a href={href} class={`side-link ${path.startsWith(href) ? 'is-on' : ''}`}><Glyph name={icon} /><span>{label}</span></a></li>
-        ))}
-      </ul>
+      <button type="button" class="side-link side-profile" onClick={onProfile}><Glyph name="user" /><span class="grow">{me?.name ?? t('nav.profile')}</span></button>
     </nav>
   );
 }
 
-function BottomNav({ path, onNew }: { path: string; onNew: () => void }) {
-  const me = useStore((s) => s.me);
-  const [more, setMore] = useState(false);
-  const items: Array<[string, string, string]> = [['/', 'list', t('nav.lists')], ['/recipes', 'book', t('nav.recipes')], ['/cards', 'card', t('nav.cards')]];
-  const isList = path === '/' || path.startsWith('/lists');
+function BottomNav({ path }: { path: string }) {
   return (
-    <>
-      <nav class="bottomnav" aria-label="Navigation">
-        {items.map(([href, icon, label]) => (
-          <a href={href} class={(href === '/' ? isList : path.startsWith(href)) ? 'is-on' : ''}><Glyph name={icon} size={22} /><span>{label}</span></a>
-        ))}
-        <button type="button" class={['/plan', '/stats', '/settings', '/admin'].some((p) => path.startsWith(p)) ? 'is-on' : ''} onClick={() => setMore(true)}><Glyph name="more" size={22} /><span>{t('nav.more')}</span></button>
-      </nav>
-      <Sheet open={more} onClose={() => setMore(false)} title={t('nav.more')}>
-        <ul class="more-list" onClick={() => setMore(false)}>
-          <li><button type="button" onClick={onNew}><Glyph name="plus" />{t('nav.newList')}</button></li>
-          <li><a href="/plan"><Glyph name="calendar" />{t('nav.plan')}</a></li>
-          <li><a href="/stats"><Glyph name="chart" />{t('nav.stats')}</a></li>
-          <li><a href="/settings"><Glyph name="gear" />{t('nav.settings')}</a></li>
-          {me?.role === 'admin' && <li><a href="/admin"><Glyph name="shield" />{t('nav.admin')}</a></li>}
-        </ul>
-      </Sheet>
-    </>
-  );
-}
-
-function ListSwitcher({ current, onNew }: { current: string; onNew: () => void }) {
-  const lists = useStore((s) => s.lists);
-  return (
-    <nav class="list-switcher" aria-label={t('nav.lists')}>
-      {lists.length > 1 && lists.map((l) => (
-        <a key={l.id} href={`/lists/${l.id}`} class={`pill theme-${l.theme} ${l.id === current ? 'is-on' : ''}`} aria-current={l.id === current ? 'page' : undefined}>
-          {l.name}{!!l.openCount && <span class="count">{l.openCount}</span>}
-        </a>
+    <nav class="bottomnav" aria-label={t('nav.main')}>
+      {mainNav().map(([href, icon, label]) => (
+        <a href={href} class={isOn(href, path) ? 'is-on' : ''} aria-current={isOn(href, path) ? 'page' : undefined}><Glyph name={icon} size={22} /><span>{label}</span></a>
       ))}
-      {/* Auf dem Handy fehlt die Seitenleiste – ohne diesen Knopf konnte man dort keine Liste anlegen */}
-      <button type="button" class="pill pill-new" onClick={onNew}><Glyph name="plus" size={16} />{t('nav.newList')}</button>
     </nav>
   );
 }
@@ -205,6 +169,35 @@ function Shortcuts({ onNew }: { onNew: () => void }) {
   );
 }
 
+/** „Heute“, bei einem neuen, leeren Konto zuerst der Einstieg in drei Schritten (einmal, Merker pro Konto). */
+function Home({ onProfile }: { onProfile: () => void }) {
+  const me = useStore((s) => s.me)!;
+  const lists = useStore((s) => s.lists);
+  const lib = useLibrary();
+  const [over, setOver] = useState(false);
+  const shown = useRef(false); // einmal gestartet, bleibt der Einstieg, auch wenn die erste Liste dabei Artikel bekommt
+  const input = { done: over || isOnboarded(me.id), lists, recipes: lib ? lib.recipes.length : null, createdAt: (me as { created_at?: number }).created_at ?? null, now: Date.now() };
+  // Vom Admin erneut angefordert: Einstieg zeigen, egal wie viele Daten schon da sind
+  const again = !over && !!me.show_intro;
+  if (again || needsOnboarding(input)) shown.current = true;
+  // Konto mit Daten: Merker still setzen, damit der Einstieg später nie erscheint
+  useEffect(() => { if (!input.done && !shown.current && lib && hasData(input)) markOnboarded(me.id); }, [input.done, !!lib, lists]);
+  const done = () => {
+    setOver(true);
+    if (me.show_intro) {
+      const u = { ...me, show_intro: 0 };
+      setState({ me: u }); safeSet('kiepe.me', JSON.stringify(u));
+      void patch('/api/me', { introSeen: true }).catch(() => undefined);
+    }
+  };
+  if (shown.current && !over) return <Onboarding onDone={done} />;
+  return <Today onProfile={onProfile} />;
+}
+
+/** Wurde die App direkt auf „/“ geöffnet? Dann greift die Einstellung „Beim Öffnen“. */
+const openedOnRoot = location.pathname === '/';
+let startHandled = false;
+
 function App() {
   const ready = useStore((s) => s.ready);
   const me = useStore((s) => s.me);
@@ -212,6 +205,9 @@ function App() {
   const lists = useStore((s) => s.lists);
   const path = usePath();
   const [newList, setNewList] = useState(false);
+  const [profile, setProfile] = useState(false);
+  // Die Listenauswahl (Blatt unter dem Listennamen) legt neue Listen über dieses Ereignis an
+  useEffect(() => { const f = () => setNewList(true); window.addEventListener('kiepe:newlist', f); return () => window.removeEventListener('kiepe:newlist', f); }, []);
 
   // Gast-Link: ohne Konto, unabhängig von Anmeldung und Einrichtung
   const guest = match('/g/:token', path);
@@ -248,20 +244,31 @@ function App() {
   }
 
   let view: preact.ComponentChildren = null;
-  let listId: string | null = null;
   const lm = match('/lists/:id', path);
+  const shop = match('/lists/:id/shop', path);
   const rm = match('/recipes/:id', path);
   const rem = match('/recipes/:id/edit', path);
   const rcm = match('/recipes/:id/cook', path);
   const inv2 = match('/kochbuch/:token', path);
   const hinv = match('/haushalt/:token', path);
+  const lastList = () => { const id = safeGet('kiepe.lastList'); return lists.find((l) => l.id === id)?.id; };
+  const shopTarget = () => (lastList() ?? lists.find((l) => l.id === me.default_list_id)?.id ?? lists.find((l) => l.kind === 'shopping')?.id ?? lists[0]?.id);
   if (path === '/') {
-    const target = lists.find((l) => l.id === me.default_list_id) ?? lists[0];
-    if (target) { navigate(`/lists/${target.id}`, true); return null; }
+    // „Beim Öffnen: zuletzt geöffnete Liste“ gilt nur für den Start der App, nicht für den Tipp auf „Heute“
+    if (!startHandled) {
+      startHandled = true;
+      const target = safeGet('kiepe.start') === 'list' && openedOnRoot ? shopTarget() : undefined;
+      if (target) { navigate(`/lists/${target}`, true); return null; }
+    }
+    view = <Home onProfile={() => setProfile(true)} />;
+  } else if (path === '/lists') {
+    const target = shopTarget();
+    if (target) { navigate(`/lists/${target}`, true); return null; }
     view = (
       <div class="page"><div class="empty"><Icon name="basket" size={64} /><h3>{t('list.empty.title')}</h3><Button variant="primary" icon="plus" onClick={() => setNewList(true)}>{t('nav.newList')}</Button></div></div>
     );
-  } else if (lm) { listId = lm.id; view = <ListView id={lm.id} key={lm.id} />; }
+  } else if (shop) { return <ShopMode listId={shop.id} key={shop.id} />;
+  } else if (lm) { safeSet('kiepe.lastList', lm.id); view = <ListView id={lm.id} key={lm.id} />; }
   else if (path === '/add') view = <QuickAdd />;
   else if (path === '/recipes') view = <RecipeLibrary />;
   else if (path === '/recipes/import') view = <RecipeImport />;
@@ -281,15 +288,15 @@ function App() {
 
   return (
     <div class="app">
-      <Sidebar path={path} onNew={() => setNewList(true)} />
+      <Sidebar path={path} onProfile={() => setProfile(true)} />
       <main class="content" id="main">
         <VerifyBanner />
         <InvitationsBanner />
-        {listId && <ListSwitcher current={listId} onNew={() => setNewList(true)} />}
         {view}
       </main>
-      <BottomNav path={path} onNew={() => setNewList(true)} />
+      <BottomNav path={path} />
       <TimerDock />
+      <Profile open={profile} onClose={() => setProfile(false)} onNewList={() => { setProfile(false); setNewList(true); }} />
       <NewListSheet open={newList} onClose={() => setNewList(false)} />
       <Shortcuts onNew={() => setNewList(true)} />
     </div>

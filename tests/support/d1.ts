@@ -22,7 +22,10 @@ class Stmt {
   }
   async all<T = any>() { return { results: this.db.prepare(this.sql).all(...this.p()).map((r: any) => ({ ...r })) as T[], success: true, meta: {} }; }
   async run() { const r = this.db.prepare(this.sql).run(...this.p()); return { success: true, results: [], meta: { changes: Number(r.changes) } }; }
-  runSync() { const r = this.db.prepare(this.sql).run(...this.p()); return { success: true, results: [], meta: { changes: Number(r.changes) } }; }
+  runSync() {
+    // Lesende Anweisungen in einem Batch liefern ihre Zeilen (wie D1)
+    if (/^\s*(select|with)\b|^\s*pragma\s+\w+\s*\(/i.test(this.sql)) return { success: true, results: this.db.prepare(this.sql).all(...this.p()).map((r: any) => ({ ...r })), meta: {} };
+    const r = this.db.prepare(this.sql).run(...this.p()); return { success: true, results: [], meta: { changes: Number(r.changes) } }; }
 }
 
 export function createD1(): any {

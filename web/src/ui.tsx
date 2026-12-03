@@ -1,6 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { extraIcons, picIcons, iconStyle, allIcons, useStore, setState } from './store';
+import { extraIcons, picIcons, iconStyle, allIcons, useStore, setState, catalogItem, itemIcon, itemIconKind } from './store';
+import { useIngredientImage } from './lib/ingimg';
+import { photoLookupName } from './lib/itemphoto';
 import { t } from './i18n';
 import { normalize } from '../../shared/normalize';
 
@@ -19,9 +21,23 @@ export function Icon({ name, size = 40, label }: { name: string | null | undefin
   );
 }
 
+/**
+ * Bild eines Artikels: im Stil „Fotos“ das freigestellte Zutatenfoto (Katalogname), sonst oder ohne Treffer das Icon.
+ * Von Hand gewählte Icons bleiben unverändert.
+ */
+export function ItemPic({ item, size = 72 }: { item: { name: string; icon: string | null; iconManual?: number | boolean | null; catalogId: string | null }; size?: number }) {
+  const ingImg = useIngredientImage();
+  const lookup = photoLookupName(iconStyle, itemIconKind(item), { name: item.name, catalogId: item.catalogId, catalogDe: catalogItem(item.catalogId)?.de });
+  const photo = lookup ? ingImg(lookup) : null;
+  return photo
+    ? <img class="icon ing-photo" src={photo} width={size} height={size} alt="" loading="lazy" decoding="async" draggable={false} />
+    : <Icon name={itemIcon(item)} size={size} />;
+}
+
 /** Einfache Strich-Symbole für die Oberfläche (eigene, 24px, currentColor). */
 const GLYPHS: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
+  home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6',
   close: 'M6 6l12 12M18 6 6 18',
   mic: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
   scan: 'M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16.5 8v8',
@@ -84,7 +100,7 @@ const GLYPHS: Record<string, string> = {
 };
 export function Glyph({ name, size = 20 }: { name: keyof typeof GLYPHS | string; size?: number }) {
   return (
-    <svg class="glyph" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class="glyph" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={name === 'more' ? 3 : 1.5} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d={GLYPHS[name] ?? ''} />
     </svg>
   );

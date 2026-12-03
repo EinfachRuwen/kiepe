@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { importAny } from '../social';
+import { recordError } from '../errors';
 import type { Meter } from '../ai';
 import { recordUsage } from '../aiusage';
 import { z } from 'zod';
@@ -133,7 +134,12 @@ recipeRoutes.post('/recipes/import', async (c) => {
   const b = await parseBody(c, z.object({ url: z.url({ protocol: /^https?$/ }).max(2000), html: z.string().max(4_000_000).optional(), ai: z.enum(['auto', 'force', 'off']).optional() }));
   const meter: Meter = { neurons: 0 };
   let recipe;
-  try { recipe = await importAny(c.env, b.url, meter, { html: b.html, ai: b.ai }); } finally { await recordUsage(c.env, a.user.id, 'import', meter.neurons, meter.neurons ? 1 : 0); }
+  try { recipe = await importAny(c.env, b.url, meter, { html: b.html, ai: b.ai }); } catch (e) {
+    // Fehlgeschlagene Importe für die Fehlerübersicht (Art „import“, Pfad = Host, damit z. B. „Instagram blockiert“ zusammenfällt)
+    let host = ''; try { host = new URL(b.url).hostname.replace(/^www\./, ''); } catch { /* ungültig */ }
+    await recordError(c.env, { kind: 'import', code: e instanceof HttpError ? e.code : 'import_failed', message: (e as Error)?.message, path: host, userId: a.user.id });
+    throw e;
+  } finally { await recordUsage(c.env, a.user.id, 'import', meter.neurons, meter.neurons ? 1 : 0); }
   const existing = await c.env.DB.prepare('SELECT r.id FROM recipes r JOIN cookbook_members m ON m.cookbook_id = r.cookbook_id AND m.user_id = ? WHERE r.source_url = ? LIMIT 1').bind(a.user.id, recipe.sourceUrl).first<{ id: string }>();
   return c.json({ recipe, existingId: existing?.id ?? null });
 });
@@ -648,17 +654,20 @@ recipeRoutes.get('/mealplan', async (c) => {
 
 recipeRoutes.post('/mealplan', async (c) => {
   const a = requireScope(c, 'write');
-  const b = await parseBody(c, z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), slot: z.enum(['breakfast', 'lunch', 'dinner', 'snack']).default('dinner'), recipeId: z.string().max(40).nullable().optional(), title: z.string().trim().max(200).optional(), servings: z.number().int().min(1).max(999).default(2), note: z.string().max(300).optional() }));
+  const b = await parseBody(c, z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), slot: z.enum(['breakfast', 'lunch', 'dinner', 'snack']).default('dinner'), recipeId: z.string().max(40).nullable().optional(), title: z.string().trim().max(200).optional(), servings: z.number().int().min(1).max(999).optional(), note: z.string().max(300).optional() }));
   let title = b.title;
+  let servings = b.servings ?? 2;
   let book: string | null = null;
   if (b.recipeId) {
     const { row } = await recipeFor(c.env, a.user.id, b.recipeId, 'viewer');
     title = title || row.title;
     book = row.cookbook_id;
+    // ohne Angabe: Portionen des Rezepts statt fest 2
+    if (b.servings === undefined && row.servings) servings = row.servings;
   }
   if (!title) throw new HttpError(400, 'validation', 'Titel fehlt');
   const id = randomId();
-  await c.env.DB.prepare('INSERT INTO meal_plan (id, user_id, day, slot, recipe_id, title, servings, created_at, cookbook_id, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, a.user.id, b.day, b.slot, b.recipeId ?? null, title, b.servings, now(), book, b.note ?? '').run();
+  await c.env.DB.prepare('INSERT INTO meal_plan (id, user_id, day, slot, recipe_id, title, servings, created_at, cookbook_id, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, a.user.id, b.day, b.slot, b.recipeId ?? null, title, servings, now(), book, b.note ?? '').run();
   return c.json({ id }, 201);
 });
 

@@ -48,7 +48,6 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
     <main class="auth legal-page">
       <div class="auth-card legal-card">
         <div class="brand"><img src="/logo.svg" alt="" width="44" height="44" /><span>{data?.instanceName ?? 'Kiepe'}</span></div>
-        <div class="weave" aria-hidden="true" />
         <h1>{title}</h1>
         {failed ? <p class="hint">{t('common.error')}</p> : !data ? <Spinner /> : data.mode === 'markdown' ? <Markdown text={data.markdown} />
           : data.mode === 'url' && data.url ? <p><a href={data.url} rel="noopener noreferrer">{data.url}</a></p>

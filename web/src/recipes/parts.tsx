@@ -11,6 +11,7 @@ import { startTimer } from './timers';
 import { totalTime } from '../../../shared/recipe/model';
 import { getLibrary } from './data';
 import { fold } from '../../../shared/recipe/search';
+import { Mise, type MiseSource } from './mise';
 
 /** „[[Pizzateig]]“ wird zum Link auf das Rezept mit diesem Titel (falls vorhanden). */
 export function LinkedText({ text }: { text: string }) {
@@ -24,17 +25,19 @@ export function LinkedText({ text }: { text: string }) {
 }
 
 export const lang = (): 'de' | 'en' => (getLang() === 'en' ? 'en' : 'de');
-export const mins = (m: number | null | undefined) => formatMinutes(m, lang());
+export const mins = (m: number | null | undefined) => formatMinutes(m, lang()).replace(/\.(?=\s|$)/g, '');
 
-/** Bild oder Monogramm (erster Buchstabe in Vollkorn auf getönter Fläche). */
-export function RecipeImage({ src, title, class: cls = '', eager }: { src: string | null | undefined; title: string; class?: string; eager?: boolean }) {
+/**
+ * Rezeptfoto; ohne Foto das Mise-en-place-Bild aus den Zutaten (`recipe`), sonst eine ruhige Fläche mit dem Anfangsbuchstaben.
+ */
+export function RecipeImage({ src, title, recipe, class: cls = '', eager }: { src: string | null | undefined; title: string; recipe?: MiseSource; class?: string; eager?: boolean }) {
   const [broken, setBroken] = useState(false);
   if (src && !broken) {
     return <img class={`r-img ${cls}`} src={src} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" referrerpolicy="no-referrer" onError={() => setBroken(true)} />;
   }
+  if (recipe) return <Mise recipe={{ ...recipe, title: recipe.title ?? title }} class={cls} />;
   const letter = (title.trim().match(/[\p{L}\p{N}]/u)?.[0] ?? '·').toUpperCase();
-  const hue = [...title].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
-  return <span class={`r-img r-mono ${cls}`} style={{ '--mono-h': hue } as any} aria-hidden="true"><span>{letter}</span></span>;
+  return <span class={`r-img r-mise r-mise-empty ${cls}`} style={{ '--mise-h': 82 } as any} aria-hidden="true"><span>{letter}</span></span>;
 }
 
 export function Stars({ value, onChange, size = 18 }: { value: number; onChange?: (v: number) => void; size?: number }) {

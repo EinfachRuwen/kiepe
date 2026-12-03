@@ -36,6 +36,8 @@ export interface SessionUser {
   notify_digest: number;
   default_list_id: string | null;
   created_at: number;
+  /** 1 = Admin hat den Einstieg erneut angefordert */
+  show_intro?: number;
 }
 
 export interface AuthInfo {

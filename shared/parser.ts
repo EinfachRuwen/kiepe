@@ -81,7 +81,8 @@ const UNITS: Array<[string[], string, string]> = [
 const UNIT_MAP = new Map<string, { sg: string; pl: string }>();
 for (const [keys, sg, pl] of UNITS) for (const k of keys) UNIT_MAP.set(k, { sg, pl });
 
-const SPLIT_RE = /\s*(?:\r?\n|[,;•·]|\s+und\s+|\s+sowie\s+|\s+and\s+|\s+&\s+|\s+\+\s+|\s+plus\s+)\s*/i;
+// Komma trennt Artikel, außer als Dezimalkomma zwischen zwei Ziffern („1,5 kg“)
+const SPLIT_RE = /\s*(?:\r?\n|[;•·]|(?<!\d),|,(?!\d)|\s+und\s+|\s+sowie\s+|\s+and\s+|\s+&\s+|\s+\+\s+|\s+plus\s+)\s*/i;
 const LIST_BULLET_RE = /^\s*(?:[-*–—]|\d+[.)]|\[\s?[xX ]?\s?\])\s+/;
 
 function parseNumber(tok: string): number | undefined {

@@ -2,7 +2,13 @@
 import { useEffect, useState } from 'preact/hooks';
 
 export type Design = 'kiepe' | 'apple' | 'klar' | 'markt';
-export const DESIGNS: Design[] = ['kiepe', 'apple', 'klar', 'markt'];
+/** Alle Designs, die es als Datei gibt. */
+export const ALL_DESIGNS: Design[] = ['kiepe', 'apple', 'klar', 'markt'];
+/**
+ * Wählbar ist vorerst nur „Kiepe“: Apple, Klar und Markt sind für die alte Kachelwand gebaut und werden für das Regal
+ * (Stand Etappe 1A) überarbeitet. Eine früher gespeicherte Wahl wird ignoriert, nicht gelöscht.
+ */
+export const DESIGNS: Design[] = ['kiepe'];
 const KEY = 'kiepe.design';
 
 export function getDesign(): Design {

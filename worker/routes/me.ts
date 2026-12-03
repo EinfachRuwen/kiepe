@@ -45,12 +45,14 @@ meRoutes.patch('/me', async (c) => {
     notifyPush: z.boolean().optional(),
     notifyDigest: z.boolean().optional(),
     defaultListId: z.string().max(40).nullable().optional(),
+    introSeen: z.literal(true).optional(),
   }));
   const map: Record<string, unknown> = {
     name: b.name, lang: b.lang, theme: b.theme,
     notify_push: b.notifyPush === undefined ? undefined : +b.notifyPush,
     notify_digest: b.notifyDigest === undefined ? undefined : +b.notifyDigest,
     default_list_id: b.defaultListId,
+    show_intro: b.introSeen ? 0 : undefined,
   };
   const keys = Object.keys(map).filter((k) => map[k] !== undefined);
   if (keys.length) await c.env.DB.prepare(`UPDATE users SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...keys.map((k) => map[k]), a.user.id).run();

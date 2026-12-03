@@ -8,6 +8,9 @@ import { rt } from './i18n';
 import { aiAvailable, createRecipe, loadLibrary, uploadRecipeImage, useLibrary } from './data';
 import { prepareImage } from './image';
 import { RecipeImage, lang, mins } from './parts';
+import { accountInitials, originalText, splitSource } from './importview';
+import { IngImg, useIngredientImage } from '../lib/ingimg';
+import { parseIngredient } from '../../../shared/recipe/ingredient';
 import { setEditorDraft } from './Editor';
 import { setPendingFiles, takePendingFiles } from './Library';
 import { parseRecipeText } from '../../../shared/recipe/textimport';
@@ -24,7 +27,7 @@ export function RecipeImport() {
   const sharedUrl = params.get('url') ?? params.get('text')?.match(/https?:\/\/\S+/)?.[0] ?? '';
   const [tab, setTab] = useState<Tab>((['files', 'text', 'scan'] as const).find((x) => x === params.get('tab')) ?? 'link');
   return (
-    <div class="page r-import">
+    <div class="page r-import r-room r-room-book">
       <header class="r-editor-head">
         <IconButton icon="back" label={rt('common.back')} onClick={() => navigate('/recipes')} />
         <h1 class="grow">{rt('import.title')}</h1>
@@ -90,34 +93,63 @@ function LinkImport({ initial }: { initial: string }) {
         </div>
       )}
       {r && (
-        <article class="r-preview">
-          <div class="r-preview-media">
-            <RecipeImage src={image} title={r.title} eager />
-            {r.images.length > 1 && (
-              <div class="r-preview-pick" role="radiogroup" aria-label={rt('import.pickImage')}>
-                {r.images.map((src, i) => <button type="button" role="radio" aria-checked={i === imgIdx} class={i === imgIdx ? 'is-on' : ''} onClick={() => setImgIdx(i)}><img src={src} alt="" referrerpolicy="no-referrer" loading="lazy" /></button>)}
-                <button type="button" role="radio" aria-checked={imgIdx === -1} class={imgIdx === -1 ? 'is-on' : ''} onClick={() => setImgIdx(-1)}>{rt('import.noImage')}</button>
-              </div>
-            )}
-          </div>
-          <div class="r-preview-text">
-            <p class="r-eyebrow">{r.sourceName}</p>
-            <h2 class="r-title">{r.title}</h2>
-            <p class="muted">{[r.servings ? `${r.servings} ${rt('recipe.servingsShort')}` : r.yieldText, totalTime(r) ? mins(totalTime(r)) : '', rt('import.counts', { i: r.ingredients.filter((x) => !x.startsWith('#')).length, s: r.steps.filter((x) => !x.startsWith('#')).length })].filter(Boolean).join(' · ')}</p>
-            {r.warnings.includes('social_truncated') && <div class="r-warn-box" role="alert"><strong>⚠ {rt('import.truncatedTitle')}</strong>{rt('import.truncated')}</div>}
-            {r.warnings.includes('no_recipe_in_caption') && !r.warnings.includes('social_truncated') && <p class="r-note-box">{rt('import.noRecipeInCaption')}</p>}
-            {r.warnings.includes('ai_rejected') && <p class="r-note-box">{rt('import.aiRejected')}</p>}
-            {r.warnings.includes('ai_budget') && <p class="r-note-box">{rt('import.aiBudget')}</p>}
-            {res?.existingId && <p class="r-note-box">{rt('import.exists')} <a href={`/recipes/${res.existingId}`}>{rt('import.open')}</a></p>}
-            <ul class="r-preview-ings">{r.ingredients.slice(0, 8).map((l) => <li>{l.replace(/^#\s*/, '')}</li>)}{r.ingredients.length > 8 && <li class="muted">+ {r.ingredients.length - 8}</li>}</ul>
-            <div class="row-actions">
-              <Button variant="primary" icon="check" disabled={saving} onClick={() => save(false)}>{saving ? rt('common.saving') : rt('import.save')}</Button>
-              <Button icon="edit" onClick={() => save(true)}>{rt('import.editFirst')}</Button>
-            </div>
-          </div>
-        </article>
+        <Result r={r} image={image} imgIdx={imgIdx} setImgIdx={setImgIdx} existingId={res?.existingId ?? null} saving={saving} onSave={save} />
       )}
     </section>
+  );
+}
+
+/** Ergebnis eines Link-Imports: ehrlich zeigen, was erkannt wurde und was fehlt (KONZEPT §11). */
+function Result({ r, image, imgIdx, setImgIdx, existingId, saving, onSave }: { r: ImportedRecipe; image: string | null; imgIdx: number; setImgIdx: (n: number) => void; existingId: string | null; saving: boolean; onSave: (edit: boolean) => void }) {
+  const img = useIngredientImage();
+  const { platform, account } = splitSource(r.sourceName, r.sourceUrl);
+  const ings = r.ingredients.filter((x) => !x.startsWith('#'));
+  const steps = r.steps.filter((x) => !x.startsWith('#'));
+  const time = totalTime(r);
+  const orig = originalText(r.notes);
+  const pics = (() => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const l of ings) { const g = parseIngredient(l); const u = g.section ? null : img(g.name); if (u && !seen.has(u)) { seen.add(u); out.push(u); } }
+    return out.slice(0, 12);
+  })();
+  const rows: Array<{ k: string; v: string; miss: boolean }> = [
+    { k: rt('imp.ingredients'), v: ings.length ? rt('imp.recognized', { n: ings.length }) : rt('imp.noneRecognized'), miss: !ings.length },
+    { k: rt('imp.steps'), v: steps.length ? rt('imp.recognized', { n: steps.length }) : rt('imp.noneRecognized'), miss: !steps.length },
+    { k: rt('imp.servings'), v: r.servings ? String(r.servings) : r.yieldText || rt('imp.notGiven'), miss: !r.servings && !r.yieldText },
+    { k: rt('imp.time'), v: time ? mins(time) : rt('imp.notGiven'), miss: !time },
+  ];
+  return (
+    <article class="r-result">
+      <header class="r-res-head">
+        <p class="r-res-from">{platform ? rt('imp.from', { p: platform }) : rt('imp.web')}</p>
+        <h2 class="r-res-title">{r.title}</h2>
+        {(account || r.author) && <p class="r-res-src">{accountInitials(account || r.author) && <span class="r-res-av" aria-hidden="true">{accountInitials(account || r.author)}</span>}<span>{account || r.author}</span></p>}
+      </header>
+      <div class="r-res-media">
+        <RecipeImage src={image} title={r.title} recipe={{ ingredients: r.ingredients }} eager />
+        {r.images.length > 1 && (
+          <div class="r-preview-pick" role="radiogroup" aria-label={rt('import.pickImage')}>
+            {r.images.map((src, i) => <button type="button" role="radio" aria-checked={i === imgIdx} class={i === imgIdx ? 'is-on' : ''} onClick={() => setImgIdx(i)}><img src={src} alt="" referrerpolicy="no-referrer" loading="lazy" /></button>)}
+            <button type="button" role="radio" aria-checked={imgIdx === -1} class={imgIdx === -1 ? 'is-on' : ''} onClick={() => setImgIdx(-1)}>{rt('import.noImage')}</button>
+          </div>
+        )}
+      </div>
+      {r.warnings.includes('social_truncated') && <div class="r-warn-box" role="alert"><strong>{rt('import.truncatedTitle')}</strong>{rt('import.truncated')}</div>}
+      {r.warnings.includes('no_recipe_in_caption') && !r.warnings.includes('social_truncated') && <p class="r-res-note">{rt('import.noRecipeInCaption')}</p>}
+      {r.warnings.includes('ai_rejected') && <p class="r-res-note">{rt('import.aiRejected')}</p>}
+      {r.warnings.includes('ai_budget') && <p class="r-res-note">{rt('import.aiBudget')}</p>}
+      {existingId && <p class="r-res-note">{rt('import.exists')} <a href={`/recipes/${existingId}`}>{rt('import.open')}</a></p>}
+      <ul class="r-found" aria-label={rt('imp.table')}>
+        {rows.map((x) => <li class={x.miss ? 'is-missing' : ''}><span>{x.k}</span><span class="r-found-v">{x.v}</span></li>)}
+      </ul>
+      {pics.length > 0 && <div class="r-ingrow" role="img" aria-label={rt('imp.recognizedIngs')}>{pics.map((u) => <IngImg src={u} size={40} />)}</div>}
+      {orig && <details class="r-orig"><summary>{rt('imp.original')}</summary><blockquote>{orig}</blockquote></details>}
+      <div class="r-res-foot">
+        <button type="button" class="link" disabled={saving} onClick={() => onSave(true)}>{rt('imp.edit')}</button>
+        <Button variant="primary" disabled={saving} onClick={() => onSave(false)}>{saving ? rt('common.saving') : rt('import.save')}</Button>
+      </div>
+    </article>
   );
 }
 

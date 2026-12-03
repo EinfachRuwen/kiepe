@@ -189,6 +189,8 @@ const EXPENSIVE: Array<[RegExp, RegExp]> = [
   [/^POST$/, /^\/api\/recipe-feeds$/],
   [/^GET$/, /^\/api\/admin\/(stats|audit)$/],
 ];
+/** Kassenbon-Scan (KI, Bild): schon im Sparmodus und in der kritischen Stufe gesperrt, obwohl /api/lists/… sonst erlaubt bleibt. */
+const RECEIPT: [RegExp, RegExp] = [/^POST$/, /^\/api\/lists\/[^/]+\/receipt$/];
 /** In der kritischen Stufe weiter erlaubt: Anmeldung/Grunddaten, Lesen der eigenen Listen und Rezepte, Listenänderungen. */
 const CRITICAL_OK: Array<[RegExp, RegExp]> = [
   [/./, /^\/api\/(health|me|instance|auth\/.*|legal\/.*|invites\/[^/]+)$/],
@@ -202,6 +204,7 @@ const CRITICAL_OK: Array<[RegExp, RegExp]> = [
 export function blockedAt(level: SaverLevel, method: string, path: string): string | null {
   if (level === 0) return null;
   const hit = (rules: Array<[RegExp, RegExp]>) => rules.some(([m, p]) => m.test(method) && p.test(path));
+  if (hit([RECEIPT])) return MSG_SAVER;
   if (level === 2) return hit(CRITICAL_OK) ? null : MSG_CRITICAL;
   return hit(EXPENSIVE) ? MSG_SAVER : null;
 }

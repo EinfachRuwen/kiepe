@@ -2,6 +2,7 @@
 import type { Env } from './env';
 import { getSetting, setSetting } from './db';
 import { b64url, fromB64url } from './util';
+import { recordError } from './errors';
 
 interface VapidKeys { publicKey: string; privateJwk: JsonWebKey }
 
@@ -89,6 +90,7 @@ export async function sendPush(env: Env, sub: PushSubscriptionRow, message: unkn
     body,
   });
   if (r.status === 404 || r.status === 410) return false;
+  if (r.status >= 400) await recordError(env, { kind: 'push', code: `push_${r.status}`, message: `Push-Dienst antwortete mit ${r.status}`, path: audience.replace(/^https:\/\//, '') });
   return true;
 }
 
@@ -106,8 +108,9 @@ export async function pushToUsers(env: Env, userIds: string[], message: unknown)
         const ok = await sendPush(env, s, message);
         if (!ok) await env.DB.prepare('DELETE FROM push_subscriptions WHERE id = ?').bind(s.id).run();
         else sent++;
-      } catch {
-        /* einzelne Fehler ignorieren */
+      } catch (e) {
+        /* einzelne Fehler ignorieren, aber protokollieren */
+        await recordError(env, { kind: 'push', code: 'push_failed', message: String((e as Error)?.message ?? e), path: 'send' });
       }
     }),
   );

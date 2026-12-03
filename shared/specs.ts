@@ -158,6 +158,8 @@ function parts(spec: string): { qty: string; rest: string[] } {
   const rest = s.slice(m[0].length).replace(/^\s*[·,]\s*/, '').trim();
   return { qty: m[1].trim(), rest: rest ? rest.split(/\s*·\s*|,\s*/).filter(Boolean) : [] };
 }
+/** Menge vorne (z. B. „2 kg“) und Angaben dahinter (z. B. „bio“, „Marke egal“), für Zeilen mit eigener Mengenspalte. */
+export const splitSpec = parts;
 const join = (qty: string, rest: string[]) => [qty, ...rest].filter(Boolean).join(' · ').slice(0, 200);
 
 /** Menge-Chip antippen: setzt die Menge vorne, behält die Sorte. Nochmal antippen nimmt sie wieder weg. */

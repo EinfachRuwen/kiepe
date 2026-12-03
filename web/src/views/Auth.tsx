@@ -13,7 +13,6 @@ function Shell({ title, children, lead }: { title: string; lead?: string; childr
     <main class="auth">
       <div class="auth-card">
         <div class="brand"><img src="/logo.svg" alt="" width="44" height="44" /><span>{instance?.name ?? 'Kiepe'}</span></div>
-        <div class="weave" aria-hidden="true" />
         <h1>{title}</h1>
         {lead && <p class="lead">{lead}</p>}
         {children}

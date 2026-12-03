@@ -2,12 +2,15 @@ import { useMemo, useState } from 'preact/hooks';
 import { categoryName, realCatalogId, errorToast, getMatcher, itemIcon, itemIconKind, learn, removeItem, updateItem, useStore, type Item } from '../store';
 import { runIconReset } from '../lib/iconreset';
 import { t, getLang } from '../i18n';
-import { Button, Field, Icon, IconPicker, Sheet } from '../ui';
+import { Button, Field, Icon, IconButton, IconPicker, Sheet } from '../ui';
 import { formatMoney, parseMoney, shrinkImage } from '../lib/device';
 import { api } from '../api';
 import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
+import { stepSpec } from '../../../shared/quantity';
 import { AiImageButton } from './AiImageButton';
 import { aiIconUpload } from '../lib/aiimage';
+import { navigate } from '../router';
+import { rt } from '../recipes/i18n';
 
 export function ItemSheet({ listId, item, kind, onClose }: { listId: string; item: Item; kind: string; onClose: () => void }) {
   const categories = useStore((s) => s.catalog.categories);
@@ -75,6 +78,12 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
             <Field label={t('item.name')}><input class="input" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} /></Field>
             <Field label={t('item.spec')} hint={t('item.specHint')}><input class="input" value={spec} placeholder={t('item.specHint')} onInput={(e) => setSpec((e.target as HTMLInputElement).value)} /></Field>
           </div>
+        </div>
+        <p class="item-cook"><a class="link" href={`/recipes?uses=${encodeURIComponent(name.trim() || item.name)}`} onClick={(e) => { e.preventDefault(); const n = name.trim() || item.name; onClose(); navigate(`/recipes?uses=${encodeURIComponent(n)}`); }}>{rt('item.cookWith')}</a></p>
+        <div class="qty-step" role="group" aria-label={t('item.qty')}>
+          <IconButton icon="minus" label={t('item.less', { name: item.name })} disabled={stepSpec(spec, -1) === spec.trim()} onClick={() => setSpec(stepSpec(spec, -1))} />
+          <output aria-live="polite">{spec || '–'}</output>
+          <IconButton icon="plus" label={t('item.moreQty', { name: item.name })} onClick={() => setSpec(stepSpec(spec, 1))} />
         </div>
         <div class="spec-sug" aria-label={t('item.specSuggest')}>
           <div class="spec-sug-label">{t('item.specQty')}</div>

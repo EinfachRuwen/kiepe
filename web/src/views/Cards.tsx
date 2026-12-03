@@ -6,6 +6,7 @@ import { del, get, post } from '../api';
 import { renderCode } from '../lib/barcode';
 import { scannerSupported, formatMoney } from '../lib/device';
 import { ScanSheet } from './ListView';
+import { PriceStats } from './Receipt';
 
 interface Card { id: string; name: string; code: string; format: 'ean13' | 'code128' | 'qr'; color: string; note: string }
 
@@ -127,6 +128,7 @@ export function Stats() {
             </ul>
             <p class="hint">{en ? 'Spending counts prices you entered on items.' : 'Ausgaben zählen die Preise, die ihr an Artikeln eingetragen habt.'}</p>
           </section>
+          <PriceStats />
         </div>
       )}
     </div>

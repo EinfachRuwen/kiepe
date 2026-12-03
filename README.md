@@ -28,7 +28,7 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 
 ### Artikel und Mengen
 - **Mengen-Vorschläge** beim Hinzufügen: passende Chips wie „1 l“, „6 x 1 l“, „fettarm“ für jeden der 1578 Katalog-Artikel und für eigene Artikel, dazu Notiz/Freitext
-- **Große Icon-Kacheln**: antippen = auf die Liste, nochmal antippen = gekauft. **Mengen-Stepper** (+/−) direkt auf der Kachel, **mehrstufiges Rückgängig** (bis zu 20 Schritte, Strg/⌘+Z)
+- **Das Regal**: freigestellte Zutatenfotos ohne Kacheln auf dem Papier, Bereiche als Haarlinien-Überschriften, abgehakte Artikel unter „Im Korb“ (eingeklappt). Abhaken zeichnet einen **Federstrich** durch den Namen; nach 600 ms gleitet der Artikel in den Korb, ein zweiter Tipp davor nimmt es zurück. Umschalter **Raster/Zeilen** (pro Gerät gemerkt), Menge ändern und Details über langes Drücken (am Desktop „…“), Eingabe „Was fehlt?“ unten in der Daumenzone (Desktop: oben), Icon-Stil „Fotos“, **mehrstufiges Rückgängig** (bis zu 20 Schritte, Strg/⌘+Z). Teilen und Mehr (Verlauf, Einstellungen, Ansicht) liegen in Blättern; Gestaltung: `docs/konzept/DESIGN.md`
 - **1578 Artikel** in 26 Bereichen mit fast 2000 Synonymen und Dialektformen (Semmel/Schrippe/Weckle, Paradeiser, Erdäpfel, Rüebli …)
 - **Schlaue Erkennung**: „2 kg Äpfel, 3x Milch fettarm und zwei Packungen Nudeln“ wird zu drei Artikeln mit Mengen. Tippfehler (Damerau-Levenshtein + Trigramme), Singular/Plural, Komposita, lernt aus Korrekturen pro Konto
 - **Eigene Artikel** bleiben gespeichert und werden wiedergefunden

@@ -10,6 +10,7 @@ import { idempotencyKey } from './auth';
 import { parseBody } from './validate';
 import { getSettings } from './db';
 import { publicLegal } from './legal';
+import { etagMatches, makeEtag } from './etag';
 
 export type GuestPermission = 'read' | 'check' | 'edit';
 export const GUEST_EXPIRY = { '24h': 864e5, '7d': 7 * 864e5, '30d': 30 * 864e5, never: null } as const;
@@ -103,12 +104,24 @@ async function access(c: Context<AppEnv>, needed: GuestPermission): Promise<Gues
 
 export const guestRoutes = new Hono<AppEnv>();
 
+/**
+ * Gast-Ansicht laden. Wie bei den Listen mit ETag: Fragt der Browser (Rückfall ohne WebSocket, alle 15 s) mit If-None-Match,
+ * kostet ein unveränderter Stand nur Link, Liste, jüngsten Artikel und Geschäft (ein paar Zeilen) statt aller Artikel.
+ * Jede Änderung setzt updated_at eines Artikels, Löschen setzt updated_at der Liste (siehe listVersion in worker/lists.ts).
+ */
 guestRoutes.get('/', async (c) => {
   const g = await access(c, 'read');
-  const [items, store, settings] = await Promise.all([
+  const settings = await getSettings(c.env);
+  const ver = await c.env.DB.prepare(
+    `SELECT (SELECT MAX(updated_at) FROM list_items WHERE list_id = ?) AS iu, (SELECT section_order FROM stores WHERE id = ?) AS st`,
+  ).bind(g.list.id, g.list.store_id ?? '').first<{ iu: number | null; st: string | null }>();
+  const etag = await makeEtag('guest', g.link.permission, g.link.expires_at, g.link.label, g.list.updated_at, g.list.name, g.list.kind, g.list.theme, g.list.icon, g.list.sort_mode, g.list.section_order, g.list.store_id,
+    ver?.iu, ver?.st, settings.instance_name, settings.accent, JSON.stringify(publicLegal(settings)));
+  if (etagMatches(c, etag)) return c.body(null, 304, { etag });
+  c.header('etag', etag);
+  const [items, store] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM list_items WHERE list_id = ?').bind(g.list.id).all<ItemRow>(),
     g.list.store_id ? c.env.DB.prepare('SELECT section_order FROM stores WHERE id = ?').bind(g.list.store_id).first<{ section_order: string }>() : null,
-    getSettings(c.env),
   ]);
   const done = sortItems(items.results.filter((i) => i.status === 'done')).sort((a, b) => (b.done_at ?? 0) - (a.done_at ?? 0)).slice(0, 36);
   const open = sortItems(items.results.filter((i) => i.status === 'open'));

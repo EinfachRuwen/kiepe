@@ -10,7 +10,7 @@ const load = () => (loading ??= import('../../../shared/recipe/ingredient-images
 
 /** Liefert eine Funktion Zutatenname → Bildadresse (oder null), sobald der Index geladen ist. */
 export function useIngredientImage(): (name: string) => string | null {
-  const [m, setM] = useState<Match | null>(matcher);
+  const [m, setM] = useState<Match | null>(() => matcher); // Funktion: nicht direkt übergeben, sonst ruft useState sie als Initialisierer auf
   useEffect(() => { if (!m) void load().then((x) => setM(() => x)); }, []);
   return (name) => { const id = m?.(name); return id ? `/ingredients/${id}.webp` : null; };
 }

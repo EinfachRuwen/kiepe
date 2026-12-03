@@ -10,6 +10,9 @@ import m0009 from '../migrations/0009_einladungen_in_der_app.sql';
 import m0010 from '../migrations/0010_ki_bilder.sql';
 import m0011 from '../migrations/0011_einladungen_einheitlich.sql';
 import m0012 from '../migrations/0012_indizes.sql';
+import m0013 from '../migrations/0013_preise.sql';
+import m0014 from '../migrations/0014_fehler_und_kaufhistorie.sql';
+import m0015 from '../migrations/0015_einstieg_erneut.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -109,6 +112,21 @@ export const MIGRATIONS: Migration[] = [
     name: '0012_indizes.sql',
     sql: m0012,
     applied: (db) => indexExists(db, 'idx_items_list_upd', 'idx_items_photo', 'idx_recipe_photos_photo', 'idx_photos_cleanup', 'idx_photos_user', 'idx_recipes_source', 'idx_meal_recipe', 'idx_meal_day', 'idx_meal_cookbook', 'idx_stores_user', 'idx_activity_time', 'idx_idempotency_time', 'idx_cookbook_invites_book'),
+  },
+  {
+    name: '0013_preise.sql',
+    sql: m0013,
+    applied: (db) => indexExists(db, 'idx_prices_user_norm', 'idx_prices_store'),
+  },
+  {
+    name: '0014_fehler_und_kaufhistorie.sql',
+    sql: m0014,
+    applied: async (db) => (await tableSql(db, 'errors')) !== null && (await indexExists(db, 'idx_purchases_time')),
+  },
+  {
+    name: '0015_einstieg_erneut.sql',
+    sql: m0015,
+    applied: async (db) => /\bshow_intro\b/.test((await tableSql(db, 'users')) ?? ''),
   },
 ];
 

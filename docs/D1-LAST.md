@@ -72,10 +72,28 @@ Fotos liegen ohne R2-Bucket als Base64 in `photos.data` (D1-Speicher, Free: 5 GB
    aufrufen, bis `"done": true` kommt. Der Aufruf ist idempotent: Er schreibt erst nach R2, stellt dann die Zeile um (`data = NULL`, `r2 = 1`) und lässt bei Fehlern das Foto in D1 lesbar (`failed` zählt sie). Ohne Binding antwortet er mit 409. Eine Oberfläche dafür gibt es nicht, der Endpunkt ist gedacht für `curl` mit Sitzungs-Cookie und CSRF-Header.
 4. Danach belegt D1 den Platz u. U. weiterhin (SQLite gibt Speicher nicht automatisch zurück). Notfalls Datenbank exportieren und neu importieren.
 
+## Tägliche Sicherung nach R2, Fehlerübersicht, Kaufhistorie (Etappe 4)
+
+**Sicherung** (`worker/backup.ts`, nur mit Binding `PHOTOS`): Der tägliche Cron liest jede Zeile der gesicherten Tabellen **einmal** (Schreibzeilen: 0, die Datei geht nach R2). Abfragen laufen als Batch über alle Tabellen, je Seite von 2.000 Zeilen und Tabelle; das Schema kostet ~150 gelesene Zeilen (`sqlite_master`, Spalten, Fremdschlüssel). Abschätzung: gelesene Zeilen ≈ Summe aller Tabellenzeilen ohne `sessions`, `rate_limits`, `idempotency_keys`, `ai_usage`, `errors` und Foto-Inhalte.
+
+| Instanz | Zeilen gesamt (ca.) | Sicherung (gelesen) | Anteil am Tageslimit (5 Mio.) |
+|---|---|---|---|
+| klein (1 bis 3 Personen, 1.000 Käufe, 100 Rezepte) | 3.000 bis 6.000 | ~3.000 bis 6.000 | 0,1 % |
+| mittel (10 Personen, 15.000 Käufe, 400 Rezepte) | 25.000 bis 40.000 | ~25.000 bis 40.000 | 0,5 bis 0,8 % |
+| groß (50.000 Käufe, 2.000 Rezepte) | ~100.000 | ~100.000 | 2 % |
+
+Die Sicherung wird bei kritischem Stand der Schutzschaltung (ab 95 %) übersprungen, im Sparmodus läuft sie (sie ist einmalig und klein gegen die Tageslast). Subrequests: ein Batch je Runde, also etwa `1 + 2 + ceil(größte Tabelle / 2.000)` Abfragen. Das Free-Limit von 50 Subrequests je Aufruf reicht damit für Tabellen bis ~90.000 Zeilen. Der Speicher hält den Inhalt der Datenbank ohne Fotos (gezippt wird im Speicher); bei mehreren hundert MB Nutzdaten wäre ein anderer Weg (Multipart-Upload) nötig.
+
+**Wiederherstellen** liest einmal alle gesicherten Tabellen (Vergleich mit dem Stand jetzt, zugleich der Rückgängig-Punkt), die Vorschau liest dasselbe ohne zu schreiben. Geschrieben werden nur Zeilen, die sich unterscheiden (neu, geändert, entfernt); jede Zeile zählt mit ihren Indizes mehrfach. Vorschau und Wiederherstellen sind im Sparmodus gesperrt.
+
+**Fehlerübersicht** (`worker/errors.ts`, Tabelle `errors`, Migration 0014): höchstens ~200 Schreibvorgänge je Tag und Isolate (je Schreibvorgang ein UPDATE, bei Misserfolg ein INSERT). Gleiche Fehler (`kind + code + path`) zählen innerhalb von 10 Minuten `count` hoch; im selben Isolate wird dieselbe Meldung binnen 60 Sekunden gar nicht geschrieben, sondern im Speicher gezählt. Aufbewahrung 30 Tage (Cron, Index `idx_errors_at`). Das Lesen (`GET /api/admin/errors`) liest höchstens 300 Zeilen.
+
+**Kaufhistorie:** Käufe älter als 3 Jahre löscht der Cron in Batches zu 500 (`DELETE … WHERE id IN (SELECT id … WHERE purchased_at < ? LIMIT 500)`, Index `idx_purchases_time` aus Migration 0014), höchstens 3.000 je Lauf, damit große Altbestände über mehrere Nächte schrumpfen. Die Löschung entfällt im kritischen Stand.
+
+**Gast-Ansicht:** `GET /api/guest` liefert einen `ETag` (Link, Liste, jüngster Artikel, Geschäft, Instanzeinstellungen) und antwortet bei `If-None-Match` mit 304. Ein unveränderter Abgleich kostet nur Link, Liste, `MAX(updated_at)` und Geschäft (wenige Zeilen) statt aller Artikel. `Guest.tsx` schickt den ETag im Polling-Rückfall und setzt ihn nach eigenen Änderungen zurück.
+
 ## Offene Punkte
 
 - UI für `GET /api/admin/d1` und für die Budget-Felder.
-- Gast-Ansicht (`web/src/views/Guest.tsx`) pollt weiterhin ohne ETag (nur wenn der WebSocket fehlt).
-- `purchases` wird nie bereinigt. Eine Aufbewahrungsfrist (z. B. 3 Jahre) im täglichen Cron wäre sinnvoll.
 - Die Zähler im Isolate sind nur so genau wie die Verteilung auf mehrere Isolates (Auffrischung alle 60 s); bei Lastspitzen kann das Budget um ein paar Prozent überschritten werden. Daher das Standardbudget unter dem echten Limit.
 - Durable Object `ListHub` nutzt keine Datenbank und ist deshalb nicht umhüllt.

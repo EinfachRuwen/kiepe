@@ -1,6 +1,7 @@
 import type { Env } from './env';
 import { getSettings } from './db';
 import { escapeHtml, randomId } from './util';
+import { recordError } from './errors';
 
 export interface Mail {
   to: string;
@@ -87,7 +88,17 @@ export async function emailProvider(env: Env, settings?: Record<string, string>)
   return null;
 }
 
+/** Versand mit Protokoll: echte Fehler (nicht „nicht eingerichtet“) landen in der Fehlerübersicht. */
 export async function sendMail(env: Env, m: Mail): Promise<EmailResult> {
+  const r = await sendMailRaw(env, m);
+  if (!r.sent && r.reason !== 'not_configured' && r.reason !== 'no_sender') {
+    const code = /^(resend|webhook)_(\d+)/.exec(r.reason);
+    await recordError(env, { kind: 'email', code: code ? `${code[1]}_${code[2]}` : 'send_failed', message: r.reason, path: code?.[1] ?? 'send' });
+  }
+  return r;
+}
+
+async function sendMailRaw(env: Env, m: Mail): Promise<EmailResult> {
   const s = await getSettings(env);
   const provider = await emailProvider(env, s);
   if (!provider) return { sent: false, reason: 'not_configured' };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSocialPage, detectPlatform, instagramShortcode, youtubeId, parseInstagram, parseTikTok, parseYouTube, parsePinterest, mergeOembed, normalizeCaption, recipeFromPost, recipeQuality, titleFromCaption, linksIn } from '../shared/recipe/social';
+import { parseSocialPage, detectPlatform, instagramShortcode, youtubeId, parseInstagram, parseTikTok, parseYouTube, parsePinterest, mergeOembed, normalizeCaption, recipeFromPost, recipeQuality, titleFromCaption, linksIn, toPostedAt } from '../shared/recipe/social';
 
 const CAPTION_DE = `Cremige One-Pot-Pasta mit Spinat 🍝💚 in 20 Minuten!
 
@@ -146,5 +146,38 @@ describe('Social Media: Facebook', () => {
   it('ein vollständiger Text gilt nicht als gekürzt', () => {
     const full = FB.replace(/fertig\.\.\.\./, 'fertig.').replace(/(og:description" content=")/, '$1');
     expect(parseSocialPage('facebook', full, 'https://www.facebook.com/x').truncated).toBeUndefined();
+  });
+});
+
+describe('Datum des Beitrags (postedAt)', () => {
+  it('toPostedAt nimmt Sekunden und Datumstexte und verwirft Unsinn', () => {
+    expect(toPostedAt(1700000000)).toBe('2023-11-14T22:13:20.000Z');
+    expect(toPostedAt('1700000000')).toBe('2023-11-14T22:13:20.000Z');
+    expect(toPostedAt('2024-03-05T10:00:00-08:00')).toBe('2024-03-05T18:00:00.000Z');
+    expect(toPostedAt('2024-03-05')).toBe('2024-03-05T00:00:00.000Z');
+    expect(toPostedAt('kein Datum')).toBeUndefined();
+    expect(toPostedAt(12345)).toBeUndefined();
+    expect(toPostedAt(null)).toBeUndefined();
+    expect(toPostedAt(4102444800)).toBeUndefined(); // Jahr 2100
+  });
+  it('Instagram: taken_at_timestamp', () => {
+    const html = '<script>{"shortcode_media":{"taken_at_timestamp":1700000000,"edge_media_to_caption":{"edges":[{"node":{"text":"Pasta"}}]}}}</script>';
+    expect(parseInstagram(html, 'https://www.instagram.com/p/abc123/').postedAt).toBe('2023-11-14T22:13:20.000Z');
+    expect(parseInstagram('<html></html>', 'https://www.instagram.com/p/abc123/').postedAt).toBeUndefined();
+  });
+  it('TikTok: createTime (Text oder Zahl)', () => {
+    const page = (c: string) => `<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">${JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.video-detail': { itemInfo: { itemStruct: { desc: 'Rezept', createTime: c, author: { uniqueId: 'koch' } } } } } })}</script>`;
+    expect(parseTikTok(page('1700000000'), 'https://www.tiktok.com/@koch/video/1').postedAt).toBe('2023-11-14T22:13:20.000Z');
+  });
+  it('YouTube: publishDate, sonst itemprop datePublished', () => {
+    expect(parseYouTube('{"videoDetails":{"title":"X"}} "publishDate":"2024-03-05T10:00:00-08:00"', 'https://youtu.be/abcdefghijk').postedAt).toBe('2024-03-05T18:00:00.000Z');
+    expect(parseYouTube('<meta itemprop="datePublished" content="2024-03-05">', 'https://youtu.be/abcdefghijk').postedAt).toBe('2024-03-05T00:00:00.000Z');
+  });
+  it('og article:published_time (Facebook, Pinterest …) und Durchreichen ins Rezept', () => {
+    const html = '<meta property="og:description" content="Kuchen"><meta property="article:published_time" content="2025-01-02T03:04:05+00:00">';
+    const post = parseSocialPage('facebook', html, 'https://www.facebook.com/x/posts/1');
+    expect(post.postedAt).toBe('2025-01-02T03:04:05.000Z');
+    expect(recipeFromPost(post).postedAt).toBe('2025-01-02T03:04:05.000Z');
+    expect(recipeFromPost(parseSocialPage('facebook', '<meta property="og:description" content="Kuchen">', 'https://www.facebook.com/x/posts/1')).postedAt).toBeUndefined();
   });
 });

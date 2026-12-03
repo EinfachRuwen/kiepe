@@ -5,7 +5,7 @@ import { navigate } from '../router';
 import { errorToast, toast } from '../store';
 import { rt } from './i18n';
 import { createRecipe, type Recipe } from './data';
-import { RecipeImage, Section, StepText, TagChip, lang, mins } from './parts';
+import { RecipeImage, Section, StepText, lang, mins } from './parts';
 import { downloadBlob, makePdf, printRecipe, slug } from './share';
 import { IngredientList, ScaleControls, useScale } from './RecipePage';
 import { CookMode } from './CookMode';
@@ -46,25 +46,22 @@ export function PublicRecipe({ token, signedIn }: { token: string; signedIn: boo
   const pdfOpts = { servings: r.servings ? sc.servings : null, system: sc.system, link: location.href };
   const nut = NUTRITION_KEYS.filter((k) => r.nutrition[k]);
   const nl = nutritionLabels(lang());
-  const photo = !!r.image;
   return (
-    <div class="pub">
+    <div class="pub r-room r-room-book">
       <article class="pub-page">
-        <header class={`pub-hero ${photo ? 'has-photo' : 'no-photo'}`}>
-          {photo && <div class="pub-hero-media"><RecipeImage src={r.image} title={r.title} eager /></div>}
-          <div class="pub-hero-text">
-            <p class="pub-eyebrow">{r.sharedBy ? rt('pub.sharedBy', { n: r.sharedBy, i: data!.instance }) : data!.instance}</p>
-            <h1 class="pub-title">{r.title}</h1>
-            {r.description && <p class="pub-desc">{r.description}</p>}
-            {r.tags.length > 0 && <div class="r-tags">{r.tags.map((t) => <TagChip name={t} />)}</div>}
-          </div>
+        <div class="pub-media"><RecipeImage src={r.image} title={r.title} recipe={{ id: token, title: r.title, ingredients: r.ingredients }} eager /></div>
+        <header class="pub-head">
+          <p class="pub-kicker">{r.sharedBy ? rt('pub.sharedBy', { n: r.sharedBy, i: data!.instance }) : data!.instance}</p>
+          <h1 class="pub-title">{r.title}</h1>
+          {r.description && <p class="pub-desc">{r.description}</p>}
+          {r.tags.length > 0 && <p class="pub-tags">{r.tags.join(' · ')}</p>}
+          {stats.length > 0 && <p class="pub-meta">{stats.map(([k, v], i) => <>{i > 0 && ' · '}<span>{k} <b>{v}</b></span></>)}</p>}
         </header>
-        {stats.length > 0 && <dl class="pub-stats">{stats.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         <div class="pub-cta">
           <Button variant="primary" icon="pot" class="r-cook-btn" onClick={() => setCooking(true)}>{rt('pub.cook')}</Button>
-          <Button icon="download" disabled={busy === 'pdf'} onClick={async () => { setBusy('pdf'); try { downloadBlob(`${slug(r.title)}.pdf`, await makePdf([r], pdfOpts)); } catch (e) { errorToast(e); } finally { setBusy(null); } }}>{rt('pub.download')}</Button>
-          <Button icon="printer" onClick={() => void printRecipe(r, pdfOpts)}>{rt('share.print')}</Button>
-          {signedIn && <Button icon="plus" onClick={async () => {
+          <Button variant="quiet" icon="download" disabled={busy === 'pdf'} onClick={async () => { setBusy('pdf'); try { downloadBlob(`${slug(r.title)}.pdf`, await makePdf([r], pdfOpts)); } catch (e) { errorToast(e); } finally { setBusy(null); } }}>{rt('pub.download')}</Button>
+          <Button variant="quiet" icon="printer" onClick={() => void printRecipe(r, pdfOpts)}>{rt('share.print')}</Button>
+          {signedIn && <Button variant="quiet" icon="plus" onClick={async () => {
             try {
               const img = r.image ? await fetch(r.image).then((x) => (x.ok ? x.blob() : null)).catch(() => null) : null;
               const { sharedBy: _s, image: _i, ...rest } = r;
@@ -90,7 +87,7 @@ export function PublicRecipe({ token, signedIn }: { token: string; signedIn: boo
           </Section>
           {(r.notes || nut.length > 0 || src) && (
             <div class="r-extra">
-              {r.notes && <Section title={rt('recipe.notes')}><div class="pub-notes">{r.notes.split(/\n{2,}/).map((p) => <p>{p}</p>)}</div></Section>}
+              {r.notes && <Section title={rt('recipe.notes')}><div class="r-notes">{r.notes.split(/\n{2,}/).map((p) => <p>{p}</p>)}</div></Section>}
               {nut.length > 0 && <Section title={rt('recipe.nutrition')}><dl class="r-nutri">{nut.map((k) => <div><dt>{nl[k]}</dt><dd>{r.nutrition[k]}</dd></div>)}</dl><p class="hint">{rt('recipe.perServing')}</p></Section>}
               {src && <p class="r-source">{rt('recipe.source')}: <a href={src} target="_blank" rel="noopener noreferrer">{r.sourceName || hostName(src)}</a></p>}
             </div>
