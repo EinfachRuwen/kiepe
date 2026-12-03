@@ -57,7 +57,7 @@ const de = {
   'editor.imageHint': 'Wird verkleinert gespeichert. Du kannst ein Bild auch einfügen (Strg+V).', 'editor.imageFailed': 'Das Foto ließ sich nicht speichern.', 'editor.tags': 'Tags', 'editor.tagPh': 'Tag eingeben, Enter',
 
   'import.title': 'Rezept hinzufügen', 'import.blank': 'Leer anfangen', 'import.tabLink': 'Link', 'import.tabText': 'Text', 'import.tabFiles': 'Dateien',
-  'import.urlPh': 'https://… Rezeptseite, Instagram, TikTok, YouTube', 'import.aiRejected': 'Die KI hat vom Originaltext abgewichen. Deshalb wurde der Text ohne KI gelesen, damit nichts verändert wird oder fehlt. Bitte kurz gegenprüfen.', 'import.truncatedTitle': 'Achtung: Rezept unvollständig!', 'import.truncated': 'Facebook gibt ohne Anmeldung nur den Anfang des Textes heraus. Zutaten und Schritte fehlen sehr wahrscheinlich. Speichere das nicht so! Mach einen Screenshot vom ganzen Beitrag und lies ihn im Tab „Foto/PDF“ ein, dann fehlt nichts.', 'import.noRecipeInCaption': 'In der Beschreibung des Beitrags steht kein Rezept. Bild, Link und Originaltext werden gespeichert, das Rezept kannst du im Editor ergänzen.', 'import.aiBudget': 'Die KI ist für heute ausgelastet, daher ohne KI gelesen. Morgen klappt es wieder mit KI.', 'import.urlLabel': 'Adresse der Rezeptseite', 'import.load': 'Laden', 'import.loading': 'Lädt …', 'import.reading': 'Lese Rezept, Zutaten und Foto …',
+  'import.urlPh': 'https://… Rezeptseite, Instagram, TikTok, YouTube', 'import.aiRejected': 'Die KI hat vom Originaltext abgewichen. Deshalb wurde der Text ohne KI gelesen, damit nichts verändert wird oder fehlt. Bitte kurz gegenprüfen.', 'import.truncatedTitle': 'Achtung: Rezept unvollständig', 'import.truncated': 'Facebook gibt ohne Anmeldung nur den Anfang des Textes heraus. Zutaten und Schritte fehlen sehr wahrscheinlich. Speichere das nicht so! Mach einen Screenshot vom ganzen Beitrag und lies ihn im Tab „Foto/PDF“ ein, dann fehlt nichts.', 'import.noRecipeInCaption': 'In der Beschreibung des Beitrags steht kein Rezept. Bild, Link und Originaltext werden gespeichert, das Rezept kannst du im Editor ergänzen.', 'import.aiBudget': 'Die KI ist für heute ausgelastet, daher ohne KI gelesen. Morgen klappt es wieder mit KI.', 'import.urlLabel': 'Adresse der Rezeptseite', 'import.load': 'Laden', 'import.loading': 'Lädt …', 'import.reading': 'Lese Rezept, Zutaten und Foto …',
   'import.badUrl': 'Bitte eine Adresse mit https:// eingeben.', 'import.offline': 'Keine Verbindung. Versuch es gleich noch einmal.', 'import.blocked': 'Die Seite blockiert automatische Abrufe',
   'import.noRecipe': 'Kein Rezept gefunden', 'import.failed': 'Das hat nicht geklappt', 'import.useText': 'Markiere auf der Seite das Rezept, kopiere es und füge es unter „Text“ ein.',
   'import.pasteFromClipboard': 'Link aus der Zwischenablage einfügen', 'import.noUrlInClipboard': 'In der Zwischenablage ist kein Link.', 'import.clipboardDenied': 'Kein Zugriff auf die Zwischenablage.',
@@ -103,7 +103,7 @@ const de = {
 
   'discover.title': 'Entdecken', 'discover.hint': 'Füge Rezept-Blogs hinzu (Adresse der Seite oder des Feeds). Neue Rezepte erscheinen hier, ein Tipp übernimmt sie.',
   'discover.urlPh': 'https://… Blog oder Feed', 'discover.add': 'Hinzufügen', 'discover.added': '„{t}“ abonniert', 'discover.nothing': 'Gerade nichts Neues.', 'discover.empty': 'Noch keine Blogs abonniert.', 'discover.open': 'Entdecken',
-  'photos.gallery': 'Weitere Fotos', 'photos.add': 'Foto hinzufügen', 'photos.addStep': 'Foto zu Schritt {n}', 'photos.stepAlt': 'Foto zu Schritt {n}',
+  'photos.gallery': 'Fotos', 'photos.add': 'Foto hinzufügen', 'photos.addStep': 'Foto zu Schritt {n}', 'photos.stepAlt': 'Foto zu Schritt {n}',
   'pantry.have': 'im Vorrat', 'pantry.sum': '{n} von {total} Zutaten hast du im Vorrat.',
   'ai.nutrition': 'Nährwerte schätzen', 'ai.nutritionAgain': 'Nährwerte neu schätzen', 'ai.nutritionDone': 'Nährwerte geschätzt (Richtwerte)', 'ai.translate': 'Übersetzen', 'ai.translating': 'Übersetze …',
   'ai.tab': 'Foto/PDF', 'ai.hint': 'Fotografiere ein Rezept aus einem Kochbuch, von einer Karte oder einem Zettel (bis 4 Seiten) oder wähle ein PDF. Kiepe tippt es ab.',
@@ -117,7 +117,7 @@ const de = {
   'pub.saved': 'In deinen Rezepten gespeichert', 'pub.madeWith': 'Mit {i} geteilt', 'pub.login': 'Anmelden',
   'pub.cook': 'Kochmodus starten', 'pub.download': 'PDF herunterladen', 'pub.yield': 'Ergibt', 'pub.energy': 'Energie',
   'recipe.missingToList': 'Fehlende auf die Liste ({n})', 'recipe.allToList': 'Auf die Liste', 'recipe.forN': 'für', 'recipe.pdf': 'PDF herunterladen', 'recipe.where': 'Kochbuch', 'recipe.adjust': 'Menge anpassen',
-  'recipe.ratingLabel': 'Bewertung', 'recipe.photos': 'Fotos',
+  'recipe.ratingLabel': 'Deine Bewertung', 'recipe.photos': 'Fotos',
   'filter.all': 'Alle', 'filter.fast': 'Schnell', 'filter.veg': 'Vegetarisch', 'filter.old': 'Lange her', 'filter.more': 'Mehr', 'filter.label': 'Filter', 'filter.moreTitle': 'Sammlungen und Tags',
   'lib.searchN': 'Suchen in {n} Rezepten', 'lib.allBooks': 'Alle Kochbücher', 'lib.switchBook': 'Kochbuch wechseln', 'lib.next': 'Als Nächstes geplant', 'lib.plannedToday': 'heute Abend geplant', 'lib.plannedTomorrow': 'morgen Abend geplant',
   'lib.plannedOn': 'geplant für {d}', 'lib.options': 'Optionen', 'lib.newRecipe': 'Neues Rezept', 'lib.timesCooked': '{n} mal gekocht', 'lib.noneFast': 'Kein Rezept unter 30 Minuten.',
@@ -181,7 +181,7 @@ const en: Record<Key, string> = {
   'editor.imageHint': 'Saved in a smaller size. You can also paste an image (Ctrl+V).', 'editor.imageFailed': 'The photo couldn’t be saved.', 'editor.tags': 'Tags', 'editor.tagPh': 'Type a tag, Enter',
 
   'import.title': 'Add recipe', 'import.blank': 'Start blank', 'import.tabLink': 'Link', 'import.tabText': 'Text', 'import.tabFiles': 'Files',
-  'import.urlPh': 'https://… recipe page, Instagram, TikTok, YouTube', 'import.aiRejected': 'The AI deviated from the original text, so the text was read without AI to make sure nothing is changed or missing. Please double-check.', 'import.truncatedTitle': 'Warning: recipe incomplete!', 'import.truncated': 'Without a login, Facebook only gives the start of the text, so ingredients and steps are most likely missing. Do not save it as is! Take a screenshot of the whole post and read it in the "Photo/PDF" tab so nothing is missing.', 'import.noRecipeInCaption': 'The post description contains no recipe. Image, link and original text are saved, you can add the recipe in the editor.', 'import.aiBudget': 'The AI is used up for today, so this was read without AI. Tomorrow it works with AI again.', 'import.urlLabel': 'Recipe page address', 'import.load': 'Load', 'import.loading': 'Loading …', 'import.reading': 'Reading recipe, ingredients and photo …',
+  'import.urlPh': 'https://… recipe page, Instagram, TikTok, YouTube', 'import.aiRejected': 'The AI deviated from the original text, so the text was read without AI to make sure nothing is changed or missing. Please double-check.', 'import.truncatedTitle': 'Warning: recipe incomplete', 'import.truncated': 'Without a login, Facebook only gives the start of the text, so ingredients and steps are most likely missing. Do not save it as is! Take a screenshot of the whole post and read it in the "Photo/PDF" tab so nothing is missing.', 'import.noRecipeInCaption': 'The post description contains no recipe. Image, link and original text are saved, you can add the recipe in the editor.', 'import.aiBudget': 'The AI is used up for today, so this was read without AI. Tomorrow it works with AI again.', 'import.urlLabel': 'Recipe page address', 'import.load': 'Load', 'import.loading': 'Loading …', 'import.reading': 'Reading recipe, ingredients and photo …',
   'import.badUrl': 'Please enter an address starting with https://.', 'import.offline': 'No connection. Try again in a moment.', 'import.blocked': 'The site blocks automatic access',
   'import.noRecipe': 'No recipe found', 'import.failed': 'That didn’t work', 'import.useText': 'Select the recipe on the page, copy it and paste it under “Text”.',
   'import.pasteFromClipboard': 'Paste link from clipboard', 'import.noUrlInClipboard': 'There’s no link in the clipboard.', 'import.clipboardDenied': 'No access to the clipboard.',
@@ -227,7 +227,7 @@ const en: Record<Key, string> = {
 
   'discover.title': 'Discover', 'discover.hint': 'Add recipe blogs (site or feed address). New recipes show up here; one tap imports them.',
   'discover.urlPh': 'https://… blog or feed', 'discover.add': 'Add', 'discover.added': 'Subscribed to “{t}”', 'discover.nothing': 'Nothing new right now.', 'discover.empty': 'No blogs yet.', 'discover.open': 'Discover',
-  'photos.gallery': 'More photos', 'photos.add': 'Add photo', 'photos.addStep': 'Photo for step {n}', 'photos.stepAlt': 'Photo for step {n}',
+  'photos.gallery': 'Photos', 'photos.add': 'Add photo', 'photos.addStep': 'Photo for step {n}', 'photos.stepAlt': 'Photo for step {n}',
   'pantry.have': 'in pantry', 'pantry.sum': 'You have {n} of {total} ingredients in your pantry.',
   'ai.nutrition': 'Estimate nutrition', 'ai.nutritionAgain': 'Estimate nutrition again', 'ai.nutritionDone': 'Nutrition estimated (rough values)', 'ai.translate': 'Translate', 'ai.translating': 'Translating …',
   'ai.tab': 'Photo/PDF', 'ai.hint': 'Take photos of a recipe from a cookbook, card or note (up to 4 pages) or pick a PDF. Kiepe types it up.',
@@ -241,7 +241,7 @@ const en: Record<Key, string> = {
   'pub.saved': 'Saved to your recipes', 'pub.madeWith': 'Shared with {i}', 'pub.login': 'Sign in',
   'pub.cook': 'Start cooking mode', 'pub.download': 'Download PDF', 'pub.yield': 'Makes', 'pub.energy': 'Energy',
   'recipe.missingToList': 'Add missing to list ({n})', 'recipe.allToList': 'Add to list', 'recipe.forN': 'serves', 'recipe.pdf': 'Download PDF', 'recipe.where': 'Cookbook', 'recipe.adjust': 'Adjust amounts',
-  'recipe.ratingLabel': 'Rating', 'recipe.photos': 'Photos',
+  'recipe.ratingLabel': 'Your rating', 'recipe.photos': 'Photos',
   'filter.all': 'All', 'filter.fast': 'Quick', 'filter.veg': 'Vegetarian', 'filter.old': 'Not lately', 'filter.more': 'More', 'filter.label': 'Filter', 'filter.moreTitle': 'Collections and tags',
   'lib.searchN': 'Search {n} recipes', 'lib.allBooks': 'All cookbooks', 'lib.switchBook': 'Switch cookbook', 'lib.next': 'Planned next', 'lib.plannedToday': 'planned for tonight', 'lib.plannedTomorrow': 'planned for tomorrow night',
   'lib.plannedOn': 'planned for {d}', 'lib.options': 'Options', 'lib.newRecipe': 'New recipe', 'lib.timesCooked': 'cooked {n} times', 'lib.noneFast': 'No recipe under 30 minutes.',

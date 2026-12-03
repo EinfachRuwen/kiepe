@@ -110,21 +110,8 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
                 : <>{prepared.length > 0 && ' · '}{r.yieldText ? <span>{r.yieldText} · </span> : null}<button type="button" class="r-serv r-serv-text" onClick={() => setSheet('scale')}>{rt('recipe.adjust')}</button></>}
             </p>
           )}
-          {(r.rating > 0 || canEdit || r.cookedCount > 0) && (
-            <div class="r-meta-row">
-              <Stars value={r.rating} onChange={canEdit ? (v) => setField({ rating: v }) : undefined} />
-              {r.cookedCount > 0 && <span>{rt('recipe.cookedTimes', { n: r.cookedCount })}{r.lastCookedAt ? ` · ${relTime(r.lastCookedAt, lang())}` : ''}</span>}
-            </div>
-          )}
         </div>
       </header>
-
-      {(photos.some((p) => !p.step) || canEdit) && (
-        <div class="r-gallery" aria-label={rt('photos.gallery')}>
-          {photos.filter((p) => !p.step).map((p) => <span class="r-gal-item"><a href={p.url} target="_blank" rel="noopener"><img src={p.url} alt="" loading="lazy" /></a>{canEdit && <IconButton icon="close" label={rt('common.remove')} onClick={async () => { await del(`/api/recipe-photos/${p.id}`).catch(errorToast); reload(); }} />}</span>)}
-          {canEdit && photos.length < 40 && <button type="button" class="r-gal-add" onClick={() => addPhoto()} aria-label={rt('photos.add')}><Glyph name="camera" /></button>}
-        </div>
-      )}
 
       <div class="r-body">
         <Section id="zutaten" title={rt('recipe.ingredients')}>
@@ -154,6 +141,22 @@ function RecipeView({ r, detail, reload }: { r: Recipe; detail: RecipeDetail | n
         </Section>
 
         <div class="r-extra">
+          {(r.rating > 0 || canEdit || r.cookedCount > 0) && (
+            <div class="r-rating-line">
+              <span>{rt('recipe.ratingLabel')}</span>
+              <Stars value={r.rating} onChange={canEdit ? (v) => setField({ rating: v }) : undefined} />
+              {r.cookedCount > 0 && <span>{rt('recipe.cookedTimes', { n: r.cookedCount })}{r.lastCookedAt ? ` · ${relTime(r.lastCookedAt, lang())}` : ''}</span>}
+            </div>
+          )}
+          {(photos.some((p) => !p.step) || canEdit) && (
+            <Section title={rt('photos.gallery')} aside={canEdit && photos.length < 40 ? <button type="button" class="link r-photo-add" onClick={() => addPhoto()}>{rt('photos.add')}</button> : undefined}>
+              {photos.some((p) => !p.step) && (
+                <div class="r-gallery">
+                  {photos.filter((p) => !p.step).map((p) => <span class="r-gal-item"><a href={p.url} target="_blank" rel="noopener"><img src={p.url} alt="" loading="lazy" /></a>{canEdit && <IconButton icon="close" label={rt('common.remove')} onClick={async () => { await del(`/api/recipe-photos/${p.id}`).catch(errorToast); reload(); }} />}</span>)}
+                </div>
+              )}
+            </Section>
+          )}
           {r.notes && <Section title={rt('recipe.notes')}><div class="r-notes">{r.notes.split(/\n{2,}/).map((p) => <p>{linkify(p)}</p>)}</div></Section>}
           {nut.length === 0 && ai && canEdit && (
             <p><Button icon="sparkles" onClick={async () => { const res = await post<{ nutrition: Recipe['nutrition'] }>(`/api/recipes/${r.id}/nutrition`, {}).catch(errorToast); if (res) { patchLocal(r.id, { nutrition: res.nutrition }); reload(); toast(rt('ai.nutritionDone')); } }}>{rt('ai.nutrition')}</Button></p>
