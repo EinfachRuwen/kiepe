@@ -1,4 +1,5 @@
 // Wochenzettel: sieben Zeilen mit Gericht, Vorschlägen für freie Tage (ohne KI), Verschieben per Langdruck, Zutaten der Woche auf die Liste.
+import { ExtLinkButtons } from '../views/Extensions';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button, Field, Glyph, IconButton, Segmented, Sheet, Spinner, copyText } from '../ui';
 import { ApiError, del, get, patch, post } from '../api';
@@ -225,6 +226,7 @@ export function MealPlan() {
             {ai && <button type="button" disabled={!lib?.recipes.length} onClick={() => { setMenu(false); setWeekAi(true); }}><Glyph name="sparkles" />{rt('week.menu')}</button>}
             <button type="button" onClick={() => { setMenu(false); setCal(true); }}><Glyph name="calendar" />{rt('plan.calendar')}</button>
             {from !== thisMonday && <button type="button" onClick={() => { setMenu(false); setStart(mondayOf(new Date())); }}><Glyph name="back" />{rt('plan.thisWeek')}</button>}
+            <ExtLinkButtons place="mealplan" vars={{ week: from, from, to }} onOpen={() => setMenu(false)} />
           </div>
         </Sheet>
       )}

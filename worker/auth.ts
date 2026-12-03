@@ -3,6 +3,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import type { AppEnv, AuthInfo, Env, SessionUser } from './env';
 import { HttpError, now, randomId, sha256, timingSafeEqual } from './util';
 import type { Actor } from './lists';
+import { checkExtensionAccess, extensionsAllowed, setActingExtension } from './extensions';
 
 export const SESSION_COOKIE = 'kiepe_session';
 const SESSION_DAYS = 60;
@@ -32,13 +33,17 @@ export async function destroySession(c: Context<AppEnv>): Promise<void> {
 export async function resolveToken(env: Env, raw: string): Promise<AuthInfo | null> {
   if (!raw.startsWith('kp_')) return null;
   const row = await env.DB.prepare(
-    `SELECT t.id AS token_id, t.scopes, t.expires_at, t.last_used_at, ${USER_COLS}, u.disabled FROM api_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND t.revoked = 0`,
-  ).bind(await sha256(raw)).first<SessionUser & { token_id: string; scopes: string; expires_at: number | null; last_used_at: number | null; disabled: number }>();
+    `SELECT t.id AS token_id, t.scopes, t.expires_at, t.last_used_at, t.extension_id, e.ext_id, e.permissions AS ext_permissions, e.enabled AS ext_enabled, ${USER_COLS}, u.disabled
+     FROM api_tokens t JOIN users u ON u.id = t.user_id LEFT JOIN extensions e ON e.id = t.extension_id WHERE t.token_hash = ? AND t.revoked = 0`,
+  ).bind(await sha256(raw)).first<SessionUser & { token_id: string; scopes: string; expires_at: number | null; last_used_at: number | null; disabled: number; extension_id: string | null; ext_id: string | null; ext_permissions: string | null; ext_enabled: number | null }>();
   if (!row || row.disabled || (row.expires_at && row.expires_at < now())) return null;
+  // Erweiterung abgeschaltet, gelöscht oder auf der Instanz nicht erlaubt: Token gilt nicht
+  if (row.extension_id && (!row.ext_enabled || !(await extensionsAllowed(env)))) return null;
   // "zuletzt benutzt" nur alle paar Minuten schreiben: Integrationen (z. B. Home Assistant) fragen oft im Minutentakt
   if (!row.last_used_at || now() - row.last_used_at > TOKEN_TOUCH_MS) await env.DB.prepare('UPDATE api_tokens SET last_used_at = ? WHERE id = ?').bind(now(), row.token_id).run();
-  const { token_id, scopes, expires_at: _e, last_used_at: _l, disabled: _d, ...user } = row;
-  return { user, via: 'token', scopes: scopes.split(',').map((s) => s.trim()), tokenId: token_id };
+  const { token_id, scopes, expires_at: _e, last_used_at: _l, disabled: _d, extension_id, ext_id, ext_permissions, ext_enabled: _x, ...user } = row;
+  const extension = extension_id ? { id: extension_id, extId: ext_id ?? '', permissions: (ext_permissions ?? '').split(',').filter(Boolean) } : undefined;
+  return { user, via: 'token', scopes: scopes.split(',').map((s) => s.trim()), tokenId: token_id, extension };
 }
 
 /** Liest Sitzung oder Bearer-Token und prüft bei Cookie-Sitzungen CSRF für schreibende Anfragen. */
@@ -47,6 +52,8 @@ export const authenticate: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (authz?.toLowerCase().startsWith('bearer ')) {
     const info = await resolveToken(c.env, authz.slice(7).trim());
     if (!info) throw new HttpError(401, 'invalid_token', 'Ungültiges oder abgelaufenes Token');
+    checkExtensionAccess(info, c.req.method, c.req.path);
+    setActingExtension(info.extension?.id);
     c.set('auth', info);
     return next();
   }

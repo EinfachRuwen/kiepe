@@ -31,6 +31,8 @@ function renderBlock(b: Block) {
     case 'hr': return <hr />;
     case 'ul': return <ul>{b.items.map((i) => <li>{renderInline(i)}</li>)}</ul>;
     case 'ol': return <ol>{b.items.map((i) => <li>{renderInline(i)}</li>)}</ol>;
+    case 'pre': return <pre class="prose-code"><code>{b.v}</code></pre>;
+    case 'table': return <div class="prose-table"><table><thead><tr>{b.head.map((c) => <th>{renderInline(c)}</th>)}</tr></thead><tbody>{b.rows.map((r) => <tr>{r.map((c) => <td>{renderInline(c)}</td>)}</tr>)}</tbody></table></div>;
   }
 }
 export function Markdown({ text }: { text: string }) {

@@ -13,6 +13,7 @@ import m0012 from '../migrations/0012_indizes.sql';
 import m0013 from '../migrations/0013_preise.sql';
 import m0014 from '../migrations/0014_fehler_und_kaufhistorie.sql';
 import m0015 from '../migrations/0015_einstieg_erneut.sql';
+import m0016 from '../migrations/0016_erweiterungen.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -127,6 +128,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0015_einstieg_erneut.sql',
     sql: m0015,
     applied: async (db) => /\bshow_intro\b/.test((await tableSql(db, 'users')) ?? ''),
+  },
+  {
+    name: '0016_erweiterungen.sql',
+    sql: m0016,
+    applied: async (db) => (await tableSql(db, 'extensions')) !== null && /\bextension_id\b/.test((await tableSql(db, 'api_tokens')) ?? '') && (await indexExists(db, 'idx_api_tokens_extension')),
   },
 ];
 

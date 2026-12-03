@@ -206,6 +206,7 @@ function Instance() {
     <section class="form">
       <Switch label={t('admin.registration')} hint={t('admin.registrationHint')} checked={st.registration_open === 'true'} onChange={(v) => save({ registration_open: String(v) })} />
       <Switch label={t('admin.directory')} hint={t('admin.directoryHint')} checked={st.user_directory === 'true'} onChange={(v) => save({ user_directory: String(v) })} />
+      <Switch label={getLang() === 'en' ? 'Allow extensions' : 'Erweiterungen erlauben'} hint={getLang() === 'en' ? 'Members can install their own extensions (Settings → Extensions). Off: no installs, extension tokens stop working, no webhooks are sent.' : 'Mitglieder können eigene Erweiterungen installieren (Einstellungen → Erweiterungen). Aus: keine Installation, Erweiterungs-Tokens gelten nicht mehr, es gehen keine Webhooks raus.'} checked={st.extensions_enabled !== 'false'} onChange={(v) => save({ extensions_enabled: String(v) })} />
       <Field label={t('admin.instanceName')}><input class="input" defaultValue={st.instance_name} onBlur={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (v && v !== st.instance_name) void save({ instance_name: v }); }} /></Field>
       <Field label={t('admin.welcome')}><textarea class="input" rows={3} defaultValue={st.welcome_text} onBlur={(e) => save({ welcome_text: (e.target as HTMLTextAreaElement).value })} /></Field>
       <Field label={t('admin.accent')}>

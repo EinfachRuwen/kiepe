@@ -10,6 +10,7 @@ import { getSettings, rateLimit, requireListRole } from '../db';
 import { inviteBody, sendInvitation } from './invitations';
 import { HttpError, baseUrl, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
+import { bookAudience, emit, mealPayload } from '../extensions';
 import { etagMatches, libraryRev, makeEtag } from '../etag';
 import pkg from '../../package.json';
 import { addItems } from '../lists';
@@ -18,7 +19,8 @@ import { parseEntry } from '../../shared/parser';
 import { makeAheadStep } from '../../shared/recipe/steps';
 import { recipeComments, recipePhotos, syncHouseholdOf } from './extras';
 import { formatIngredient, parseIngredient } from '../../shared/recipe/ingredient';
-import { NUTRITION_KEYS, type RecipeData } from '../../shared/recipe/model';
+import { NUTRITION_KEYS, totalTime, type RecipeData } from '../../shared/recipe/model';
+import { matchQuery, score, sortRecipes } from '../../shared/recipe/search';
 import { deletePhoto, fetchImage, photoResponse, storePhoto } from '../photos';
 import {
   BOOK_COLORS, bookRole, createRecipe, deleteRecipe, ensureCookbooks, folderByName, library, listCookbooks, recipeFor, serializeRecipe, setFolders, updateRecipe, type RecipeRow,
@@ -151,6 +153,23 @@ recipeRoutes.get('/recipes/image-proxy', async (c) => {
   const url = c.req.query('url') ?? '';
   const img = await fetchImage(url);
   return new Response(img.bytes, { headers: { 'content-type': img.mime, 'cache-control': 'private, max-age=600', 'content-security-policy': "default-src 'none'" } });
+});
+
+/**
+ * Rezepte suchen, kurz und ohne Zutaten/Schritte: für Auswahllisten in Erweiterungen und Kurzbefehlen.
+ * q wie in der App (Titel, Zutaten, Tags, Notizen; "Phrase", -Ausschluss), ohne q die zuletzt geänderten.
+ */
+recipeRoutes.get('/recipes/search', async (c) => {
+  const a = requireScope(c, 'read');
+  const q = (c.req.query('q') ?? '').slice(0, 200);
+  const limit = Math.max(1, Math.min(Number(c.req.query('limit')) || 30, 200));
+  const lib = await library(c.env, a.user.id, a.user.lang);
+  let list = lib.recipes.filter((r) => matchQuery(r, q));
+  list = q ? [...list].sort((x, y) => score(y, q) - score(x, q)) : sortRecipes(list, 'recent', a.user.lang);
+  return c.json({
+    total: list.length,
+    recipes: list.slice(0, limit).map((r) => ({ id: r.id, title: r.title, cookbookId: r.cookbookId, image: r.image, minutes: totalTime(r), servings: r.servings, tags: r.tags, rating: r.rating, favorite: r.favorite })),
+  });
 });
 
 recipeRoutes.get('/recipes/:id', async (c) => {
@@ -668,6 +687,7 @@ recipeRoutes.post('/mealplan', async (c) => {
   if (!title) throw new HttpError(400, 'validation', 'Titel fehlt');
   const id = randomId();
   await c.env.DB.prepare('INSERT INTO meal_plan (id, user_id, day, slot, recipe_id, title, servings, created_at, cookbook_id, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, a.user.id, b.day, b.slot, b.recipeId ?? null, title, servings, now(), book, b.note ?? '').run();
+  emit(c.env, 'mealplan.created', mealPayload({ id, day: b.day, slot: b.slot, recipe_id: b.recipeId ?? null, title, servings, note: b.note ?? '', cookbook_id: book }), bookAudience(c.env, book, a.user.id));
   return c.json({ id }, 201);
 });
 
@@ -683,11 +703,15 @@ async function mealFor(env: Env, userId: string, id: string) {
 
 recipeRoutes.patch('/mealplan/:id', async (c) => {
   const a = requireScope(c, 'write');
-  const b = await parseBody(c, z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), slot: z.enum(['breakfast', 'lunch', 'dinner', 'snack']).optional(), servings: z.number().int().min(1).max(999).optional(), note: z.string().max(300).optional() }));
+  const b = await parseBody(c, z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), slot: z.enum(['breakfast', 'lunch', 'dinner', 'snack']).optional(), servings: z.number().int().min(1).max(999).optional(), note: z.string().max(300).optional(), title: z.string().trim().min(1).max(200).optional() }));
   const m = await mealFor(c.env, a.user.id, c.req.param('id'));
-  const map: Record<string, unknown> = { day: b.day, slot: b.slot, servings: b.servings, note: b.note };
-  const keys = Object.keys(map).filter((k) => map[k] !== undefined);
-  if (keys.length) await c.env.DB.prepare(`UPDATE meal_plan SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...keys.map((k) => map[k]), m.id).run();
+  const map: Record<string, unknown> = { day: b.day, slot: b.slot, servings: b.servings, note: b.note, title: b.title };
+  const keys = Object.keys(map).filter((k) => map[k] !== undefined && map[k] !== m[k]);
+  if (keys.length) {
+    await c.env.DB.prepare(`UPDATE meal_plan SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...keys.map((k) => map[k]), m.id).run();
+    const after = { ...m, ...Object.fromEntries(keys.map((k) => [k, map[k]])) };
+    emit(c.env, 'mealplan.updated', { ...mealPayload(after), before: mealPayload(m), changed: keys }, bookAudience(c.env, m.cookbook_id, m.user_id));
+  }
   return c.json({ ok: true });
 });
 
@@ -695,6 +719,7 @@ recipeRoutes.delete('/mealplan/:id', async (c) => {
   const a = requireScope(c, 'write');
   const m = await mealFor(c.env, a.user.id, c.req.param('id'));
   await c.env.DB.prepare('DELETE FROM meal_plan WHERE id = ?').bind(m.id).run();
+  emit(c.env, 'mealplan.deleted', mealPayload(m), bookAudience(c.env, m.cookbook_id, m.user_id));
   return c.json({ ok: true });
 });
 

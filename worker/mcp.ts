@@ -224,6 +224,8 @@ export async function mcpHandler(c: Context<AppEnv>): Promise<Response> {
   const authz = c.req.header('authorization') ?? '';
   const a = authz.toLowerCase().startsWith('bearer ') ? await resolveToken(c.env, authz.slice(7).trim()) : null;
   if (!a) return c.json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Bearer-Token fehlt oder ist ungültig' } }, 401, { 'www-authenticate': 'Bearer realm="kiepe"' });
+  // Erweiterungs-Tokens gelten nur für die REST-API mit den Rechten aus ihrem Manifest
+  if (a.extension) return c.json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Erweiterungs-Tokens gelten nicht für MCP' } }, 403);
   let body: RpcReq | RpcReq[];
   try { body = await c.req.json(); } catch { return c.json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
   if (Array.isArray(body)) {

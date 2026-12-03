@@ -101,6 +101,8 @@ Erzeugst du einen API-Token, speichern wir nur einen Hash davon, dazu Name, Rech
 
 Für den Assistenten gilt die Datenschutzerklärung seines Anbieters.
 
+**Erweiterungen:** Installierst du eine Erweiterung, speichern wir ihre Beschreibung (Manifest), den Webhook-Schlüssel und einen Token-Hash. Die Erweiterung erhält über ihren Zugang die Daten, die ihre Rechte erlauben (z. B. Rezepte oder Essensplan), und Kiepe schickt Änderungen an die Adresse ihres Betreibers. Für die Verarbeitung dort ist der Betreiber der Erweiterung verantwortlich. Du kannst Erweiterungen jederzeit trennen oder entfernen.
+
 ## 12. Cookies und Speicher im Browser
 
 Kiepe setzt ein einziges, technisch notwendiges Cookie für die Anmeldung (`kiepe_session`, gilt bis zur Abmeldung bzw. bis die Sitzung abläuft). Zusätzlich speichert dein Browser Daten für die Offline-Nutzung und deine Geräteeinstellungen (localStorage, Cache des Service Workers). Diese Daten bleiben auf deinem Gerät.

@@ -28,6 +28,8 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   resend_api_key: '',
   /** Personensuche: Nutzer finden sich beim Einladen per Name. Nur der Admin kann sie einschalten. */
   user_directory: 'false',
+  /** Eigene Erweiterungen (docs/ERWEITERUNGEN.md): Mitglieder dürfen sie installieren; „false“ sperrt Installation, Tokens und Webhooks */
+  extensions_enabled: 'true',
   accent: '#2f6b4f',
   welcome_text: '',
   /** KI-Bilder (Workers AI): an/aus, Limit-Modus auto|fixed|none, Anteil am Freikontingent in %, feste Bilder pro Person und Tag */

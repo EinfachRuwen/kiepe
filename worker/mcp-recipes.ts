@@ -14,6 +14,7 @@ import { structureSteps } from '../shared/recipe/steps';
 import { totalTime, type RecipeData } from '../shared/recipe/model';
 import type { UnitSystem } from '../shared/recipe/units';
 import { storePhoto } from './photos';
+import { bookAudience, emit, mealPayload } from './extensions';
 
 export interface McpTool {
   name: string;
@@ -259,6 +260,8 @@ export const recipeTools: McpTool[] = [
       const id = randomId();
       await c.env.DB.prepare('INSERT INTO meal_plan (id, user_id, day, slot, recipe_id, title, servings, created_at, cookbook_id, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(id, a.user.id, args.day, ['breakfast', 'lunch', 'dinner', 'snack'].includes(args.slot) ? args.slot : 'dinner', args.recipe_id ?? null, title, Math.max(1, Math.min(999, Number(args.servings) || 2)), now(), book, String(args.note ?? '').slice(0, 300)).run();
+      const row = await c.env.DB.prepare('SELECT * FROM meal_plan WHERE id = ?').bind(id).first<any>();
+      if (row) emit(c.env, 'mealplan.created', mealPayload(row), bookAudience(c.env, book, a.user.id));
       return { id };
     },
   },

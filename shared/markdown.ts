@@ -16,7 +16,11 @@ export type Block =
   | { t: 'p'; c: Inline[] }
   | { t: 'ul' | 'ol'; items: Inline[][] }
   | { t: 'quote'; c: Inline[] }
-  | { t: 'hr' };
+  | { t: 'hr' }
+  /** Codeblock (``` … ```), Text bleibt unverändert */
+  | { t: 'pre'; lang: string; v: string }
+  /** einfache Tabelle (| a | b |, zweite Zeile |---|---|) */
+  | { t: 'table'; head: Inline[][]; rows: Inline[][][] };
 
 const MAX_DEPTH = 6;
 
@@ -62,9 +66,28 @@ export function parseMarkdown(src: string): Block[] {
   let list: { t: 'ul' | 'ol'; items: string[] } | null = null;
   const flushPara = () => { if (para.length) { blocks.push({ t: 'p', c: parseInline(para.join('\n')) }); para = []; } };
   const flushList = () => { if (list) { blocks.push({ t: list.t, items: list.items.map((x) => parseInline(x)) }); list = null; } };
-  for (const raw of lines) {
+  let fence: { lang: string; lines: string[] } | null = null;
+  const cells = (l: string) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => parseInline(c.trim()));
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    if (fence) {
+      if (/^\s{0,3}```\s*$/.test(raw)) { blocks.push({ t: 'pre', lang: fence.lang, v: fence.lines.join('\n') }); fence = null; }
+      else fence.lines.push(raw);
+      continue;
+    }
     const line = raw.replace(/\t/g, '    ');
     let m: RegExpExecArray | null;
+    if ((m = /^\s{0,3}```\s*([\w+-]*)\s*$/.exec(line))) { flushPara(); flushList(); fence = { lang: m[1], lines: [] }; continue; }
+    if (/^\s*\|.*\|\s*$/.test(line) && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(lines[i + 1] ?? '')) {
+      flushPara(); flushList();
+      const head = cells(line);
+      const rows: Inline[][][] = [];
+      i += 2;
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(cells(lines[i++]));
+      i--;
+      blocks.push({ t: 'table', head, rows });
+      continue;
+    }
     if (!line.trim()) { flushPara(); flushList(); continue; }
     if ((m = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line))) {
       flushPara(); flushList();
@@ -85,6 +108,7 @@ export function parseMarkdown(src: string): Block[] {
     flushList();
     para.push(line.trim() === line ? line : line.trim() + (line.endsWith('  ') ? '  ' : ''));
   }
+  if (fence) blocks.push({ t: 'pre', lang: fence.lang, v: fence.lines.join('\n') });
   flushPara(); flushList();
   return blocks;
 }
