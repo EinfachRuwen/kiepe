@@ -1,183 +1,92 @@
 // MCP-Server (Model Context Protocol) über "Streamable HTTP": POST /mcp mit JSON-RPC 2.0,
 // Antwort als application/json. Zustandslos, Authentifizierung per Bearer-Token (Personal Access Token).
+// Werkzeuge: mcp-lists.ts (Listen, Artikel, Preise, Läden, Icons), mcp-plan.ts (Heute, Essensplan, Vorschläge),
+// mcp-recipes.ts (Rezepte, Kochbücher). Dazu Prompts (fertige Abläufe) und Ressourcen (Listen, Rezepte, Heute).
 import type { Context } from 'hono';
 import type { AppEnv, AuthInfo } from './env';
 import { resolveToken } from './auth';
-import { addItems, createList, deleteItem, listDetail, listsForUser, notifyMembers, setItemStatus } from './lists';
-import { loadCatalog } from './catalog';
-import { parseInput } from '../shared/parser';
-import { normalize } from '../shared/normalize';
+import { listsForUser } from './lists';
 import { recipeTools, RECIPE_INSTRUCTIONS } from './mcp-recipes';
-import { HttpError, now, randomId } from './util';
-import { ICON_STYLE, createIcon, deleteIcon, listIcons } from './icons';
-import { fullStats, purchaseHistory, repurchase } from './insights';
+import { listTools } from './mcp-lists';
+import { planTools } from './mcp-plan';
+import type { McpTool } from './mcp-kit';
 import pkg from '../package.json';
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
-interface Tool {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  scope: 'read' | 'write';
-  run: (a: AuthInfo, args: any, c: Context<AppEnv>) => Promise<unknown>;
-}
+export const tools: McpTool[] = [...listTools, ...planTools, ...recipeTools];
 
-const str = (description: string) => ({ type: 'string', description });
+const annotations = (t: McpTool) => ({ title: t.title, readOnlyHint: t.scope === 'read', destructiveHint: !!t.destructive, idempotentHint: t.scope === 'read', openWorldHint: !!t.openWorld });
 
-async function findItem(c: Context<AppEnv>, a: AuthInfo, listId: string, ref: string) {
-  const d = await listDetail(c.env, a.user.id, listId);
-  const n = normalize(ref);
-  return d.items.find((i) => i.id === ref) ?? d.items.find((i) => normalize(i.name) === n && i.status === 'open') ?? d.items.find((i) => normalize(i.name) === n);
-}
-
-const tools: Tool[] = [
+// ---------- Prompts: fertige Abläufe, die Clients als Befehl anbieten ----------
+interface Prompt { name: string; title: string; description: string; arguments: Array<{ name: string; description: string; required?: boolean }>; text: (args: Record<string, string>) => string }
+const opt = (v: string | undefined, pre: string) => (v?.trim() ? `${pre}${v.trim()}` : '');
+const prompts: Prompt[] = [
   {
-    name: 'get_icon_style',
-    description: 'Design-Vorlage für Kiepe-Icons (Format, Farben, Stilregeln, Beispiel-SVG). Vor create_icon aufrufen und im Kiepe-Stil zeichnen, außer die Nutzerin oder der Nutzer will ausdrücklich einen anderen Stil.',
-    inputSchema: { type: 'object', properties: {} },
-    scope: 'read',
-    run: async () => ICON_STYLE,
+    name: 'wocheneinkauf', title: 'Wocheneinkauf vorbereiten', description: 'Essensplan, Nachkauf-Vorschläge und offene Artikel zu einer fertigen Einkaufsliste zusammenführen.',
+    arguments: [{ name: 'liste', description: 'Name der Einkaufsliste (optional)' }],
+    text: (a) => `Bereite meinen Wocheneinkauf in Kiepe vor${opt(a.liste, ' auf der Liste ')}.
+1. list_lists, um die Liste zu finden, und get_list, um zu sehen, was schon draufsteht.
+2. get_meal_plan für die nächsten 7 Tage. Wenn Gerichte geplant sind: nenne sie und frag, ob ihre Zutaten mit meal_plan_to_list auf die Liste sollen.
+3. get_repurchase_suggestions für Artikel, die bald wieder fällig sind (nur die, die nicht schon auf der Liste stehen).
+4. Zeig mir einen kurzen Vorschlag und füge erst nach meinem Okay mit add_items hinzu.`,
   },
   {
-    name: 'create_icon',
-    description: 'Eigenes Icon anlegen oder hochladen und einem Artikel zuordnen. Entweder svg (Text, bereinigt, höchstens 40 KB) oder png_base64/webp_base64/jpeg_base64 (höchstens 150 KB, am besten 256x256, der Server verkleinert nicht). Mit for_item (Artikelname) nutzt Kiepe das Icon künftig automatisch für diesen Artikel und setzt es bei offenen Artikeln mit gleichem Namen.',
-    inputSchema: { type: 'object', properties: { label: str('Anzeigename des Icons'), for_item: str('Artikelname, für den das Icon gilt (z. B. "Hafermilch")'), svg: str('SVG-Quelltext'), png_base64: str('PNG als Base64'), webp_base64: str('WebP als Base64'), jpeg_base64: str('JPEG als Base64') }, required: ['label'] },
-    scope: 'write',
-    run: async (a, args, c) => createIcon(c.env, a.user.id, { label: String(args.label ?? args.for_item ?? ''), forName: args.for_item ? String(args.for_item) : null, svg: args.svg ? String(args.svg) : undefined, base64: args.png_base64 || args.webp_base64 || args.jpeg_base64 ? String(args.png_base64 || args.webp_base64 || args.jpeg_base64) : undefined, source: 'mcp' }),
+    name: 'woche_planen', title: 'Woche planen', description: 'Freie Abende der Woche mit Rezepten aus der eigenen Sammlung füllen.',
+    arguments: [{ name: 'wuensche', description: 'Wünsche, z. B. „wenig Fleisch, Freitag Pizza“ (optional)' }],
+    text: (a) => `Plan mit mir die nächsten 7 Tage in Kiepe${opt(a.wuensche, '. Meine Wünsche: ')}.
+1. get_meal_plan ab heute, um zu sehen, was schon geplant ist.
+2. Für die freien Abende suggest_meals (ohne KI) oder bei Wünschen suggest_week_ai; ergänze bei Bedarf mit what_can_i_cook und get_seasonal.
+3. Zeig mir den Vorschlag als kurze Tagesliste. Erst nach meinem Okay mit plan_meal eintragen.
+4. Biete danach an, die Zutaten mit meal_plan_to_list auf die Einkaufsliste zu setzen.`,
   },
   {
-    name: 'list_icons',
-    description: 'Eigene Icons des Kontos mit Zuordnung zu Artikeln.',
-    inputSchema: { type: 'object', properties: {} },
-    scope: 'read',
-    run: async (a, _args, c) => ({ icons: await listIcons(c.env, a.user.id) }),
+    name: 'rezept_erfassen', title: 'Rezept erfassen', description: 'Rezept aus Link, Foto, PDF oder Text sauber in Kiepe speichern.',
+    arguments: [{ name: 'quelle', description: 'Link oder Text des Rezepts (oder Foto/PDF im Gespräch anhängen)' }],
+    text: (a) => `Speichere dieses Rezept in Kiepe${opt(a.quelle, ':\n')}
+- Bei einem Link zuerst import_recipe. Klappt das nicht, lies die Seite selbst und nutze create_recipe.
+- Bei Foto, PDF oder Text: create_recipe mit Zutaten als Liste (Menge zuerst, „200 g Mehl“), Schritten ohne Nummer, Abschnitten als „# Name“, Zeiten und Temperaturen ausgeschrieben, sinnvollen Schlagwörtern und Portionen.
+- Prüfe vorher mit list_recipes, ob es das Rezept schon gibt.
+- Nenne mir am Ende Titel, Portionen und Zeit.`,
   },
   {
-    name: 'delete_icon',
-    description: 'Eigenes Icon löschen (Artikel fallen auf das normale Icon zurück).',
-    inputSchema: { type: 'object', properties: { icon_id: str('ID des Icons, beginnt mit ci_') }, required: ['icon_id'] },
-    scope: 'write',
-    run: async (a, args, c) => { await deleteIcon(c.env, a.user.id, String(args.icon_id)); return { ok: true }; },
+    name: 'was_koche_ich', title: 'Was koche ich heute?', description: 'Vorschläge aus dem, was da ist, was Saison hat und was lange nicht dran war.',
+    arguments: [{ name: 'zutat', description: 'Zutat, die weg muss (optional)' }],
+    text: (a) => `Was soll ich heute kochen?${opt(a.zutat, ' Ich möchte ')}${a.zutat?.trim() ? ' verbrauchen.' : ''}
+Nutze get_today (vielleicht ist schon etwas geplant), what_can_i_cook${a.zutat?.trim() ? ' mit uses' : ''} und get_seasonal. Schlag mir höchstens drei Rezepte vor, jeweils mit Zeit und was noch fehlt. Wenn ich eins wähle: mit plan_meal für heute eintragen und anbieten, die fehlenden Zutaten mit add_recipe_to_list auf die Liste zu setzen.`,
   },
   {
-    name: 'get_stats',
-    description: 'Statistiken über das Einkaufsverhalten: Gesamtkäufe, Ausgaben, häufigste Artikel, Bereiche, Monate, Wochentage, Läden, Budgets, Artikel pro Einkauf. Grundlage, um eine fertige Einkaufsliste zu bauen. / Shopping statistics.',
-    inputSchema: { type: 'object', properties: { days: { type: 'number', description: 'Zeitraum in Tagen (Standard 365)' } } },
-    scope: 'read',
-    run: async (a, args, c) => fullStats(c.env, a.user.id, Math.min(Math.max(Number(args.days) || 365, 7), 3650)),
-  },
-  {
-    name: 'get_purchase_history',
-    description: 'Kaufverlauf (neueste zuerst) mit Name, Angabe, Bereich, Preis, Laden und Zeit.',
-    inputSchema: { type: 'object', properties: { days: { type: 'number', description: 'Zeitraum in Tagen (Standard 90)' }, limit: { type: 'number', description: 'max. Einträge (Standard 200, höchstens 2000)' } } },
-    scope: 'read',
-    run: async (a, args, c) => ({ purchases: await purchaseHistory(c.env, a.user.id, Math.min(Math.max(Number(args.days) || 90, 1), 3650), Number(args.limit) || 200) }),
-  },
-  {
-    name: 'get_repurchase_suggestions',
-    description: 'Artikel, die voraussichtlich bald wieder gebraucht werden, mit Vertrauen (0 bis 1), Muster (weekly, regular, alternating) und Begründung. Liefert in den ersten Wochen bewusst nichts (learning=true). Offene Artikel sind ausgenommen. Gute Basis für eine fertige Einkaufsliste mit add_items.',
-    inputSchema: { type: 'object', properties: { limit: { type: 'number', description: 'max. Vorschläge (Standard 8)' }, min_confidence: { type: 'number', description: 'Mindest-Vertrauen 0 bis 1 (Standard 0,5)' } } },
-    scope: 'read',
-    run: async (a, args, c) => repurchase(c.env, a.user.id, { limit: Number(args.limit) || undefined, minConfidence: Number(args.min_confidence) || undefined }),
-  },
-  {
-    name: 'list_lists',
-    description: 'Alle Einkaufslisten des Kontos mit Anzahl offener Artikel. / All shopping lists of the account.',
-    inputSchema: { type: 'object', properties: {} },
-    scope: 'read',
-    run: async (a, _args, c) => (await listsForUser(c.env, a.user.id)).map((l) => ({ id: l.id, name: l.name, kind: l.kind, openItems: l.openCount, members: l.memberCount, role: l.role })),
-  },
-  {
-    name: 'get_list',
-    description: 'Eine Liste mit offenen Artikeln (Name, Angabe, Kategorie). Optional auch zuletzt gekaufte Artikel.',
-    inputSchema: { type: 'object', properties: { list_id: str('ID der Liste'), include_done: { type: 'boolean', description: 'auch gekaufte/zuletzt verwendete Artikel' } }, required: ['list_id'] },
-    scope: 'read',
-    run: async (a, args, c) => {
-      const d = await listDetail(c.env, a.user.id, String(args.list_id));
-      return {
-        id: d.list.id, name: d.list.name, members: d.members.map((m) => m.name),
-        items: d.items.filter((i) => args.include_done || i.status === 'open').map((i) => ({ id: i.id, name: i.name, spec: i.spec, category: i.category, status: i.status, due: i.dueDate })),
-      };
-    },
-  },
-  {
-    name: 'create_list',
-    description: 'Neue Liste anlegen.',
-    inputSchema: { type: 'object', properties: { name: str('Name der Liste'), kind: { type: 'string', enum: ['shopping', 'pantry', 'template'] } }, required: ['name'] },
-    scope: 'write',
-    run: async (a, args, c) => ({ id: await createList(c.env, a.user, { name: String(args.name).slice(0, 60), kind: args.kind }) }),
-  },
-  {
-    name: 'add_items',
-    description: 'Artikel hinzufügen. Versteht Freitext wie "2 kg Äpfel, 3x Milch fettarm und Brot" und erkennt Katalogartikel, Mengen und Angaben automatisch.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        list_id: str('ID der Liste'),
-        items: { type: 'array', items: { type: 'string' }, description: 'einzelne Einträge, z. B. ["2 kg Äpfel", "Milch fettarm"]' },
-        text: str('alternativ: Freitext mit mehreren Artikeln'),
-      },
-      required: ['list_id'],
-    },
-    scope: 'write',
-    run: async (a, args, c) => {
-      const { matcher } = await loadCatalog(c.env);
-      const input = [...(Array.isArray(args.items) ? args.items.map(String) : []), ...(args.text ? [String(args.text)] : [])].join('\n');
-      const parsed = parseInput(input, matcher).slice(0, 100);
-      if (!parsed.length) throw new HttpError(400, 'empty', 'Keine Artikel angegeben');
-      const added = await addItems(c.env, a.user, String(args.list_id), parsed.map((p) => ({ name: p.name, catalogId: p.item?.id ?? null, icon: p.item?.i ?? p.hint?.i ?? null, category: p.item?.c ?? p.hint?.c ?? null, spec: p.spec })), 'mcp');
-      return { added: added.map((i) => ({ id: i.id, name: i.name, spec: i.spec, category: i.category })) };
-    },
-  },
-  {
-    name: 'remove_items',
-    description: 'Artikel von der Liste löschen (per ID oder Name).',
-    inputSchema: { type: 'object', properties: { list_id: str('ID der Liste'), items: { type: 'array', items: { type: 'string' }, description: 'Artikel-IDs oder Namen' } }, required: ['list_id', 'items'] },
-    scope: 'write',
-    run: async (a, args, c) => {
-      const removed: string[] = [];
-      const missing: string[] = [];
-      for (const ref of (args.items ?? []).map(String).slice(0, 100)) {
-        const it = await findItem(c, a, String(args.list_id), ref);
-        if (!it) { missing.push(ref); continue; }
-        await deleteItem(c.env, a.user, String(args.list_id), it.id);
-        removed.push(it.name);
-      }
-      return { removed, missing };
-    },
-  },
-  {
-    name: 'complete_item',
-    description: 'Artikel als gekauft abhaken (oder mit reopen=true zurück auf die Liste).',
-    inputSchema: { type: 'object', properties: { list_id: str('ID der Liste'), item: str('Artikel-ID oder Name'), reopen: { type: 'boolean' } }, required: ['list_id', 'item'] },
-    scope: 'write',
-    run: async (a, args, c) => {
-      const it = await findItem(c, a, String(args.list_id), String(args.item));
-      if (!it) throw new HttpError(404, 'not_found', `„${args.item}“ steht nicht auf der Liste`);
-      await setItemStatus(c.env, a.user, String(args.list_id), it.id, args.reopen ? 'open' : 'done');
-      return { item: it.name, status: args.reopen ? 'open' : 'done' };
-    },
-  },
-  {
-    name: 'search_catalog',
-    description: 'Im Artikelkatalog suchen (tolerant gegenüber Tippfehlern, Synonymen, Plural, Dialekt).',
-    inputSchema: { type: 'object', properties: { query: str('Suchbegriff'), limit: { type: 'number' } }, required: ['query'] },
-    scope: 'read',
-    run: async (_a, args, c) => {
-      const { matcher } = await loadCatalog(c.env);
-      return matcher.search(String(args.query), Math.min(Number(args.limit) || 10, 50)).map((r) => ({ id: r.item.id, de: r.item.de, en: r.item.en, category: r.item.c, score: Math.round(r.score * 100) / 100 }));
-    },
-  },
-  ...recipeTools,
-  {
-    name: 'notify_list',
-    description: 'Mitglieder einer Liste benachrichtigen: going (ich gehe einkaufen), done (Einkauf erledigt), add_request (fehlt noch was?), message (eigener Text).',
-    inputSchema: { type: 'object', properties: { list_id: str('ID der Liste'), type: { type: 'string', enum: ['going', 'done', 'add_request', 'changed', 'message'] }, message: str('Text bei type=message') }, required: ['list_id', 'type'] },
-    scope: 'write',
-    run: async (a, args, c) => notifyMembers(c.env, a.user, String(args.list_id), args.type, args.message ? String(args.message).slice(0, 200) : undefined),
+    name: 'einkauf_abschliessen', title: 'Einkauf abschließen', description: 'Kassenbon übernehmen, Liste aufräumen und die anderen informieren.',
+    arguments: [{ name: 'liste', description: 'Name der Einkaufsliste (optional)' }],
+    text: (a) => `Ich war einkaufen${opt(a.liste, ' (Liste: ')}${a.liste?.trim() ? ')' : ''}.
+1. Wenn ich einen Kassenbon anhänge: lies ihn, ordne die Positionen den Artikeln der Liste zu (get_list) und übernimm sie mit apply_receipt (Preise speichern, Gekauftes abhaken).
+2. Ohne Bon: frag, was ich bekommen habe, und hake es mit complete_items ab.
+3. Räum danach mit complete_items (clear_done) auf und frag, ob die anderen per notify_list (done) Bescheid bekommen sollen.`,
   },
 ];
+
+// ---------- Ressourcen: Listen, Rezepte, Heute und Wochenplan zum Anhängen als Kontext ----------
+async function callTool(c: Context<AppEnv>, a: AuthInfo, name: string, args: Record<string, unknown>): Promise<any> {
+  const t = tools.find((x) => x.name === name)!;
+  return t.run(a, args, c);
+}
+async function readResource(c: Context<AppEnv>, a: AuthInfo, uri: string) {
+  if (!a.scopes.includes('read')) throw new Error('Das Token hat nicht den Bereich „read“.');
+  const text = (t: string, mimeType = 'text/markdown') => ({ contents: [{ uri, mimeType, text: t }] });
+  const json = (v: unknown) => text(JSON.stringify(v, null, 2), 'application/json');
+  let m: RegExpMatchArray | null;
+  if ((m = uri.match(/^kiepe:\/\/list\/([\w-]+)$/))) {
+    const l = await callTool(c, a, 'get_list', { list_id: m[1] });
+    return text(`# ${l.name}\n\n${l.items.map((i: any) => `- [ ] ${i.name}${i.spec ? ` (${i.spec})` : ''}`).join('\n') || '_leer_'}\n`);
+  }
+  if ((m = uri.match(/^kiepe:\/\/recipe\/([\w-]+)$/))) return text((await callTool(c, a, 'export_recipe', { recipe_id: m[1], format: 'markdown' })).content);
+  if (uri === 'kiepe://today') return json(await callTool(c, a, 'get_today', {}));
+  if (uri === 'kiepe://mealplan/week') {
+    const from = new Date().toISOString().slice(0, 10);
+    return json(await callTool(c, a, 'get_meal_plan', { from, to: new Date(Date.now() + 6 * 864e5).toISOString().slice(0, 10) }));
+  }
+  throw new Error(`Unbekannte Ressource: ${uri}`);
+}
 
 type RpcReq = { jsonrpc: '2.0'; id?: string | number | null; method: string; params?: any };
 
@@ -190,15 +99,15 @@ async function handle(c: Context<AppEnv>, a: AuthInfo, req: RpcReq): Promise<unk
       const requested = req.params?.protocolVersion;
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSIONS[0],
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false } },
         serverInfo: { name: 'kiepe', title: 'Kiepe Einkaufslisten und Rezepte', version: pkg.version },
-        instructions: `Kiepe verwaltet geteilte Einkaufslisten und Rezepte. Nutze list_lists, um die list_id zu finden, und add_items mit Freitext wie "2 kg Äpfel, Milch". ${RECIPE_INSTRUCTIONS}`,
+        instructions: `Kiepe verwaltet geteilte Einkaufslisten, Vorräte, Rezepte und den Essensplan. Schnell etwas notieren: quick_add (Liste per Name). Sonst list_lists für die list_id, dann get_list/add_items/update_item/complete_items. Was heute ansteht: get_today. Planen: get_meal_plan, suggest_meals, plan_meal, meal_plan_to_list. Was kochen: what_can_i_cook, get_seasonal. ${RECIPE_INSTRUCTIONS} Vor dem Löschen und vor Einladungen nachfragen.`,
       });
     }
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({ tools: tools.filter((t) => a.scopes.includes(t.scope)).map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) });
+      return reply({ tools: tools.filter((t) => a.scopes.includes(t.scope)).map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema, annotations: annotations(t) })) });
     case 'tools/call': {
       const tool = tools.find((t) => t.name === req.params?.name);
       if (!tool) return fail(-32602, `Unbekanntes Werkzeug: ${req.params?.name}`);
@@ -210,10 +119,29 @@ async function handle(c: Context<AppEnv>, a: AuthInfo, req: RpcReq): Promise<unk
         return reply({ isError: true, content: [{ type: 'text', text: (e as Error).message }] });
       }
     }
-    case 'resources/list':
-      return reply({ resources: [] });
+    case 'resources/list': {
+      const lists = await listsForUser(c.env, a.user.id);
+      return reply({ resources: [
+        { uri: 'kiepe://today', name: 'today', title: 'Heute', description: 'Gericht des Abends, Einkaufsstand, Fälliges', mimeType: 'application/json' },
+        { uri: 'kiepe://mealplan/week', name: 'mealplan-week', title: 'Essensplan (7 Tage)', mimeType: 'application/json' },
+        ...lists.map((l) => ({ uri: `kiepe://list/${l.id}`, name: `list-${l.id}`, title: l.name, description: `${l.openCount} offen`, mimeType: 'text/markdown' })),
+      ] });
+    }
+    case 'resources/templates/list':
+      return reply({ resourceTemplates: [
+        { uriTemplate: 'kiepe://recipe/{recipe_id}', name: 'recipe', title: 'Rezept', description: 'Rezept als Markdown (ID aus list_recipes)', mimeType: 'text/markdown' },
+        { uriTemplate: 'kiepe://list/{list_id}', name: 'list', title: 'Liste', description: 'Offene Artikel einer Liste', mimeType: 'text/markdown' },
+      ] });
+    case 'resources/read':
+      try { return reply(await readResource(c, a, String(req.params?.uri ?? ''))); } catch (e) { return fail(-32002, (e as Error).message); }
     case 'prompts/list':
-      return reply({ prompts: [] });
+      return reply({ prompts: prompts.map(({ name, title, description, arguments: args }) => ({ name, title, description, arguments: args })) });
+    case 'prompts/get': {
+      const p = prompts.find((x) => x.name === req.params?.name);
+      if (!p) return fail(-32602, `Unbekannter Prompt: ${req.params?.name}`);
+      const args = Object.fromEntries(Object.entries(req.params?.arguments ?? {}).map(([k, v]) => [k, String(v ?? '').slice(0, 2000)]));
+      return reply({ description: p.description, messages: [{ role: 'user', content: { type: 'text', text: p.text(args) } }] });
+    }
     default:
       return fail(-32601, `Methode nicht gefunden: ${req.method}`);
   }

@@ -13,7 +13,7 @@ import type { Piece } from '../../../shared/today';
 import { RecipeImage, lang as recipeLang, mins } from '../recipes/parts';
 import { useLibrary, type Recipe } from '../recipes/data';
 import { useIngredientId, usePantry } from '../recipes/pantry';
-import { isCandidate, scoreRecipe } from '../recipes/suggest';
+import { isCandidate, scoreRecipe } from '../../../shared/recipe/suggest';
 import { rt } from '../recipes/i18n';
 import { classifyOmni, omniPath } from '../lib/omni';
 import { haveSet, missingIngredients } from '../lib/missing';

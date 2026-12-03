@@ -1,6 +1,6 @@
-// Vorschläge für freie Tage im Wochenzettel: ohne KI, mit einer Punktzahl pro Rezept (KONZEPT §10).
-import { ingredientKey, isStaple, parseIngredient, type Ingredient } from '../../../shared/recipe/ingredient';
-import { hasSeason, inSeason } from '../../../shared/seasons';
+// Gemeinsam für App und MCP. Vorschläge für freie Tage im Wochenzettel: ohne KI, mit einer Punktzahl pro Rezept (KONZEPT §10).
+import { ingredientKey, isStaple, parseIngredient, type Ingredient } from './ingredient';
+import { hasSeason, inSeason } from '../seasons';
 
 export interface SuggestRecipe {
   id: string; title: string; tags: string[]; ingredients: string[]; steps: string[];

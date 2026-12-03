@@ -15,18 +15,10 @@ import { totalTime, type RecipeData } from '../shared/recipe/model';
 import type { UnitSystem } from '../shared/recipe/units';
 import { storePhoto } from './photos';
 import { bookAudience, emit, mealPayload } from './extensions';
+import { type McpTool, arr, defined, fromBase64, num, obj, rest, str } from './mcp-kit';
 
-export interface McpTool {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  scope: 'read' | 'write';
-  run: (a: AuthInfo, args: any, c: Context<AppEnv>) => Promise<unknown>;
-}
+const enc = encodeURIComponent;
 
-const str = (description: string) => ({ type: 'string', description });
-const num = (description: string) => ({ type: 'number', description });
-const arr = (description: string) => ({ type: 'array', items: { type: 'string' }, description });
 
 const recipeProps = {
   title: str('Titel'),
@@ -76,6 +68,7 @@ async function saveImage(c: Context<AppEnv>, a: AuthInfo, id: string, args: any)
 export const recipeTools: McpTool[] = [
   {
     name: 'list_cookbooks',
+    title: 'Kochbücher',
     description: 'Kochbücher (Rezeptsammlungen) des Kontos, eigene und gemeinsame, mit Rolle und Anzahl Rezepte.',
     inputSchema: { type: 'object', properties: {} },
     scope: 'read',
@@ -83,6 +76,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'list_recipes',
+    title: 'Rezepte suchen',
     description: 'Rezepte suchen und filtern. query durchsucht Titel, Zutaten, Tags und Notizen (Groß/klein und Akzente egal, "Phrase" in Anführungszeichen, -wort schließt aus). Ohne Filter: die zuletzt geänderten.',
     inputSchema: { type: 'object', properties: { query: str('Suchtext, z. B. "Linsen -Kokos"'), tag: str('nur mit diesem Tag'), folder: str('Ordnername'), cookbook_id: str('nur dieses Kochbuch'), favorites: { type: 'boolean' }, max_minutes: num('höchstens so viele Minuten Gesamtzeit'), sort: { type: 'string', enum: ['recent', 'title', 'cooked', 'lastCooked', 'time', 'rating', 'added'] }, limit: num('Anzahl (Standard 50, max 300)') } },
     scope: 'read',
@@ -103,6 +97,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'get_recipe',
+    title: 'Rezept lesen',
     description: 'Ein Rezept vollständig: Zutaten (optional auf Portionen skaliert und in metrisch/US umgerechnet), Schritte, Notizen, Nährwerte, Ordner, Kochverlauf.',
     inputSchema: { type: 'object', properties: { recipe_id: str('ID des Rezepts'), servings: num('auf diese Portionen skalieren'), units: { type: 'string', enum: ['original', 'metric', 'us'] } }, required: ['recipe_id'] },
     scope: 'read',
@@ -123,6 +118,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'create_recipe',
+    title: 'Rezept anlegen',
     description: 'Rezept anlegen, z. B. aus einem Foto, PDF, Kochbuch oder Gespräch. Zutaten und Schritte als Listen; Abschnitte mit "# Name". Optional Bild per image_url oder image_base64 (JPEG/PNG/WebP, max. 1,2 MB) und Ordner per Name.',
     inputSchema: { type: 'object', properties: { ...recipeProps, cookbook_id: str('Kochbuch (Standard: das eigene)'), folders: arr('Ordnernamen (werden bei Bedarf angelegt)'), image_base64: str('Foto als Base64') }, required: ['title', 'ingredients', 'steps'] },
     scope: 'write',
@@ -136,6 +132,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'update_recipe',
+    title: 'Rezept ändern',
     description: 'Rezept ändern. Nur übergebene Felder werden ersetzt (ingredients/steps ersetzen die ganze Liste). folders setzt die Ordner neu.',
     inputSchema: { type: 'object', properties: { recipe_id: str('ID des Rezepts'), ...recipeProps, folders: arr('Ordnernamen'), image_base64: str('Foto als Base64') }, required: ['recipe_id'] },
     scope: 'write',
@@ -153,6 +150,8 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'delete_recipe',
+    destructive: true,
+    title: 'Rezept löschen',
     description: 'Rezept endgültig löschen.',
     inputSchema: { type: 'object', properties: { recipe_id: str('ID des Rezepts') }, required: ['recipe_id'] },
     scope: 'write',
@@ -160,6 +159,8 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'import_recipe',
+    openWorld: true,
+    title: 'Rezept importieren',
     description: 'Rezept von einer Webseite oder aus einem Social-Media-Beitrag (Instagram, TikTok, YouTube, Pinterest, Facebook, Threads, X: liest die Beschreibung) lesen und speichern, samt Foto. Blockiert die Seite automatische Abrufe, den Text selbst lesen und create_recipe nutzen.',
     inputSchema: { type: 'object', properties: { url: str('Adresse der Rezeptseite oder des Beitrags'), cookbook_id: str('Kochbuch (optional)'), folders: arr('Ordnernamen (optional)') }, required: ['url'] },
     scope: 'write',
@@ -177,6 +178,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'import_recipe_text',
+    title: 'Rezept aus Text',
     description: 'Rezept aus freiem Text oder Markdown anlegen (Überschriften wie „Zutaten“/„Zubereitung“ werden erkannt). Für strukturierte Daten besser create_recipe.',
     inputSchema: { type: 'object', properties: { text: str('Rezepttext'), cookbook_id: str('Kochbuch (optional)') }, required: ['text'] },
     scope: 'write',
@@ -190,6 +192,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'add_recipe_to_list',
+    title: 'Zutaten auf die Liste',
     description: 'Zutaten eines Rezepts (auf Portionen skaliert) auf eine Einkaufsliste setzen. only: Zeilennummern (0-basiert) der Zutaten, sonst alle.',
     inputSchema: { type: 'object', properties: { recipe_id: str('ID des Rezepts'), list_id: str('ID der Liste'), servings: num('gewünschte Portionen'), only: { type: 'array', items: { type: 'number' } } }, required: ['recipe_id', 'list_id'] },
     scope: 'write',
@@ -200,6 +203,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'export_recipe',
+    title: 'Rezept exportieren',
     description: 'Rezept als Markdown (mit Kopfdaten) oder als Text zum Teilen, optional skaliert und umgerechnet.',
     inputSchema: { type: 'object', properties: { recipe_id: str('ID des Rezepts'), format: { type: 'string', enum: ['markdown', 'text'] }, servings: num('Portionen'), units: { type: 'string', enum: ['original', 'metric', 'us'] } }, required: ['recipe_id'] },
     scope: 'read',
@@ -212,6 +216,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'share_recipe',
+    title: 'Rezept teilen',
     description: 'Öffentlichen Link zu einem Rezept erstellen (ohne Konto lesbar, jederzeit widerrufbar) oder mit revoke=true widerrufen.',
     inputSchema: { type: 'object', properties: { recipe_id: str('ID des Rezepts'), revoke: { type: 'boolean' } }, required: ['recipe_id'] },
     scope: 'write',
@@ -225,6 +230,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'list_recipe_folders',
+    title: 'Rezeptordner',
     description: 'Ordner aller Kochbücher, mit Anzahl Rezepte. Intelligente Ordner haben eine Regel (Tags, Zeit, Bewertung, Favorit, Suche).',
     inputSchema: { type: 'object', properties: {} },
     scope: 'read',
@@ -235,6 +241,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'create_recipe_folder',
+    title: 'Ordner anlegen',
     description: 'Ordner anlegen. Mit rule entsteht ein intelligenter Ordner, z. B. {"tags":["Vegetarisch"],"maxMinutes":30}. Felder: tags, anyTags, maxMinutes, minRating, favorite, query, notCookedDays, neverCooked.',
     inputSchema: { type: 'object', properties: { name: str('Name'), cookbook_id: str('Kochbuch (optional)'), rule: { type: 'object' } }, required: ['name'] },
     scope: 'write',
@@ -248,6 +255,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'plan_meal',
+    title: 'Essen einplanen',
     description: 'Essen in den Essensplan eintragen (Rezept oder freier Text). Einträge aus gemeinsamen Kochbüchern sehen alle Mitglieder.',
     inputSchema: { type: 'object', properties: { day: str('Datum JJJJ-MM-TT'), recipe_id: str('Rezept (optional)'), title: str('freier Titel, wenn kein Rezept'), slot: { type: 'string', enum: ['breakfast', 'lunch', 'dinner', 'snack'] }, servings: num('Portionen'), note: str('Notiz') }, required: ['day'] },
     scope: 'write',
@@ -267,6 +275,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'get_meal_plan',
+    title: 'Essensplan lesen',
     description: 'Essensplan für einen Zeitraum (eigene und gemeinsame Einträge).',
     inputSchema: { type: 'object', properties: { from: str('JJJJ-MM-TT'), to: str('JJJJ-MM-TT') }, required: ['from', 'to'] },
     scope: 'read',
@@ -277,6 +286,7 @@ export const recipeTools: McpTool[] = [
   },
   {
     name: 'log_cooked',
+    title: 'Als gekocht vermerken',
     description: 'Vermerken, dass ein Rezept gekocht wurde (Kochverlauf), optional mit Notiz und Bewertung 1–5.',
     inputSchema: { type: 'object', properties: { recipe_id: str('ID des Rezepts'), note: str('Notiz'), rating: num('Bewertung 1–5') }, required: ['recipe_id'] },
     scope: 'write',
@@ -291,6 +301,72 @@ export const recipeTools: McpTool[] = [
       ]);
       return { ok: true };
     },
+  },
+  {
+    name: 'duplicate_recipe', title: 'Rezept duplizieren',
+    description: 'Kopie eines Rezepts anlegen, z. B. als Ausgangspunkt für eine Variante oder in einem anderen Kochbuch.',
+    inputSchema: obj({ recipe_id: str('ID des Rezepts'), title: str('Titel der Kopie (optional)'), cookbook_id: str('Ziel-Kochbuch (optional)') }, ['recipe_id']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', `/api/recipes/${enc(args.recipe_id)}/duplicate`, defined({ title: args.title, cookbookId: args.cookbook_id })),
+  },
+  {
+    name: 'move_recipe', title: 'Rezept verschieben',
+    description: 'Rezept in ein anderes Kochbuch verschieben (z. B. ins gemeinsame Familienkochbuch). cookbook_id aus list_cookbooks.',
+    inputSchema: obj({ recipe_id: str('ID des Rezepts'), cookbook_id: str('Ziel-Kochbuch') }, ['recipe_id', 'cookbook_id']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', `/api/recipes/${enc(args.recipe_id)}/move`, { cookbookId: String(args.cookbook_id) }),
+  },
+  {
+    name: 'translate_recipe', title: 'Rezept übersetzen',
+    description: 'Rezept mit der Kiepe-KI ins Deutsche oder Englische übersetzen. Speichert nichts; zum Übernehmen update_recipe oder create_recipe nutzen. Du kannst auch selbst übersetzen und direkt speichern.',
+    inputSchema: obj({ recipe_id: str('ID des Rezepts'), lang: { type: 'string', enum: ['de', 'en'] } }, ['recipe_id', 'lang']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', `/api/recipes/${enc(args.recipe_id)}/translate`, { lang: args.lang === 'en' ? 'en' : 'de' }),
+  },
+  {
+    name: 'estimate_nutrition', title: 'Nährwerte schätzen',
+    description: 'Nährwerte pro Portion mit der Kiepe-KI schätzen und im Rezept speichern (überschreibt vorhandene). Eigene Werte lieber mit update_recipe (nutrition) setzen.',
+    inputSchema: obj({ recipe_id: str('ID des Rezepts') }, ['recipe_id']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', `/api/recipes/${enc(args.recipe_id)}/nutrition`, {}),
+  },
+  {
+    name: 'rename_recipe_tag', title: 'Schlagwort umbenennen',
+    description: 'Schlagwort in allen Rezepten eines Kochbuchs umbenennen oder mit to=null entfernen.',
+    inputSchema: obj({ from: str('bisheriges Schlagwort'), to: { type: ['string', 'null'], description: 'neues Schlagwort, null entfernt es' }, cookbook_id: str('Kochbuch (Standard: eigenes)') }, ['from', 'to']), scope: 'write',
+    run: async (a, args, c) => rest(c, 'POST', '/api/recipe-tags/rename', { cookbookId: args.cookbook_id ? String(args.cookbook_id) : await ensureCookbooks(c.env, a.user.id, a.user.lang), from: String(args.from), to: args.to == null || args.to === '' ? null : String(args.to) }),
+  },
+  {
+    name: 'get_recipe_comments', title: 'Kommentare lesen',
+    description: 'Kommentare zu einem Rezept (z. B. Anmerkungen anderer Mitglieder eines gemeinsamen Kochbuchs).',
+    inputSchema: obj({ recipe_id: str('ID des Rezepts') }, ['recipe_id']), scope: 'read',
+    run: async (_a, args, c) => ({ comments: (await rest(c, 'GET', `/api/recipes/${enc(args.recipe_id)}`)).comments ?? [] }),
+  },
+  {
+    name: 'add_recipe_comment', title: 'Kommentar schreiben',
+    description: 'Kommentar zu einem Rezept schreiben (sehen alle, die das Kochbuch sehen).',
+    inputSchema: obj({ recipe_id: str('ID des Rezepts'), text: str('Text') }, ['recipe_id', 'text']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', `/api/recipes/${enc(args.recipe_id)}/comments`, { text: String(args.text).slice(0, 2000) }),
+  },
+  {
+    name: 'delete_recipe_comment', title: 'Kommentar löschen',
+    description: 'Eigenen Kommentar löschen (ID aus get_recipe_comments).',
+    inputSchema: obj({ comment_id: str('ID des Kommentars') }, ['comment_id']), scope: 'write', destructive: true,
+    run: async (_a, args, c) => rest(c, 'DELETE', `/api/recipe-comments/${enc(args.comment_id)}`),
+  },
+  {
+    name: 'add_recipe_photo', title: 'Weiteres Foto',
+    description: 'Weiteres Foto zu einem Rezept hinzufügen (Galerie), optional einem Schritt zugeordnet. Das Hauptbild setzen create_recipe/update_recipe (image_url, image_base64).',
+    inputSchema: obj({ recipe_id: str('ID des Rezepts'), image_base64: str('JPEG/PNG/WebP als Base64, höchstens 1,2 MB'), step: num('Schritt (ab 1, optional)') }, ['recipe_id', 'image_base64']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', `/api/recipes/${enc(args.recipe_id)}/photos`, fromBase64(String(args.image_base64)), { step: Number(args.step) > 0 ? Math.round(Number(args.step)) : undefined }),
+  },
+  {
+    name: 'list_cookbook_members', title: 'Kochbuch-Mitglieder',
+    description: 'Wer ein Kochbuch mitnutzt (mit Rolle) und welche Einladungslinks offen sind.',
+    inputSchema: obj({ cookbook_id: str('ID des Kochbuchs') }, ['cookbook_id']), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', `/api/cookbooks/${enc(args.cookbook_id)}/members`),
+  },
+  {
+    name: 'invite_to_cookbook', title: 'Zum Kochbuch einladen',
+    description: 'Einladungslink zu einem Kochbuch erstellen (zum Weitergeben). role editor darf Rezepte ändern, viewer nur lesen. Nur auf ausdrücklichen Wunsch.',
+    inputSchema: obj({ cookbook_id: str('ID des Kochbuchs'), role: { type: 'string', enum: ['editor', 'viewer'] }, days: num('gültig für Tage (Standard 14)') }, ['cookbook_id']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'POST', `/api/cookbooks/${enc(args.cookbook_id)}/invites`, defined({ role: args.role === 'viewer' ? 'viewer' : 'editor', days: args.days ? Math.round(Number(args.days)) : undefined })),
   },
 ];
 

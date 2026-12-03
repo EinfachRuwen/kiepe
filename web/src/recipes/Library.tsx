@@ -17,7 +17,7 @@ import { parseIngredient } from '../../../shared/recipe/ingredient';
 import { BookSheet, NewBookSheet } from './Books';
 import { exportRecipes } from './share';
 import { useCookHave, useIngredientId } from './pantry';
-import { availability, cmpAvailability, seasonCounts, type Availability } from './suggest';
+import { availability, cmpAvailability, seasonCounts, type Availability } from '../../../shared/recipe/suggest';
 import { normalize } from '../../../shared/normalize';
 import { EmptyState } from '../views/EmptyState';
 import { ix } from '../lib/introText';
