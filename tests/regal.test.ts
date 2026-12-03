@@ -26,11 +26,12 @@ describe('Zutatenfoto', () => {
     expect(photoLookupName('fotos', 'auto', { name: 'Milk', catalogId: 'c1', catalogDe: 'Milch' })).toBe('Milch');
     expect(photoLookupName('fotos', 'auto', { name: 'Linsen', catalogId: null })).toBe('Linsen');
   });
-  it('andere Stile: nur eigene Artikel; Handgewähltes bleibt Icon', () => {
-    expect(photoLookupName('frisch', 'auto', { name: 'Milch', catalogId: 'c1', catalogDe: 'Milch' })).toBeNull();
-    expect(photoLookupName('frisch', 'auto', { name: 'Linsen', catalogId: null })).toBe('Linsen');
+  it('andere Stile: einheitlich Icons, Foto nur ohne passendes Icon; Handgewähltes bleibt Icon', () => {
+    expect(photoLookupName('frisch', 'auto', { name: 'Milch', catalogId: 'c1', catalogDe: 'Milch', hasIcon: true })).toBeNull();
+    expect(photoLookupName('frisch', 'auto', { name: 'Linsen', catalogId: null, hasIcon: true })).toBeNull();
+    expect(photoLookupName('frisch', 'auto', { name: 'Tahin', catalogId: null, hasIcon: false })).toBe('Tahin');
     expect(photoLookupName('fotos', 'manual', { name: 'Milch', catalogId: 'c1' })).toBeNull();
-    expect(photoLookupName('fotos', 'uncertain', { name: 'Milch', catalogId: null })).toBeNull();
+    expect(photoLookupName('fotos', 'uncertain', { name: 'Milch', catalogId: null })).toBe('Milch');
   });
 });
 

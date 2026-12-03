@@ -82,7 +82,11 @@ const writePref = (k: string, v: string) => { try { localStorage.setItem(k, v); 
 let addPosChoice: string | null = readPref('kiepe.addPos');
 export function addPosFor(width: number): AddPos { return resolveAddPos(addPosChoice, width); }
 export function setAddPos(v: AddPos) { addPosChoice = v; writePref('kiepe.addPos', v); setState({}); }
-export let iconStyle: IconStyle = resolveIconStyle(readPref('kiepe.iconStyle'), readPref('kiepe.me') !== null || readPref('kiepe.lists') !== null);
+// Einmalig mit Kiepe 2.0: „Frisch“ wurde auf bestehenden Geräten automatisch gespeichert, nicht gewählt. Die Fotos sind
+// jetzt die gemeinsame Bildsprache (Liste, Rezepte, Mise en place) – darum einmal auf „Fotos“ umstellen. Wer danach
+// wieder „Frisch“ oder „Klassisch“ wählt, behält das.
+if (readPref('kiepe.iconStyle.v2') === null) { if (readPref('kiepe.iconStyle') === 'frisch') writePref('kiepe.iconStyle', 'fotos'); writePref('kiepe.iconStyle.v2', '1'); }
+export let iconStyle: IconStyle = resolveIconStyle(readPref('kiepe.iconStyle'), false);
 // Die erste Entscheidung festhalten: sonst hielte ein neues Gerät nach der Anmeldung (dann liegen Daten vor) plötzlich „Frisch“ für seine Wahl
 if (readPref('kiepe.iconStyle') === null) writePref('kiepe.iconStyle', iconStyle);
 export function setIconStyle(v: IconStyle) { iconStyle = v; writePref('kiepe.iconStyle', v); setState({}); }
