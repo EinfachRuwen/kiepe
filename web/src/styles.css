@@ -750,3 +750,9 @@ textarea.mono, .prose-code { font-family: ui-monospace, SFMono-Regular, Menlo, C
 .prose-table th, .prose-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--rule); overflow-wrap: normal; }
 .prose-table th { font-weight: 600; }
 .prose code { font-size: 0.9em; }
+
+/* Notfall: Fehler beim Zeichnen und zu langes Laden */
+.crash { max-width: 28rem; margin: 20vh auto 0; padding: 0 var(--s5); display: grid; gap: var(--s3); justify-items: start; }
+.crash-h { margin: 0; font-family: var(--serif); font-size: var(--fs-xl); line-height: 1.25; }
+.crash-b { margin: 0 0 var(--s2); color: var(--ink-2); }
+.spinner-slow { display: block; margin-top: var(--s3); color: var(--ink-2); font-size: var(--fs-sm); text-align: center; }

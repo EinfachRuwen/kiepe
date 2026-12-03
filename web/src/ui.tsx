@@ -27,11 +27,12 @@ export function Icon({ name, size = 40, label }: { name: string | null | undefin
  */
 export function ItemPic({ item, size = 72 }: { item: { name: string; icon: string | null; iconManual?: number | boolean | null; catalogId: string | null }; size?: number }) {
   const ingImg = useIngredientImage();
-  const lookup = photoLookupName(iconStyle, itemIconKind(item), { name: item.name, catalogId: item.catalogId, catalogDe: catalogItem(item.catalogId)?.de });
+  const icon = itemIcon(item);
+  const lookup = photoLookupName(iconStyle, itemIconKind(item), { name: item.name, catalogId: item.catalogId, catalogDe: catalogItem(item.catalogId)?.de, hasIcon: !!icon && icon !== 'basket' });
   const photo = lookup ? ingImg(lookup) : null;
   return photo
     ? <img class="icon ing-photo" src={photo} width={size} height={size} alt="" loading="lazy" decoding="async" draggable={false} />
-    : <Icon name={itemIcon(item)} size={size} />;
+    : <Icon name={icon} size={size} />;
 }
 
 /** Einfache Strich-Symbole für die Oberfläche (eigene, 24px, currentColor). */
@@ -233,7 +234,15 @@ export function IconPicker({ value, onPick, query: initial = '' }: { value: stri
 }
 
 export function Spinner() {
-  return <span class="spinner" role="progressbar" aria-label={t('common.loading')} />;
+  // Dauert das Laden ungewöhnlich lange, einen Ausweg zeigen statt endlos zu kreisen
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const id = setTimeout(() => setSlow(true), 12000); return () => clearTimeout(id); }, []);
+  return (
+    <>
+      <span class="spinner" role="progressbar" aria-label={t('common.loading')} />
+      {slow && <span class="spinner-slow">{t('spinner.slow')} <button type="button" class="link" onClick={() => location.reload()}>{t('crash.reload')}</button></span>}
+    </>
+  );
 }
 
 export async function copyText(text: string): Promise<boolean> {

@@ -5,16 +5,22 @@ import { LEGAL_DEFAULTS } from './legal';
 import { unwrapDb } from './d1guard';
 
 let migrated = false;
-let migrating: Promise<void> | null = null;
 
 /**
  * Fallback: legt das Schema beim ersten Request an bzw. zieht neue Migrationen nach (siehe worker/schema.ts).
- * Im Normalfall kostet das pro Isolate-Start genau eine gelesene Zeile; parallele Anfragen teilen sich denselben Lauf.
+ * Im Normalfall kostet das pro Isolate-Start eine Abfrage des Schemas (je Anfrage, bis eine durch ist).
  */
 export async function ensureSchema(env: Env): Promise<void> {
   if (migrated) return;
-  migrating ??= migrate(env.DB).then(() => { migrated = true; }).finally(() => { migrating = null; });
-  await migrating;
+  // Kein gemeinsames Promise über Anfragen hinweg: Workers lassen ein Promise nur in der Anfrage auflösen, die es
+  // erzeugt hat (sonst „promise created by a request that has since ended“). Jede Anfrage prüft beim Isolate-Start
+  // selbst; migrate() ist idempotent. Kollidieren zwei parallele Läufe (z. B. doppelte Spalte), hilft ein zweiter Lauf.
+  try {
+    await migrate(env.DB);
+  } catch {
+    if (!migrated) await migrate(env.DB);
+  }
+  migrated = true;
 }
 
 export const DEFAULT_SETTINGS: Record<string, string> = {

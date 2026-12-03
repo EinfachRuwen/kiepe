@@ -37,7 +37,10 @@ export function classifyIcon(it: IconItem, ctx: IconContext): IconKind {
   return 'uncertain';
 }
 
-/** Icon, das angezeigt wird: automatische Artikel folgen dem Stil, alles andere bleibt wie gespeichert. */
+/**
+ * Icon, das angezeigt wird: nur bewusst gewählte (manual) bleiben wie gespeichert. Unklarer Altbestand (Icons aus
+ * früheren Ständen ohne Vermerk) folgt dem Stil wie automatische – sonst mischen sich alte und neue Icons in einer Liste.
+ */
 export function displayIcon(it: IconItem, ctx: IconContext): string | null {
-  return classifyIcon(it, ctx) === 'auto' ? autoIcon(it, ctx) : it.icon;
+  return classifyIcon(it, ctx) === 'manual' ? it.icon : autoIcon(it, ctx);
 }

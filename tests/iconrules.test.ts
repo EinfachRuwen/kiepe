@@ -38,10 +38,10 @@ describe('Icon-Regeln: von Hand gewählt bleibt, alles andere folgt dem Stil', (
   it('Bestand ohne Vermerk und ohne Icon: automatisch', () => {
     expect(classifyIcon(mk({ icon: null }), ctx())).toBe('auto');
   });
-  it('Bestand mit fremdem Icon: unsicher und bleibt unverändert sichtbar', () => {
+  it('Bestand mit fremdem Icon: unsicher, wird aber einheitlich im aktuellen Stil gezeigt', () => {
     const x = mk({ icon: 'anchor' });
     expect(classifyIcon(x, ctx())).toBe('uncertain');
-    expect(displayIcon(x, ctx())).toBe('anchor');
+    expect(displayIcon(x, ctx())).toBe(autoIcon(x, ctx()));
   });
   it('eigene Bild-Icons (ci_) zählen als von Hand gewählt', () => {
     expect(classifyIcon(mk({ icon: 'ci_abc' }), ctx())).toBe('manual');
