@@ -47,7 +47,7 @@ describe('Saison in den Vorschlägen', () => {
     expect(seasonCounts(erdbeer, idOf, 11)).toMatchObject({ in: 0, out: 1 });
   });
   it('Saisonrezept bekommt mehr Punkte als eins außerhalb der Saison', () => {
-    const ctx = { day: '2026-12-04', now: NOW, planned: [] as SuggestRecipe[], month: 12, idOf };
+    const ctx = { day: '2026-12-04', now: NOW, planned: [] as SuggestRecipe[], month: 10, idOf };
     expect(scoreRecipe(kuerbis, ctx)).toBeGreaterThan(scoreRecipe(erdbeer, ctx));
     const without = { day: '2026-12-04', now: NOW, planned: [] as SuggestRecipe[] };
     expect(scoreRecipe(kuerbis, without)).toBe(scoreRecipe(erdbeer, without));

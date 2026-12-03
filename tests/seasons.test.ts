@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { INGREDIENT_TERMS } from '../shared/recipe/ingredient-images.generated';
 import { hasSeason, inSeason, seasonIds, seasonName, seasonalNow } from '../shared/seasons';
 import { SEASON_TEXT } from '../shared/seasons.generated';
 
@@ -32,10 +33,10 @@ describe('Saisonkalender', () => {
     expect(dec).not.toContain('strawberry');
     expect(seasonName('brussels-sprouts')).toBe('Rosenkohl');
   });
-  it('data/seasons.txt: alle IDs gibt es als Zutatenbild, Monate stimmen, eingebaute Daten sind aktuell', () => {
-    const ids = new Set<string>();
-    for (const f of readdirSync('data/ingredients')) for (const l of readFileSync(`data/ingredients/${f}`, 'utf8').split('\n')) if (l && !/^[#@]/.test(l)) ids.add(l.split('|')[0]);
-    const lines = readFileSync('data/seasons.txt', 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+  it('data/seasons.txt: alle IDs gibt es als Zutatenbild, Monate stimmen, eingebaute Daten sind aktuell', async () => {
+    const ids = new Set(Object.values(INGREDIENT_TERMS));
+    const raw = new TextDecoder().decode(await readFile(new URL('../data/seasons.txt', import.meta.url)));
+    const lines = raw.split('\n').filter((l: string) => l.trim() && !l.startsWith('#'));
     expect(lines.length).toBeGreaterThanOrEqual(140);
     const seen = new Set<string>();
     for (const l of lines) {
