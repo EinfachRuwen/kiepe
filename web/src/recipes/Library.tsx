@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button, Glyph, IconButton, Segmented, Sheet, Spinner, Switch, Field, confirmDialog, relTime } from '../ui';
 import { navigate } from '../router';
 import { del, get, patch, post } from '../api';
-import { errorToast, toast } from '../store';
+import { errorToast, toast, useStore } from '../store';
 import { useIngredientImage } from '../lib/ingimg';
 import { rt } from './i18n';
 import { loadLibrary, recentlyViewed, removeLocal, useLibrary, usePrefs, type Folder, type Library, type Recipe } from './data';
@@ -16,6 +16,10 @@ import { totalTime } from '../../../shared/recipe/model';
 import { parseIngredient } from '../../../shared/recipe/ingredient';
 import { BookSheet, NewBookSheet } from './Books';
 import { exportRecipes } from './share';
+import { useCookHave, useIngredientId } from './pantry';
+import { availability, cmpAvailability, seasonCounts, type Availability } from './suggest';
+import { normalize } from '../../../shared/normalize';
+import { seasonName } from '../../../shared/seasons';
 
 /** Dateien, die per Drag & Drop auf der Bibliothek landen, wandern zur Import-Seite. */
 export let pendingFiles: File[] = [];
@@ -59,7 +63,14 @@ export function RecipeLibrary() {
   const [prefs, setPrefs] = usePrefs();
   const [q, setQ] = useState(() => new URLSearchParams(location.search).get('q') ?? '');
   const [coll, setColl] = useState<Collection>({ kind: 'all' });
-  const [quick, setQuick] = useState<QuickFilter>('all');
+  const [quick, setQuick] = useState<QuickFilter>(() => (new URLSearchParams(location.search).get('cook') ? 'cook' : 'all'));
+  /** Reste-Ideen: nur Rezepte mit dieser Zutat (/recipes?uses=Sahne) */
+  const [uses, setUses] = useState(() => new URLSearchParams(location.search).get('uses') ?? '');
+  useEffect(() => {
+    const p = new URLSearchParams(location.search);
+    if (p.get('cook')) { setQuick('cook'); setUses(''); setColl({ kind: 'all' }); }
+    else if (p.get('uses')) { setUses(p.get('uses') ?? ''); setQuick('all'); setColl({ kind: 'all' }); }
+  }, [location.search]);
   const [tags, setTags] = useState<string[]>([]);
   const [select, setSelect] = useState<Set<string> | null>(null);
   const [folderSheet, setFolderSheet] = useState<Folder | 'new' | null>(null);
@@ -70,6 +81,10 @@ export function RecipeLibrary() {
   const img = useIngredientImage();
   const vegCache = useRef(new Map<string, boolean>());
   const imgReady = img('Zwiebel') !== null;
+  const has = useCookHave();
+  const idOf = useIngredientId();
+  const details = useStore((s) => s.details);
+  const month = new Date().getMonth() + 1;
   useEffect(() => { vegCache.current.clear(); }, [imgReady]);
   // /recipes?book=<id> (z. B. nach dem Annehmen einer Kochbuch-Einladung): dieses Kochbuch zeigen
   useEffect(() => {
@@ -102,6 +117,12 @@ export function RecipeLibrary() {
     return v;
   };
 
+  const avail = useMemo(() => {
+    const m = new Map<string, Availability>();
+    if (quick === 'cook' || uses.trim()) for (const r of inBook) m.set(r.id, availability(r, has));
+    return m;
+  }, [inBook, quick, uses, imgReady, details]);
+
   const shown = useMemo(() => {
     let list = inBook;
     if (coll.kind === 'fav') list = list.filter((r) => r.favorite);
@@ -113,13 +134,28 @@ export function RecipeLibrary() {
     if (quick === 'fast') list = list.filter(isQuick);
     if (quick === 'veg') list = list.filter(veg);
     if (quick === 'old') list = list.filter((r) => isOld(r));
+    if (quick === 'season') list = list.filter((r) => { const c = seasonCounts(r, idOf, month); return c.in > 0 && c.in >= c.out; });
+    if (uses.trim()) {
+      const want = normalize(uses.trim());
+      const wantId = idOf(uses.trim());
+      list = list.filter((r) => r.ingredients.some((l) => { const g = parseIngredient(l); if (g.section) return false; const n = normalize(g.name.replace(/\[\[|\]\]/g, '')); return n.includes(want) || (!!wantId && idOf(g.name) === wantId); }));
+    }
     if (tags.length) list = list.filter((r) => matchRule(r, { tags }));
     if (q.trim()) list = list.filter((r) => matchQuery(r, q)).sort((a, b) => score(b, q) - score(a, q));
+    else if (quick === 'cook' || uses.trim()) list = [...list].map((r) => ({ r, av: avail.get(r.id) ?? availability(r, has) })).sort(cmpAvailability).map((x) => x.r as Recipe);
+    else if (quick === 'season') list = [...list].sort((a, b) => seasonCounts(b, idOf, month).in - seasonCounts(a, idOf, month).in);
     else if (quick === 'old') list = [...list].sort((a, b) => (a.lastCookedAt ?? 0) - (b.lastCookedAt ?? 0));
     else if (quick === 'fast') list = [...list].sort((a, b) => (totalTime(a) ?? 0) - (totalTime(b) ?? 0));
     else if (coll.kind !== 'recent') list = sortRecipes(list, prefs.sort as SortMode, lang());
     return list;
-  }, [inBook, coll, quick, tags, q, prefs.sort, folders, imgReady]);
+  }, [inBook, coll, quick, uses, tags, q, prefs.sort, folders, imgReady, avail, month]);
+
+  /** „Jetzt gut“: Saisonzutaten, die in den eigenen Rezepten am häufigsten vorkommen */
+  const nowGood = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const r of inBook) for (const id of seasonCounts(r, idOf, month).ids) n.set(id, (n.get(id) ?? 0) + 1);
+    return [...n.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3).map(([id]) => seasonName(id));
+  }, [inBook, imgReady, month]);
 
   const topTags = useMemo(() => tagCounts(inBook).slice(0, 24), [inBook]);
   const folderCount = (f: Folder) => (f.rule ? inBook.filter((r) => r.cookbookId === f.cookbookId && matchRule(r, f.rule)).length : inBook.filter((r) => r.folderIds.includes(f.id)).length);
@@ -136,12 +172,12 @@ export function RecipeLibrary() {
   if (!lib) return <div class="page r-room r-room-book"><Spinner /></div>;
   const toggleSel = (id: string) => { const s = new Set(select); s.has(id) ? s.delete(id) : s.add(id); setSelect(s); };
   const selected = select ? shown.filter((r) => select.has(r.id)) : [];
-  const plain = quick === 'all' && coll.kind === 'all' && !tags.length && !q.trim() && !select;
+  const plain = quick === 'all' && !uses.trim() && coll.kind === 'all' && !tags.length && !q.trim() && !select;
   const featured = plain && planned ? shown.find((r) => r.id === planned.recipeId) ?? null : null;
   const grid = featured ? shown.filter((r) => r.id !== featured.id) : shown;
   const activeColl = coll.kind === 'fav' ? rt('coll.fav') : coll.kind === 'recent' ? rt('coll.recent') : coll.kind === 'folder' ? folders.find((f) => f.id === coll.id)?.name ?? '' : '';
   const word = (id: QuickFilter, label: string) => (
-    <button type="button" class={`r-word ${quick === id && coll.kind === 'all' ? 'is-on' : ''}`} aria-pressed={quick === id && coll.kind === 'all'} onClick={() => { setQuick(id); setColl({ kind: 'all' }); setTags([]); }}>{label}</button>
+    <button type="button" class={`r-word ${quick === id && coll.kind === 'all' ? 'is-on' : ''}`} aria-pressed={quick === id && coll.kind === 'all'} onClick={() => { setQuick(id); setUses(''); setColl({ kind: 'all' }); setTags([]); }}>{label}</button>
   );
 
   return (
@@ -172,10 +208,14 @@ export function RecipeLibrary() {
           {word('fast', rt('filter.fast'))}
           {word('veg', rt('filter.veg'))}
           {word('old', rt('filter.old'))}
+          {word('season', rt('filter.season'))}
+          {word('cook', rt('filter.cook'))}
           <button type="button" class={`r-word r-word-more ${coll.kind !== 'all' ? 'is-on' : ''}`} aria-haspopup="dialog" onClick={() => setSheet('more')}>
             <span>{activeColl || rt('filter.more')}</span><Glyph name="chevron" size={14} />
           </button>
         </nav>
+        {uses.trim() && <p class="r-tagline">{rt('lib.uses', { x: uses.trim() })} <button type="button" class="link" onClick={() => { setUses(''); history.replaceState(null, '', '/recipes'); }}>{rt('lib.clearUses')}</button></p>}
+        {nowGood.length > 0 && plain && !q.trim() && <p class="r-now">{rt('lib.nowGood', { list: nowGood.join(', ') })}</p>}
         {tags.length > 0 && (
           <p class="r-tagline">{tags.join(' · ')} <button type="button" class="link" onClick={() => setTags([])}>{rt('lib.clearTags')}</button></p>
         )}
@@ -192,12 +232,12 @@ export function RecipeLibrary() {
       )}
 
       {!lib.recipes.length ? <EmptyLibrary /> : !grid.length && !featured ? (
-        <div class="r-none"><p>{q ? rt('lib.noMatch', { q }) : quick === 'fast' ? rt('lib.noneFast') : rt('lib.emptyColl')}</p>{q && <button type="button" class="link" onClick={() => setQ('')}>{rt('lib.clearSearch')}</button>}</div>
+        <div class="r-none"><p>{q ? rt('lib.noMatch', { q }) : uses.trim() ? rt('lib.noUses', { x: uses.trim() }) : quick === 'fast' ? rt('lib.noneFast') : quick === 'season' ? rt('lib.noSeason') : rt('lib.emptyColl')}</p>{q && <button type="button" class="link" onClick={() => setQ('')}>{rt('lib.clearSearch')}</button>}</div>
       ) : (
         <ul class={`r-grid ${prefs.view === 'list' ? 'is-list' : ''}`}>
           {grid.map((r) => (
             <li key={r.id}>
-              <RecipeCard r={r} quick={quick} selectable={!!select} selected={!!select?.has(r.id)} onSelect={() => toggleSel(r.id)} />
+              <RecipeCard r={r} quick={quick} note={availNote(avail.get(r.id))} selectable={!!select} selected={!!select?.has(r.id)} onSelect={() => toggleSel(r.id)} />
             </li>
           ))}
         </ul>
@@ -279,12 +319,21 @@ export function RecipeLibrary() {
   );
 }
 
+/** „Alles da“, „Dir fehlt nur Sahne“, „3 fehlen“ */
+export function availNote(av?: Availability): string {
+  if (!av) return '';
+  if (!av.missing.length) return rt('cook.all');
+  if (av.missing.length === 1) return rt('cook.one', { a: av.missing[0] });
+  if (av.missing.length === 2) return rt('cook.two', { a: av.missing[0], b: av.missing[1] });
+  return rt('cook.n', { n: av.missing.length });
+}
+
 /** Cover: Foto oder Mise en place, Titel in Vollkorn, darunter eine Meta-Zeile (Herkunft, Zeit oder „7 mal gekocht“). */
-export function RecipeCard({ r, quick, selectable, selected, onSelect }: { r: Recipe; quick?: QuickFilter; selectable?: boolean; selected?: boolean; onSelect?: () => void }) {
+export function RecipeCard({ r, quick, note, selectable, selected, onSelect }: { r: Recipe; quick?: QuickFilter; note?: string; selectable?: boolean; selected?: boolean; onSelect?: () => void }) {
   const t = totalTime(r);
   const origin = r.sourceName || r.tags[0] || '';
   const meta = [
-    quick === 'old' ? (r.lastCookedAt ? relTime(r.lastCookedAt, lang()) : '') : origin || (r.cookedCount > 0 ? rt('lib.timesCooked', { n: r.cookedCount }) : ''),
+    note ? note : quick === 'old' ? (r.lastCookedAt ? relTime(r.lastCookedAt, lang()) : '') : origin || (r.cookedCount > 0 ? rt('lib.timesCooked', { n: r.cookedCount }) : ''),
     t ? mins(t) : '',
   ].filter(Boolean).join(' · ');
   const content = (

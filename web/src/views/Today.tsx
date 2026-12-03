@@ -12,7 +12,9 @@ import { normalize } from '../../../shared/normalize';
 import type { Piece } from '../../../shared/today';
 import { RecipeImage, lang as recipeLang, mins } from '../recipes/parts';
 import { useLibrary, type Recipe } from '../recipes/data';
-import { usePantry } from '../recipes/pantry';
+import { useIngredientId, usePantry } from '../recipes/pantry';
+import { isCandidate, scoreRecipe } from '../recipes/suggest';
+import { rt } from '../recipes/i18n';
 import { classifyOmni, omniPath } from '../lib/omni';
 import { haveSet, missingIngredients } from '../lib/missing';
 import { listen, speechSupported } from '../lib/device';
@@ -165,10 +167,17 @@ function Tonight({ data, recipe, listId, listName }: { data: NonNullable<TodayDa
 }
 
 function Suggestions({ recipes, onPlanned }: { recipes: Recipe[]; onPlanned: () => void }) {
+  const inPantry = usePantry();
+  const idOf = useIngredientId();
+  const ready = idOf('Zwiebel') !== null;
   const picks = useMemo(() => {
-    // lange nicht gekochte zuerst (nie gekocht gilt als am längsten her), bei Gleichstand die zuletzt hinzugefügten
-    return [...recipes].sort((a, b) => (a.lastCookedAt ?? 0) - (b.lastCookedAt ?? 0) || b.createdAt - a.createdAt).slice(0, 3);
-  }, [recipes]);
+    // Punktzahl aus suggest.ts: lange nicht gekocht, Saison, Vorrat, Zeit unter der Woche, Bewertung
+    const ctx = { day: localDay(), now: Date.now(), planned: [], has: inPantry, month: new Date().getMonth() + 1, idOf };
+    const scored = recipes.filter(isCandidate).map((r) => ({ r, s: scoreRecipe(r, ctx) })).sort((a, b) => b.s - a.s || (a.r.lastCookedAt ?? 0) - (b.r.lastCookedAt ?? 0) || b.r.createdAt - a.r.createdAt);
+    const top = scored.slice(0, 3).map((x) => x.r);
+    // nichts Abendtaugliches: wie bisher die am längsten nicht gekochten
+    return top.length ? top : [...recipes].sort((a, b) => (a.lastCookedAt ?? 0) - (b.lastCookedAt ?? 0) || b.createdAt - a.createdAt).slice(0, 3);
+  }, [recipes, ready, inPantry]);
   const [busy, setBusy] = useState('');
   const plan = async (r: Recipe) => {
     setBusy(r.id);
@@ -243,7 +252,7 @@ export function OmniBar({ listId, listName, onNeedList }: { listId: string | nul
               </div>))}</div>
             : <button type="button" class="suggest-item" onMouseDown={(e) => e.preventDefault()} onClick={() => void submit()}>
               <span class="suggest-glyph"><Glyph name={kind.kind === 'url' ? 'link' : 'search'} /></span>
-              <span class="suggest-name">{kind.kind === 'url' ? t('omni.url') : t('omni.question', { q: kind.value })}</span><span />
+              <span class="suggest-name">{kind.kind === 'url' ? t('omni.url') : kind.kind === 'cook' ? rt('omni.cook') : t('omni.question', { q: kind.value })}</span><span />
             </button>}
         </div>
       )}

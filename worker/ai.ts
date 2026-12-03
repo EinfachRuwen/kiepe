@@ -167,3 +167,26 @@ export async function generateImage(env: Env, input: { kind: ImageKind; subject:
   }
   return `data:${mime};base64,${b64}`;
 }
+
+// ---------- Kassenbon lesen ----------
+export interface ReceiptRead { store: string; date: string | null; totalCents: number | null; lines: Array<{ text: string; quantity: number | null; priceCents: number }> }
+
+const RECEIPT_PROMPT = `Du liest Kassenbons. Antworte ausschließlich mit JSON in genau dieser Form: {"store":"Rewe","date":"2026-03-14","total":23.47,"items":[{"name":"H-MILCH 1,5%","quantity":1,"price":1.19}]}
+Regeln: Jede gekaufte Position ein Eintrag, der Name genau wie auf dem Bon. quantity ist die Stückzahl (Gewichtsware: 1). price ist der Gesamtpreis der Zeile in Euro als Zahl mit Punkt. Pfand, Rabatte, Zwischensummen, Zahlungsarten, MwSt und Treuepunkte weglassen. date als JJJJ-MM-TT, total ist der Endbetrag. Nichts erfinden, Unlesbares weglassen, fehlende Werte leer oder null.`;
+
+export async function receiptAi(env: Env, image: string, meter?: Meter): Promise<ReceiptRead> {
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(image)) throw new HttpError(400, 'bad_image', 'Bitte ein Foto (JPEG, PNG oder WebP) senden.');
+  const j = await ask(env, RECEIPT_PROMPT, [{ type: 'text', text: 'Lies den Kassenbon auf dem Bild.' }, { type: 'image_url', image_url: { url: image } }], 3000, meter);
+  const cents = (v: unknown) => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) : null; };
+  const lines: ReceiptRead['lines'] = [];
+  for (const it of Array.isArray(j?.items) ? j.items.slice(0, 120) : []) {
+    const text = String(it?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const priceCents = cents(it?.price);
+    if (!text || priceCents === null || priceCents <= 0 || priceCents > 5_000_000) continue;
+    const q = Number(it?.quantity);
+    lines.push({ text, quantity: Number.isInteger(q) && q > 1 && q < 100 ? q : null, priceCents });
+  }
+  if (!lines.length) throw new HttpError(422, 'no_receipt', 'Auf dem Foto wurden keine Positionen erkannt. Ein schärferes Foto, auf dem der ganze Bon zu sehen ist, hilft.');
+  const date = typeof j?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.date) ? j.date : null;
+  return { store: String(j?.store ?? '').trim().slice(0, 60), date, totalCents: cents(j?.total), lines };
+}

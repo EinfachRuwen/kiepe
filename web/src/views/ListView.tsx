@@ -16,6 +16,7 @@ import { ShareList } from './ShareList';
 import { Button, Empty, Field, Glyph, Icon, IconButton, ItemPic, Segmented, Sheet, Spinner } from '../ui';
 import { listen, lookupProduct, scanBarcode, scannerSupported, speechSupported, formatMoney } from '../lib/device';
 import { ItemSheet } from './ItemSheet';
+import { ReceiptSheet, useAiEnabled } from './Receipt';
 import { ListSettings, NotifySheet, ActivitySheet } from './ListSettings';
 import { get, post } from '../api';
 import { navigate } from '../router';
@@ -47,7 +48,7 @@ export function ListView({ id }: { id: string }) {
   const presence = useStore((s) => s.presence[id] ?? []);
   const me = useStore((s) => s.me);
   const [editing, setEditing] = useState<Item | null>(null);
-  const [sheet, setSheet] = useState<'' | 'settings' | 'notify' | 'activity' | 'qshare' | 'share' | 'pick' | 'more'>('');
+  const [sheet, setSheet] = useState<'' | 'settings' | 'notify' | 'activity' | 'qshare' | 'share' | 'pick' | 'more' | 'receipt'>('');
   const [filter, setFilter] = useState('');
   const wide = useWide();
   const dock = addPosFor(wide ? DESKTOP_MIN : 0) === 'bottom';
@@ -91,6 +92,7 @@ export function ListView({ id }: { id: string }) {
     : !openN && doneN ? t('list.sub.allBasket') : !openN ? t('list.sub.nothing') : doneN ? t('list.sub.open', { open: openN, total: openN + doneN }) : t('list.sub.openOnly', { n: openN });
   const sub = [list.kind !== 'shopping' ? t(`kind.${list.kind}` as any) : '', countText, names.length ? t('list.sub.with', { names: names.join(', ') }) : ''].filter(Boolean).join(' · ');
   const nextLayout: ListLayout = listLayout === 'raster' ? 'zeilen' : 'raster';
+  const aiOn = useAiEnabled();
   const close = () => setSheet('');
 
   return (
@@ -149,6 +151,7 @@ export function ListView({ id }: { id: string }) {
           <div class="lines">
             <button type="button" class="line" onClick={() => setSheet('activity')}><Glyph name="history" size={24} /><span>{t('list.activity')}</span><Glyph name="forward" size={18} /></button>
             <button type="button" class="line" onClick={() => setSheet('settings')}><Glyph name="gear" size={24} /><span>{t('list.settings')}</span><Glyph name="forward" size={18} /></button>
+            {canEdit && list.kind === 'shopping' && aiOn && <button type="button" class="line" onClick={() => setSheet('receipt')}><Glyph name="camera" size={24} /><span>{st('shop.receipt')}</span><Glyph name="forward" size={18} /></button>}
             {canEdit && (
               <button type="button" class="line" disabled={!undoSteps} onClick={() => { close(); void undoAndTell(id); }}>
                 <Glyph name="undo" size={24} /><span>{undoSteps ? t('undo.count', { n: undoSteps }) : t('undo.empty')}</span><span />
@@ -161,6 +164,7 @@ export function ListView({ id }: { id: string }) {
           {list.kind === 'shopping' && canEdit && <StorePicker detail={detail} />}
         </div>
       </Sheet>
+      <ReceiptSheet open={sheet === 'receipt'} listId={id} onClose={close} />
       <ListSettings open={sheet === 'settings'} detail={detail} lists={lists} onClose={close} />
       {list.role === 'owner' && <QuickShare open={sheet === 'qshare'} listId={id} listName={list.name} onClose={close} />}
       <ShareList open={sheet === 'share'} detail={detail} onClose={close} onGuest={() => setSheet('qshare')} onNotify={list.kind === 'shopping' ? () => setSheet('notify') : undefined} />

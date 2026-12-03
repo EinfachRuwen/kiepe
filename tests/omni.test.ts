@@ -2,6 +2,20 @@ import { describe, it, expect } from 'vitest';
 import { classifyOmni, omniPath, searchTerm } from '../web/src/lib/omni';
 import { haveSet, missingIngredients } from '../web/src/lib/missing';
 
+describe('Eingabeleiste: „Was kann ich kochen?“', () => {
+  it('Fragen ohne Zutat gehen zu „Was kann ich kochen?“', () => {
+    for (const q of ['Was kann ich kochen?', 'Was koche ich heute?', 'was koche ich heute', 'Was kochen wir heute?', 'Was soll ich heute kochen?', 'Was gibt es heute zu essen?', 'What can I cook?']) {
+      expect(classifyOmni(q), q).toEqual({ kind: 'cook', value: '' });
+      expect(omniPath(classifyOmni(q)!)).toBe('/recipes?cook=1');
+    }
+  });
+  it('mit Zutat bleibt es die Suche', () => {
+    expect(classifyOmni('Was koche ich mit Linsen?')).toEqual({ kind: 'question', value: 'Linsen' });
+    expect(classifyOmni('Wie koche ich Reis?')?.kind).toBe('question');
+    expect(classifyOmni('Milch')?.kind).toBe('items');
+  });
+});
+
 describe('Eingabeleiste: Erkennung', () => {
   it('Links gehen in den Rezeptimport', () => {
     expect(classifyOmni('https://www.instagram.com/reel/abc/')).toEqual({ kind: 'url', value: 'https://www.instagram.com/reel/abc/' });

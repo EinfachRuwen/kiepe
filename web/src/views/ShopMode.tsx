@@ -11,6 +11,7 @@ import { navigate } from '../router';
 import { getLang } from '../i18n';
 import { Button, Glyph, IconButton, ItemPic, Segmented, Sheet, Spinner, Switch } from '../ui';
 import { get, patch, post } from '../api';
+import { ReceiptEntry } from './Receipt';
 
 interface StoreOpt { id: string; name: string }
 
@@ -173,14 +174,14 @@ export function ShopMode({ listId }: { listId: string }) {
 
       <StoreSheet open={sheet === 'store'} detail={detail} onClose={() => setSheet('')} />
       <Sheet open={sheet === 'finish'} onClose={() => setSheet('')} title={priced.length ? st('shop.finishSum', { bought: bought.length, total: tripItems.length, sum: money(boughtSum) }) : st('shop.finish', { bought: bought.length, total: tripItems.length })}>
-        <FinishBody notBought={notBought} onFinish={finish} onBack={() => setSheet('')} />
+        <FinishBody listId={list.id} notBought={notBought} onFinish={finish} onBack={() => setSheet('')} />
       </Sheet>
       <CardSheet open={sheet === 'card'} storeName={list.store?.name ?? ''} onClose={() => setSheet('')} />
     </div>
   );
 }
 
-function FinishBody({ notBought, onFinish, onBack }: { notBought: Item[]; onFinish: (remove: boolean) => void; onBack: () => void }) {
+function FinishBody({ listId, notBought, onFinish, onBack }: { listId: string; notBought: Item[]; onFinish: (remove: boolean) => void; onBack: () => void }) {
   const [mode, setMode] = useState<'keep' | 'remove'>('keep');
   const [busy, setBusy] = useState(false);
   return (
@@ -192,6 +193,7 @@ function FinishBody({ notBought, onFinish, onBack }: { notBought: Item[]; onFini
           <Segmented label={st('shop.rest')} value={mode} options={[{ value: 'keep', label: st('shop.keep') }, { value: 'remove', label: st('shop.remove') }]} onChange={setMode} />
         </>
       ) : <p>{st('shop.allBought')}</p>}
+      <ReceiptEntry listId={listId} variant="link" />
       <div class="sheet-actions split">
         <Button variant="quiet" onClick={onBack}>{st('shop.back')}</Button>
         <Button variant="primary" disabled={busy} onClick={() => { setBusy(true); void Promise.resolve(onFinish(mode === 'remove')).finally(() => setBusy(false)); }}>{st('shop.complete')}</Button>

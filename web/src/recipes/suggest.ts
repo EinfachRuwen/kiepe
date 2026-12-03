@@ -1,5 +1,6 @@
 // Vorschläge für freie Tage im Wochenzettel: ohne KI, mit einer Punktzahl pro Rezept (KONZEPT §10).
 import { ingredientKey, isStaple, parseIngredient, type Ingredient } from '../../../shared/recipe/ingredient';
+import { hasSeason, inSeason } from '../../../shared/seasons';
 
 export interface SuggestRecipe {
   id: string; title: string; tags: string[]; ingredients: string[]; steps: string[];
@@ -15,6 +16,9 @@ export interface SuggestContext {
   planned: SuggestRecipe[];
   /** Ist die Zutat im Vorrat oder schon auf der Einkaufsliste? */
   has?: (ing: Ingredient) => boolean;
+  /** Monat 1-12 und Zuordnung Zutatenname → Bild-ID: schaltet den Saison-Faktor ein */
+  month?: number;
+  idOf?: (name: string) => string | null;
 }
 
 const DAY = 864e5;
@@ -22,10 +26,10 @@ const DAY = 864e5;
 const NOT_DINNER = /(kuchen|torte|muffin|plätzchen|plaetzchen|keks|cookie|cake|dessert|nachtisch|likör|likoer|punsch|smoothie|marinade|dip\b|aioli|teig\b|teig$|grundrezept|brötchen|broetchen|brot\b|gebäck|gebaeck|kipferl|busserl|creme\b|mousse|eis\b|süß|suess|frühstück|fruehstueck)/i;
 
 const timeOf = (r: SuggestRecipe) => r.totalMin ?? ((r.prepMin ?? 0) + (r.cookMin ?? 0) || null);
-const parsed = (r: SuggestRecipe) => r.ingredients.map(parseIngredient).filter((g) => !g.section);
+const parsed = (r: Pick<SuggestRecipe, 'ingredients'>) => r.ingredients.map(parseIngredient).filter((g) => !g.section);
 /** Zutaten ohne Grundzutaten (Salz, Öl, Wasser …). */
 const EXTRA_STAPLE = /^(ol|\w*ol|mehl|butter|essig|bruhe|gemusebruhe)$/;
-const core = (r: SuggestRecipe) => parsed(r).filter((g) => !isStaple(g) && !EXTRA_STAPLE.test(keyOf(g)));
+const core = (r: Pick<SuggestRecipe, 'ingredients'>) => parsed(r).filter((g) => !isStaple(g) && !EXTRA_STAPLE.test(keyOf(g)));
 const keyOf = (g: Ingredient) => ingredientKey(g.name).split(' ').slice(-1)[0] ?? '';
 /** Hauptzutat: die erste Zutat, die keine Grundzutat ist. */
 export function mainIngredient(r: SuggestRecipe): string | null {
@@ -61,7 +65,38 @@ export function scoreRecipe(r: SuggestRecipe, ctx: SuggestContext): number {
   s += Math.min(1.5, mine.filter((g) => weekKeys.has(keyOf(g))).length * 0.3);
   // Vorrat und Liste
   if (ctx.has && mine.length) s += (mine.filter((g) => ctx.has!(g)).length / mine.length) * 2;
+  // Saison: Zutaten, die gerade Saison haben, zählen; außerhalb der Saison nur ein kleiner Abzug
+  if (ctx.month && ctx.idOf) { const n = seasonCounts(r, ctx.idOf, ctx.month); s += Math.min(2, n.in * 0.8) - Math.min(1, n.out * 0.4); }
   return s;
+}
+
+/** Wie viele Zutaten (ohne Grundzutaten) haben im Monat Saison („in“) bzw. haben einen Saisoneintrag, aber gerade keine („out“)? */
+export function seasonCounts(r: Pick<SuggestRecipe, 'ingredients'>, idOf: (name: string) => string | null, month: number): { in: number; out: number; ids: string[] } {
+  const ids = new Set<string>();
+  for (const g of core(r as SuggestRecipe)) { const id = idOf(g.name.replace(/\[\[|\]\]/g, '')); if (id && hasSeason(id)) ids.add(id); }
+  const inIds = [...ids].filter((id) => inSeason(id, month));
+  return { in: inIds.length, out: ids.size - inIds.length, ids: inIds };
+}
+
+export interface Availability { total: number; have: number; missing: string[]; share: number }
+/** Anteil der vorhandenen Zutaten (Grundzutaten zählen nicht mit). Ohne Zutaten gilt alles als da. */
+export function availability(r: Pick<SuggestRecipe, 'ingredients'>, has: (ing: Ingredient) => boolean): Availability {
+  const seen = new Set<string>();
+  const missing: string[] = [];
+  let total = 0;
+  for (const g of core(r as SuggestRecipe)) {
+    if (g.optional) continue;
+    const k = ingredientKey(g.name);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    total++;
+    if (!has(g)) missing.push(g.name.replace(/\[\[|\]\]/g, '').trim());
+  }
+  return { total, have: total - missing.length, missing, share: total ? (total - missing.length) / total : 1 };
+}
+/** Reihenfolge für „Was kann ich kochen?“: größter Anteil zuerst, dann weniger fehlende, dann Bewertung und lange nicht gekocht. */
+export function cmpAvailability(a: { av: Availability; r: SuggestRecipe }, b: { av: Availability; r: SuggestRecipe }): number {
+  return b.av.share - a.av.share || a.av.missing.length - b.av.missing.length || b.r.rating - a.r.rating || (a.r.lastCookedAt ?? 0) - (b.r.lastCookedAt ?? 0) || a.r.title.localeCompare(b.r.title);
 }
 
 /**

@@ -1,11 +1,11 @@
 // Wochenzettel: sieben Zeilen mit Gericht, Vorschlägen für freie Tage (ohne KI), Verschieben per Langdruck, Zutaten der Woche auf die Liste.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button, Field, Glyph, IconButton, Segmented, Sheet, Spinner, copyText } from '../ui';
-import { del, get, patch, post } from '../api';
+import { ApiError, del, get, patch, post } from '../api';
 import { errorToast, refreshList, toast, useStore } from '../store';
 import { navigate } from '../router';
 import { rt } from './i18n';
-import { useLibrary, type Recipe } from './data';
+import { aiAvailable, useLibrary, type Recipe } from './data';
 import { RecipeImage, Stepper, lang, mins } from './parts';
 import { usePantry } from './pantry';
 import { suggestForDays, weekIngredientCount } from './suggest';
@@ -40,6 +40,9 @@ export function MealPlan() {
   const [toList, setToList] = useState(false);
   const [cal, setCal] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [weekAi, setWeekAi] = useState(false);
+  const [ai, setAi] = useState(false);
+  useEffect(() => { void aiAvailable().then(setAi); }, []);
   const [entryMenu, setEntryMenu] = useState<{ e: Entry; pickDay: boolean } | null>(null);
   const [lift, setLift] = useState<{ id: string; dy: number; over: string | null } | null>(null);
   const dragRef = useRef<{ e: Entry; x: number; y: number; timer: number; lifted: boolean } | null>(null);
@@ -214,6 +217,7 @@ export function MealPlan() {
         <Sheet open onClose={() => setMenu(false)} title={rt('plan.menu')}>
           <div class="more-list">
             <button type="button" disabled={!lib?.recipes.length} onClick={() => { setMenu(false); void fillFree(); }}><Glyph name="sparkles" />{rt('plan.suggest')}</button>
+            {ai && <button type="button" disabled={!lib?.recipes.length} onClick={() => { setMenu(false); setWeekAi(true); }}><Glyph name="sparkles" />{rt('week.menu')}</button>}
             <button type="button" onClick={() => { setMenu(false); setCal(true); }}><Glyph name="calendar" />{rt('plan.calendar')}</button>
             {from !== thisMonday && <button type="button" onClick={() => { setMenu(false); setStart(mondayOf(new Date())); }}><Glyph name="back" />{rt('plan.thisWeek')}</button>}
           </div>
@@ -238,9 +242,95 @@ export function MealPlan() {
         </Sheet>
       )}
       {adding && <AddMeal day={adding.day} recipes={lib?.recipes ?? []} onClose={() => setAdding(null)} onDone={() => { setAdding(null); void load(); }} />}
+      {weekAi && lib && <AiWeekSheet from={from} recipes={lib.recipes} onClose={() => setWeekAi(false)} onDone={() => { setWeekAi(false); void load(); }} />}
       {cal && <CalendarSheet onClose={() => setCal(false)} />}
       {toList && entries && <WeekToList entries={entries.filter((e) => e.recipeId)} lists={lists} defaultList={me?.default_list_id ?? null} from={from} to={to} onClose={() => setToList(false)} />}
     </div>
+  );
+}
+
+interface WeekDay { day: string; recipeId: string; title: string; why: string }
+
+/** „Woche vorschlagen (KI)“: Wünsche → Vorschau (Tage tauschen oder entfernen) → Übernehmen. Gespeichert wird erst beim Übernehmen. */
+function AiWeekSheet({ from, recipes, onClose, onDone }: { from: string; recipes: Recipe[]; onClose: () => void; onDone: () => void }) {
+  const [wishes, setWishes] = useState('');
+  const [stage, setStage] = useState<'wishes' | 'working' | 'preview'>('wishes');
+  const [days, setDays] = useState<WeekDay[]>([]);
+  const [error, setError] = useState('');
+  const [swap, setSwap] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [saving, setSaving] = useState(false);
+  const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
+  const dayLabel = (day: string) => at(day).toLocaleDateString(lang(), { weekday: 'long', day: 'numeric', month: 'numeric' });
+  const run = async () => {
+    setStage('working'); setError('');
+    try {
+      const r = await post<{ days: WeekDay[] }>('/api/mealplan/ai-week', { from, wishes: wishes.trim() || undefined });
+      setDays(r.days.filter((d) => byId.has(d.recipeId)));
+      if (!r.days.length) { setError(rt('week.none')); setStage('wishes'); } else setStage('preview');
+    } catch (e) {
+      const st = e instanceof ApiError ? e.status : 0;
+      setError(st === 503 || st === 429 ? rt('week.busy') : st === 501 ? rt('week.off') : rt('week.fail'));
+      setStage('wishes');
+    }
+  };
+  const apply = async () => {
+    setSaving(true);
+    try {
+      for (const d of days) { const r = byId.get(d.recipeId); if (r) await post('/api/mealplan', { day: d.day, slot: 'dinner', recipeId: r.id, servings: r.servings ?? 2 }); }
+      toast(rt('week.applied', { n: days.length }));
+      onDone();
+    } catch (e) { errorToast(e); setSaving(false); }
+  };
+  const shown = useMemo(() => (q ? recipes.filter((r) => matchQuery(r, q)) : sortRecipes(recipes, 'lastCooked', lang())).slice(0, 40), [q, recipes]);
+  return (
+    <Sheet open onClose={onClose} title={rt('week.title')} wide>
+      <div class="form">
+        {stage === 'wishes' && (
+          <>
+            <p class="hint">{rt('week.lede')}</p>
+            <Field label={rt('week.wishes')}><input class="input" maxLength={300} value={wishes} placeholder={rt('week.wishesPh')} onInput={(e) => setWishes((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') void run(); }} /></Field>
+            {error && <p class="r-ai-error" role="alert">{error}</p>}
+            <div class="sheet-actions"><Button variant="primary" onClick={run}>{rt('week.go')}</Button></div>
+          </>
+        )}
+        {stage === 'working' && <div class="r-ai-wait" role="status"><Spinner /><p class="hint">{rt('week.working')}</p></div>}
+        {stage === 'preview' && !swap && (
+          <>
+            <p class="hint">{rt('week.preview')}</p>
+            <ol class="r-ai-days">
+              {days.map((d) => {
+                const r = byId.get(d.recipeId)!;
+                return (
+                  <li key={d.day}>
+                    <RecipeImage src={r.image} title={r.title} recipe={r} class="r-thumb" />
+                    <span class="r-ai-body"><small>{dayLabel(d.day)}</small><strong>{r.title}</strong>{d.why && <em>{d.why}</em>}</span>
+                    <span class="r-ai-acts">
+                      <button type="button" class="link" onClick={() => { setSwap(d.day); setQ(''); }}>{rt('week.swap')}</button>
+                      <button type="button" class="link" onClick={() => setDays(days.filter((x) => x.day !== d.day))}>{rt('week.remove')}</button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            <div class="sheet-actions split">
+              <Button variant="quiet" onClick={() => setStage('wishes')}>{rt('week.again')}</Button>
+              <Button variant="primary" disabled={!days.length || saving} onClick={apply}>{rt('week.apply')}</Button>
+            </div>
+          </>
+        )}
+        {stage === 'preview' && swap && (
+          <>
+            <p class="hint">{rt('week.pick', { d: dayLabel(swap) })}</p>
+            <label class="r-search"><Glyph name="search" size={18} /><input type="search" autoFocus value={q} placeholder={rt('lib.search')} aria-label={rt('lib.searchLabel')} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></label>
+            <ul class="r-pick-grid">
+              {shown.map((r) => <li><button type="button" onClick={() => { setDays(days.map((d) => (d.day === swap ? { day: d.day, recipeId: r.id, title: r.title, why: '' } : d))); setSwap(null); }}><RecipeImage src={r.image} title={r.title} recipe={r} class="r-thumb" /><span><strong>{r.title}</strong></span></button></li>)}
+            </ul>
+            <div class="sheet-actions"><Button variant="quiet" onClick={() => setSwap(null)}>{rt('common.cancel')}</Button></div>
+          </>
+        )}
+      </div>
+    </Sheet>
   );
 }
 

@@ -9,6 +9,8 @@ import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shar
 import { stepSpec } from '../../../shared/quantity';
 import { AiImageButton } from './AiImageButton';
 import { aiIconUpload } from '../lib/aiimage';
+import { navigate } from '../router';
+import { rt } from '../recipes/i18n';
 
 export function ItemSheet({ listId, item, kind, onClose }: { listId: string; item: Item; kind: string; onClose: () => void }) {
   const categories = useStore((s) => s.catalog.categories);
@@ -77,6 +79,7 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
             <Field label={t('item.spec')} hint={t('item.specHint')}><input class="input" value={spec} placeholder={t('item.specHint')} onInput={(e) => setSpec((e.target as HTMLInputElement).value)} /></Field>
           </div>
         </div>
+        <p class="item-cook"><a class="link" href={`/recipes?uses=${encodeURIComponent(name.trim() || item.name)}`} onClick={(e) => { e.preventDefault(); const n = name.trim() || item.name; onClose(); navigate(`/recipes?uses=${encodeURIComponent(n)}`); }}>{rt('item.cookWith')}</a></p>
         <div class="qty-step" role="group" aria-label={t('item.qty')}>
           <IconButton icon="minus" label={t('item.less', { name: item.name })} disabled={stepSpec(spec, -1) === spec.trim()} onClick={() => setSpec(stepSpec(spec, -1))} />
           <output aria-live="polite">{spec || '–'}</output>

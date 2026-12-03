@@ -16,7 +16,7 @@ const de = {
   'shop.q.bakery': 'Wo ist der Bäcker?', 'shop.q.bakery.entrance': 'Am Eingang', 'shop.q.bakery.checkout': 'Bei den Kassen', 'shop.q.bakery.none': 'Es gibt keinen',
   'shop.q.drinks': 'Kommen Getränke zuerst oder zuletzt?', 'shop.q.drinks.first': 'Zuerst', 'shop.q.drinks.last': 'Zuletzt',
   'shop.q.frozen': 'Liegt die Tiefkühlung in der Mitte oder am Ende?', 'shop.q.frozen.middle': 'In der Mitte', 'shop.q.frozen.end': 'Am Ende',
-  'shop.go': 'Einkaufen', 'swipe.check': 'Abhaken', 'swipe.details': 'Details',
+  'shop.receipt': 'Kassenbon fotografieren', 'shop.go': 'Einkaufen', 'swipe.check': 'Abhaken', 'swipe.details': 'Details',
 } as const;
 type K = keyof typeof de;
 const en: Record<K, string> = {
@@ -34,7 +34,7 @@ const en: Record<K, string> = {
   'shop.q.bakery': 'Where is the bakery?', 'shop.q.bakery.entrance': 'At the entrance', 'shop.q.bakery.checkout': 'At the checkouts', 'shop.q.bakery.none': 'There is none',
   'shop.q.drinks': 'Are drinks first or last?', 'shop.q.drinks.first': 'First', 'shop.q.drinks.last': 'Last',
   'shop.q.frozen': 'Is the frozen section in the middle or at the end?', 'shop.q.frozen.middle': 'In the middle', 'shop.q.frozen.end': 'At the end',
-  'shop.go': 'Shop', 'swipe.check': 'Check off', 'swipe.details': 'Details',
+  'shop.receipt': 'Photograph receipt', 'shop.go': 'Shop', 'swipe.check': 'Check off', 'swipe.details': 'Details',
 };
 
 export function st(key: K, vars?: Record<string, string | number>): string {

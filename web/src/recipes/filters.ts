@@ -1,7 +1,7 @@
 // Schnellfilter der Bibliothek: Schnell, Vegetarisch, Lange her. Reine Funktionen, damit sie sich testen lassen.
 import { totalTime } from '../../../shared/recipe/model';
 
-export type QuickFilter = 'all' | 'fast' | 'veg' | 'old';
+export type QuickFilter = 'all' | 'fast' | 'veg' | 'old' | 'season' | 'cook';
 export const QUICK_MINUTES = 30;
 export const OLD_DAYS = 60;
 
