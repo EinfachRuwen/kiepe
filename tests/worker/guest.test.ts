@@ -110,3 +110,31 @@ describe.skipIf(!hasSqlite)('Impressum und Datenschutz', () => {
     expect((await s.call('/api/legal/foo')).status).toBe(404);
   });
 });
+
+describe.skipIf(!hasSqlite)('Gast-Ansicht: ETag und 304', () => {
+  it('antwortet bei unverändertem Stand mit 304 und liest dafür keine Artikelzeilen', async () => {
+    const s = await setup();
+    const { token } = await createGuestLink(s.env, s.listId, 'u1', { permission: 'check', expiry: '7d' });
+    const first = await s.call('/api/guest', { token });
+    expect(first.status).toBe(200);
+    const etag = first.headers.get('etag');
+    expect(etag).toBeTruthy();
+    // unverändert: 304 ohne Inhalt, und die Artikel-Abfrage entfällt
+    const seen: string[] = [];
+    const spy = { ...s.env, DB: { prepare: (sql: string) => { seen.push(sql); return s.env.DB.prepare(sql); }, batch: s.env.DB.batch.bind(s.env.DB) } };
+    const again = await worker.fetch(new Request('https://kiepe.example/api/guest', { headers: { 'x-guest-token': token, 'if-none-match': etag! } }), spy as any, ctx);
+    expect(again.status).toBe(304);
+    expect(await again.text()).toBe('');
+    expect(seen.some((q) => /SELECT \* FROM list_items/.test(q))).toBe(false);
+    // Abhaken ändert den Stand: neuer ETag, wieder 200
+    const body: any = await (await s.call('/api/guest', { token })).json();
+    const milk = body.items.find((i: any) => i.name === 'Milch');
+    await s.call(`/api/guest/items/${milk.id}/status`, { method: 'POST', token, body: JSON.stringify({ status: 'done' }) });
+    const changed = await worker.fetch(new Request('https://kiepe.example/api/guest', { headers: { 'x-guest-token': token, 'if-none-match': etag! } }), s.env, ctx);
+    expect(changed.status).toBe(200);
+    expect(changed.headers.get('etag')).not.toBe(etag);
+    // ungültiges Token bleibt 404, auch mit ETag
+    const bad = await worker.fetch(new Request('https://kiepe.example/api/guest', { headers: { 'x-guest-token': 'kg_' + 'x'.repeat(32), 'if-none-match': etag! } }), s.env, ctx);
+    expect(bad.status).toBe(404);
+  });
+});
