@@ -94,6 +94,8 @@
 [data-design='markt'] .toast { border-radius: 16px; }
 [data-design='markt'] .hint-once { background: var(--accent-soft); border-radius: 12px; padding: var(--s2) var(--s3); color: var(--ink); }
 [data-design='markt'] .hint-x { color: var(--ink-2); }
+[data-design='markt'] .shop .hint-once, [data-design='markt'] .cook .hint-once { background: rgb(255 255 255 / 0.08); color: var(--room-shop-ink, #f6ead8); }
+[data-design='markt'] .shop .hint-x { color: inherit; }
 [data-design='markt'] .pill, [data-design='markt'] .set-nav-chip { border-radius: 12px; border-width: 1.5px; }
 
 /* ---------- Regal: Kacheln und Zeilen in der Farbe ihres Bereichs ---------- */

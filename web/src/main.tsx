@@ -23,7 +23,10 @@ import { TimerDock } from './recipes/TimerDock';
 import { HouseholdInvite } from './views/Household';
 import { Discover } from './recipes/Discover';
 import './recipes/recipes.css';
-// Apple, Klar und Markt (designs/*.css) werden überarbeitet und sind vorerst nicht eingebunden
+// Designs: Apple, Klar und Markt (je unter [data-design] gescoped)
+import './designs/apple.css';
+import './designs/klar.css';
+import './designs/markt.css';
 import './designs/picker.css';
 import './designs/a11y.css';
 import { applyA11y, applyDesign } from './designs';
