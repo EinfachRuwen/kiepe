@@ -96,7 +96,9 @@ export class D1Guard {
   async refresh(force = false): Promise<void> {
     this.rollDay();
     if (!force && this.clock() - this.lastRefresh < REFRESH_MS) return;
-    if (this.busy) return this.busy;
+    // Läuft schon ein Abgleich (evtl. aus einer anderen Anfrage), nicht darauf warten: Promises dürfen nur in ihrer
+    // eigenen Anfrage aufgelöst werden. Diese Anfrage arbeitet einfach mit dem bisherigen Stand weiter.
+    if (this.busy) return;
     this.busy = (async () => {
       try {
         await this.flush();
