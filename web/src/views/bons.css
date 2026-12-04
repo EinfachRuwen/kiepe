@@ -48,3 +48,4 @@
 .bn-items li { display: flex; justify-content: space-between; gap: var(--s3); padding: 4px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
 .bn-items li:last-child { border-bottom: 0; }
 .bn-detail .btn-danger { justify-self: start; gap: 6px; }
+.bn-attach { justify-self: start; gap: 6px; cursor: pointer; }

@@ -29,7 +29,7 @@ const de = {
   save: 'Speichern', saved: 'Bon gespeichert', dupe: 'Diesen Bon gibt es schon', del: 'Bon löschen', delAsk: 'Diesen Bon samt Original löschen? Bei Lebensmitteln verschwinden auch Preise und Einkauf aus der Statistik.',
   deleted: 'Bon gelöscht', original: 'Original öffnen', items: 'Positionen', noItems: 'Keine Positionen erfasst.', csv: 'CSV exportieren', zip: 'Originale als ZIP',
   zipNone: 'Keine Originale vorhanden', zipBusy: 'Packe {n} Dateien …', tooBig: 'Die Datei ist zu groß (höchstens {mb} MB).', retDays: 'Umtausch noch {n} Tage', warrUntil: 'Garantie bis {d}',
-  expired: 'abgelaufen', pdfRead: 'Aus dem PDF gelesen: {n} Positionen (ohne KI).', fromPdf: 'Positionen aus dem PDF lesen', fromPdfNone: 'Im PDF steht kein lesbarer Text (eingescannt?).', pdf: 'PDF', w2: '+2 Jahre', groceriesHint: 'zählt in Statistik und Preisen',
+  expired: 'abgelaufen', attach: 'Foto oder PDF anhängen', pdfRead: 'Aus dem PDF gelesen: {n} Positionen (ohne KI).', fromPdf: 'Positionen aus dem PDF lesen', fromPdfNone: 'Im PDF steht kein lesbarer Text (eingescannt?).', pdf: 'PDF', w2: '+2 Jahre', groceriesHint: 'zählt in Statistik und Preisen',
 };
 const en: typeof de = {
   title: 'Receipts', add: 'Add receipt', search: 'Search: store, item, note …', all: 'All', groceries: 'Groceries', other: 'Other', warranty: 'With deadline',
@@ -40,7 +40,7 @@ const en: typeof de = {
   save: 'Save', saved: 'Receipt saved', dupe: 'This receipt already exists', del: 'Delete receipt', delAsk: 'Delete this receipt and its original? For groceries, prices and the trip leave the statistics too.',
   deleted: 'Receipt deleted', original: 'Open original', items: 'Lines', noItems: 'No lines recorded.', csv: 'Export CSV', zip: 'Originals as ZIP',
   zipNone: 'No originals stored', zipBusy: 'Packing {n} files …', tooBig: 'File too large (max {mb} MB).', retDays: 'Return: {n} days left', warrUntil: 'Warranty until {d}',
-  expired: 'expired', pdfRead: 'Read from the PDF: {n} lines (no AI).', fromPdf: 'Read lines from the PDF', fromPdfNone: 'The PDF has no readable text (scanned?).', pdf: 'PDF', w2: '+2 years', groceriesHint: 'counts in statistics and prices',
+  expired: 'expired', attach: 'Attach photo or PDF', pdfRead: 'Read from the PDF: {n} lines (no AI).', fromPdf: 'Read lines from the PDF', fromPdfNone: 'The PDF has no readable text (scanned?).', pdf: 'PDF', w2: '+2 years', groceriesHint: 'counts in statistics and prices',
 };
 type K = keyof typeof de;
 const bt = (k: K, v?: Record<string, string | number>) => { let s: string = (getLang() === 'en' ? en : de)[k]; for (const [a, b] of Object.entries(v ?? {})) s = s.replaceAll(`{${a}}`, String(b)); return s; };
@@ -159,6 +159,16 @@ function DetailSheet({ id, onClose, onChange }: { id: string | null; onClose: ()
     setBusy(true);
     try { const r = await patch(`/api/receipts/${id}`, bodyOf(f)); setD(r); setF(formOf(r)); toast(bt('saved')); onChange(); } catch (e) { errorToast(e); } finally { setBusy(false); }
   };
+  const attach = async (file: File | undefined) => {
+    if (!id || !file) return;
+    setBusy(true);
+    try {
+      const blob = file.type === 'application/pdf' ? file : await prepareImage(file, 2000);
+      if (!blob) throw new Error('?');
+      const r = await api('PUT', `/api/receipts/${id}/file`, { file: await toDataUrl(blob) });
+      setD(r); onChange(); toast(bt('saved'));
+    } catch (e) { errorToast(e); } finally { setBusy(false); }
+  };
   const fromPdf = async () => {
     if (!id) return;
     setBusy(true);
@@ -180,6 +190,10 @@ function DetailSheet({ id, onClose, onChange }: { id: string | null; onClose: ()
     <Sheet open={!!id} onClose={onClose} title={d ? (d.merchant ?? bt('title')) : bt('title')} wide>
       {!d || !f ? <Spinner /> : (
         <div class="bn-detail">
+          {!d.hasFile && (
+            <label class="btn bn-attach"><Glyph name="upload" size={18} />{bt('attach')}
+              <input type="file" accept="image/*,application/pdf" hidden disabled={busy} onChange={(e) => { const i = e.target as HTMLInputElement; void attach(i.files?.[0]); i.value = ''; }} /></label>
+          )}
           {d.hasFile && (
             <a class="bn-original" href={`/api/receipts/${d.id}/file`} target="_blank" rel="noopener">
               <img src={`/api/receipts/${d.id}/file`} alt="" loading="lazy" onError={(e) => { (e.target as HTMLImageElement).hidden = true; }} />

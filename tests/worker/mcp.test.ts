@@ -193,6 +193,10 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     const p = await (await api('POST', '/api/receipts', { file: pdf, merchant: 'dm', date: '2026-11-22', totalCents: 1250, kind: 'other', externalId: 'dm:42' })).json() as any;
     expect(p).toMatchObject({ hasFile: true, source: 'api', merchant: 'dm' });
     expect((await api('GET', `/api/receipts/${p.id}/file`)).headers.get('content-type')).toBe('application/pdf');
+    // Original nachreichen
+    expect((await tool('get_receipt', { receipt_id: k.id })).hasFile).toBe(false);
+    expect(await tool('attach_receipt_file', { receipt_id: k.id, image_base64: PNG })).toMatchObject({ hasFile: true });
+    expect((await api('GET', `/api/receipts/${k.id}/file`)).headers.get('content-type')).toBe('image/png');
     const sum = await tool('get_receipt_summary', { months: 24 });
     expect(sum.merchants.map((m: any) => m.merchant)).toEqual(expect.arrayContaining(['MediaMarkt', 'Kaufland', 'dm']));
     const csv = await (await api('GET', '/api/receipts/export.csv')).text();
@@ -206,7 +210,7 @@ describe.skipIf(!hasSqlite)('MCP', () => {
 
     await tool('delete_receipt', { receipt_id: f.id });
     expect((await api('GET', `/api/receipts/${f.id}/file`)).status).toBe(404);
-    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM photos').first()).toMatchObject({ n: 1 });
+    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM photos').first()).toMatchObject({ n: 2 });
   });
 
   it('wandelt alte Bon-Preise einmalig in Einkäufe um und datiert abgehakte Käufe um', async () => {

@@ -232,7 +232,7 @@ export const listTools: McpTool[] = [
   },
   {
     name: 'search_receipts', title: 'Bons suchen',
-    description: 'Bon-Ablage durchsuchen (alle Kassenbons und Rechnungen, nicht nur Lebensmittel): q sucht in Händler, Positionen und Notiz („Wann habe ich den Föhn gekauft?“), kind filtert (groceries = Lebensmittel, other = Sonstiges, warranty = mit laufender Umtausch-/Garantiefrist), from/to den Zeitraum. Beträge in Cent, neueste zuerst.',
+    description: 'Bon-Ablage durchsuchen (alle Kassenbons und Rechnungen, nicht nur Lebensmittel; hasFile=false: ohne Original, mit attach_receipt_file nachreichen): q sucht in Händler, Positionen und Notiz („Wann habe ich den Föhn gekauft?“), kind filtert (groceries = Lebensmittel, other = Sonstiges, warranty = mit laufender Umtausch-/Garantiefrist), from/to den Zeitraum. Beträge in Cent, neueste zuerst.',
     inputSchema: obj({ q: str('Suchtext (optional)'), kind: { type: 'string', enum: ['groceries', 'other', 'warranty'] }, from: DAY, to: DAY, limit: num('max. Bons (Standard 30)'), offset: num('überspringen (Blättern)') }), scope: 'read',
     run: async (_a, args, c) => rest(c, 'GET', '/api/receipts', undefined, { q: args.q, kind: args.kind, from: args.from, to: args.to, limit: args.limit, offset: args.offset }),
   },
@@ -286,6 +286,16 @@ export const listTools: McpTool[] = [
       merchant: args.merchant, date: args.date, totalCents: args.total === undefined ? undefined : cents(args.total) ?? undefined, kind: args.kind, note: args.note,
       returnUntil: args.return_until === undefined ? undefined : (args.return_until || null), warrantyUntil: args.warranty_until === undefined ? undefined : (args.warranty_until || null),
     })),
+  },
+  {
+    name: 'attach_receipt_file', title: 'Original an Bon hängen',
+    description: 'Foto oder PDF an einen schon gespeicherten Bon hängen (z. B. Bon ohne Anhang aus search_receipts, oder nachgereichtes Original); ein vorhandenes Original wird ersetzt. Ohne R2 höchstens ca. 1,2 MB.',
+    inputSchema: obj({ receipt_id: str('ID des Bons'), image_base64: str('Foto (JPEG/PNG/WebP) oder PDF als Base64 oder data:-URL') }, ['receipt_id', 'image_base64']), scope: 'write',
+    run: async (_a, args, c) => {
+      const raw = String(args.image_base64);
+      const file = raw.startsWith('data:') ? raw : `data:${raw.startsWith('JVBER') ? 'application/pdf' : raw.startsWith('iVBOR') ? 'image/png' : raw.startsWith('UklGR') ? 'image/webp' : 'image/jpeg'};base64,${raw}`;
+      return rest(c, 'PUT', `/api/receipts/${enc(args.receipt_id)}/file`, { file });
+    },
   },
   {
     name: 'set_receipt_lines', title: 'Bon-Positionen setzen',

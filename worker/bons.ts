@@ -242,6 +242,15 @@ export async function deleteReceipt(env: Env, userId: string, id: string) {
   invalidate(env, userId);
 }
 
+/** Original an einen vorhandenen Bon hängen (ersetzt ein altes). */
+export async function setBonFile(env: Env, userId: string, id: string, fileId: string) {
+  const r = await env.DB.prepare('SELECT file_id FROM receipts WHERE id = ? AND user_id = ?').bind(id, userId).first<{ file_id: string | null }>();
+  if (!r) { await deletePhoto(env, fileId); throw new HttpError(404, 'not_found', 'Bon nicht gefunden'); }
+  await env.DB.prepare('UPDATE receipts SET file_id = ? WHERE id = ?').bind(fileId, id).run();
+  if (r.file_id && r.file_id !== fileId) await deletePhoto(env, r.file_id);
+  return receiptDetail(env, userId, id);
+}
+
 /** Datei des Bons (Rechteprüfung): photo-ID oder 404. */
 export async function bonFileId(env: Env, userId: string, id: string): Promise<string> {
   const r = await env.DB.prepare('SELECT file_id FROM receipts WHERE id = ? AND user_id = ?').bind(id, userId).first<{ file_id: string | null }>();
