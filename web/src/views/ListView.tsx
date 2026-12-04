@@ -158,6 +158,7 @@ export function ListView({ id }: { id: string }) {
             <button type="button" class="line" onClick={() => setSheet('activity')}><Glyph name="history" size={24} /><span>{t('list.activity')}</span><Glyph name="forward" size={18} /></button>
             <button type="button" class="line" onClick={() => setSheet('settings')}><Glyph name="gear" size={24} /><span>{t('list.settings')}</span><Glyph name="forward" size={18} /></button>
             <a class="line" href="/stats"><Glyph name="chart" size={24} /><span>{getLang() === 'en' ? 'Statistics & trips' : 'Statistik & Einkäufe'}</span><Glyph name="forward" size={18} /></a>
+            <a class="line" href="/bons"><Glyph name="file" size={24} /><span>{getLang() === 'en' ? 'Receipts' : 'Bons'}</span><Glyph name="forward" size={18} /></a>
             {canEdit && list.kind === 'shopping' && aiOn && <button type="button" class="line" onClick={() => setSheet('receipt')}><Glyph name="camera" size={24} /><span>{st('shop.receipt')}</span><Glyph name="forward" size={18} /></button>}
             {canEdit && (
               <button type="button" class="line" disabled={!undoSteps} onClick={() => { close(); void undoAndTell(id); }}>

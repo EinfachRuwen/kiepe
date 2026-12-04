@@ -64,6 +64,7 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
   const [lines, setLines] = useState<Line[]>([]);
   const [edit, setEdit] = useState(-1);
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
   const cam = useRef<HTMLInputElement>(null);
   const pick = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open) { setPhase('pick'); setRead(null); setLines([]); setEdit(-1); } }, [open]);
@@ -74,7 +75,9 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
     try {
       const small = await prepareImage(file, 1800);
       if (!small) throw new Error(rt('bad'));
-      const r = await post<Read>(`/api/lists/${listId}/receipt`, { image: await toDataUrl(small), ...(detail?.list.store ? { storeId: detail.list.store.id } : {}) });
+      const image = await toDataUrl(small);
+      setPhoto(image);
+      const r = await post<Read>(`/api/lists/${listId}/receipt`, { image, ...(detail?.list.store ? { storeId: detail.list.store.id } : {}) });
       setRead(r);
       setLines(r.lines.map((l) => ({ ...l, on: !!l.match })));
       setPhase('review');
@@ -90,6 +93,7 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
       const r = await post<{ checked: number; saved: number; duplicate?: boolean }>(`/api/lists/${listId}/receipt/apply`, {
         lines: chosen.map((l) => ({ ...(l.match?.itemId ? { itemId: l.match.itemId } : {}), name: l.match?.name ?? l.text, priceCents: l.priceCents, check: true, ...(l.quantity ? { quantity: l.quantity } : {}) })),
         ...(detail?.list.store ? { storeId: detail.list.store.id } : {}), ...(read?.date ? { date: read.date } : {}),
+        ...(photo ? { file: photo } : {}), // Original in die Bon-Ablage
       });
       await refreshList(listId).catch(() => undefined);
       refreshKnownPrices();

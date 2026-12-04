@@ -63,6 +63,13 @@ Nutze get_today (vielleicht ist schon etwas geplant), what_can_i_cook${a.zutat?.
 2. Ohne Bon: frag, was ich bekommen habe, und hake es mit complete_items ab.
 3. Räum danach mit complete_items (clear_done) auf und frag, ob die anderen per notify_list (done) Bescheid bekommen sollen.`,
   },
+  {
+    name: 'bons_ablegen', title: 'Bons ablegen', description: 'Angehängte Kassenbons und Rechnungen in die Bon-Ablage legen (ohne Kiepe-KI).',
+    arguments: [],
+    text: () => `Leg die angehängten Kassenbons/Rechnungen in meine Kiepe-Bon-Ablage, einen save_receipt-Aufruf pro Bon. Lies jeden Bon selbst: Händler, Datum, Endbetrag und alle Positionen mit Zeilenpreis; schick das Foto/PDF als image_base64 mit.
+Art: Supermarkt-Einkäufe kind "groceries", alles andere (Drogerie-Nonfood, Elektronik, Kleidung, Baumarkt, Restaurant …) kind "other". Bei Elektronik und Haushaltsgeräten warranty_until = Kaufdatum + 2 Jahre; steht ein Umtauschrecht auf dem Bon, return_until setzen. Gibt es eine Bon-Nummer, als external_id "<händler>:<nummer>" (verhindert Doppelte).
+Zum Schluss: kurze Tabelle (Datum, Händler, Betrag, Art) und ob etwas doppelt war (duplicate=true).`,
+  },
 ];
 
 // ---------- Ressourcen: Listen, Rezepte, Heute und Wochenplan zum Anhängen als Kontext ----------
@@ -114,6 +121,10 @@ async function handle(c: Context<AppEnv>, a: AuthInfo, req: RpcReq): Promise<unk
       if (!a.scopes.includes(tool.scope)) return reply({ isError: true, content: [{ type: 'text', text: `Das Token hat nicht den Bereich „${tool.scope}“.` }] });
       try {
         const result = await tool.run(a, req.params?.arguments ?? {}, c);
+        if (result && typeof result === 'object' && Array.isArray((result as any).mcpContent)) { // z. B. Bild eines Bons
+          const { mcpContent, ...data } = result as any;
+          return reply({ content: [{ type: 'text', text: JSON.stringify(data, null, 2) }, ...mcpContent], structuredContent: data });
+        }
         return reply({ content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: Array.isArray(result) ? { items: result } : result });
       } catch (e) {
         return reply({ isError: true, content: [{ type: 'text', text: (e as Error).message }] });

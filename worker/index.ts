@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { todayRoutes } from './routes/today';
 import { aiWeekRoutes } from './routes/aiweek';
 import { receiptRoutes } from './routes/receipt';
+import { bonReminders } from './bons';
 import { iconResponse } from './icons';
 import type { AppEnv, Env } from './env';
 import { ensureSchema, getSetting, getSettings } from './db';
@@ -183,11 +184,12 @@ async function daily(env: Env) {
     env.DB.prepare('DELETE FROM guest_links WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
     env.DB.prepare('DELETE FROM activity WHERE created_at < ?').bind(t - 90 * 864e5),
     env.DB.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(t - 365 * 864e5),
-    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL) AND id NOT IN (SELECT image_id FROM recipes WHERE image_id IS NOT NULL) AND id NOT IN (SELECT photo_id FROM recipe_photos)').bind(t - 7 * 864e5),
+    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL) AND id NOT IN (SELECT image_id FROM recipes WHERE image_id IS NOT NULL) AND id NOT IN (SELECT photo_id FROM recipe_photos) AND id NOT IN (SELECT file_id FROM receipts WHERE file_id IS NOT NULL)').bind(t - 7 * 864e5),
     env.DB.prepare("DELETE FROM settings WHERE key LIKE 'rev_d1_:%' AND substr(key, 9) < ?").bind(new Date(t - 3 * 864e5).toISOString().slice(0, 10)),
     env.DB.prepare('DELETE FROM cookbook_invites WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
   ]);
   await makeAheadReminders(env).catch((e) => console.error('Vorbereiten-Erinnerung', e));
+  await bonReminders(env).catch((e) => console.error('Bon-Erinnerung', e));
   await dailyMaintenance(env, critical); // Kaufhistorie, Fehlerübersicht, Sicherung nach R2
   if (critical) return; // Tageslimit fast erreicht: Tagesüberblick-Mails entfallen heute
   const settings = await getSettings(env);

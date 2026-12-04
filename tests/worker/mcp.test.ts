@@ -130,7 +130,7 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     expect(cmp.items[0]).toMatchObject({ name: 'Milch', cheapest: 'Aldi', saveCents: 20 });
     const recs = (await tool('list_receipts', {})).receipts;
     expect(recs.map((x: any) => [x.date, x.store, x.totalCents])).toEqual([['2026-11-10', 'Rewe', 119], ['2026-11-03', 'Aldi', 298]]);
-    expect((await tool('get_receipt', { receipt_id: recs[1].id })).lines).toHaveLength(3);
+    expect((await tool('get_receipt', { receipt_id: recs[1].id })).items).toHaveLength(3);
 
     const st = await (await worker.fetch(new Request('https://kiepe.example/api/stats?days=365', { headers: { authorization: `Bearer ${tokens.rw}` } }), env, ctx)).json() as any;
     expect(st.kpi).toMatchObject({ trips: 2, items: 4, spendCents: 417 });
@@ -139,6 +139,61 @@ describe.skipIf(!hasSqlite)('MCP', () => {
 
     await tool('delete_receipt', { receipt_id: recs[0].id });
     expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(3);
+  });
+
+  it('Bon-Ablage: ablegen mit Original, suchen, Fristen, Art wechseln, Positionen, Export', async () => {
+    const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    const api = async (method: string, path: string, body?: unknown) => {
+      const r = await worker.fetch(new Request(`https://kiepe.example${path}`, { method, headers: { authorization: `Bearer ${tokens.rw}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }), env, ctx);
+      return r;
+    };
+    await tool('create_list', { name: 'Zuhause' });
+    const f = await tool('save_receipt', { merchant: 'MediaMarkt', date: '2026-11-20', total: 39.99, kind: 'other', lines: [{ name: 'Föhn Turbo 2000', price: 39.99 }], image_base64: PNG, warranty_until: '2028-11-20', note: 'für Lisa', external_id: 'mm:123' });
+    expect(f).toMatchObject({ kind: 'other', hasFile: true, merchant: 'MediaMarkt', totalCents: 3999, warrantyUntil: '2028-11-20', source: 'mcp', duplicate: false });
+    expect((await tool('save_receipt', { merchant: 'MediaMarkt', date: '2026-11-20', external_id: 'mm:123' })).duplicate).toBe(true);
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(0); // Sonstiges zählt nicht im Kaufverlauf
+
+    const k = await tool('save_receipt', { merchant: 'Kaufland', date: '2026-11-21', lines: [{ name: 'BUTTER', price: 2.49 }, { name: 'EIER 10ER', price: 3.29 }] });
+    expect(k).toMatchObject({ kind: 'groceries', totalCents: 578, lines: 2 });
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(2);
+
+    expect((await tool('search_receipts', { q: 'föhn' })).receipts.map((r: any) => r.id)).toEqual([f.id]);
+    expect((await tool('search_receipts', { q: 'lisa' })).receipts).toHaveLength(1);
+    expect((await tool('search_receipts', { kind: 'warranty' })).receipts.map((r: any) => r.id)).toEqual([f.id]);
+    expect((await tool('search_receipts', { kind: 'groceries' })).receipts.map((r: any) => r.id)).toEqual([k.id]);
+    expect((await tool('search_receipts', { from: '2026-11-21', to: '2026-11-30' })).receipts.map((r: any) => r.id)).toEqual([k.id]);
+
+    // Original fürs Nachlesen
+    const withImg = await rpc('tools/call', { name: 'get_receipt', arguments: { receipt_id: f.id, include_image: true } });
+    expect(withImg.result.content[1]).toMatchObject({ type: 'image', mimeType: 'image/png', data: PNG });
+    const file = await api('GET', `/api/receipts/${f.id}/file`);
+    expect(file.headers.get('content-type')).toBe('image/png');
+
+    // Art wechseln: Lebensmittel → Kaufverlauf, zurück → raus
+    await tool('update_receipt', { receipt_id: k.id, kind: 'other' });
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(0);
+    await tool('update_receipt', { receipt_id: k.id, kind: 'groceries', return_until: '2026-12-05' });
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(2);
+    const lines = await tool('set_receipt_lines', { receipt_id: k.id, lines: [{ name: 'Butter', price: 2.49 }, { name: 'Eier', price: 3.29 }, { name: 'Milch', price: 0.99 }] });
+    expect(lines.items.map((l: any) => l.name)).toEqual(['Butter', 'Eier', 'Milch']);
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(3);
+    await tool('update_receipt', { receipt_id: k.id, return_until: '' });
+    expect((await tool('get_receipt', { receipt_id: k.id })).returnUntil).toBeNull();
+
+    // PDF über die REST-API (z. B. Home Assistant), Haushaltsbuch, CSV
+    const pdf = `data:application/pdf;base64,${btoa('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF')}`;
+    const p = await (await api('POST', '/api/receipts', { file: pdf, merchant: 'dm', date: '2026-11-22', totalCents: 1250, kind: 'other', externalId: 'dm:42' })).json() as any;
+    expect(p).toMatchObject({ hasFile: true, source: 'api', merchant: 'dm' });
+    expect((await api('GET', `/api/receipts/${p.id}/file`)).headers.get('content-type')).toBe('application/pdf');
+    const sum = await tool('get_receipt_summary', { months: 24 });
+    expect(sum.merchants.map((m: any) => m.merchant)).toEqual(expect.arrayContaining(['MediaMarkt', 'Kaufland', 'dm']));
+    const csv = await (await api('GET', '/api/receipts/export.csv')).text();
+    expect(csv).toContain('Föhn Turbo 2000;1;39,99');
+    expect(csv.split('\r\n').filter(Boolean)).toHaveLength(1 + 1 + 3 + 1);
+
+    await tool('delete_receipt', { receipt_id: f.id });
+    expect((await api('GET', `/api/receipts/${f.id}/file`)).status).toBe(404);
+    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM photos').first()).toMatchObject({ n: 1 });
   });
 
   it('wandelt alte Bon-Preise einmalig in Einkäufe um und datiert abgehakte Käufe um', async () => {

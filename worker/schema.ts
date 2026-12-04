@@ -137,7 +137,7 @@ export const MIGRATIONS: Migration[] = [
   },  {
     name: '0017_einkaeufe.sql',
     sql: m0017,
-    applied: async (db) => (await tableSql(db, 'receipts')) !== null && /\breceipt_id\b/.test((await tableSql(db, 'purchases')) ?? '') && /\breceipt_id\b/.test((await tableSql(db, 'prices')) ?? '') && (await indexExists(db, 'idx_purchases_receipt', 'idx_prices_receipt')),
+    applied: async (db) => /\bwarranty_until\b/.test((await tableSql(db, 'receipts')) ?? '') && (await tableSql(db, 'receipt_lines')) !== null && /\breceipt_id\b/.test((await tableSql(db, 'purchases')) ?? '') && /\breceipt_id\b/.test((await tableSql(db, 'prices')) ?? '') && (await indexExists(db, 'idx_purchases_receipt', 'idx_prices_receipt', 'idx_receipts_external', 'idx_receipt_lines_receipt')),
   },
 ];
 

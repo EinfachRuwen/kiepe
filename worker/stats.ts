@@ -3,7 +3,8 @@
 import type { Env } from './env';
 import { memo } from './memo';
 import { INSIGHT_TTL, repurchase } from './insights';
-import { listReceipts, priceTrends, storeComparison } from './receipt';
+import { priceTrends, storeComparison } from './receipt';
+import { listReceipts } from './bons';
 
 const DAY = 864e5;
 const monthStart = (d: Date, back = 0) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - back, 1);

@@ -17,7 +17,7 @@ const de = {
   trends: 'Preisentwicklung', since: 'zuletzt {v}', receipts: 'Einkäufe mit Kassenbon', lines: '{n} Positionen', undo: 'Einkauf löschen',
   undoAsk: 'Diesen Einkauf aus Statistik und Preisen löschen? Abgehakte Artikel bleiben abgehakt.', undone: 'Einkauf gelöscht', budgets: 'Budgets in diesem Monat',
   weekdays: 'Einkaufstage', emptyT: 'Noch nichts zu zählen', empty: 'Die Statistik füllt sich, sobald ihr Artikel abhakt oder Kassenbons übernehmt (in der Liste „Kassenbon fotografieren“ oder per KI-Assistent).',
-  wd: 'Mo,Di,Mi,Do,Fr,Sa,So', other: 'Sonstiges', unknownStore: 'ohne Laden',
+  wd: 'Mo,Di,Mi,Do,Fr,Sa,So', allBons: 'Alle Bons →', other: 'Sonstiges', unknownStore: 'ohne Laden',
 };
 const en: typeof de = {
   title: 'Statistics', d30: '30 days', d90: '3 months', d365: '12 months',
@@ -28,7 +28,7 @@ const en: typeof de = {
   trends: 'Price changes', since: 'last {v}', receipts: 'Trips with receipt', lines: '{n} lines', undo: 'Delete trip',
   undoAsk: 'Remove this trip from statistics and prices? Checked items stay checked.', undone: 'Trip deleted', budgets: 'Budgets this month',
   weekdays: 'Shopping days', emptyT: 'Nothing to count yet', empty: 'Statistics fill up as you check off items or add receipts (“Photograph receipt” in a list, or via an AI assistant).',
-  wd: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', other: 'Other', unknownStore: 'no store',
+  wd: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', allBons: 'All receipts →', other: 'Other', unknownStore: 'no store',
 };
 type K = keyof typeof de;
 const st = (k: K, v?: Record<string, string | number>) => { let s: string = (getLang() === 'en' ? en : de)[k]; for (const [a, b] of Object.entries(v ?? {})) s = s.replaceAll(`{${a}}`, String(b)); return s; };
@@ -80,7 +80,7 @@ function Receipts({ list, onChange }: { list: any[]; onChange: () => void }) {
             <div class="st-receipt-lines">
               {!detail ? <Spinner /> : (
                 <>
-                  <ul>{detail.lines.map((l: any, i: number) => <li key={i}><span>{l.quantity ? `${l.quantity} ` : ''}{l.name}</span><span>{money(l.priceCents)}</span></li>)}</ul>
+                  <ul>{detail.items.map((l: any, i: number) => <li key={i}><span>{l.quantity ? `${l.quantity} ` : ''}{l.name}</span><span>{money(l.priceCents)}</span></li>)}</ul>
                   <button type="button" class="link danger" onClick={() => remove(r.id)}>{st('undo')}</button>
                 </>
               )}
@@ -109,7 +109,7 @@ export function Stats() {
   if (!s.total || !s.kpi) return (
     <div class="page">{head}
       <div class="st-empty"><h2>{st('emptyT')}</h2><p>{st('empty')}</p></div>
-      {s.receipts?.length ? <section class="st-card"><h2>{st('receipts')}</h2><Receipts list={s.receipts} onChange={() => setRev(rev + 1)} /></section> : null}
+      {s.receipts?.length ? <section class="st-card"><h2 class="st-h2link"><span>{st('receipts')}</span><a href="/bons">{st('allBons')}</a></h2><Receipts list={s.receipts} onChange={() => setRev(rev + 1)} /></section> : null}
     </div>
   );
   const k = s.kpi;
@@ -244,7 +244,7 @@ export function Stats() {
 
         {s.receipts.length > 0 && (
           <section class="st-card st-wide">
-            <h2>{st('receipts')}</h2>
+            <h2 class="st-h2link"><span>{st('receipts')}</span><a href="/bons">{st('allBons')}</a></h2>
             <Receipts list={s.receipts} onChange={() => setRev(rev + 1)} />
           </section>
         )}

@@ -1,4 +1,4 @@
-import { backfillReceipts } from '../receipt';
+import { backfillReceipts } from '../bons';
 import { statsOverview } from '../stats';
 import { Hono } from 'hono';
 import { templateForName, templateOrder } from '../../shared/storeTemplates';
@@ -107,7 +107,7 @@ meRoutes.get('/me/export', async (c) => {
   const a = requireScope(c, 'read');
   const uid = a.user.id;
   const q = (sql: string) => c.env.DB.prepare(sql).bind(uid).all().then((r) => r.results);
-  const [lists, recipes, meals, cards, stores, learned, purchases, tokens, extensions] = await Promise.all([
+  const [lists, recipes, meals, cards, stores, learned, purchases, tokens, extensions, receipts, receiptLines] = await Promise.all([
     q('SELECT l.* FROM lists l JOIN list_members m ON m.list_id = l.id WHERE m.user_id = ?'),
     q('SELECT * FROM recipes WHERE owner_id = ?'),
     q('SELECT * FROM meal_plan WHERE user_id = ?'),
@@ -117,11 +117,13 @@ meRoutes.get('/me/export', async (c) => {
     q('SELECT * FROM purchases WHERE user_id = ?'),
     q('SELECT id, name, prefix, scopes, created_at, last_used_at, revoked, extension_id FROM api_tokens WHERE user_id = ?'),
     q('SELECT id, ext_id, name, version, manifest, source_url, enabled, connected_at, created_at FROM extensions WHERE user_id = ?'),
+    q('SELECT * FROM receipts WHERE user_id = ?'),
+    q('SELECT x.* FROM receipt_lines x JOIN receipts r ON r.id = x.receipt_id WHERE r.user_id = ?'),
   ]);
   const items: Record<string, unknown[]> = {};
   for (const l of lists as Array<{ id: string }>) items[l.id] = (await c.env.DB.prepare('SELECT * FROM list_items WHERE list_id = ?').bind(l.id).all()).results;
   c.header('content-disposition', `attachment; filename="kiepe-export-${new Date().toISOString().slice(0, 10)}.json"`);
-  return c.json({ format: 'kiepe-export', version: 1, exportedAt: new Date().toISOString(), user: a.user, lists, items, recipes, mealPlan: meals, loyaltyCards: cards, stores, learnedTerms: learned, purchases, apiTokens: tokens, extensions });
+  return c.json({ format: 'kiepe-export', version: 1, exportedAt: new Date().toISOString(), user: a.user, lists, items, recipes, mealPlan: meals, loyaltyCards: cards, stores, learnedTerms: learned, purchases, receipts, receiptLines, apiTokens: tokens, extensions });
 });
 
 /** Import einer Kiepe-Exportdatei (Listen, Rezepte, Karten) */

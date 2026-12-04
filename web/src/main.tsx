@@ -32,6 +32,7 @@ import './designs/a11y.css';
 import { applyA11y, applyDesign } from './designs';
 import { Cards } from './views/Cards';
 import { Stats } from './views/Stats';
+import { Bons } from './views/Bons';
 import { Settings } from './views/Settings';
 import { Admin } from './views/Admin';
 import { GuestView } from './views/Guest';
@@ -287,6 +288,7 @@ function App() {
   else if (path === '/plan') view = <MealPlan />;
   else if (path === '/cards') view = <Cards />;
   else if (path === '/stats') view = <Stats />;
+  else if (path === '/bons') view = <Bons />;
   else if (path === '/settings') view = <Settings />;
   else if (path === EXT_DOCS_PATH) view = <ExtensionDocs />;
   else if (path === '/admin' && me.role === 'admin') view = <Admin />;

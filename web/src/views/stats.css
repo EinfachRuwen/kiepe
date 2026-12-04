@@ -63,3 +63,5 @@
 .st-empty p { margin: 0; color: var(--ink-2); }
 .st-head h1 { flex: 1 0 auto; }
 .st-grid { align-items: start; }
+.st-h2link { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
+.st-h2link a { font-size: var(--fs-sm); font-weight: 500; color: var(--accent); text-decoration: none; }
