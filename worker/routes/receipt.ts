@@ -9,7 +9,7 @@ import { parseBody } from '../validate';
 import { hasAI, receiptAi, type Meter } from '../ai';
 import { aiBudgetLeft, recordUsage } from '../aiusage';
 import { knownPrices, latestPrices, matchReceiptForList, priceTrends, storeComparison } from '../receipt';
-import { applyReceipt, backfillReceipts, bonCsv, bonFileId, bonSummary, deleteReceipt, listReceipts, receiptDetail, saveBon, setBonLines, updateBon } from '../bons';
+import { applyReceipt, backfillReceipts, bonCsv, bonFileId, bonSummary, deleteReceipt, listReceipts, receiptDetail, saveBon, setBonFile, setBonLines, updateBon } from '../bons';
 import { photoResponse, storePhoto } from '../photos';
 import { parseReceiptText } from '../../shared/receipt-text';
 
@@ -144,6 +144,15 @@ receiptRoutes.get('/receipts/:id', async (c) => {
 receiptRoutes.get('/receipts/:id/file', async (c) => {
   const a = requireScope(c, 'read');
   return photoResponse(c.env, await bonFileId(c.env, a.user.id, c.req.param('id')), 'private, max-age=86400');
+});
+receiptRoutes.put('/receipts/:id/file', async (c) => {
+  const a = requireScope(c, 'write');
+  const b = await parseBody(c, z.object({ file: z.string().max(14_000_000) }));
+  const bytes = decodeDataUrl(b.file);
+  if (bytes.byteLength > bonMaxBytes(c.env)) throw new HttpError(413, 'too_large', `Die Datei ist zu groß (max. ${(bonMaxBytes(c.env) / 1e6).toLocaleString('de-DE')} MB).`);
+  await receiptDetail(c.env, a.user.id, c.req.param('id')); // 404 vor dem Speichern
+  const fileId = await storePhoto(c.env, a.user.id, bytes, bonMaxBytes(c.env), { pdf: true });
+  return c.json(await setBonFile(c.env, a.user.id, c.req.param('id'), fileId));
 });
 receiptRoutes.patch('/receipts/:id', async (c) => {
   const a = requireScope(c, 'write');
