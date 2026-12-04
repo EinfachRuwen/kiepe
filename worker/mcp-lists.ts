@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import type { AppEnv, AuthInfo } from './env';
 import { addItems, createList, deleteItem, listDetail, listsForUser, notifyMembers, setItemStatus } from './lists';
 import { loadCatalog } from './catalog';
+import { matchReceipt } from './receipt';
 import { parseInput } from '../shared/parser';
 import { normalize } from '../shared/normalize';
 import { HttpError } from './util';
@@ -211,7 +212,7 @@ export const listTools: McpTool[] = [
   },
   {
     name: 'scan_receipt', title: 'Kassenbon lesen',
-    description: 'Foto eines Kassenbons lesen (Kiepe-KI) und den Positionen der Liste zuordnen. Speichert nichts; Ergebnis prüfen und mit apply_receipt übernehmen. Kannst du das Bild selbst lesen, direkt apply_receipt nutzen.',
+    description: 'Foto eines Kassenbons lesen (Kiepe-KI) und den Positionen der Liste zuordnen. Speichert nichts; Ergebnis prüfen und mit apply_receipt übernehmen. Verbraucht Workers-AI-Kontingent der Kiepe: Kannst du das Bild selbst lesen, lieber direkt apply_receipt nutzen.',
     inputSchema: obj({ list_id: LIST, image_base64: str('JPEG/PNG/WebP als Base64 oder data:-URL, höchstens ca. 3 MB'), store_id: str('Laden (optional)') }, ['list_id', 'image_base64']), scope: 'write',
     run: async (_a, args, c) => {
       const raw = String(args.image_base64);
@@ -221,20 +222,41 @@ export const listTools: McpTool[] = [
   },
   {
     name: 'apply_receipt', title: 'Kassenbon übernehmen',
-    description: 'Positionen eines Kassenbons übernehmen: Preise speichern und (check=true) passende Artikel der Liste abhaken. item ist der Artikel auf der Liste (ID oder Name), falls zugeordnet.',
+    description: 'Kassenbon übernehmen, den du selbst gelesen hast (kostet keine Kiepe-KI): Preise speichern und passende Artikel der Liste abhaken. Gib name wie auf dem Bon und price an; item (Artikel der Liste, ID oder Name) ist optional, ohne item ordnet Kiepe selbst zu (wie in der App, versteht Bon-Kürzel wie "H-MILCH 1,5% 1L"). Sichere Zuordnungen werden abgehakt, unsichere nur gemeldet (status "unsicher"): dann nachfragen und mit item erneut senden. preview=true zeigt die Zuordnung, ohne etwas zu speichern. Die Antwort sagt pro Zeile, wohin sie ging.',
     inputSchema: obj({
       list_id: LIST,
-      lines: { type: 'array', description: 'Positionen', items: obj({ name: str('Name auf dem Bon'), price: num('Preis in Euro'), item: str('Artikel der Liste (ID oder Name, optional)'), check: bool('abhaken (Standard true)'), quantity: num('Anzahl') }, ['name', 'price']) },
-      store_id: str('Laden (optional)'), date: DAY,
+      lines: { type: 'array', description: 'Positionen', items: obj({ name: str('Text auf dem Bon'), price: num('Preis in Euro (Gesamtpreis der Zeile)'), item: str('Artikel der Liste, ID oder Name (optional)'), clean_name: str('verständlicher Name für den Preisverlauf, z. B. "Butter" (optional)'), check: bool('abhaken (Standard true)'), quantity: num('Anzahl') }, ['name', 'price']) },
+      store_id: str('Laden (optional, sonst der Laden der Liste)'), date: DAY, preview: bool('nur zeigen, nichts speichern'),
     }, ['list_id', 'lines']), scope: 'write',
     run: async (a, args, c) => {
       const listId = String(args.list_id);
-      const lines = [];
-      for (const l of (Array.isArray(args.lines) ? args.lines : []).slice(0, 150)) {
-        const it = l.item ? await findItem(c, a, listId, String(l.item)) : undefined;
-        lines.push(defined({ itemId: it?.id, name: String(l.name).slice(0, 120), priceCents: Math.max(1, cents(l.price) ?? 1), check: l.check !== false && !!it, quantity: l.quantity ? Math.round(Number(l.quantity)) : undefined }));
-      }
-      return rest(c, 'POST', `/api/lists/${enc(listId)}/receipt/apply`, defined({ lines, storeId: args.store_id, date: args.date }));
+      const d = await listDetail(c.env, a.user.id, listId);
+      const recent = Date.now() - 6 * 3600_000;
+      const items = d.items.filter((i) => i.status === 'open' || (i.doneAt ?? 0) > recent);
+      const byRef = (ref: string) => { const n = normalize(ref); return items.find((i) => i.id === ref) ?? items.find((i) => normalize(i.name) === n && i.status === 'open') ?? items.find((i) => normalize(i.name) === n); };
+      const input = (Array.isArray(args.lines) ? args.lines : []).slice(0, 150).map((l: any) => ({ text: String(l.name ?? '').slice(0, 120), price: Math.max(1, cents(l.price) ?? 1), ref: l.item ? String(l.item) : '', clean: l.clean_name ? String(l.clean_name).slice(0, 120) : '', check: l.check !== false, quantity: l.quantity ? Math.round(Number(l.quantity)) : undefined }));
+      // 1. ausdrücklich angegebene Artikel
+      const used = new Set<string>();
+      const picked = input.map((l: any) => { const it = l.ref ? byRef(l.ref) : undefined; if (it && !used.has(it.id)) { used.add(it.id); return it; } return undefined; });
+      // 2. Rest wie in der App zuordnen (ohne KI), nur unter den noch freien Artikeln
+      const rest_ = input.map((l: any, i: number) => ({ l, i })).filter((x: any) => !picked[x.i]);
+      const { matcher } = await loadCatalog(c.env);
+      const free = items.filter((i) => !used.has(i.id)).map((i) => ({ id: i.id, name: i.name, catalog_id: i.catalogId ?? null, status: i.status }));
+      const auto = matchReceipt(rest_.map((x: any) => ({ text: x.l.ref || x.l.text, priceCents: x.l.price })), free, matcher);
+      const result: any[] = input.map((l: any, i: number) => ({ bon: l.text, price: l.price / 100, item: picked[i]?.name ?? null, itemId: picked[i]?.id, status: picked[i] ? 'angegeben' : 'nicht zugeordnet', saved_as: l.clean || picked[i]?.name || l.text, check: l.check && !!picked[i] }));
+      rest_.forEach((x: any, k: number) => {
+        const m = auto[k]; const r = result[x.i];
+        if (!m) return;
+        if (m.itemId && m.confidence >= 0.8) { r.item = m.name; r.itemId = m.itemId; r.status = 'erkannt'; r.check = x.l.check; r.saved_as = x.l.clean || m.name; }
+        else if (m.itemId) { r.status = 'unsicher'; r.vielleicht = m.name; r.saved_as = x.l.clean || x.l.ref || x.l.text; }
+        else if (m.confidence >= 0.8 && !x.l.clean) r.saved_as = m.name; // nicht auf der Liste, aber im Katalog: sauberer Name für den Preisverlauf
+      });
+      const out = result.map(({ itemId: _i, ...r }) => r);
+      if (args.preview) return { preview: true, lines: out };
+      const lines = result.map((r: any, i: number) => defined({ itemId: r.status === 'unsicher' ? undefined : r.itemId, name: r.saved_as, priceCents: input[i].price, check: r.status !== 'unsicher' && r.check, quantity: input[i].quantity }));
+      if (!lines.length) throw new HttpError(400, 'empty', 'Keine Positionen angegeben');
+      const res = await rest(c, 'POST', `/api/lists/${enc(listId)}/receipt/apply`, defined({ lines, storeId: args.store_id, date: args.date }));
+      return { ...res, lines: out };
     },
   },
 

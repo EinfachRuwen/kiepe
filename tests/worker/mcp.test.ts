@@ -88,6 +88,16 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     const r = await tool('apply_receipt', { list_id: listId, store_id: s.id, lines: [{ name: 'BUTTER 250G', price: 2.49, item: 'Butter' }] });
     expect(r).toBeTruthy();
     expect((await tool('get_list', { list_id: listId })).items).toHaveLength(0);
+    // ohne item: Kiepe ordnet wie in der App zu, versteht Bon-Kürzel; Vorschau speichert nichts
+    await tool('add_items', { list_id: listId, items: ['Milch', 'Zwiebeln'] });
+    const pre = await tool('apply_receipt', { list_id: listId, preview: true, lines: [{ name: 'H-MILCH 1,5% 1L', price: 1.19 }, { name: 'GEMUES.ZWIEBELN 500G', price: 0.99 }, { name: 'PFAND', price: 0.25 }] });
+    expect(pre.lines.map((l: any) => [l.item, l.status])).toEqual([['Milch', 'erkannt'], [null, 'unsicher'], [null, 'nicht zugeordnet']]);
+    expect(pre.lines[1].vielleicht).toBe('Zwiebeln');
+    expect((await tool('get_list', { list_id: listId })).items).toHaveLength(2);
+    const done = await tool('apply_receipt', { list_id: listId, lines: [{ name: 'H-MILCH 1,5% 1L', price: 1.19 }, { name: 'GEMUES.ZWIEBELN 500G', price: 0.99, item: 'Zwiebeln' }] });
+    expect(done.checked).toBe(2);
+    expect((await tool('get_list', { list_id: listId })).items).toHaveLength(0);
+    expect(JSON.stringify(await tool('get_prices', { name: 'Milch' }))).toContain('119');
     const prices = await tool('get_prices', { name: 'Butter' });
     expect(JSON.stringify(prices)).toContain('249');
     await tool('delete_store', { store_id: s.id });
