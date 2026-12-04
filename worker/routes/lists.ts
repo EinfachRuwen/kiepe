@@ -40,7 +40,7 @@ const itemSchema = z.object({
 
 listRoutes.get('/', async (c) => {
   const a = requireScope(c, 'read');
-  const lists = await listsForUser(c.env, a.user.id);
+  const lists = await listsForUser(c.env, a.user.id, { archived: c.req.query('archived') === '1' });
   if (c.req.query('include') !== 'items') return c.json({ lists });
   // für Integrationen (z. B. Home Assistant): alle Listen samt Artikeln in einer Anfrage
   const detailed = [];

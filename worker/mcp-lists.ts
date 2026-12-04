@@ -30,9 +30,9 @@ export const listTools: McpTool[] = [
   // ---------- Listen ----------
   {
     name: 'list_lists', title: 'Listen anzeigen',
-    description: 'Alle Einkaufslisten des Kontos mit Anzahl offener Artikel. / All shopping lists of the account.',
-    inputSchema: obj({}), scope: 'read',
-    run: async (a, _args, c) => (await listsForUser(c.env, a.user.id)).map((l) => ({ id: l.id, name: l.name, kind: l.kind, openItems: l.openCount, members: l.memberCount, role: l.role })),
+    description: 'Alle Einkaufslisten des Kontos mit Anzahl offener Artikel; archived=true zeigt die archivierten. / All shopping lists of the account.',
+    inputSchema: obj({ archived: bool('archivierte Listen zeigen') }), scope: 'read',
+    run: async (a, args, c) => (await listsForUser(c.env, a.user.id, { archived: !!args.archived })).map((l) => ({ id: l.id, name: l.name, kind: l.kind, openItems: l.openCount, members: l.memberCount, role: l.role })),
   },
   {
     name: 'get_list', title: 'Liste lesen',
@@ -199,9 +199,9 @@ export const listTools: McpTool[] = [
     run: async (a, args, c) => repurchase(c.env, a.user.id, { limit: Number(args.limit) || undefined, minConfidence: Number(args.min_confidence) || undefined }),
   },
   {
-    name: 'get_prices', title: 'Gespeicherte Preise',
-    description: 'Zuletzt bezahlte Preise (aus Kassenbons und Eingaben), optional für einen Artikel. Preise in Cent.',
-    inputSchema: obj({ name: str('Artikelname (optional)') }), scope: 'read',
+    name: 'get_prices', title: 'Preise eines Artikels',
+    description: 'Zuletzt bezahlter Preis eines Artikels je Laden (aus Kassenbons und Eingaben). Preise in Cent.',
+    inputSchema: obj({ name: str('Artikelname') }, ['name']), scope: 'read',
     run: async (_a, args, c) => rest(c, 'GET', '/api/prices', undefined, { name: args.name }),
   },
   {
@@ -209,6 +209,30 @@ export const listTools: McpTool[] = [
     description: 'Wie sich Preise häufig gekaufter Artikel im Zeitraum entwickelt haben (teurer/billiger). Preise in Cent.',
     inputSchema: obj({ days: num('Zeitraum 7 bis 365 Tage (Standard 90)') }), scope: 'read',
     run: async (_a, args, c) => rest(c, 'GET', '/api/prices/trends', undefined, { days: args.days }),
+  },
+  {
+    name: 'compare_stores', title: 'Wo ist es günstiger?',
+    description: 'Artikel mit Preisen aus mindestens zwei Läden, sortiert nach möglicher Ersparnis: günstigster Laden und Preis je Laden. Preise in Cent.',
+    inputSchema: obj({ limit: num('max. Artikel (Standard 10)') }), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', '/api/prices/compare', undefined, { limit: args.limit }),
+  },
+  {
+    name: 'list_receipts', title: 'Einkäufe mit Kassenbon',
+    description: 'Übernommene Kassenbons als Einkäufe (Datum, Laden, Liste, Summe in Cent, Anzahl Positionen), neueste zuerst.',
+    inputSchema: obj({ limit: num('max. Einkäufe (Standard 30)') }), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', '/api/receipts', undefined, { limit: args.limit }),
+  },
+  {
+    name: 'get_receipt', title: 'Einkauf ansehen',
+    description: 'Positionen eines übernommenen Kassenbons (ID aus list_receipts).',
+    inputSchema: obj({ receipt_id: str('ID des Einkaufs') }, ['receipt_id']), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', `/api/receipts/${enc(args.receipt_id)}`),
+  },
+  {
+    name: 'delete_receipt', title: 'Einkauf löschen',
+    description: 'Übernommenen Kassenbon zurücknehmen: Preise und Kaufverlauf dieses Bons löschen (z. B. doppelt oder falsch übernommen). Abgehakte Artikel bleiben abgehakt. Vorher nachfragen.',
+    inputSchema: obj({ receipt_id: str('ID des Einkaufs') }, ['receipt_id']), scope: 'write', destructive: true,
+    run: async (_a, args, c) => rest(c, 'DELETE', `/api/receipts/${enc(args.receipt_id)}`),
   },
   {
     name: 'scan_receipt', title: 'Kassenbon lesen',
@@ -222,7 +246,7 @@ export const listTools: McpTool[] = [
   },
   {
     name: 'apply_receipt', title: 'Kassenbon übernehmen',
-    description: 'Kassenbon übernehmen, den du selbst gelesen hast (kostet keine Kiepe-KI): Preise speichern und passende Artikel der Liste abhaken. Gib name wie auf dem Bon und price an; item (Artikel der Liste, ID oder Name) ist optional, ohne item ordnet Kiepe selbst zu (wie in der App, versteht Bon-Kürzel wie "H-MILCH 1,5% 1L"). Sichere Zuordnungen werden abgehakt, unsichere nur gemeldet (status "unsicher"): dann nachfragen und mit item erneut senden. preview=true zeigt die Zuordnung, ohne etwas zu speichern. Die Antwort sagt pro Zeile, wohin sie ging.',
+    description: 'Kassenbon übernehmen, den du selbst gelesen hast (kostet keine Kiepe-KI): Preise speichern und passende Artikel der Liste abhaken. Gib name wie auf dem Bon und price an; item (Artikel der Liste, ID oder Name) ist optional, ohne item ordnet Kiepe selbst zu (wie in der App, versteht Bon-Kürzel wie "H-MILCH 1,5% 1L"). Sichere Zuordnungen werden abgehakt, unsichere nur gemeldet (status "unsicher"): dann nachfragen und mit item erneut senden. preview=true zeigt die Zuordnung, ohne etwas zu speichern. Die Antwort sagt pro Zeile, wohin sie ging. Ein Bon wird ein Einkauf mit Datum (date vom Bon angeben!) und Laden; jede Zeile zählt im Kaufverlauf, in der Statistik und für „bald wieder fällig“. Derselbe Bon zweimal wird erkannt (duplicate=true). Die Liste ist für die Preise egal, aber nur Artikel dieser Liste werden abgehakt.',
     inputSchema: obj({
       list_id: LIST,
       lines: { type: 'array', description: 'Positionen', items: obj({ name: str('Text auf dem Bon'), price: num('Preis in Euro (Gesamtpreis der Zeile)'), item: str('Artikel der Liste, ID oder Name (optional)'), clean_name: str('verständlicher Name für den Preisverlauf, z. B. "Butter" (optional)'), check: bool('abhaken (Standard true)'), quantity: num('Anzahl') }, ['name', 'price']) },

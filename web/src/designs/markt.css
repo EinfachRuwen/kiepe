@@ -274,7 +274,6 @@
 [data-design='markt'] .rc-row.is-unsure .rc-text small { color: var(--wicker-dark); font-weight: 600; }
 [data-design='markt'] .rc-sum { border-top: 2px dashed var(--line); }
 [data-design='markt'] .rc-link { color: var(--accent); }
-[data-design='markt'] .pr-up { color: var(--danger); }
 [data-design='markt'] .settings section { border-radius: 20px; border: 0; padding: var(--s4) var(--s4) var(--s4); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
 [data-design='markt'] .settings section > h2 { font-family: var(--serif); font-weight: 600; font-size: 1.375rem; }
 [data-design='markt'] .settings section.danger-zone { box-shadow: inset 0 0 0 1.5px var(--danger); }

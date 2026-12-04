@@ -1,3 +1,5 @@
+import { backfillReceipts } from '../receipt';
+import { statsOverview } from '../stats';
 import { Hono } from 'hono';
 import { templateForName, templateOrder } from '../../shared/storeTemplates';
 import { builtinCatalog } from '../../shared/catalog';
@@ -357,22 +359,9 @@ meRoutes.get('/repurchase', async (c) => {
 });
 meRoutes.get('/stats', async (c) => {
   const a = requireScope(c, 'read');
-  const uid = a.user.id;
-  // Die Statistik liest die Kaufhistorie mehrfach: je Person nur alle paar Minuten neu rechnen
-  return c.json((await memo(c.env, `stats-basic:${uid}`, INSIGHT_TTL, async () => {
-    const listIds = (await c.env.DB.prepare('SELECT list_id FROM list_members WHERE user_id = ?').bind(uid).all<{ list_id: string }>()).results.map((r) => r.list_id);
-    if (!listIds.length) return { top: [], months: [], categories: [], spend: [], total: 0 };
-    const ph = listIds.map(() => '?').join(',');
-    const since = now() - 365 * 864e5;
-    const [top, months, cats, spend, total] = await Promise.all([
-      c.env.DB.prepare(`SELECT name, COUNT(*) AS n, MAX(purchased_at) AS last FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY name ORDER BY n DESC LIMIT 15`).bind(...listIds, since).all(),
-      c.env.DB.prepare(`SELECT strftime('%Y-%m', purchased_at / 1000, 'unixepoch') AS month, COUNT(*) AS n, SUM(COALESCE(price_cents, 0)) AS cents FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY month ORDER BY month`).bind(...listIds, since).all(),
-      c.env.DB.prepare(`SELECT COALESCE(category, 'other') AS category, COUNT(*) AS n FROM purchases WHERE list_id IN (${ph}) AND purchased_at > ? GROUP BY category ORDER BY n DESC`).bind(...listIds, since).all(),
-      c.env.DB.prepare(`SELECT l.id, l.name, l.budget_cents, SUM(COALESCE(p.price_cents, 0)) AS cents FROM lists l LEFT JOIN purchases p ON p.list_id = l.id AND p.purchased_at > ? WHERE l.id IN (${ph}) GROUP BY l.id`).bind(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1), ...listIds).all(),
-      c.env.DB.prepare(`SELECT COUNT(*) AS n FROM purchases WHERE list_id IN (${ph})`).bind(...listIds).first<{ n: number }>(),
-    ]);
-    return { top: top.results, months: months.results, categories: cats.results, spend: spend.results, total: total?.n ?? 0 };
-  })).value);
+  const days = [30, 90, 365].includes(Number(c.req.query('days'))) ? Number(c.req.query('days')) : 90;
+  await backfillReceipts(c.env);
+  return c.json(await statsOverview(c.env, a.user.id, days));
 });
 
 // ---------- API-Tokens ----------

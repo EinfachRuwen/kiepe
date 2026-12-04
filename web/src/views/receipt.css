@@ -25,10 +25,3 @@
 .rc-link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 body[data-shop] .rc-link { color: var(--room-shop-accent, var(--accent)); }
 /* Statistik: Preise als ruhige Tabelle */
-.pr-table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums proportional-nums; }
-.pr-table th { text-align: left; font-weight: 500; font-size: var(--fs-sm); color: var(--ink-2); padding: 0 0 var(--s2); }
-.pr-table th:nth-child(n+2), .pr-table td:nth-child(n+2) { text-align: right; }
-.pr-table td { padding: var(--s2) 0; border-top: 1px solid var(--rule); }
-.pr-table td:first-child { max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pr-up { color: var(--danger); }
-.pr-down { color: var(--accent); }

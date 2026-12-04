@@ -5,6 +5,7 @@ import { categoryName, connectLive, errorToast, itemLabel, lastUndo, refreshList
 import { Checkoff } from '../lib/checkoff';
 import { renderCode } from '../lib/barcode';
 import { formatMoney } from '../lib/device';
+import { priceFor, sumPrices, useKnownPrices } from '../lib/prices';
 import { applyStoreAnswers, markAsked, QUESTIONS, sortCardsFor, wasAsked, type Card, type StoreAnswers } from '../lib/storeQuestions';
 import { st } from '../lib/shopText';
 import { dismissHint } from '../lib/hints';
@@ -50,6 +51,7 @@ function useWakeLock() {
 export function ShopMode({ listId }: { listId: string }) {
   const detail = useStore((s) => s.details[listId]);
   const categories = useStore((s) => s.catalog.categories);
+  const known = useKnownPrices();
   const [, tick] = useState(0);
   const [sheet, setSheet] = useState<'' | 'store' | 'finish' | 'card'>('');
   const [asking, setAsking] = useState(false);
@@ -107,9 +109,10 @@ export function ShopMode({ listId }: { listId: string }) {
   const tripItems = data.items.filter((i) => trip.current.has(i.id));
   const bought = tripItems.filter((i) => i.status === 'done');
   const notBought = tripItems.filter((i) => i.status === 'open');
-  const priced = tripItems.filter((i) => i.priceCents);
-  const total = priced.reduce((s, i) => s + (i.priceCents ?? 0), 0);
-  const boughtSum = bought.reduce((s, i) => s + (i.priceCents ?? 0), 0);
+  const store = detail.list.store?.name;
+  const priced = tripItems.filter((i) => priceFor(known, i, store));
+  const total = sumPrices(known, tripItems, store).cents;
+  const boughtSum = sumPrices(known, bought, store).cents;
   const money = (c: number) => formatMoney(c, list.currency, getLang());
 
   const tap = (i: Item) => {
@@ -165,10 +168,11 @@ export function ShopMode({ listId }: { listId: string }) {
             <AisleHead n={g.n} name={aisleNames[g.id] ?? categoryName(g.id)} editable={canEdit} onOpen={() => setAisle(g.id)} />
             {g.items.map((i) => {
               const parts = splitSpec(i.spec ?? '');
+              const p = priceFor(known, i, store);
               return (
                 <button type="button" key={i.id} class={`shop-row ${i.status === 'done' ? 'is-done' : ''}`} disabled={!canEdit} onClick={() => tap(i)}>
                   <ItemPic item={i} size={56} />
-                  <span class="shop-name"><span class="t">{itemLabel(i)}</span>{parts.rest.length > 0 && <small>{parts.rest.join(' · ')}</small>}</span>
+                  <span class="shop-name"><span class="t">{itemLabel(i)}</span>{(parts.rest.length > 0 || p) && <small>{[...parts.rest, ...(p ? [`${p.estimated ? '≈ ' : ''}${money(p.cents)}`] : [])].join(' · ')}</small>}</span>
                   <span class="shop-qty">{parts.qty}</span>
                 </button>
               );

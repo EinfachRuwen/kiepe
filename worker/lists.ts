@@ -40,6 +40,8 @@ export interface MutationOpts {
   idempotencyKey?: string;
   /** kein eigenes Echtzeit-Signal (Sammelaktionen senden am Ende eines) */
   quiet?: boolean;
+  /** Kauf aus einem Kassenbon: Datum, Laden und Bon für den Kaufverlauf */
+  purchase?: { at: number; storeId: string | null; receiptId: string };
   /** false: Abhaken zählt nicht für die gelernte Laden-Reihenfolge (z. B. "Einkauf erledigt" für alles auf einmal) */
   learn?: boolean;
 }
@@ -64,13 +66,13 @@ export async function broadcastChange(env: Env, listId: string, actor: Actor) {
   await broadcast(env, listId, { type: 'changed', by: actorTag(actor), client: actor.clientId ?? null });
 }
 
-export async function listsForUser(env: Env, userId: string) {
+export async function listsForUser(env: Env, userId: string, opts: { archived?: boolean } = {}) {
   const { results } = await env.DB.prepare(
     `SELECT l.*, m.role, m.position,
       (SELECT COUNT(*) FROM list_items i WHERE i.list_id = l.id AND i.status = 'open' AND (i.due_date IS NULL OR i.due_date <= date('now'))) AS open_count,
       (SELECT COUNT(*) FROM list_members mm WHERE mm.list_id = l.id) AS member_count
-     FROM lists l JOIN list_members m ON m.list_id = l.id WHERE m.user_id = ? AND l.archived = 0 ORDER BY m.position, l.created_at`,
-  ).bind(userId).all<ListRow & { role: ListRole; position: number; open_count: number; member_count: number }>();
+     FROM lists l JOIN list_members m ON m.list_id = l.id WHERE m.user_id = ? AND l.archived = ? ORDER BY m.position, l.created_at`,
+  ).bind(userId, opts.archived ? 1 : 0).all<ListRow & { role: ListRole; position: number; open_count: number; member_count: number }>();
   return results.map(serializeList);
 }
 
@@ -306,8 +308,9 @@ export async function setItemStatus(env: Env, actor: Actor, listId: string, item
     const shop = await env.DB.prepare('SELECT l.store_id, s.learn FROM lists l LEFT JOIN stores s ON s.id = l.store_id WHERE l.id = ?').bind(listId).first<{ store_id: string | null; learn: number | null }>();
     const storeId = shop?.learn != null ? shop.store_id : null;
     if (storeId && shop?.learn && opts.learn !== false) stmts.push(...(await learnStatements(env, storeId, item.category, t)));
-    stmts.push(env.DB.prepare('INSERT INTO purchases (id, list_id, user_id, name, catalog_id, category, spec, price_cents, purchased_at, store_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(randomId(), listId, actor.id, item.name, item.catalog_id, item.category, item.spec, item.price_cents, t, storeId));
+    const bon = opts.purchase;
+    stmts.push(env.DB.prepare('INSERT INTO purchases (id, list_id, user_id, name, catalog_id, category, spec, price_cents, purchased_at, store_id, receipt_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(randomId(), listId, actor.id, item.name, item.catalog_id, item.category, item.spec, item.price_cents, bon?.at ?? t, bon ? bon.storeId : storeId, bon?.receiptId ?? null));
   } else {
     stmts.push(env.DB.prepare("UPDATE list_items SET status = 'open', due_date = NULL, updated_at = ?, done_at = NULL, done_by = NULL, added_by = ? WHERE id = ?").bind(t, actor.id, itemId));
   }

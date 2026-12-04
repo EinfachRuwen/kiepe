@@ -59,7 +59,7 @@ Nutze get_today (vielleicht ist schon etwas geplant), what_can_i_cook${a.zutat?.
     name: 'einkauf_abschliessen', title: 'Einkauf abschließen', description: 'Kassenbon übernehmen, Liste aufräumen und die anderen informieren.',
     arguments: [{ name: 'liste', description: 'Name der Einkaufsliste (optional)' }],
     text: (a) => `Ich war einkaufen${opt(a.liste, ' (Liste: ')}${a.liste?.trim() ? ')' : ''}.
-1. Wenn ich einen Kassenbon anhänge: lies ihn selbst (nicht scan_receipt, das kostet Kiepe-KI) und schick alle Positionen mit Text und Preis an apply_receipt, zuerst mit preview=true. Kiepe ordnet sie den Artikeln der Liste zu; wo du sicher bist, gib item an, und für den Preisverlauf einen verständlichen clean_name. Zeig mir kurz die Zuordnung, frag bei „unsicher“ nach und übernimm dann ohne preview.
+1. Wenn ich einen Kassenbon anhänge: lies ihn selbst (nicht scan_receipt, das kostet Kiepe-KI) und schick alle Positionen mit Text und Preis sowie Datum und Laden vom Bon an apply_receipt (bei mehreren Bons: einen Aufruf pro Bon), zuerst mit preview=true. Kiepe ordnet sie den Artikeln der Liste zu; wo du sicher bist, gib item an, und für den Preisverlauf einen verständlichen clean_name. Zeig mir kurz die Zuordnung, frag bei „unsicher“ nach und übernimm dann ohne preview.
 2. Ohne Bon: frag, was ich bekommen habe, und hake es mit complete_items ab.
 3. Räum danach mit complete_items (clear_done) auf und frag, ob die anderen per notify_list (done) Bescheid bekommen sollen.`,
   },

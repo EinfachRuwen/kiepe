@@ -135,6 +135,9 @@ export function ListSettings({ open, detail, lists, onClose }: { open: boolean; 
         </section>
 
         <section class="danger-zone">
+          {isOwner && <Button variant="quiet" icon="folder" onClick={async () => {
+            try { await updateList(list.id, { archived: true }); await refreshLists(); onClose(); navigate('/'); toast(getLang() === 'en' ? 'List archived. Restore it from the list picker.' : 'Liste archiviert. Zurückholen über die Listenauswahl.'); } catch (e) { errorToast(e); }
+          }}>{getLang() === 'en' ? 'Archive list' : 'Liste archivieren'}</Button>}
           <Button variant="danger" icon="trash" onClick={async () => {
             if (!confirmDialog(isOwner ? t('settings.list.confirmDelete', { name: list.name }) : `${t('settings.list.leave')}?`)) return;
             await del(`/api/lists/${list.id}`).catch(errorToast);

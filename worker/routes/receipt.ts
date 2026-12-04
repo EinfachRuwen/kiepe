@@ -8,7 +8,7 @@ import { HttpError } from '../util';
 import { parseBody } from '../validate';
 import { hasAI, receiptAi, type Meter } from '../ai';
 import { aiBudgetLeft, recordUsage } from '../aiusage';
-import { applyReceipt, latestPrices, matchReceiptForList, priceTrends } from '../receipt';
+import { applyReceipt, backfillReceipts, deleteReceipt, knownPrices, latestPrices, listReceipts, matchReceiptForList, priceTrends, receiptDetail, storeComparison } from '../receipt';
 
 export const receiptRoutes = new Hono<AppEnv>();
 
@@ -55,4 +55,28 @@ receiptRoutes.get('/prices/trends', async (c) => {
   const a = auth(c);
   const days = Math.min(365, Math.max(7, Number(c.req.query('days')) || 90));
   return c.json({ days, items: await priceTrends(c.env, a.user.id, days) });
+});
+
+// ---------- Einkäufe (Bons) und bekannte Preise ----------
+receiptRoutes.get('/receipts', async (c) => {
+  const a = requireScope(c, 'read');
+  await backfillReceipts(c.env);
+  return c.json({ receipts: await listReceipts(c.env, a.user.id, Number(c.req.query('limit')) || 30) });
+});
+receiptRoutes.get('/receipts/:id', async (c) => {
+  const a = requireScope(c, 'read');
+  return c.json(await receiptDetail(c.env, a.user.id, c.req.param('id')));
+});
+receiptRoutes.delete('/receipts/:id', async (c) => {
+  const a = requireScope(c, 'write');
+  await deleteReceipt(c.env, a.user.id, c.req.param('id'));
+  return c.json({ ok: true });
+});
+receiptRoutes.get('/prices/known', async (c) => {
+  const a = requireScope(c, 'read');
+  return c.json({ prices: await knownPrices(c.env, a.user.id) }, 200, { 'cache-control': 'private, max-age=300' });
+});
+receiptRoutes.get('/prices/compare', async (c) => {
+  const a = requireScope(c, 'read');
+  return c.json({ items: await storeComparison(c.env, a.user.id, Number(c.req.query('limit')) || 10) });
 });

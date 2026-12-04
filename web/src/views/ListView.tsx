@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { applyQty, hasOpt, hasQty, splitSpec, suggestSpecs, toggleOpt } from '../../../shared/specs';
 import { categoryHue } from '../designs';
 import { recipesOfSpec } from '../../../shared/recipe/combine';
-import { clearDoneWithUndo, addPosFor, realCatalogId, rememberOwn, addItems, bumpQuantity, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, listLayout, refreshList, reorderItems, setListLayout, setState, setStatus, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, type AddInput, type Item, type ListDetail, type ListLayout } from '../store';
+import { sumPrices, useKnownPrices } from '../lib/prices';
+import { clearDoneWithUndo, addPosFor, realCatalogId, rememberOwn, addItems, bumpQuantity, catalogItem, categoryName, connectLive, entryToInput, errorToast, getMatcher, itemLabel, learn, listLayout, refreshList, reorderItems, setListLayout, setState, setStatus, toast, undo, undoCount, undoLabel, lastUndo, recordUndo, updateItem, updateList, useStore, refreshLists, type ListSummary, type AddInput, type Item, type ListDetail, type ListLayout } from '../store';
 import { Checkoff } from '../lib/checkoff';
 import { DESKTOP_MIN } from '../lib/prefs';
 import { parseInput, parseEntry, splitInput } from '../../../shared/parser';
@@ -148,6 +149,7 @@ export function ListView({ id }: { id: string }) {
           <button type="button" class="line" onClick={() => { close(); window.dispatchEvent(new Event('kiepe:newlist')); }}>
             <Glyph name="plus" size={24} /><span>{t('nav.newList')}</span><span />
           </button>
+          {sheet === 'pick' && <ArchivedLists />}
         </div>
       </Sheet>
       <Sheet open={sheet === 'more'} onClose={() => setSheet((v) => (v === 'more' ? '' : v))} title={t('list.more')}>
@@ -155,6 +157,7 @@ export function ListView({ id }: { id: string }) {
           <div class="lines">
             <button type="button" class="line" onClick={() => setSheet('activity')}><Glyph name="history" size={24} /><span>{t('list.activity')}</span><Glyph name="forward" size={18} /></button>
             <button type="button" class="line" onClick={() => setSheet('settings')}><Glyph name="gear" size={24} /><span>{t('list.settings')}</span><Glyph name="forward" size={18} /></button>
+            <a class="line" href="/stats"><Glyph name="chart" size={24} /><span>{getLang() === 'en' ? 'Statistics & trips' : 'Statistik & Einkäufe'}</span><Glyph name="forward" size={18} /></a>
             {canEdit && list.kind === 'shopping' && aiOn && <button type="button" class="line" onClick={() => setSheet('receipt')}><Glyph name="camera" size={24} /><span>{st('shop.receipt')}</span><Glyph name="forward" size={18} /></button>}
             {canEdit && (
               <button type="button" class="line" disabled={!undoSteps} onClick={() => { close(); void undoAndTell(id); }}>
@@ -726,7 +729,9 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
   }, [detail, categories, drag, settleSeq, pendingIds.size]);
 
   const openItems = open.filter((i) => i.status === 'open');
-  const total = openItems.reduce((s, i) => s + (i.priceCents ?? 0), 0);
+  const known = useKnownPrices();
+  const sum = sumPrices(known, openItems, detail.list.store?.name);
+  const total = sum.cents;
   const shoppingLists = lists.filter((l) => l.kind === 'shopping');
   const gridClass = layout === 'zeilen' ? 'tiles tiles-rows' : 'tiles';
 
@@ -787,7 +792,7 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
         <div class="list-footer">
           {(total > 0 || list.budgetCents) && (
             <p class="budget">
-              {total > 0 && <span>≈ {formatMoney(total, list.currency, getLang())}</span>}
+              {total > 0 && <span title={getLang() === 'en' ? `${sum.known} of ${sum.count} items priced${sum.estimated ? `, ${sum.estimated} from previous purchases` : ''}` : `${sum.known} von ${sum.count} Artikeln mit Preis${sum.estimated ? `, ${sum.estimated} aus früheren Einkäufen` : ''}`}>≈ {formatMoney(total, list.currency, getLang())}{sum.known < sum.count ? <small> ({sum.known}/{sum.count})</small> : null}</span>}
               {list.budgetCents ? <span> · {t('list.budget')} {formatMoney(list.budgetCents, list.currency, getLang())}</span> : null}
             </p>
           )}
@@ -895,3 +900,28 @@ function CatalogBrowser({ listId, detail, filter }: { listId: string; detail: Li
 }
 
 export { catalogItem };
+
+/** Archivierte Listen in der Listenauswahl: erst auf Wunsch laden, zurückholen mit einem Tipp. */
+function ArchivedLists() {
+  const [open, setOpen] = useState(false);
+  const [lists, setLists] = useState<ListSummary[] | null>(null);
+  const en = getLang() === 'en';
+  useEffect(() => { get<{ lists: ListSummary[] }>('/api/lists?archived=1').then((r) => setLists(r.lists)).catch(() => setLists([])); }, []);
+  if (!lists?.length) return null;
+  return (
+    <>
+      <button type="button" class="line" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Glyph name="folder" size={24} /><span>{en ? 'Archived' : 'Archiviert'}<br /><small>{lists.length} {en ? (lists.length === 1 ? 'list' : 'lists') : (lists.length === 1 ? 'Liste' : 'Listen')}</small></span><Glyph name={open ? 'up' : 'down'} size={18} />
+      </button>
+      {open && lists.map((l) => (
+        <div key={l.id} class="line">
+          <Icon name={l.icon} size={40} />
+          <span>{l.name}</span>
+          <button type="button" class="link" onClick={async () => {
+            try { await updateList(l.id, { archived: false }); await refreshLists(); setLists(lists.filter((x) => x.id !== l.id)); } catch (e) { errorToast(e); }
+          }}>{en ? 'Restore' : 'Zurückholen'}</button>
+        </div>
+      ))}
+    </>
+  );
+}
