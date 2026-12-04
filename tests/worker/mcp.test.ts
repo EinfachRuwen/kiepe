@@ -115,21 +115,22 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     await tool('add_items', { list_id: listId, items: ['Milch'] });
     const s = await tool('create_store', { name: 'Aldi' });
     const s2 = await tool('create_store', { name: 'Rewe' });
-    const bon = { list_id: listId, store_id: s.id, date: '2026-11-03', lines: [{ name: 'H-MILCH 1,5% 1L', price: 0.99 }, { name: 'BANANEN', price: 1.49 }, { name: 'KASSENZETTEL XQZ', price: 0.5 }] };
+    const d1 = new Date(Date.now() - 864e5).toISOString().slice(0, 10), d2 = new Date().toISOString().slice(0, 10);
+    const bon = { list_id: listId, store_id: s.id, date: d1, lines: [{ name: 'H-MILCH 1,5% 1L', price: 0.99 }, { name: 'BANANEN', price: 1.49 }, { name: 'KASSENZETTEL XQZ', price: 0.5 }] };
     const r = await tool('apply_receipt', bon);
     expect(r).toMatchObject({ checked: 1, saved: 3 });
     expect((await tool('apply_receipt', bon)).duplicate).toBe(true);
-    await tool('apply_receipt', { list_id: listId, store_id: s2.id, date: '2026-11-10', lines: [{ name: 'Milch', price: 1.19 }] });
+    await tool('apply_receipt', { list_id: listId, store_id: s2.id, date: d2, lines: [{ name: 'Milch', price: 1.19 }] });
 
     const hist = await tool('get_purchase_history', { days: 3650 });
     expect(hist.purchases).toHaveLength(4);
-    expect(hist.purchases.filter((p: any) => p.name === 'Milch').map((p: any) => p.boughtAt.slice(0, 10)).sort()).toEqual(['2026-11-03', '2026-11-10']);
+    expect(hist.purchases.filter((p: any) => p.name === 'Milch').map((p: any) => p.boughtAt.slice(0, 10)).sort()).toEqual([d1, d2]);
     expect(hist.purchases.find((p: any) => /banane/i.test(p.name)).category).toBeTruthy();
 
     const cmp = await tool('compare_stores', {});
     expect(cmp.items[0]).toMatchObject({ name: 'Milch', cheapest: 'Aldi', saveCents: 20 });
     const recs = (await tool('list_receipts', {})).receipts;
-    expect(recs.map((x: any) => [x.date, x.store, x.totalCents])).toEqual([['2026-11-10', 'Rewe', 119], ['2026-11-03', 'Aldi', 298]]);
+    expect(recs.map((x: any) => [x.date, x.store, x.totalCents])).toEqual([[d2, 'Rewe', 119], [d1, 'Aldi', 298]]);
     expect((await tool('get_receipt', { receipt_id: recs[1].id })).items).toHaveLength(3);
 
     const st = await (await worker.fetch(new Request('https://kiepe.example/api/stats?days=365', { headers: { authorization: `Bearer ${tokens.rw}` } }), env, ctx)).json() as any;
@@ -139,6 +140,13 @@ describe.skipIf(!hasSqlite)('MCP', () => {
 
     await tool('delete_receipt', { receipt_id: recs[0].id });
     expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(3);
+
+    // vergessener alter Bon: zählt, hakt aber den Artikel der aktuellen Liste nicht ab
+    await tool('add_items', { list_id: listId, items: ['Butter'] });
+    const late = await tool('apply_receipt', { list_id: listId, date: '2026-06-01', lines: [{ name: 'Butter', price: 1.99, item: 'Butter' }] });
+    expect(late.checked).toBe(0);
+    expect((await tool('get_list', { list_id: listId })).items.find((i: any) => i.name === 'Butter').status).toBe('open');
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases.some((p: any) => p.name === 'Butter' && p.boughtAt.startsWith('2026-06-01'))).toBe(true);
   });
 
   it('Bon-Ablage: ablegen mit Original, suchen, Fristen, Art wechseln, Positionen, Export', async () => {

@@ -81,7 +81,9 @@ export async function saveBon(env: Env, actor: Actor, userId: string, listId: st
     .bind(randomId(), receiptId, i, l.name.trim().slice(0, 120) || '?', l.priceCents, l.quantity && l.quantity > 1 ? l.quantity : null)));
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
   let checked = 0;
-  if (kind === 'groceries') checked = await recordGroceries(env, actor, userId, receiptId, listId ?? await defaultShoppingList(env, userId), lines, { at: boughtAt, storeId: store?.id ?? null }, !!listId);
+  // Nachgetragener älterer Bon (vergessen, Stapel vom Assistenten): zählt mit seinem Datum, hakt aber nichts auf der aktuellen Liste ab
+  const late = boughtAt < now() - 2 * DAY_MS;
+  if (kind === 'groceries') checked = await recordGroceries(env, actor, userId, receiptId, listId ?? await defaultShoppingList(env, userId), lines, { at: boughtAt, storeId: store?.id ?? null }, !!listId && !late);
   invalidate(env, userId);
   return { checked, saved: lines.length, receiptId };
 }

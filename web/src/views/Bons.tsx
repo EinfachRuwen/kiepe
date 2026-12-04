@@ -126,7 +126,9 @@ function AddSheet({ file, onClose, onSaved }: { file: File | null; onClose: () =
     try {
       const blob = isPdf ? file : await prepareImage(file, 2000);
       if (!blob) throw new Error('?');
-      const r = await post<{ id: string; duplicate: boolean }>('/api/receipts', { ...bodyOf(f), returnUntil: f.returnUntil || undefined, warrantyUntil: f.warrantyUntil || undefined, file: await toDataUrl(blob), read: read && ai && !isPdf, ...(parsed ? { lines: parsed.lines } : {}) });
+      const ai1 = read && ai && !isPdf;
+      // Kiepe-KI liest das Datum vom Bon; das vorausgefüllte „heute“ darf es nicht überschreiben (nachgetragene Bons)
+      const r = await post<{ id: string; duplicate: boolean }>('/api/receipts', { ...bodyOf(f), ...(ai1 && f.date === today() ? { date: undefined } : {}), returnUntil: f.returnUntil || undefined, warrantyUntil: f.warrantyUntil || undefined, file: await toDataUrl(blob), read: read && ai && !isPdf, ...(parsed ? { lines: parsed.lines } : {}) });
       toast(r.duplicate ? bt('dupe') : bt('saved'));
       onSaved(r.id);
     } catch (e) { errorToast(e); } finally { setBusy(false); }
