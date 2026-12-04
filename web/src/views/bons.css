@@ -1,0 +1,50 @@
+/* Bon-Ablage: baut auf den Statistik-Bausteinen auf (st-kpi, st-card, st-seg, st-receipt). */
+.bn-page .st-head h1 { flex: 1 0 auto; }
+.bn-addbtn { min-height: 40px; gap: 6px; }
+.bn-summary { display: grid; gap: var(--s3); margin-bottom: var(--s4); }
+.bn-kpis { margin-bottom: 0; }
+@media (min-width: 760px) { .bn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bn-merchants { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bn-merchants li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(60px, 30%) auto; align-items: center; gap: var(--s3); font-size: var(--fs-sm); }
+.bn-merchants .grow { display: flex; gap: 6px; align-items: baseline; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn-merchants small { color: var(--ink-3); font-size: var(--fs-xs); }
+.bn-merchants strong { font-variant-numeric: tabular-nums; font-weight: 500; }
+.bn-mbar { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden; }
+.bn-mbar > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+.bn-tools { display: grid; gap: var(--s3); margin-bottom: var(--s3); }
+@media (min-width: 760px) { .bn-tools { grid-template-columns: 1fr auto; align-items: center; } }
+.bn-tools .st-seg { overflow-x: auto; max-width: 100%; }
+.bn-tools .st-seg button { white-space: nowrap; }
+.bn-search { position: relative; display: block; }
+.bn-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.bn-search .input { width: 100%; padding-left: 38px; }
+.bn-none { color: var(--ink-2); }
+
+.bn-month { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s2) var(--s4); margin-bottom: var(--s3); }
+.bn-month h2 { display: flex; justify-content: space-between; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); margin: var(--s2) 0 0; font-variant-numeric: tabular-nums; }
+.bn-month .st-receipt small svg { vertical-align: -1px; }
+.bn-tag { justify-self: start; font-size: var(--fs-xs); padding: 1px 7px; border-radius: 999px; background: var(--sunk); color: var(--ink-2); }
+.bn-tag.is-due { background: color-mix(in oklab, var(--danger) 14%, transparent); color: var(--danger); }
+.bn-tag.is-warr { background: color-mix(in oklab, var(--accent) 14%, transparent); color: var(--accent); }
+.bn-more { width: 100%; margin-bottom: var(--s3); }
+.bn-export { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: center; margin: var(--s3) 0 var(--s6); }
+.bn-export .btn { gap: 6px; }
+
+.bn-add, .bn-detail { display: grid; gap: var(--s4); }
+.bn-fields { display: grid; gap: var(--s3); }
+.bn-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.bn-row2 .input { min-width: 0; width: 100%; }
+.bn-inline { display: flex; gap: 6px; align-items: center; }
+.bn-inline .input { flex: 1; }
+.bn-preview { max-height: 220px; max-width: 100%; justify-self: center; border-radius: var(--r-md); border: 1px solid var(--line); object-fit: contain; }
+.bn-pdf { display: flex; align-items: center; gap: var(--s2); padding: var(--s3); background: var(--sunk); border-radius: var(--r-md); color: var(--ink-2); overflow-wrap: anywhere; }
+.bn-check { display: flex; gap: var(--s2); align-items: flex-start; }
+.bn-original { display: grid; justify-items: center; gap: var(--s2); text-decoration: none; color: var(--accent); }
+.bn-original img { max-height: 320px; max-width: 100%; border-radius: var(--r-md); border: 1px solid var(--line); object-fit: contain; background: var(--sunk); }
+.bn-original span { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-sm); }
+.bn-detail h3 { font-size: var(--fs-md); margin: 0 0 var(--s2); }
+.bn-items { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
+.bn-items li { display: flex; justify-content: space-between; gap: var(--s3); padding: 4px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.bn-items li:last-child { border-bottom: 0; }
+.bn-detail .btn-danger { justify-self: start; gap: 6px; }

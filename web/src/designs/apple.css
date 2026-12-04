@@ -1019,10 +1019,7 @@
 [data-design='apple'] .bar > span { background: var(--accent); border-radius: 4px; }
 [data-design='apple'] .month .col { background: var(--accent); border-radius: 6px 6px 0 0; }
 [data-design='apple'] .month small { color: var(--ink-2); }
-[data-design='apple'] .cat-stats li, [data-design='apple'] .pr-table td { border-color: var(--sep); border-bottom-width: 0.5px; }
-[data-design='apple'] .pr-table td { border-top-width: 0.5px; }
-[data-design='apple'] .pr-down { color: var(--accent); }
-[data-design='apple'] .pr-up { color: var(--danger); }
+[data-design='apple'] .cat-stats li { border-color: var(--sep); border-bottom-width: 0.5px; }
 [data-design='apple'] .ai-admin .meter { background: var(--fill-3); }
 [data-design='apple'] .ai-admin .meter-fill { background: var(--accent); }
 [data-design='apple'] .ai-admin input[type=range] { accent-color: var(--accent); }

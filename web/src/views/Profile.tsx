@@ -1,7 +1,7 @@
 // Profil: das Blatt hinter dem Profil-Symbol auf „Heute“ (und unten in der Seitenleiste am Desktop).
 // Hier liegt, was man seltener braucht: Kundenkarten, Vorrat und Listen, Statistik, Einstellungen, Verwaltung.
 import { Glyph, Icon, Sheet } from '../ui';
-import { t } from '../i18n';
+import { getLang, t } from '../i18n';
 import { useStore } from '../store';
 
 export function Profile({ open, onClose, onNewList }: { open: boolean; onClose: () => void; onNewList: () => void }) {
@@ -19,6 +19,7 @@ export function Profile({ open, onClose, onNewList }: { open: boolean; onClose: 
         <ul class="more-list profile-main" onClick={onClose}>
           <li><a href="/cards" class="profile-big"><Glyph name="card" size={24} /><span class="grow">{t('nav.cards')}</span><Glyph name="forward" size={18} /></a></li>
           <li><a href="/stats"><Glyph name="chart" />{t('nav.stats')}</a></li>
+          <li><a href="/bons"><Glyph name="file" />{getLang() === 'en' ? 'Receipts' : 'Bons'}</a></li>
           <li><a href="/settings"><Glyph name="gear" />{t('nav.settings')}</a></li>
           {me?.role === 'admin' && <li><a href="/admin"><Glyph name="shield" />{t('nav.admin')}</a></li>}
         </ul>

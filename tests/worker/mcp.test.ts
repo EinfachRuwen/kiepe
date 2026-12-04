@@ -67,6 +67,10 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     await tool('complete_items', { list_id: listId, clear_done: true });
 
     await tool('update_list', { list_id: listId, name: 'Samstag' });
+    await tool('update_list', { list_id: listId, archived: true });
+    expect((await tool('list_lists')).map((x: any) => x.id)).not.toContain(listId);
+    expect((await tool('list_lists', { archived: true })).map((x: any) => x.id)).toEqual([listId]);
+    await tool('update_list', { list_id: listId, archived: false });
     expect((await tool('list_lists')).find((x: any) => x.id === listId).name).toBe('Samstag');
 
     const tpl = await tool('create_list', { name: 'Basis', kind: 'template' });
@@ -99,8 +103,115 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     expect((await tool('get_list', { list_id: listId })).items).toHaveLength(0);
     expect(JSON.stringify(await tool('get_prices', { name: 'Milch' }))).toContain('119');
     const prices = await tool('get_prices', { name: 'Butter' });
+    // von Hand eingetragener Preis zählt als bekannter Preis
+    const k = await (await worker.fetch(new Request('https://kiepe.example/api/prices/known', { headers: { authorization: `Bearer ${tokens.rw}` } }), env, ctx)).json() as any;
+    expect(k.prices['n:butter'][0].c).toBe(249);
     expect(JSON.stringify(prices)).toContain('249');
     await tool('delete_store', { store_id: s.id });
+  });
+
+  it('Kassenbon wird Einkauf: Kaufverlauf mit Bon-Datum, Statistik, doppelt erkannt, löschbar', async () => {
+    const { id: listId } = await tool('create_list', { name: 'Unterwegs' });
+    await tool('add_items', { list_id: listId, items: ['Milch'] });
+    const s = await tool('create_store', { name: 'Aldi' });
+    const s2 = await tool('create_store', { name: 'Rewe' });
+    const bon = { list_id: listId, store_id: s.id, date: '2026-11-03', lines: [{ name: 'H-MILCH 1,5% 1L', price: 0.99 }, { name: 'BANANEN', price: 1.49 }, { name: 'KASSENZETTEL XQZ', price: 0.5 }] };
+    const r = await tool('apply_receipt', bon);
+    expect(r).toMatchObject({ checked: 1, saved: 3 });
+    expect((await tool('apply_receipt', bon)).duplicate).toBe(true);
+    await tool('apply_receipt', { list_id: listId, store_id: s2.id, date: '2026-11-10', lines: [{ name: 'Milch', price: 1.19 }] });
+
+    const hist = await tool('get_purchase_history', { days: 3650 });
+    expect(hist.purchases).toHaveLength(4);
+    expect(hist.purchases.filter((p: any) => p.name === 'Milch').map((p: any) => p.boughtAt.slice(0, 10)).sort()).toEqual(['2026-11-03', '2026-11-10']);
+    expect(hist.purchases.find((p: any) => /banane/i.test(p.name)).category).toBeTruthy();
+
+    const cmp = await tool('compare_stores', {});
+    expect(cmp.items[0]).toMatchObject({ name: 'Milch', cheapest: 'Aldi', saveCents: 20 });
+    const recs = (await tool('list_receipts', {})).receipts;
+    expect(recs.map((x: any) => [x.date, x.store, x.totalCents])).toEqual([['2026-11-10', 'Rewe', 119], ['2026-11-03', 'Aldi', 298]]);
+    expect((await tool('get_receipt', { receipt_id: recs[1].id })).items).toHaveLength(3);
+
+    const st = await (await worker.fetch(new Request('https://kiepe.example/api/stats?days=365', { headers: { authorization: `Bearer ${tokens.rw}` } }), env, ctx)).json() as any;
+    expect(st.kpi).toMatchObject({ trips: 2, items: 4, spendCents: 417 });
+    expect(st.receipts).toHaveLength(2);
+    expect(st.cheaper[0].name).toBe('Milch');
+
+    await tool('delete_receipt', { receipt_id: recs[0].id });
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(3);
+  });
+
+  it('Bon-Ablage: ablegen mit Original, suchen, Fristen, Art wechseln, Positionen, Export', async () => {
+    const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    const api = async (method: string, path: string, body?: unknown) => {
+      const r = await worker.fetch(new Request(`https://kiepe.example${path}`, { method, headers: { authorization: `Bearer ${tokens.rw}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }), env, ctx);
+      return r;
+    };
+    await tool('create_list', { name: 'Zuhause' });
+    const f = await tool('save_receipt', { merchant: 'MediaMarkt', date: '2026-11-20', total: 39.99, kind: 'other', lines: [{ name: 'Föhn Turbo 2000', price: 39.99 }], image_base64: PNG, warranty_until: '2028-11-20', note: 'für Lisa', external_id: 'mm:123' });
+    expect(f).toMatchObject({ kind: 'other', hasFile: true, merchant: 'MediaMarkt', totalCents: 3999, warrantyUntil: '2028-11-20', source: 'mcp', duplicate: false });
+    expect((await tool('save_receipt', { merchant: 'MediaMarkt', date: '2026-11-20', external_id: 'mm:123' })).duplicate).toBe(true);
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(0); // Sonstiges zählt nicht im Kaufverlauf
+
+    const k = await tool('save_receipt', { merchant: 'Kaufland', date: '2026-11-21', lines: [{ name: 'BUTTER', price: 2.49 }, { name: 'EIER 10ER', price: 3.29 }] });
+    expect(k).toMatchObject({ kind: 'groceries', totalCents: 578, lines: 2 });
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(2);
+
+    expect((await tool('search_receipts', { q: 'föhn' })).receipts.map((r: any) => r.id)).toEqual([f.id]);
+    expect((await tool('search_receipts', { q: 'lisa' })).receipts).toHaveLength(1);
+    expect((await tool('search_receipts', { kind: 'warranty' })).receipts.map((r: any) => r.id)).toEqual([f.id]);
+    expect((await tool('search_receipts', { kind: 'groceries' })).receipts.map((r: any) => r.id)).toEqual([k.id]);
+    expect((await tool('search_receipts', { from: '2026-11-21', to: '2026-11-30' })).receipts.map((r: any) => r.id)).toEqual([k.id]);
+
+    // Original fürs Nachlesen
+    const withImg = await rpc('tools/call', { name: 'get_receipt', arguments: { receipt_id: f.id, include_image: true } });
+    expect(withImg.result.content[1]).toMatchObject({ type: 'image', mimeType: 'image/png', data: PNG });
+    const file = await api('GET', `/api/receipts/${f.id}/file`);
+    expect(file.headers.get('content-type')).toBe('image/png');
+
+    // Art wechseln: Lebensmittel → Kaufverlauf, zurück → raus
+    await tool('update_receipt', { receipt_id: k.id, kind: 'other' });
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(0);
+    await tool('update_receipt', { receipt_id: k.id, kind: 'groceries', return_until: '2026-12-05' });
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(2);
+    const lines = await tool('set_receipt_lines', { receipt_id: k.id, lines: [{ name: 'Butter', price: 2.49 }, { name: 'Eier', price: 3.29 }, { name: 'Milch', price: 0.99 }] });
+    expect(lines.items.map((l: any) => l.name)).toEqual(['Butter', 'Eier', 'Milch']);
+    expect((await tool('get_purchase_history', { days: 3650 })).purchases).toHaveLength(3);
+    await tool('update_receipt', { receipt_id: k.id, return_until: '' });
+    expect((await tool('get_receipt', { receipt_id: k.id })).returnUntil).toBeNull();
+
+    // PDF über die REST-API (z. B. Home Assistant), Haushaltsbuch, CSV
+    const pdf = `data:application/pdf;base64,${btoa('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF')}`;
+    const p = await (await api('POST', '/api/receipts', { file: pdf, merchant: 'dm', date: '2026-11-22', totalCents: 1250, kind: 'other', externalId: 'dm:42' })).json() as any;
+    expect(p).toMatchObject({ hasFile: true, source: 'api', merchant: 'dm' });
+    expect((await api('GET', `/api/receipts/${p.id}/file`)).headers.get('content-type')).toBe('application/pdf');
+    const sum = await tool('get_receipt_summary', { months: 24 });
+    expect(sum.merchants.map((m: any) => m.merchant)).toEqual(expect.arrayContaining(['MediaMarkt', 'Kaufland', 'dm']));
+    const csv = await (await api('GET', '/api/receipts/export.csv')).text();
+    expect(csv).toContain('Föhn Turbo 2000;1;39,99');
+    expect(csv.split('\r\n').filter(Boolean)).toHaveLength(1 + 1 + 3 + 1);
+
+    // Text eines digitalen Bons (PDF-Textebene, Importskript): ohne KI gelesen
+    const t = await (await api('POST', '/api/receipts', { text: 'Kaufland\nMilch 0,99 A\nBananen 1,58 A\n2 x 0,79\nSumme 2,57\n02.12.2026', externalId: 'kaufland:77' })).json() as any;
+    expect(t).toMatchObject({ merchant: 'Kaufland', date: '2026-12-02', totalCents: 257, kind: 'groceries' });
+    expect(t.items.map((l: any) => [l.name, l.quantity])).toEqual([['Milch', null], ['Bananen', 2]]);
+
+    await tool('delete_receipt', { receipt_id: f.id });
+    expect((await api('GET', `/api/receipts/${f.id}/file`)).status).toBe(404);
+    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM photos').first()).toMatchObject({ n: 1 });
+  });
+
+  it('wandelt alte Bon-Preise einmalig in Einkäufe um und datiert abgehakte Käufe um', async () => {
+    const { id: listId } = await tool('create_list', { name: 'Zuhause' });
+    const day = Date.parse('2026-10-01T12:00:00Z');
+    // Stand vor den Einkäufen: Preise ohne Bon, ein abgehakter Kauf mit falschem Datum (heute)
+    await env.DB.prepare("INSERT INTO prices (id, user_id, list_id, store_id, name, norm, catalog_id, price_cents, quantity_text, bought_at, source) VALUES ('p1', 'u1', ?, NULL, 'Butter', 'butter', NULL, 249, '', ?, 'receipt'), ('p2', 'u1', ?, NULL, 'Eier', 'eier', NULL, 150, '2×', ?, 'receipt')").bind(listId, day, listId, day).run();
+    await env.DB.prepare("INSERT INTO purchases (id, list_id, user_id, name, price_cents, purchased_at) VALUES ('k1', ?, 'u1', 'Butter', 249, ?)").bind(listId, Date.now()).run();
+    await env.DB.prepare("DELETE FROM settings WHERE key = 'receipts_backfill'").run();
+    const recs = (await tool('list_receipts', {})).receipts;
+    expect(recs).toEqual([expect.objectContaining({ date: '2026-10-01', totalCents: 549, lines: 2 })]);
+    const hist = (await tool('get_purchase_history', { days: 3650 })).purchases;
+    expect(hist.map((p: any) => [p.name, p.priceCents, p.boughtAt.slice(0, 10)]).sort()).toEqual([['Butter', 249, '2026-10-01'], ['Eier', 300, '2026-10-01']]);
   });
 
   it('Essensplan, Vorschläge, Was kann ich kochen, Saison, Rezept-Extras', async () => {

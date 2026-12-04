@@ -756,3 +756,4 @@ textarea.mono, .prose-code { font-family: ui-monospace, SFMono-Regular, Menlo, C
 .crash-h { margin: 0; font-family: var(--serif); font-size: var(--fs-xl); line-height: 1.25; }
 .crash-b { margin: 0 0 var(--s2); color: var(--ink-2); }
 .spinner-slow { display: block; margin-top: var(--s3); color: var(--ink-2); font-size: var(--fs-sm); text-align: center; }
+.paid-hint { display: block; margin-top: 4px; font-size: var(--fs-xs); color: var(--ink-3); }

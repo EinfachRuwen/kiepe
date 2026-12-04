@@ -9,6 +9,7 @@ import { normalize } from '../shared/normalize';
 import { HttpError } from './util';
 import { ICON_STYLE, createIcon, deleteIcon, listIcons } from './icons';
 import { fullStats, purchaseHistory, repurchase } from './insights';
+import { bonFileId } from './bons';
 import { type McpTool, arr, bool, cents, defined, num, obj, rest, str, DAY } from './mcp-kit';
 
 const LIST = str('ID der Liste (aus list_lists)');
@@ -26,13 +27,26 @@ async function needItem(c: Context<AppEnv>, a: AuthInfo, listId: string, ref: st
 }
 const itemOut = (i: any) => i && ({ id: i.id, name: i.name, spec: i.spec, category: i.category, status: i.status, due: i.dueDate, price: i.priceCents != null ? i.priceCents / 100 : null, stock: i.stock, recurDays: i.recurDays });
 
+/** Original eines Bons als Base64 (D1 oder R2). */
+async function fileOf(c: Context<AppEnv>, a: AuthInfo, receiptId: string): Promise<{ mime: string; data: string }> {
+  const id = await bonFileId(c.env, a.user.id, receiptId);
+  const p = await c.env.DB.prepare('SELECT mime, data, r2 FROM photos WHERE id = ?').bind(id).first<{ mime: string; data: string | null; r2: number }>();
+  if (!p) throw new HttpError(404, 'not_found', 'Original nicht gefunden');
+  if (p.data) return { mime: p.mime, data: p.data };
+  const obj = p.r2 && c.env.PHOTOS ? await c.env.PHOTOS.get(`photos/${id}`) : null;
+  if (!obj) throw new HttpError(404, 'not_found', 'Original nicht gefunden');
+  const bytes = new Uint8Array(await obj.arrayBuffer());
+  let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { mime: p.mime, data: btoa(s) };
+}
+
 export const listTools: McpTool[] = [
   // ---------- Listen ----------
   {
     name: 'list_lists', title: 'Listen anzeigen',
-    description: 'Alle Einkaufslisten des Kontos mit Anzahl offener Artikel. / All shopping lists of the account.',
-    inputSchema: obj({}), scope: 'read',
-    run: async (a, _args, c) => (await listsForUser(c.env, a.user.id)).map((l) => ({ id: l.id, name: l.name, kind: l.kind, openItems: l.openCount, members: l.memberCount, role: l.role })),
+    description: 'Alle Einkaufslisten des Kontos mit Anzahl offener Artikel; archived=true zeigt die archivierten. / All shopping lists of the account.',
+    inputSchema: obj({ archived: bool('archivierte Listen zeigen') }), scope: 'read',
+    run: async (a, args, c) => (await listsForUser(c.env, a.user.id, { archived: !!args.archived })).map((l) => ({ id: l.id, name: l.name, kind: l.kind, openItems: l.openCount, members: l.memberCount, role: l.role })),
   },
   {
     name: 'get_list', title: 'Liste lesen',
@@ -199,9 +213,9 @@ export const listTools: McpTool[] = [
     run: async (a, args, c) => repurchase(c.env, a.user.id, { limit: Number(args.limit) || undefined, minConfidence: Number(args.min_confidence) || undefined }),
   },
   {
-    name: 'get_prices', title: 'Gespeicherte Preise',
-    description: 'Zuletzt bezahlte Preise (aus Kassenbons und Eingaben), optional für einen Artikel. Preise in Cent.',
-    inputSchema: obj({ name: str('Artikelname (optional)') }), scope: 'read',
+    name: 'get_prices', title: 'Preise eines Artikels',
+    description: 'Zuletzt bezahlter Preis eines Artikels je Laden (aus Kassenbons und Eingaben). Preise in Cent.',
+    inputSchema: obj({ name: str('Artikelname') }, ['name']), scope: 'read',
     run: async (_a, args, c) => rest(c, 'GET', '/api/prices', undefined, { name: args.name }),
   },
   {
@@ -209,6 +223,87 @@ export const listTools: McpTool[] = [
     description: 'Wie sich Preise häufig gekaufter Artikel im Zeitraum entwickelt haben (teurer/billiger). Preise in Cent.',
     inputSchema: obj({ days: num('Zeitraum 7 bis 365 Tage (Standard 90)') }), scope: 'read',
     run: async (_a, args, c) => rest(c, 'GET', '/api/prices/trends', undefined, { days: args.days }),
+  },
+  {
+    name: 'compare_stores', title: 'Wo ist es günstiger?',
+    description: 'Artikel mit Preisen aus mindestens zwei Läden, sortiert nach möglicher Ersparnis: günstigster Laden und Preis je Laden. Preise in Cent.',
+    inputSchema: obj({ limit: num('max. Artikel (Standard 10)') }), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', '/api/prices/compare', undefined, { limit: args.limit }),
+  },
+  {
+    name: 'search_receipts', title: 'Bons suchen',
+    description: 'Bon-Ablage durchsuchen (alle Kassenbons und Rechnungen, nicht nur Lebensmittel): q sucht in Händler, Positionen und Notiz („Wann habe ich den Föhn gekauft?“), kind filtert (groceries = Lebensmittel, other = Sonstiges, warranty = mit laufender Umtausch-/Garantiefrist), from/to den Zeitraum. Beträge in Cent, neueste zuerst.',
+    inputSchema: obj({ q: str('Suchtext (optional)'), kind: { type: 'string', enum: ['groceries', 'other', 'warranty'] }, from: DAY, to: DAY, limit: num('max. Bons (Standard 30)'), offset: num('überspringen (Blättern)') }), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', '/api/receipts', undefined, { q: args.q, kind: args.kind, from: args.from, to: args.to, limit: args.limit, offset: args.offset }),
+  },
+  {
+    name: 'list_receipts', title: 'Einkäufe mit Kassenbon',
+    description: 'Neueste Bons der Ablage (Datum, Händler, Summe in Cent, Positionen, Fristen). Suchen und filtern: search_receipts.',
+    inputSchema: obj({ limit: num('max. Bons (Standard 30)') }), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', '/api/receipts', undefined, { limit: args.limit }),
+  },
+  {
+    name: 'get_receipt', title: 'Bon ansehen',
+    description: 'Ein Bon mit allen Positionen (ID aus search_receipts). include_image=true liefert das Original-Foto mit (PDF als Datei), z. B. um Positionen nachzulesen.',
+    inputSchema: obj({ receipt_id: str('ID des Bons'), include_image: bool('Original mitliefern') }, ['receipt_id']), scope: 'read',
+    run: async (a, args, c) => {
+      const d: any = await rest(c, 'GET', `/api/receipts/${enc(args.receipt_id)}`);
+      if (!args.include_image || !d.hasFile) return d;
+      const file = await fileOf(c, a, String(args.receipt_id));
+      return { ...d, mcpContent: [file.mime === 'application/pdf'
+        ? { type: 'resource', resource: { uri: `kiepe://receipt/${d.id}/file`, mimeType: file.mime, blob: file.data } }
+        : { type: 'image', mimeType: file.mime, data: file.data }] };
+    },
+  },
+  {
+    name: 'save_receipt', title: 'Bon ablegen',
+    description: 'Kassenbon oder Rechnung in der Bon-Ablage speichern, ohne Kiepe-KI: Lies den Bon selbst und gib merchant, date, total und lines an; das Foto/PDF (image_base64) wird als Original abgelegt (ohne R2 höchstens ca. 1,2 MB). kind "groceries" (Supermarkt, Standard) zählt in Preisen, Kaufverlauf und Statistik; "other" (Drogerie-Nonfood, Elektronik, Baumarkt, Kleidung …) nur in der Ablage, mit return_until/warranty_until für Erinnerungen. external_id (z. B. Bon-Nummer aus einer Händler-App) verhindert Doppelte. Mit list_id und Abhaken lieber apply_receipt.',
+    inputSchema: obj({
+      merchant: str('Händler, z. B. "Kaufland"'), date: DAY, total: num('Endbetrag in Euro'), kind: { type: 'string', enum: ['groceries', 'other'] },
+      lines: { type: 'array', description: 'Positionen (optional)', items: obj({ name: str('Text auf dem Bon'), price: num('Zeilenpreis in Euro'), quantity: num('Anzahl') }, ['name', 'price']) },
+      image_base64: str('Foto (JPEG/PNG/WebP) oder PDF als Base64 oder data:-URL (optional)'),
+      return_until: DAY, warranty_until: DAY, note: str('Notiz, z. B. "Föhn für Lisa"'), external_id: str('eindeutige Bon-ID der Quelle (optional)'),
+    }, ['merchant', 'date']), scope: 'write',
+    run: async (_a, args, c) => {
+      let file: string | undefined;
+      if (args.image_base64) {
+        const raw = String(args.image_base64);
+        file = raw.startsWith('data:') ? raw : `data:${raw.startsWith('JVBER') ? 'application/pdf' : raw.startsWith('iVBOR') ? 'image/png' : raw.startsWith('UklGR') ? 'image/webp' : 'image/jpeg'};base64,${raw}`;
+      }
+      const lines = (Array.isArray(args.lines) ? args.lines : []).slice(0, 300).map((l: any) => defined({ name: String(l.name ?? '').slice(0, 120) || '?', priceCents: cents(l.price) ?? 0, quantity: l.quantity ? Math.max(1, Math.round(Number(l.quantity))) : undefined }));
+      return rest(c, 'POST', '/api/receipts', defined({
+        merchant: args.merchant ? String(args.merchant).slice(0, 80) : undefined, date: args.date, totalCents: cents(args.total) ?? undefined, kind: args.kind,
+        lines, file, returnUntil: args.return_until, warrantyUntil: args.warranty_until, note: args.note ? String(args.note).slice(0, 500) : undefined,
+        externalId: args.external_id ? String(args.external_id) : undefined, source: 'mcp',
+      }));
+    },
+  },
+  {
+    name: 'update_receipt', title: 'Bon bearbeiten',
+    description: 'Angaben eines Bons ändern: Händler, Datum, Summe, Art (groceries/other; Wechsel nimmt Preise und Kaufverlauf heraus oder fügt sie hinzu), Umtausch-/Garantiefrist (leerer Text entfernt sie), Notiz.',
+    inputSchema: obj({ receipt_id: str('ID des Bons'), merchant: str('Händler'), date: DAY, total: num('Endbetrag in Euro'), kind: { type: 'string', enum: ['groceries', 'other'] }, return_until: str('JJJJ-MM-TT oder leer'), warranty_until: str('JJJJ-MM-TT oder leer'), note: str('Notiz') }, ['receipt_id']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'PATCH', `/api/receipts/${enc(args.receipt_id)}`, defined({
+      merchant: args.merchant, date: args.date, totalCents: args.total === undefined ? undefined : cents(args.total) ?? undefined, kind: args.kind, note: args.note,
+      returnUntil: args.return_until === undefined ? undefined : (args.return_until || null), warrantyUntil: args.warranty_until === undefined ? undefined : (args.warranty_until || null),
+    })),
+  },
+  {
+    name: 'set_receipt_lines', title: 'Bon-Positionen setzen',
+    description: 'Alle Positionen eines Bons ersetzen, z. B. nachdem du einen in der App nur abgelegten Bon gelesen hast (get_receipt mit include_image). Bei Lebensmittel-Bons werden Preise und Kaufverlauf neu aufgebaut.',
+    inputSchema: obj({ receipt_id: str('ID des Bons'), lines: { type: 'array', items: obj({ name: str('Text'), price: num('Zeilenpreis in Euro'), quantity: num('Anzahl') }, ['name', 'price']) } }, ['receipt_id', 'lines']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'PUT', `/api/receipts/${enc(args.receipt_id)}/lines`, { lines: (Array.isArray(args.lines) ? args.lines : []).slice(0, 300).map((l: any) => defined({ name: String(l.name ?? '').slice(0, 120) || '?', priceCents: cents(l.price) ?? 0, quantity: l.quantity ? Math.max(1, Math.round(Number(l.quantity))) : undefined })) }),
+  },
+  {
+    name: 'get_receipt_summary', title: 'Ausgaben (Haushaltsbuch)',
+    description: 'Ausgaben aller Bons der Ablage je Monat (getrennt nach Lebensmittel/Sonstiges) und je Händler, in Cent; dazu die Zahl der Bons mit laufender Frist.',
+    inputSchema: obj({ months: num('Monate (Standard 12, höchstens 24)') }), scope: 'read',
+    run: async (_a, args, c) => rest(c, 'GET', '/api/receipts/summary', undefined, { months: args.months }),
+  },
+  {
+    name: 'delete_receipt', title: 'Bon löschen',
+    description: 'Bon aus der Ablage löschen, samt Original, Preisen und Kaufverlauf (z. B. doppelt oder falsch übernommen). Abgehakte Artikel bleiben abgehakt. Vorher nachfragen.',
+    inputSchema: obj({ receipt_id: str('ID des Bons') }, ['receipt_id']), scope: 'write', destructive: true,
+    run: async (_a, args, c) => rest(c, 'DELETE', `/api/receipts/${enc(args.receipt_id)}`),
   },
   {
     name: 'scan_receipt', title: 'Kassenbon lesen',
@@ -222,11 +317,11 @@ export const listTools: McpTool[] = [
   },
   {
     name: 'apply_receipt', title: 'Kassenbon übernehmen',
-    description: 'Kassenbon übernehmen, den du selbst gelesen hast (kostet keine Kiepe-KI): Preise speichern und passende Artikel der Liste abhaken. Gib name wie auf dem Bon und price an; item (Artikel der Liste, ID oder Name) ist optional, ohne item ordnet Kiepe selbst zu (wie in der App, versteht Bon-Kürzel wie "H-MILCH 1,5% 1L"). Sichere Zuordnungen werden abgehakt, unsichere nur gemeldet (status "unsicher"): dann nachfragen und mit item erneut senden. preview=true zeigt die Zuordnung, ohne etwas zu speichern. Die Antwort sagt pro Zeile, wohin sie ging.',
+    description: 'Kassenbon übernehmen, den du selbst gelesen hast (kostet keine Kiepe-KI): Preise speichern und passende Artikel der Liste abhaken. Gib name wie auf dem Bon und price an; item (Artikel der Liste, ID oder Name) ist optional, ohne item ordnet Kiepe selbst zu (wie in der App, versteht Bon-Kürzel wie "H-MILCH 1,5% 1L"). Sichere Zuordnungen werden abgehakt, unsichere nur gemeldet (status "unsicher"): dann nachfragen und mit item erneut senden. preview=true zeigt die Zuordnung, ohne etwas zu speichern. Die Antwort sagt pro Zeile, wohin sie ging. Ein Bon wird ein Einkauf mit Datum (date vom Bon angeben!) und Laden; jede Zeile zählt im Kaufverlauf, in der Statistik und für „bald wieder fällig“. Derselbe Bon zweimal wird erkannt (duplicate=true). Die Liste ist für die Preise egal, aber nur Artikel dieser Liste werden abgehakt.',
     inputSchema: obj({
       list_id: LIST,
       lines: { type: 'array', description: 'Positionen', items: obj({ name: str('Text auf dem Bon'), price: num('Preis in Euro (Gesamtpreis der Zeile)'), item: str('Artikel der Liste, ID oder Name (optional)'), clean_name: str('verständlicher Name für den Preisverlauf, z. B. "Butter" (optional)'), check: bool('abhaken (Standard true)'), quantity: num('Anzahl') }, ['name', 'price']) },
-      store_id: str('Laden (optional, sonst der Laden der Liste)'), date: DAY, preview: bool('nur zeigen, nichts speichern'),
+      store_id: str('Laden (optional, sonst der Laden der Liste)'), date: DAY, preview: bool('nur zeigen, nichts speichern'), image_base64: str('Foto des Bons als Base64 oder data:-URL, wird als Original in der Bon-Ablage gespeichert (optional)'),
     }, ['list_id', 'lines']), scope: 'write',
     run: async (a, args, c) => {
       const listId = String(args.list_id);
@@ -255,7 +350,9 @@ export const listTools: McpTool[] = [
       if (args.preview) return { preview: true, lines: out };
       const lines = result.map((r: any, i: number) => defined({ itemId: r.status === 'unsicher' ? undefined : r.itemId, name: r.saved_as, priceCents: input[i].price, check: r.status !== 'unsicher' && r.check, quantity: input[i].quantity }));
       if (!lines.length) throw new HttpError(400, 'empty', 'Keine Positionen angegeben');
-      const res = await rest(c, 'POST', `/api/lists/${enc(listId)}/receipt/apply`, defined({ lines, storeId: args.store_id, date: args.date }));
+      const raw = args.image_base64 ? String(args.image_base64) : '';
+      const file = raw ? (raw.startsWith('data:') ? raw : `data:${raw.startsWith('iVBOR') ? 'image/png' : 'image/jpeg'};base64,${raw}`) : undefined;
+      const res = await rest(c, 'POST', `/api/lists/${enc(listId)}/receipt/apply`, defined({ lines, storeId: args.store_id, date: args.date, file }));
       return { ...res, lines: out };
     },
   },

@@ -109,6 +109,8 @@ Werkzeuge für Listen und Artikel: `list_lists`, `get_list`, `create_list`, `upd
 
 Werkzeuge für Einkauf und Preise: `scan_receipt`, `apply_receipt` (Kassenbon übernehmen), `get_prices`, `get_price_trends`, `list_stores`, `create_store`, `update_store`, `delete_store` (Läden und Reihenfolge der Gänge), `get_stats`, `get_purchase_history`, `get_repurchase_suggestions`.
 
+Bon-Ablage (alle Kassenbons und Rechnungen mit Original, Fristen und Export): `save_receipt`, `search_receipts`, `get_receipt`, `update_receipt`, `set_receipt_lines`, `get_receipt_summary`, `delete_receipt`. Automatischer Import per REST (z. B. Home Assistant): siehe [docs/BONS.md](docs/BONS.md).
+
 Werkzeuge für den Alltag: `get_today` (wie der Heute-Bildschirm), `plan_meal`, `get_meal_plan`, `update_meal`, `delete_meal`, `meal_plan_to_list`, `suggest_meals` (ohne KI), `suggest_week_ai`, `what_can_i_cook` (nach Vorrat, auch „Reste verwerten“), `get_seasonal`.
 
 Werkzeuge für Rezepte: `list_cookbooks`, `list_recipes` (Suche und Filter), `get_recipe` (auch skaliert und umgerechnet), `create_recipe`, `update_recipe`, `delete_recipe`, `duplicate_recipe`, `move_recipe`, `import_recipe` (Webseite samt Foto), `import_recipe_text`, `add_recipe_to_list`, `export_recipe` (Markdown/Text), `share_recipe` (öffentlicher Link), `translate_recipe`, `estimate_nutrition`, `add_recipe_photo`, `get_recipe_comments`, `add_recipe_comment`, `delete_recipe_comment`, `rename_recipe_tag`, `list_recipe_folders`, `create_recipe_folder`, `list_cookbook_members`, `invite_to_cookbook`, `log_cooked`.

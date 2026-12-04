@@ -339,8 +339,6 @@
 [data-design='klar'] .rc-sum { border-top-color: var(--ink); }
 [data-design='klar'] .rc-sum strong { font-weight: 600; }
 [data-design='klar'] .rc-link { color: var(--ink); }
-[data-design='klar'] .pr-table th { color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--ink); }
-[data-design='klar'] .pr-down { color: var(--ink); font-weight: 600; }
 [data-design='klar'] .settings section { border-bottom-color: var(--rule); }
 [data-design='klar'] .settings section > h2 { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.02em; }
 [data-design='klar'] .settings .sec-ico { color: var(--ink); }

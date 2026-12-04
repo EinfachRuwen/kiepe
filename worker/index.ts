@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { todayRoutes } from './routes/today';
 import { aiWeekRoutes } from './routes/aiweek';
 import { receiptRoutes } from './routes/receipt';
+import { bonReminders } from './bons';
 import { iconResponse } from './icons';
 import type { AppEnv, Env } from './env';
 import { ensureSchema, getSetting, getSettings } from './db';
@@ -90,6 +91,14 @@ app.use('*', async (c, next) => {
 app.get('/api/health', (c) => c.json({ ok: true }));
 app.get('/api/openapi.json', (c) => c.json(openApiSpec(baseUrl(c.req.raw, c.env))));
 app.all('/mcp', mcpHandler);
+// Teilen-Ziel ohne Service Worker (erster Start): Text/Link weiterreichen, Dateien landen beim nächsten Mal über den Service Worker
+app.post('/share', async (c) => {
+  const form = await c.req.formData().catch(() => null);
+  const q = new URLSearchParams();
+  for (const k of ['title', 'text', 'url']) { const v = form?.get(k); if (typeof v === 'string' && v) q.set(k, v.slice(0, 4000)); }
+  const file = form?.get('file');
+  return c.redirect(file && typeof file !== 'string' ? '/bons' : `/share?${q}`, 303);
+});
 app.get('/api/icons/:id', (c) => iconResponse(c.env, c.req.param('id')));
 
 // Öffentliche Rezept-Links: ohne Anmeldung lesbar
@@ -183,11 +192,12 @@ async function daily(env: Env) {
     env.DB.prepare('DELETE FROM guest_links WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
     env.DB.prepare('DELETE FROM activity WHERE created_at < ?').bind(t - 90 * 864e5),
     env.DB.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(t - 365 * 864e5),
-    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL) AND id NOT IN (SELECT image_id FROM recipes WHERE image_id IS NOT NULL) AND id NOT IN (SELECT photo_id FROM recipe_photos)').bind(t - 7 * 864e5),
+    env.DB.prepare('DELETE FROM photos WHERE r2 = 0 AND created_at < ? AND id NOT IN (SELECT photo_id FROM list_items WHERE photo_id IS NOT NULL) AND id NOT IN (SELECT image_id FROM recipes WHERE image_id IS NOT NULL) AND id NOT IN (SELECT photo_id FROM recipe_photos) AND id NOT IN (SELECT file_id FROM receipts WHERE file_id IS NOT NULL)').bind(t - 7 * 864e5),
     env.DB.prepare("DELETE FROM settings WHERE key LIKE 'rev_d1_:%' AND substr(key, 9) < ?").bind(new Date(t - 3 * 864e5).toISOString().slice(0, 10)),
     env.DB.prepare('DELETE FROM cookbook_invites WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),
   ]);
   await makeAheadReminders(env).catch((e) => console.error('Vorbereiten-Erinnerung', e));
+  await bonReminders(env).catch((e) => console.error('Bon-Erinnerung', e));
   await dailyMaintenance(env, critical); // Kaufhistorie, Fehlerübersicht, Sicherung nach R2
   if (critical) return; // Tageslimit fast erreicht: Tagesüberblick-Mails entfallen heute
   const settings = await getSettings(env);

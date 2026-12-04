@@ -112,7 +112,7 @@ describe.skipIf(!hasSqlite)('Kassenbon: API', () => {
       { itemId: milk.match.itemId, name: 'Milch', priceCents: 119, check: true },
       { itemId: ban.match.itemId, name: 'Bananen', priceCents: 380, quantity: 2, check: false },
     ] });
-    expect(ap.body).toEqual({ checked: 1, saved: 2 });
+    expect(ap.body).toMatchObject({ checked: 1, saved: 2, receiptId: expect.any(String) });
     const items = await env.DB.prepare('SELECT name, status, price_cents FROM list_items ORDER BY name').all();
     expect(items.results.find((i: any) => i.name === 'Milch')).toMatchObject({ status: 'done', price_cents: 119 });
     expect(items.results.find((i: any) => i.name === 'Bananen')).toMatchObject({ status: 'open', price_cents: 380 });

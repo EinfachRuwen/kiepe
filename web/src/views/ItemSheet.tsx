@@ -4,6 +4,7 @@ import { runIconReset } from '../lib/iconreset';
 import { t, getLang } from '../i18n';
 import { Button, Field, Icon, IconButton, IconPicker, Sheet } from '../ui';
 import { formatMoney, parseMoney, shrinkImage } from '../lib/device';
+import { pricesOf, useKnownPrices } from '../lib/prices';
 import { api } from '../api';
 import { applyQty, hasOpt, hasQty, suggestSpecs, toggleOpt } from '../../../shared/specs';
 import { stepSpec } from '../../../shared/quantity';
@@ -20,6 +21,7 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
   const [iconChoice, setIconChoice] = useState<'manual' | 'auto' | null>(null); // null: Icon nicht angefasst, bleibt wie es ist
   const [category, setCategory] = useState(item.category ?? 'other');
   const [price, setPrice] = useState(item.priceCents ? formatMoney(item.priceCents, 'EUR', getLang()).replace(/[^\d,.]/g, '') : '');
+  const paid = pricesOf(useKnownPrices(), item);
   const [due, setDue] = useState(item.dueDate ?? '');
   const [recur, setRecur] = useState(item.recurDays ? String(item.recurDays) : '');
   const [stock, setStock] = useState(item.stock ?? 2);
@@ -111,7 +113,15 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
               {categories.map((c) => <option value={c.id}>{categoryName(c.id)}</option>)}
             </select>
           </Field>
-          <Field label={t('item.price')}><input class="input" inputMode="decimal" value={price} placeholder="0,00" onInput={(e) => setPrice((e.target as HTMLInputElement).value)} /></Field>
+          <Field label={t('item.price')}>
+            <input class="input" inputMode="decimal" value={price} placeholder={paid[0] ? formatMoney(paid[0].c, 'EUR', getLang()).replace(/[^\d,.]/g, '') : '0,00'} onInput={(e) => setPrice((e.target as HTMLInputElement).value)} />
+            {paid.length > 0 && (
+              <small class="paid-hint">
+                {getLang() === 'en' ? 'Paid: ' : 'Bezahlt: '}
+                {paid.map((p, i) => <span key={i}>{i ? ' · ' : ''}{formatMoney(p.c, 'EUR', getLang())}{p.s ? ` ${getLang() === 'en' ? 'at' : 'bei'} ${p.s}` : ''}{i === 0 && paid.length > 1 && paid.some((x) => x.s) ? (getLang() === 'en' ? ' (cheapest)' : ' (am günstigsten)') : ''}</span>)}
+              </small>
+            )}
+          </Field>
           <Field label={t('item.due')}><input class="input" type="date" value={due} onInput={(e) => setDue((e.target as HTMLInputElement).value)} /></Field>
           <Field label={t('item.recur')}><input class="input" inputMode="numeric" value={recur} placeholder="7" onInput={(e) => setRecur((e.target as HTMLInputElement).value.replace(/\D/g, ''))} /></Field>
         </div>

@@ -7,6 +7,7 @@ import { getLang } from '../i18n';
 import { formatMoney } from '../lib/device';
 import { normalize } from '../../../shared/normalize';
 import { prepareImage } from '../recipes/image';
+import { refreshKnownPrices } from '../lib/prices';
 import { Button, Glyph, Sheet, Spinner } from '../ui';
 
 const de = {
@@ -14,14 +15,14 @@ const de = {
   camera: 'Foto aufnehmen', file: 'Aus Fotos wählen', reading: 'Bon wird gelesen …', total: 'Summe', bon: 'laut Bon {sum}', apply: 'Übernehmen', again: 'Anderes Foto',
   unsure: 'unsicher', none: 'nicht zugeordnet', change: 'Zuordnung ändern', search: 'Artikel suchen', noMatch: 'Nur Preis speichern', onList: 'auf der Liste',
   done: '{n} abgehakt, {p} Preise gespeichert', bad: 'Das Foto konnte nicht gelesen werden.', prices: 'Preise', pItem: 'Artikel', pLast: 'Letzter Preis', pChange: 'Seit {d} Tagen',
-  pHint: 'Aus gescannten Kassenbons. Prozent gegenüber dem ersten Preis im Zeitraum.', include: 'Position übernehmen',
+  pHint: 'Aus gescannten Kassenbons. Prozent gegenüber dem ersten Preis im Zeitraum.', include: 'Position übernehmen', dupe: 'Diesen Bon gibt es schon, er wurde nicht doppelt gezählt.',
 };
 const en: typeof de = {
   title: 'Receipt', link: 'Photograph receipt', hint: 'Photo of the receipt: Kiepe reads the lines, checks off what you bought and remembers the prices.',
   camera: 'Take photo', file: 'Choose from photos', reading: 'Reading receipt …', total: 'Total', bon: 'on receipt {sum}', apply: 'Apply', again: 'Other photo',
   unsure: 'unsure', none: 'not matched', change: 'Change match', search: 'Search items', noMatch: 'Save price only', onList: 'on the list',
   done: '{n} checked off, {p} prices saved', bad: 'The photo could not be read.', prices: 'Prices', pItem: 'Item', pLast: 'Last price', pChange: 'Last {d} days',
-  pHint: 'From scanned receipts. Percent compared with the first price in the period.', include: 'Include line',
+  pHint: 'From scanned receipts. Percent compared with the first price in the period.', include: 'Include line', dupe: 'This receipt was already added and was not counted twice.',
 };
 type K = keyof typeof de;
 const rt = (k: K, v?: Record<string, string | number>) => { let s: string = (getLang() === 'en' ? en : de)[k]; for (const [a, b] of Object.entries(v ?? {})) s = s.replaceAll(`{${a}}`, String(b)); return s; };
@@ -63,6 +64,7 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
   const [lines, setLines] = useState<Line[]>([]);
   const [edit, setEdit] = useState(-1);
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
   const cam = useRef<HTMLInputElement>(null);
   const pick = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open) { setPhase('pick'); setRead(null); setLines([]); setEdit(-1); } }, [open]);
@@ -73,7 +75,9 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
     try {
       const small = await prepareImage(file, 1800);
       if (!small) throw new Error(rt('bad'));
-      const r = await post<Read>(`/api/lists/${listId}/receipt`, { image: await toDataUrl(small), ...(detail?.list.store ? { storeId: detail.list.store.id } : {}) });
+      const image = await toDataUrl(small);
+      setPhoto(image);
+      const r = await post<Read>(`/api/lists/${listId}/receipt`, { image, ...(detail?.list.store ? { storeId: detail.list.store.id } : {}) });
       setRead(r);
       setLines(r.lines.map((l) => ({ ...l, on: !!l.match })));
       setPhase('review');
@@ -86,12 +90,14 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
     setBusy(true);
     try {
       const chosen = lines.filter((l) => l.on);
-      const r = await post<{ checked: number; saved: number }>(`/api/lists/${listId}/receipt/apply`, {
+      const r = await post<{ checked: number; saved: number; duplicate?: boolean }>(`/api/lists/${listId}/receipt/apply`, {
         lines: chosen.map((l) => ({ ...(l.match?.itemId ? { itemId: l.match.itemId } : {}), name: l.match?.name ?? l.text, priceCents: l.priceCents, check: true, ...(l.quantity ? { quantity: l.quantity } : {}) })),
         ...(detail?.list.store ? { storeId: detail.list.store.id } : {}), ...(read?.date ? { date: read.date } : {}),
+        ...(photo ? { file: photo } : {}), // Original in die Bon-Ablage
       });
       await refreshList(listId).catch(() => undefined);
-      toast(rt('done', { n: r.checked, p: r.saved }));
+      refreshKnownPrices();
+      toast(r.duplicate ? rt('dupe') : rt('done', { n: r.checked, p: r.saved }));
       onClose();
     } catch (e) { errorToast(e); } finally { setBusy(false); }
   };
@@ -163,24 +169,3 @@ function MatchEditor({ detail, onPick }: { detail: ListDetail | undefined; onPic
   );
 }
 
-/** Statistik: Preise einzelner Artikel und ihre Veränderung, ruhig und tabellarisch. */
-export function PriceStats() {
-  const [d, setD] = useState<{ days: number; items: Array<{ name: string; lastCents: number; changePct: number | null }> } | null>(null);
-  useEffect(() => { get('/api/prices/trends').then(setD).catch(() => setD(null)); }, []);
-  if (!d?.items.length) return null;
-  const pct = (n: number | null) => (n === null ? '–' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString(getLang(), { maximumFractionDigits: 0 })} %`);
-  return (
-    <section>
-      <h2>{rt('prices')}</h2>
-      <table class="pr-table">
-        <thead><tr><th>{rt('pItem')}</th><th>{rt('pLast')}</th><th>{rt('pChange', { d: d.days })}</th></tr></thead>
-        <tbody>
-          {d.items.map((r) => (
-            <tr key={r.name}><td>{r.name}</td><td>{formatMoney(r.lastCents, 'EUR', getLang())}</td><td class={r.changePct && r.changePct > 0 ? 'pr-up' : r.changePct && r.changePct < 0 ? 'pr-down' : ''}>{pct(r.changePct)}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="hint">{rt('pHint')}</p>
-    </section>
-  );
-}

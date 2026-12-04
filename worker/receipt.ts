@@ -1,11 +1,10 @@
 // Kassenbon: Bon-Kürzel verständlich machen, Positionen den Artikeln der Liste zuordnen, Preise speichern.
 import type { Env } from './env';
-import type { Actor } from './lists';
-import { broadcastChange, itemKey, setItemStatus } from './lists';
+import { itemKey } from './lists';
 import { loadCatalog } from './catalog';
 import { normalize } from '../shared/normalize';
 import type { Matcher } from '../shared/matcher';
-import { now, randomId } from './util';
+import { now } from './util';
 
 /** Abkürzungen auf Bons (normalisiert, ohne Umlaute) -> ausgeschriebene Form. '' = weglassen. */
 const ABBR: Record<string, string> = {
@@ -72,35 +71,44 @@ export async function matchReceiptForList(env: Env, listId: string, lines: Recei
   return matchReceipt(lines, rows.results, catalog.matcher);
 }
 
-export interface ApplyLine { itemId?: string; name: string; priceCents: number; check: boolean; quantity?: number | null }
+const DAY_MS = 864e5;
 
-export async function applyReceipt(env: Env, actor: Actor, listId: string, userId: string, lines: ApplyLine[], opts: { storeId?: string | null; date?: string | null }) {
-  let storeId = opts.storeId ?? null;
-  if (storeId) storeId = (await env.DB.prepare('SELECT id FROM stores WHERE id = ? AND user_id = ?').bind(storeId, userId).first<{ id: string }>())?.id ?? null;
-  else storeId = (await env.DB.prepare('SELECT store_id FROM lists WHERE id = ?').bind(listId).first<{ store_id: string | null }>())?.store_id ?? null;
-  const day = opts.date && /^\d{4}-\d{2}-\d{2}$/.test(opts.date) ? Date.parse(`${opts.date}T12:00:00Z`) : NaN;
-  const boughtAt = Number.isFinite(day) && day <= now() + 864e5 ? day : now();
-  let checked = 0;
-  const stmts: D1PreparedStatement[] = [];
-  const seen = new Set<string>();
-  for (const l of lines) {
-    const item = l.itemId ? await env.DB.prepare('SELECT id, name, catalog_id, status FROM list_items WHERE id = ? AND list_id = ?').bind(l.itemId, listId).first<ReceiptItem>() : null;
-    if (item) {
-      if (seen.has(item.id)) continue;
-      seen.add(item.id);
-      // Preis zuerst, damit der Einkaufsverlauf (purchases) ihn schon sieht
-      await env.DB.prepare('UPDATE list_items SET price_cents = ?, updated_at = ? WHERE id = ?').bind(l.priceCents, now(), item.id).run();
-      if (l.check && item.status === 'open') { await setItemStatus(env, actor, listId, item.id, 'done', { preauthorized: true, quiet: true, learn: false }); checked++; }
-    }
-    const name = (item?.name ?? l.name).trim().slice(0, 120);
-    if (!name) continue;
-    const qty = l.quantity && l.quantity > 1 ? l.quantity : 1;
-    stmts.push(env.DB.prepare('INSERT INTO prices (id, user_id, list_id, store_id, name, norm, catalog_id, price_cents, quantity_text, bought_at, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(randomId(), userId, listId, storeId, name, itemKey(name), item?.catalog_id ?? null, Math.round(l.priceCents / qty), qty > 1 ? `${qty}×` : '', boughtAt, 'receipt'));
-  }
-  for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
-  if (checked || seen.size) await broadcastChange(env, listId, actor);
-  return { checked, saved: stmts.length };
+/**
+ * Bekannte Preise für die App: je Artikel (norm und Katalog-ID) der letzte Preis pro Laden aus den letzten 180 Tagen.
+ * Klein genug, um es einmal zu laden und auf der Liste, im Einkaufsmodus und beim Artikel zu nutzen.
+ */
+export async function knownPrices(env: Env, userId: string) {
+  const since = now() - 180 * DAY_MS;
+  const [bon, manual] = await Promise.all([
+    env.DB.prepare('SELECT p.norm, p.catalog_id, s.name AS store, p.price_cents, p.bought_at FROM prices p LEFT JOIN stores s ON s.id = p.store_id WHERE p.user_id = ? AND p.bought_at > ? ORDER BY p.bought_at DESC LIMIT 4000').bind(userId, since).all<any>(),
+    // von Hand an Artikeln eingetragene Preise landen beim Abhaken im Kaufverlauf: auch die zählen
+    env.DB.prepare('SELECT p.name, p.catalog_id, s.name AS store, p.price_cents, p.purchased_at AS bought_at FROM purchases p LEFT JOIN stores s ON s.id = p.store_id WHERE p.list_id IN (SELECT list_id FROM list_members WHERE user_id = ?) AND p.receipt_id IS NULL AND p.price_cents > 0 AND p.purchased_at > ? ORDER BY p.purchased_at DESC LIMIT 2000').bind(userId, since).all<any>(),
+  ]);
+  const results = [...bon.results, ...manual.results.map((r) => ({ ...r, norm: itemKey(r.name) }))].sort((a, b) => b.bought_at - a.bought_at);
+  type P = { s: string | null; c: number; d: string };
+  const out: Record<string, P[]> = {};
+  const add = (k: string, r: any) => {
+    const a = (out[k] ??= []);
+    if (a.length >= 5 || a.some((x) => x.s === (r.store ?? null))) return;
+    a.push({ s: r.store ?? null, c: r.price_cents, d: new Date(r.bought_at).toISOString().slice(0, 10) });
+  };
+  for (const r of results) { add(`n:${r.norm}`, r); if (r.catalog_id) add(`c:${r.catalog_id}`, r); }
+  return out;
+}
+
+/** Wo ist es günstiger? Artikel mit Preisen aus mindestens zwei Läden, sortiert nach möglicher Ersparnis. */
+export async function storeComparison(env: Env, userId: string, limit = 10) {
+  const known = await knownPrices(env, userId);
+  const names = new Map((await env.DB.prepare('SELECT norm, name FROM prices WHERE user_id = ? AND bought_at > ? GROUP BY norm').bind(userId, now() - 180 * DAY_MS).all<{ norm: string; name: string }>()).results.map((r) => [r.norm, r.name]));
+  return Object.entries(known)
+    .filter(([k, a]) => k.startsWith('n:') && a.filter((x) => x.s).length >= 2)
+    .map(([k, a]) => {
+      const withStore = a.filter((x) => x.s).sort((x, y) => x.c - y.c);
+      return { name: names.get(k.slice(2)) ?? k.slice(2), cheapest: withStore[0].s, cheapestCents: withStore[0].c, highestCents: withStore[withStore.length - 1].c, saveCents: withStore[withStore.length - 1].c - withStore[0].c, stores: withStore.map((x) => ({ store: x.s, cents: x.c, date: x.d })) };
+    })
+    .filter((x) => x.saveCents > 0)
+    .sort((x, y) => y.saveCents - x.saveCents)
+    .slice(0, limit);
 }
 
 export async function latestPrices(env: Env, userId: string, q: { name?: string; catalogId?: string }) {
