@@ -11,6 +11,7 @@ import { aiBudgetLeft, recordUsage } from '../aiusage';
 import { knownPrices, latestPrices, matchReceiptForList, priceTrends, storeComparison } from '../receipt';
 import { applyReceipt, backfillReceipts, bonCsv, bonFileId, bonSummary, deleteReceipt, listReceipts, receiptDetail, saveBon, setBonLines, updateBon } from '../bons';
 import { photoResponse, storePhoto } from '../photos';
+import { parseReceiptText } from '../../shared/receipt-text';
 
 export const receiptRoutes = new Hono<AppEnv>();
 
@@ -88,10 +89,17 @@ receiptRoutes.post('/receipts', async (c) => {
   const b = await parseBody(c, z.object({
     ...META, file: z.string().max(14_000_000).optional(), read: z.boolean().optional(), lines: z.array(LINE).max(300).optional(),
     externalId: z.string().trim().min(1).max(120).optional(), listId: z.string().max(40).optional(), source: z.string().max(20).optional(),
+    text: z.string().max(200_000).optional(),
   }));
   if (b.listId) await requireListRole(c.env, a.user.id, b.listId, 'editor');
   let lines = b.lines ?? [];
   let meta = { merchant: b.merchant, date: b.date, totalCents: b.totalCents };
+  // Text des Bons (PDF-Textebene, Kurzbefehl „Text aus PDF“, Importskript): ohne KI lesen
+  if (b.text && !lines.length) {
+    const p = parseReceiptText(b.text);
+    lines = p.lines;
+    meta = { merchant: meta.merchant || p.merchant || undefined, date: meta.date ?? p.date ?? undefined, totalCents: meta.totalCents ?? p.totalCents ?? undefined };
+  }
   // Original zuerst prüfen (Größe), dann ggf. von der Kiepe-KI lesen lassen
   const bytes = b.file ? decodeDataUrl(b.file) : null;
   if (bytes && bytes.byteLength > bonMaxBytes(c.env)) throw new HttpError(413, 'too_large', `Die Datei ist zu groß (max. ${(bonMaxBytes(c.env) / 1e6).toLocaleString('de-DE')} MB).`);

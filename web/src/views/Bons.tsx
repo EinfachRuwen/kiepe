@@ -5,10 +5,19 @@ import './stats.css';
 import './bons.css';
 import { errorToast, toast } from '../store';
 import { getLang } from '../i18n';
-import { del, get, patch, post } from '../api';
+import { api, del, get, patch, post } from '../api';
 import { formatMoney } from '../lib/device';
 import { makeZip } from '../lib/zip';
 import { prepareImage } from '../recipes/image';
+import { parseReceiptText, type ParsedReceipt } from '../../../shared/receipt-text';
+
+const NON_FOOD = new Set(['dm', 'Rossmann', 'Müller', 'MediaMarkt', 'Saturn', 'IKEA', 'OBI', 'Bauhaus', 'Hornbach', 'toom']);
+/** Text eines Bon-PDFs lesen (ohne KI); null, wenn das PDF keinen Text hat (eingescannt). */
+async function readPdf(data: ArrayBuffer): Promise<ParsedReceipt | null> {
+  const { pdfText } = await import('../lib/pdftext');
+  const p = parseReceiptText(await pdfText(data));
+  return p.lines.length || p.totalCents ? p : null;
+}
 import { Glyph, Sheet, Spinner, confirmDialog } from '../ui';
 
 const de = {
@@ -20,7 +29,7 @@ const de = {
   save: 'Speichern', saved: 'Bon gespeichert', dupe: 'Diesen Bon gibt es schon', del: 'Bon löschen', delAsk: 'Diesen Bon samt Original löschen? Bei Lebensmitteln verschwinden auch Preise und Einkauf aus der Statistik.',
   deleted: 'Bon gelöscht', original: 'Original öffnen', items: 'Positionen', noItems: 'Keine Positionen erfasst.', csv: 'CSV exportieren', zip: 'Originale als ZIP',
   zipNone: 'Keine Originale vorhanden', zipBusy: 'Packe {n} Dateien …', tooBig: 'Die Datei ist zu groß (höchstens {mb} MB).', retDays: 'Umtausch noch {n} Tage', warrUntil: 'Garantie bis {d}',
-  expired: 'abgelaufen', pdf: 'PDF', w2: '+2 Jahre', groceriesHint: 'zählt in Statistik und Preisen',
+  expired: 'abgelaufen', pdfRead: 'Aus dem PDF gelesen: {n} Positionen (ohne KI).', fromPdf: 'Positionen aus dem PDF lesen', fromPdfNone: 'Im PDF steht kein lesbarer Text (eingescannt?).', pdf: 'PDF', w2: '+2 Jahre', groceriesHint: 'zählt in Statistik und Preisen',
 };
 const en: typeof de = {
   title: 'Receipts', add: 'Add receipt', search: 'Search: store, item, note …', all: 'All', groceries: 'Groceries', other: 'Other', warranty: 'With deadline',
@@ -31,7 +40,7 @@ const en: typeof de = {
   save: 'Save', saved: 'Receipt saved', dupe: 'This receipt already exists', del: 'Delete receipt', delAsk: 'Delete this receipt and its original? For groceries, prices and the trip leave the statistics too.',
   deleted: 'Receipt deleted', original: 'Open original', items: 'Lines', noItems: 'No lines recorded.', csv: 'Export CSV', zip: 'Originals as ZIP',
   zipNone: 'No originals stored', zipBusy: 'Packing {n} files …', tooBig: 'File too large (max {mb} MB).', retDays: 'Return: {n} days left', warrUntil: 'Warranty until {d}',
-  expired: 'expired', pdf: 'PDF', w2: '+2 years', groceriesHint: 'counts in statistics and prices',
+  expired: 'expired', pdfRead: 'Read from the PDF: {n} lines (no AI).', fromPdf: 'Read lines from the PDF', fromPdfNone: 'The PDF has no readable text (scanned?).', pdf: 'PDF', w2: '+2 years', groceriesHint: 'counts in statistics and prices',
 };
 type K = keyof typeof de;
 const bt = (k: K, v?: Record<string, string | number>) => { let s: string = (getLang() === 'en' ? en : de)[k]; for (const [a, b] of Object.entries(v ?? {})) s = s.replaceAll(`{${a}}`, String(b)); return s; };
@@ -97,10 +106,16 @@ function AddSheet({ file, onClose, onSaved }: { file: File | null; onClose: () =
   const [ai, setAi] = useState(aiOn === true);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const [parsed, setParsed] = useState<ParsedReceipt | null>(null);
   const isPdf = file?.type === 'application/pdf';
   useEffect(() => {
     if (!file) return;
-    setF(emptyForm()); setPreview(null);
+    setF(emptyForm()); setPreview(null); setParsed(null);
+    if (isPdf) void file.arrayBuffer().then(readPdf).then((p) => {
+      if (!p) return;
+      setParsed(p);
+      setF((cur) => ({ ...cur, merchant: cur.merchant || p.merchant || '', date: p.date ?? cur.date, total: cur.total || centsText(p.totalCents ?? p.lines.reduce((x, l) => x + l.priceCents, 0)), kind: p.merchant && NON_FOOD.has(p.merchant) ? 'other' : cur.kind }));
+    }).catch(() => undefined);
     if (aiOn === null) void get<{ enabled: boolean }>('/api/ai').then((r) => { aiOn = !!r.enabled; setAi(aiOn); setRead(aiOn); }).catch(() => { aiOn = false; });
     else setRead(aiOn);
     if (!isPdf) { const u = URL.createObjectURL(file); setPreview(u); return () => URL.revokeObjectURL(u); }
@@ -111,7 +126,7 @@ function AddSheet({ file, onClose, onSaved }: { file: File | null; onClose: () =
     try {
       const blob = isPdf ? file : await prepareImage(file, 2000);
       if (!blob) throw new Error('?');
-      const r = await post<{ id: string; duplicate: boolean }>('/api/receipts', { ...bodyOf(f), returnUntil: f.returnUntil || undefined, warrantyUntil: f.warrantyUntil || undefined, file: await toDataUrl(blob), read: read && ai && !isPdf });
+      const r = await post<{ id: string; duplicate: boolean }>('/api/receipts', { ...bodyOf(f), returnUntil: f.returnUntil || undefined, warrantyUntil: f.warrantyUntil || undefined, file: await toDataUrl(blob), read: read && ai && !isPdf, ...(parsed ? { lines: parsed.lines } : {}) });
       toast(r.duplicate ? bt('dupe') : bt('saved'));
       onSaved(r.id);
     } catch (e) { errorToast(e); } finally { setBusy(false); }
@@ -123,7 +138,7 @@ function AddSheet({ file, onClose, onSaved }: { file: File | null; onClose: () =
         {ai && !isPdf && (
           <label class="bn-check"><input type="checkbox" checked={read} onChange={(e) => setRead((e.target as HTMLInputElement).checked)} /><span>{bt('read')}</span></label>
         )}
-        {(!ai || isPdf) && <p class="field-hint">{bt('readHint')}</p>}
+        {parsed ? <p class="field-hint">{bt('pdfRead', { n: parsed.lines.length })}</p> : (!ai || isPdf) && <p class="field-hint">{bt('readHint')}</p>}
         <Fields f={f} set={(p) => setF({ ...f, ...p })} />
         <button type="button" class="btn btn-primary" disabled={busy} onClick={save}>{busy ? <Spinner /> : bt('save')}</button>
       </div>
@@ -141,6 +156,19 @@ function DetailSheet({ id, onClose, onChange }: { id: string | null; onClose: ()
     if (!id || !f) return;
     setBusy(true);
     try { const r = await patch(`/api/receipts/${id}`, bodyOf(f)); setD(r); setF(formOf(r)); toast(bt('saved')); onChange(); } catch (e) { errorToast(e); } finally { setBusy(false); }
+  };
+  const fromPdf = async () => {
+    if (!id) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/receipts/${id}/file`, { credentials: 'same-origin' });
+      const p = (res.headers.get('content-type') ?? '').includes('pdf') ? await readPdf(await res.arrayBuffer()) : null;
+      if (!p?.lines.length) { toast(bt('fromPdfNone')); return; }
+      await api('PUT', `/api/receipts/${id}/lines`, { lines: p.lines });
+      const meta = { merchant: d.merchant ? undefined : p.merchant ?? undefined, totalCents: d.totalCents ? undefined : p.totalCents ?? undefined };
+      const r = meta.merchant || meta.totalCents ? await patch(`/api/receipts/${id}`, meta) : await get(`/api/receipts/${id}`);
+      setD(r); setF(formOf(r)); onChange();
+    } catch (e) { errorToast(e); } finally { setBusy(false); }
   };
   const remove = async () => {
     if (!id || !confirmDialog(bt('delAsk'))) return;
@@ -163,7 +191,7 @@ function DetailSheet({ id, onClose, onChange }: { id: string | null; onClose: ()
             {d.items.length ? (
               <ul class="bn-items">{d.items.map((l: any, i: number) => <li key={i}><span>{l.quantity ? `${l.quantity}× ` : ''}{l.name}</span><span>{money(l.priceCents)}</span></li>)}
                 <li class="bn-sum"><span /><strong>{money(d.totalCents)}</strong></li></ul>
-            ) : <p class="field-hint">{bt('noItems')}</p>}
+            ) : <><p class="field-hint">{bt('noItems')}</p>{d.hasFile && <button type="button" class="btn" disabled={busy} onClick={fromPdf}><Glyph name="scan" size={18} />{bt('fromPdf')}</button>}</>}
           </section>
           <button type="button" class="btn btn-danger" onClick={remove}><Glyph name="trash" size={18} />{bt('del')}</button>
         </div>
@@ -210,6 +238,18 @@ export function Bons() {
   const [open, setOpen] = useState<string | null>(() => new URLSearchParams(location.search).get('open'));
   const [zipping, setZipping] = useState(false);
   const pick = useRef<HTMLInputElement>(null);
+  // Geteilt aus einer anderen App (Android: Teilen → Kiepe): der Service Worker hat die Datei zwischengelegt
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('shared') !== '1' || !('caches' in window)) return;
+    void caches.open('share-bon').then(async (c) => {
+      const res = await c.match('/__shared-bon');
+      if (!res) return;
+      await c.delete('/__shared-bon');
+      const name = decodeURIComponent(res.headers.get('x-name') ?? 'bon');
+      setFile(new File([await res.blob()], name, { type: res.headers.get('content-type') ?? '' }));
+      history.replaceState(null, '', '/bons');
+    });
+  }, []);
   const cam = useRef<HTMLInputElement>(null);
   const PAGE = 50;
   const url = (offset: number) => `/api/receipts?limit=${PAGE}&offset=${offset}${q.trim() ? `&q=${encodeURIComponent(q.trim())}` : ''}${filter !== 'all' ? `&kind=${filter}` : ''}`;

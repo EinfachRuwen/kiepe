@@ -8,6 +8,8 @@ Foto oder PDF als Original, Händler, Datum, Betrag, Positionen, Umtausch- und G
 - Erinnerung per Push: 3 Tage vor Ende des Umtauschs, 30 Tage vor Ende der Garantie.
 - Export: CSV (eine Zeile je Position, Semikolon und Dezimalkomma) und ZIP aller Originale.
 - Ohne R2 liegen Originale in D1: höchstens ca. 1,2 MB je Datei (Fotos werden in der App verkleinert). Mit R2 (`PHOTOS`) bis 10 MB.
+  R2 einschalten: Bucket anlegen (z. B. `kiepe-photos`) und in `wrangler.jsonc` die Zeile
+  `"r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "kiepe-photos" }]` aktivieren. Bisherige Fotos bleiben in D1 lesbar.
 
 ## Lesen: Kiepe-KI oder eigener Assistent
 
@@ -60,8 +62,35 @@ rest_command:
 Eine Automation ruft `rest_command.kiepe_bon` für jeden neuen Bon auf; die Felder hängen davon ab, was die
 jeweilige Integration liefert.
 
-### Andere Händler-Apps (Kaufland, dm …)
+### Digitale Bons als PDF (Kaufland, dm, Lidl, Rewe …)
 
-Ob und wie eine Händler-App digitale Bons herausgibt, ändert sich und ist hier nicht geprüft. Was immer geht:
-Bon in der App als PDF/Bild **teilen** oder per Mail schicken lassen und dann in Kiepe hochladen oder
-einem Assistenten mit dem Prompt `bons_ablegen` geben.
+Digitale Bons aus Händler-Apps sind PDFs mit Text. Kiepe liest daraus Händler, Datum, Summe und Positionen
+**ohne KI** (`shared/receipt-text.ts`), beim Hochladen in der App und über `POST /api/receipts` mit `text`.
+
+- **Android:** im Bon der Händler-App „Teilen“ → Kiepe. Die Datei öffnet sich direkt in der Bon-Ablage
+  (installierte App nötig; einmal neu öffnen, damit das neue Teilen-Ziel bekannt ist).
+- **iPhone:** PDF teilen → „In Dateien sichern“ → in Kiepe hochladen. Oder ein Kurzbefehl im Teilen-Menü:
+  „Text aus PDF abrufen“ → „Inhalte von URL abrufen“ (POST `https://DEINE-ADRESSE/api/receipts`, Header
+  `Authorization: Bearer kp_…`, JSON mit `text` = Text aus PDF; optional `file` = Base64 der Datei mit
+  vorangestelltem `data:application/pdf;base64,`).
+- Bons, die nur abgelegt wurden: in der Ablage „Positionen aus dem PDF lesen“.
+
+### Kaufland automatisch
+
+Die Kaufland-App hat keine offizielle Schnittstelle. Das Projekt
+[kaufland-bons](https://github.com/PuzzleFoco/kaufland-bons) (Docker, inoffiziell) holt die digitalen Bons
+täglich als PDF und JSON in einen Ordner (Login einmal mit 2FA; kann brechen, wenn Kaufland etwas ändert).
+Diesen Ordner schiebt `scripts/bons-import.py` in Kiepe:
+
+```sh
+KIEPE_URL=https://DEINE-ADRESSE KIEPE_TOKEN=kp_… python3 scripts/bons-import.py /pfad/zu/receipts --max-mb 10
+```
+
+Die Kaufland-Bon-ID wird zur `externalId`, nichts kommt doppelt. Täglich nach dem Abruf per cron starten.
+Das Skript passt für jeden Ordner mit Bon-PDFs (z. B. ein Sync-Ordner, in den du dm-eBons sicherst).
+
+### dm
+
+Für dm gibt es weder eine offizielle Schnittstelle noch ein bekanntes Abrufprojekt. eBons stehen in der
+Mein-dm-App unter „Meine Markt-Einkäufe“ und im Browser unter account.dm.de, jeweils als PDF. Weg: teilen bzw.
+herunterladen und wie oben in Kiepe geben.

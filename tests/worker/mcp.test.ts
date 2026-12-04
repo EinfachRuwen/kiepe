@@ -191,6 +191,11 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     expect(csv).toContain('Föhn Turbo 2000;1;39,99');
     expect(csv.split('\r\n').filter(Boolean)).toHaveLength(1 + 1 + 3 + 1);
 
+    // Text eines digitalen Bons (PDF-Textebene, Importskript): ohne KI gelesen
+    const t = await (await api('POST', '/api/receipts', { text: 'Kaufland\nMilch 0,99 A\nBananen 1,58 A\n2 x 0,79\nSumme 2,57\n02.12.2026', externalId: 'kaufland:77' })).json() as any;
+    expect(t).toMatchObject({ merchant: 'Kaufland', date: '2026-12-02', totalCents: 257, kind: 'groceries' });
+    expect(t.items.map((l: any) => [l.name, l.quantity])).toEqual([['Milch', null], ['Bananen', 2]]);
+
     await tool('delete_receipt', { receipt_id: f.id });
     expect((await api('GET', `/api/receipts/${f.id}/file`)).status).toBe(404);
     expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM photos').first()).toMatchObject({ n: 1 });

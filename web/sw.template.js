@@ -21,6 +21,22 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
+  // Teilen-Ziel (Android): Datei (Bon-PDF/-Foto) → Bon-Ablage, Text/Link → wie bisher
+  if (req.method === 'POST' && url.origin === location.origin && url.pathname === '/share') {
+    e.respondWith((async () => {
+      const form = await req.formData();
+      const file = form.get('file');
+      if (file && typeof file !== 'string' && file.size) {
+        const c = await caches.open('share-bon');
+        await c.put('/__shared-bon', new Response(file, { headers: { 'content-type': file.type || 'application/octet-stream', 'x-name': encodeURIComponent(file.name || 'bon') } }));
+        return Response.redirect('/bons?shared=1', 303);
+      }
+      const q = new URLSearchParams();
+      for (const k of ['title', 'text', 'url']) { const v = form.get(k); if (typeof v === 'string' && v) q.set(k, v); }
+      return Response.redirect(`/share?${q}`, 303);
+    })());
+    return;
+  }
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname === '/mcp' || url.pathname.endsWith('/live')) return;
   if (url.pathname.startsWith('/api/')) {

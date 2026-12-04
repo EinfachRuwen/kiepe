@@ -91,6 +91,14 @@ app.use('*', async (c, next) => {
 app.get('/api/health', (c) => c.json({ ok: true }));
 app.get('/api/openapi.json', (c) => c.json(openApiSpec(baseUrl(c.req.raw, c.env))));
 app.all('/mcp', mcpHandler);
+// Teilen-Ziel ohne Service Worker (erster Start): Text/Link weiterreichen, Dateien landen beim nächsten Mal über den Service Worker
+app.post('/share', async (c) => {
+  const form = await c.req.formData().catch(() => null);
+  const q = new URLSearchParams();
+  for (const k of ['title', 'text', 'url']) { const v = form?.get(k); if (typeof v === 'string' && v) q.set(k, v.slice(0, 4000)); }
+  const file = form?.get('file');
+  return c.redirect(file && typeof file !== 'string' ? '/bons' : `/share?${q}`, 303);
+});
 app.get('/api/icons/:id', (c) => iconResponse(c.env, c.req.param('id')));
 
 // Öffentliche Rezept-Links: ohne Anmeldung lesbar

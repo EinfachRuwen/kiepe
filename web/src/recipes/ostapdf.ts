@@ -166,7 +166,7 @@ export async function extractCover(page: Pdfjs.PDFPageProxy, spot: ImageSpot): P
 
 // ---------- Einstieg ----------
 let loaded: Promise<PdfjsModule> | null = null;
-async function loadPdfjs(): Promise<PdfjsModule> {
+export async function loadPdfjs(): Promise<PdfjsModule> {
   loaded ??= (async () => {
     const [lib, worker] = await Promise.all([import('pdfjs-dist/legacy/build/pdf.min.mjs'), import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')]);
     (lib as PdfjsModule).GlobalWorkerOptions.workerSrc = (worker as { default: string }).default;
