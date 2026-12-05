@@ -103,8 +103,9 @@ const de = {
   'plan.toListHint': 'Mengen passend zu den geplanten Portionen. Doppelte Zutaten werden zusammengefasst.', 'plan.suggest': 'Freie Abende füllen', 'plan.suggested': '{n} Vorschläge eingeplant',
   'plan.nothingToSuggest': 'Keine freien Abende oder keine passenden Rezepte.', 'plan.servingsN': '{n} Portionen', 'plan.change': 'Ändern', 'plan.free': 'Oder ohne Rezept', 'plan.freePh': 'z. B. Reste, Pizza bestellen',
 
-  'discover.title': 'Entdecken', 'discover.hint': 'Füge Rezept-Blogs hinzu (Adresse der Seite oder des Feeds). Neue Rezepte erscheinen hier, ein Tipp übernimmt sie.',
-  'discover.urlPh': 'https://… Blog oder Feed', 'discover.add': 'Hinzufügen', 'discover.added': '„{t}“ abonniert', 'discover.nothing': 'Gerade nichts Neues.', 'discover.empty': 'Noch keine Blogs abonniert.', 'discover.open': 'Entdecken',
+  'discover.title': 'Entdecken', 'discover.hint': 'Füge Rezept-Blogs und -Seiten hinzu, die Adresse genügt (z. B. eat-this.org). Kiepe findet den Feed oder liest die Sitemap. Neue Rezepte erscheinen hier, ein Tipp übernimmt sie.',
+  'discover.already': '„{t}“ ist schon abonniert', 'discover.searching': 'Suche Feed …', 'discover.feeds': 'Abonnierte Blogs (antippen zum Filtern)', 'discover.remove': '„{t}“ entfernen', 'discover.reload': 'Neu laden', 'discover.broken': '⚠︎ Bei markierten Blogs klappt der Abruf gerade nicht. Meist ist das nur vorübergehend; sonst entfernen und mit der Startseite neu hinzufügen.', 'discover.suggest': 'Vorschläge',
+  'discover.urlPh': 'Blog-Adresse, z. B. eat-this.org', 'discover.add': 'Hinzufügen', 'discover.added': '„{t}“ abonniert', 'discover.nothing': 'Gerade nichts Neues.', 'discover.empty': 'Noch keine Blogs abonniert.', 'discover.open': 'Entdecken',
   'photos.gallery': 'Fotos', 'photos.add': 'Foto hinzufügen', 'photos.addStep': 'Foto zu Schritt {n}', 'photos.stepAlt': 'Foto zu Schritt {n}',
   'pantry.have': 'im Vorrat', 'pantry.sum': '{n} von {total} Zutaten hast du im Vorrat.',
   'ai.nutrition': 'Nährwerte schätzen', 'ai.nutritionAgain': 'Nährwerte neu schätzen', 'ai.nutritionDone': 'Nährwerte geschätzt (Richtwerte)', 'ai.translate': 'Übersetzen', 'ai.translating': 'Übersetze …',
@@ -239,8 +240,9 @@ const en: Record<Key, string> = {
   'plan.toListHint': 'Amounts match the planned servings. Duplicate ingredients are merged.', 'plan.suggest': 'Fill free evenings', 'plan.suggested': 'Planned {n} suggestions',
   'plan.nothingToSuggest': 'No free evenings or no suitable recipes.', 'plan.servingsN': '{n} servings', 'plan.change': 'Change', 'plan.free': 'Or without a recipe', 'plan.freePh': 'e.g. leftovers, order pizza',
 
-  'discover.title': 'Discover', 'discover.hint': 'Add recipe blogs (site or feed address). New recipes show up here; one tap imports them.',
-  'discover.urlPh': 'https://… blog or feed', 'discover.add': 'Add', 'discover.added': 'Subscribed to “{t}”', 'discover.nothing': 'Nothing new right now.', 'discover.empty': 'No blogs yet.', 'discover.open': 'Discover',
+  'discover.title': 'Discover', 'discover.hint': 'Add recipe blogs and sites, the address is enough (e.g. eat-this.org). Kiepe finds the feed or reads the sitemap. New recipes show up here; one tap imports them.',
+  'discover.already': 'Already subscribed to “{t}”', 'discover.searching': 'Looking for feed …', 'discover.feeds': 'Subscribed blogs (tap to filter)', 'discover.remove': 'Remove “{t}”', 'discover.reload': 'Reload', 'discover.broken': '⚠︎ Marked blogs can’t be fetched right now. Usually that’s temporary; otherwise remove them and add the homepage again.', 'discover.suggest': 'Suggestions',
+  'discover.urlPh': 'Blog address, e.g. smittenkitchen.com', 'discover.add': 'Add', 'discover.added': 'Subscribed to “{t}”', 'discover.nothing': 'Nothing new right now.', 'discover.empty': 'No blogs yet.', 'discover.open': 'Discover',
   'photos.gallery': 'Photos', 'photos.add': 'Add photo', 'photos.addStep': 'Photo for step {n}', 'photos.stepAlt': 'Photo for step {n}',
   'pantry.have': 'in pantry', 'pantry.sum': 'You have {n} of {total} ingredients in your pantry.',
   'ai.nutrition': 'Estimate nutrition', 'ai.nutritionAgain': 'Estimate nutrition again', 'ai.nutritionDone': 'Nutrition estimated (rough values)', 'ai.translate': 'Translate', 'ai.translating': 'Translating …',

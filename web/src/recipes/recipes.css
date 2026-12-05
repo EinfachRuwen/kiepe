@@ -112,6 +112,13 @@ body:has(.r-room-book) { background: var(--room-book); }
 button.r-tag { cursor: pointer; min-height: 32px; }
 button.r-tag.is-on { background: var(--accent); color: var(--accent-ink); }
 .r-tag-link { text-decoration: none; }
+.r-feed { padding: 0 2px 0 0; }
+.r-feed-name { border: 0; background: none; color: inherit; font: inherit; padding: 6px 4px 6px 10px; min-height: 32px; cursor: pointer; }
+.r-feed.is-on { background: var(--accent); color: var(--accent-ink); }
+.r-feed.is-broken:not(.is-on) { color: var(--danger, #b3261e); background: color-mix(in oklab, var(--danger, #b3261e) 10%, var(--paper)); }
+.r-discover-suggest { margin-top: var(--s4); }
+.r-discover-suggest .r-sec-title { margin: 0; font-size: var(--fs-sm); color: var(--ink-2); font-weight: 600; }
+.r-discover-suggest button.r-tag { cursor: pointer; min-height: 32px; }
 .r-tag-folder { background: transparent; border: 1px solid var(--rule); }
 
 /* Cover */

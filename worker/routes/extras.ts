@@ -9,10 +9,9 @@ import { HttpError, baseUrl, escapeHtml, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
 import { recipeFor, serializeRecipe } from '../recipebook';
 import { deletePhoto, photoResponse, storePhoto } from '../photos';
-import { assertPublicUrl, FETCH_HEADERS } from '../net';
+import { findFeed, loadFeed, pageMeta } from '../feeds';
 import { estimateNutrition, generateImage, hasAI, scanRecipe, translateRecipe, type Meter } from '../ai';
 import { imageQuota, recordUsage } from '../aiusage';
-import { decodeEntities, cleanText, httpUrlOrNull } from '../../shared/recipe/model';
 import { makeAheadStep } from '../../shared/recipe/steps';
 import type { RecipeData } from '../../shared/recipe/model';
 
@@ -167,71 +166,47 @@ extraRoutes.delete('/recipe-comments/:id', async (c) => {
 });
 
 // ---------- Rezept-Feeds (RSS/Atom von Blogs) ----------
-interface FeedItem { title: string; link: string; image: string | null; date: number; feed: string }
-const tag = (xml: string, name: string) => {
-  const m = new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`, 'i').exec(xml);
-  return m ? decodeEntities(m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')).trim() : '';
-};
-export function parseFeed(xml: string, feedTitle = ''): { title: string; items: FeedItem[] } {
-  const title = cleanText(tag(xml.replace(/<(item|entry)\b[\s\S]*$/i, ''), 'title'), 120) || feedTitle;
-  const items: FeedItem[] = [];
-  for (const m of xml.matchAll(/<(item|entry)\b[\s\S]*?<\/\1>/gi)) {
-    const x = m[0];
-    const link = httpUrlOrNull(tag(x, 'link')) ?? httpUrlOrNull(/<link\b[^>]*href=["']([^"']+)["']/i.exec(x)?.[1] ?? '');
-    if (!link) continue;
-    // Emojis, Avatare und Zählpixel sind keine Rezeptfotos
-    const ok = (u: string) => !/emoji|gravatar|\.svg(\?|$)|pixel|feedburner|1x1|spacer/i.test(u);
-    const candidates = [
-      ...[...x.matchAll(/<media:(?:content|thumbnail)\b[^>]*url=["']([^"']+)["']/gi)].map((m) => m[1]),
-      ...[...x.matchAll(/<enclosure\b[^>]*url=["']([^"']+)["'][^>]*type=["']image/gi)].map((m) => m[1]),
-      ...[...decodeEntities(x).matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)].map((m) => m[1]),
-    ];
-    const img = candidates.find(ok) ?? null;
-    const date = Date.parse(tag(x, 'pubDate') || tag(x, 'published') || tag(x, 'updated') || tag(x, 'dc:date')) || 0;
-    items.push({ title: cleanText(tag(x, 'title'), 200) || link, link, image: httpUrlOrNull(img ?? ''), date, feed: title });
-  }
-  return { title, items };
-}
-
-async function fetchText(url: string): Promise<{ text: string; url: string }> {
-  const u = assertPublicUrl(url);
-  const r = await fetch(u.toString(), { headers: { ...FETCH_HEADERS, accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8' }, redirect: 'follow', signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new HttpError(422, 'fetch_failed', `Die Seite antwortet mit ${r.status}`);
-  return { text: (await r.text()).slice(0, 3_000_000), url: r.url || u.toString() };
-}
+export { parseFeed } from '../feeds';
 
 extraRoutes.get('/recipe-feeds', async (c) => {
   const a = requireScope(c, 'read');
   const { results: feeds } = await c.env.DB.prepare('SELECT id, url, title FROM recipe_feeds WHERE user_id = ? ORDER BY created_at').bind(a.user.id).all<{ id: string; url: string; title: string }>();
-  const lists = await Promise.all(feeds.slice(0, 15).map(async (f) => { try { return parseFeed((await fetchText(f.url)).text, f.title).items.slice(0, 15).map((i) => ({ ...i, feed: f.title || i.feed })); } catch { return []; } }));
+  const errors: Record<string, string> = {};
+  const lists = await Promise.all(feeds.slice(0, 15).map(async (f) => {
+    try { return (await loadFeed(f.url)).items.slice(0, 20).map((i) => ({ ...i, feed: f.title || i.feed, feedId: f.id })); }
+    catch (e) { errors[f.id] = e instanceof HttpError ? e.message : 'Der Feed ist gerade nicht erreichbar.'; return []; }
+  }));
   const items = lists.flat().sort((x, y) => y.date - x.date).slice(0, 120);
-  c.header('cache-control', 'private, max-age=600');
-  return c.json({ feeds, items });
+  // Beiträge ohne Bild oder mit geratenem Titel: Seite nachschlagen (zwischengespeichert, höchstens 10 pro Abruf)
+  const missing = items.filter((i) => !i.image || i.guess).slice(0, 10);
+  await Promise.all(missing.map(async (i) => {
+    const m = await pageMeta(i.link);
+    if (!i.image) i.image = m.image;
+    if (i.guess && m.title) i.title = m.title;
+  }));
+  for (const i of items) delete i.guess;
+  // nicht im Browser zwischenspeichern: nach Hinzufügen oder Entfernen muss die Liste sofort stimmen
+  c.header('cache-control', 'no-store');
+  return c.json({ feeds: feeds.map((f) => ({ ...f, error: errors[f.id] ?? null })), items });
 });
 
 extraRoutes.post('/recipe-feeds', async (c) => {
   const a = requireScope(c, 'write');
   await rateLimit(c.env, `feed-add:${a.user.id}`, 30, 3600_000);
-  const b = await parseBody(c, z.object({ url: z.url({ protocol: /^https?$/ }).max(2000) }));
-  let { text, url } = await fetchText(b.url);
-  // Webseite statt Feed: verlinkten Feed suchen
-  if (!/<(rss|feed|rdf:RDF)\b/i.test(text.slice(0, 5000))) {
-    const href = /<link\b[^>]*type=["']application\/(?:rss|atom)\+xml["'][^>]*>/i.exec(text)?.[0].match(/href=["']([^"']+)["']/i)?.[1];
-    // nicht verlinkt: übliche Feed-Adressen von WordPress, Ghost, Hugo & Co. probieren
-    const candidates = href ? [new URL(decodeEntities(href), url).toString()] : ['/feed/', '/rss', '/feed.xml', '/index.xml', '/atom.xml', '/rss.xml'].map((p) => new URL(p, url).toString());
-    let found = false;
-    for (const cand of candidates) {
-      try { const r = await fetchText(cand); if (/<(rss|feed|rdf:RDF)\b/i.test(r.text.slice(0, 5000))) { ({ text, url } = r); found = true; break; } } catch { /* nächste Adresse */ }
-    }
-    if (!found) throw new HttpError(422, 'no_feed', 'Auf dieser Seite wurde kein Feed gefunden.');
-  }
-  const parsed = parseFeed(text);
+  const b = await parseBody(c, z.object({ url: z.string().trim().min(3).max(2000) }));
+  // „eat-this.org“ ohne https:// genügt
+  const input = /^https?:\/\//i.test(b.url) ? b.url : `https://${b.url.replace(/^\/+/, '')}`;
+  const parsed = await findFeed(input);
+  const url = parsed.url;
   if (!parsed.items.length) throw new HttpError(422, 'no_feed', 'Der Feed ist leer oder unlesbar.');
+  const dup = await c.env.DB.prepare('SELECT id, title FROM recipe_feeds WHERE user_id = ? AND url = ?').bind(a.user.id, url).first<{ id: string; title: string }>();
+  if (dup) return c.json({ id: dup.id, title: dup.title || parsed.title, existing: true });
   const count = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM recipe_feeds WHERE user_id = ?').bind(a.user.id).first<{ n: number }>();
-  if ((count?.n ?? 0) >= 15) throw new HttpError(400, 'limit', 'Höchstens 15 Feeds');
+  if ((count?.n ?? 0) >= 15) throw new HttpError(400, 'limit', 'Höchstens 15 Blogs');
   const id = randomId();
-  await c.env.DB.prepare('INSERT INTO recipe_feeds (id, user_id, url, title, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, a.user.id, url, parsed.title.slice(0, 120), now()).run();
-  return c.json({ id, title: parsed.title }, 201);
+  const title = parsed.title || new URL(url).hostname.replace(/^www\./, '');
+  await c.env.DB.prepare('INSERT INTO recipe_feeds (id, user_id, url, title, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, a.user.id, url, title.slice(0, 120), now()).run();
+  return c.json({ id, title }, 201);
 });
 
 extraRoutes.delete('/recipe-feeds/:id', async (c) => {

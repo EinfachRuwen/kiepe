@@ -115,6 +115,15 @@ export async function socialRecipeAi(env: Env, input: { caption: string; title?:
   return recipeFromAi(await ask(env, SOCIAL_PROMPT, content, 2500, meter));
 }
 
+const WEB_PROMPT = `Du liest den Text einer Webseite (Food-Blog, Rezeptseite, Magazin) und gibst das Rezept darauf zurück. Antworte ausschließlich mit JSON in genau dieser Form: ${RECIPE_JSON}
+Regeln: Sprache wie auf der Seite. Navigation, Werbung, Einleitungsgeschichten, Kommentare, Bewertungen, Newsletter-Hinweise und Links zu anderen Rezepten weglassen. Titel kurz und sachlich. Zutaten und Schritte nur ordnen, nie umschreiben: Wortlaut, Mengen, Einheiten und Reihenfolge aus dem Text unverändert übernehmen, nichts zusammenfassen, nichts weglassen, nichts ergänzen. Zutaten eine pro Eintrag (Menge zuerst, wenn der Text sie so hat), Zwischenüberschriften als "# Name". Schritte einer pro Eintrag, ohne Nummern. Stehen mehrere Rezepte auf der Seite, nur das Hauptrezept. Nichts erfinden. Kein Rezept erkennbar: leere Listen.`;
+
+/** Text einer Webseite ohne Rezeptdaten (kein schema.org) → Rezept. */
+export async function webRecipeAi(env: Env, input: { text: string; title?: string }, meter?: Meter): Promise<ImportedRecipe> {
+  const text = `${input.title ? `Seitentitel: ${input.title}\n` : ''}Seitentext:\n${input.text.slice(0, 14_000)}`;
+  return recipeFromAi(await ask(env, WEB_PROMPT, text, 2500, meter));
+}
+
 // ---------- KI-Bilder (flux-1-schnell) ----------
 export const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 export type ImageKind = 'icon' | 'recipe' | 'photo';

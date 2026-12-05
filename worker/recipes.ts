@@ -5,31 +5,44 @@ import { assertPublicUrl, FETCH_HEADERS } from './net';
 
 export type { ImportedRecipe };
 
-/** Lädt eine Rezeptseite und liest das Rezept aus (schema.org, Microdata, Seitentext). Bilder bleiben Adressen. */
-export async function importRecipe(url: string, givenHtml?: string): Promise<ImportedRecipe> {
+export interface WebPage { html: string; url: string; status: number }
+
+/** Lädt eine Webseite (oder nimmt den auf dem Gerät abgerufenen Inhalt). */
+export async function loadPage(url: string, givenHtml?: string): Promise<WebPage> {
   const u = assertPublicUrl(url);
+  if (givenHtml) return { html: givenHtml.slice(0, 4_000_000), url: u.toString(), status: 200 };
   let r: Response;
-  if (givenHtml) r = new Response(givenHtml, { status: 200 });
-  else {
-    try {
-      r = await fetch(u.toString(), { headers: { ...FETCH_HEADERS, accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' }, redirect: 'follow' });
-    } catch {
-      throw new HttpError(422, 'fetch_failed', 'Die Seite ist gerade nicht erreichbar.');
-    }
+  try {
+    r = await fetch(u.toString(), { headers: { ...FETCH_HEADERS, accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' }, redirect: 'follow', signal: AbortSignal.timeout(15_000) });
+  } catch {
+    throw new HttpError(422, 'fetch_failed', 'Die Seite ist gerade nicht erreichbar.');
   }
-  const html = (await r.text()).slice(0, 4_000_000);
-  const res = parseRecipePage(html, r.url || u.toString());
-  if (res.ok) {
-    res.recipe.sourceUrl = u.toString();
+  return { html: (await r.text()).slice(0, 4_000_000), url: r.url || u.toString(), status: r.status };
+}
+
+const isBlockStatus = (s: number) => s === 401 || s === 402 || s === 403 || s === 429 || s === 503;
+
+/** Rezept aus einer geladenen Seite lesen (schema.org, Microdata, Seitentext). Wirft verständliche Fehler. */
+export function recipeFromPage(page: WebPage, url: string): { recipe: ImportedRecipe; via: 'jsonld' | 'microdata' | 'text' } {
+  const res = parseRecipePage(page.html, page.url);
+  // Fehlerseiten (404, Bot-Schutz) nur annehmen, wenn sie echte Rezeptdaten haben; ihr Seitentext ist nie ein Rezept
+  if (res.ok && (page.status < 400 || res.via !== 'text')) {
+    res.recipe.sourceUrl = assertPublicUrl(url).toString();
     // Bilder ohne data:-URLs (die gibt es auf Webseiten nicht, aber sicher ist sicher)
     res.recipe.images = res.recipe.images.filter((x) => /^https?:/.test(x)).slice(0, 6);
-    return res.recipe;
+    return { recipe: res.recipe, via: res.via };
   }
-  if (res.reason === 'blocked' || r.status === 403 || r.status === 429 || r.status === 503) {
+  if ((!res.ok && res.reason === 'blocked') || isBlockStatus(page.status)) {
     throw new HttpError(422, 'blocked', 'Die Seite lässt keine automatischen Abrufe zu. Öffne sie im Browser, kopiere den Rezepttext und nutze „Aus Text“.');
   }
-  if (!r.ok) throw new HttpError(422, 'fetch_failed', `Die Seite antwortet mit ${r.status}.`);
+  if (page.status === 404 || page.status === 410) throw new HttpError(422, 'fetch_failed', 'Diese Seite gibt es nicht (mehr). Stimmt der Link?');
+  if (page.status >= 400) throw new HttpError(422, 'fetch_failed', `Die Seite antwortet mit ${page.status}.`);
   throw new HttpError(422, 'no_recipe', 'Auf dieser Seite wurde kein Rezept gefunden. Kopiere den Text und nutze „Aus Text“.');
+}
+
+/** Lädt eine Rezeptseite und liest das Rezept aus (schema.org, Microdata, Seitentext). Bilder bleiben Adressen. */
+export async function importRecipe(url: string, givenHtml?: string): Promise<ImportedRecipe> {
+  return recipeFromPage(await loadPage(url, givenHtml), url).recipe;
 }
 
 /** Älteres Format (eine Zeile pro Schritt in `instructions`), für bestehende Aufrufer. */
