@@ -2580,6 +2580,15 @@
 							<string>0EABEBD3-0ADD-4B06-A8B8-24AF0E7F31FE</string>
 							<key>OutputName</key>
 							<string>Dictionary Value</string>
+							<key>Aggrandizements</key>
+							<array>
+								<dict>
+									<key>Type</key>
+									<string>WFCoercionVariableAggrandizement</string>
+									<key>CoercionItemClass</key>
+									<string>WFStringContentItem</string>
+								</dict>
+							</array>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>
@@ -2667,6 +2676,15 @@
 							<string>0EABEBD3-0ADD-4B06-A8B8-24AF0E7F31FE</string>
 							<key>OutputName</key>
 							<string>Dictionary Value</string>
+							<key>Aggrandizements</key>
+							<array>
+								<dict>
+									<key>Type</key>
+									<string>WFCoercionVariableAggrandizement</string>
+									<key>CoercionItemClass</key>
+									<string>WFStringContentItem</string>
+								</dict>
+							</array>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>
@@ -3041,6 +3059,15 @@
 							<string>0EABEBD3-0ADD-4B06-A8B8-24AF0E7F31FE</string>
 							<key>OutputName</key>
 							<string>Dictionary Value</string>
+							<key>Aggrandizements</key>
+							<array>
+								<dict>
+									<key>Type</key>
+									<string>WFCoercionVariableAggrandizement</string>
+									<key>CoercionItemClass</key>
+									<string>WFStringContentItem</string>
+								</dict>
+							</array>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>
@@ -4418,6 +4445,15 @@
 							<string>C53C6CFB-1B45-452A-A0E2-01A8B1FAEA9F</string>
 							<key>OutputName</key>
 							<string>Dictionary Value</string>
+							<key>Aggrandizements</key>
+							<array>
+								<dict>
+									<key>Type</key>
+									<string>WFCoercionVariableAggrandizement</string>
+									<key>CoercionItemClass</key>
+									<string>WFStringContentItem</string>
+								</dict>
+							</array>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>
@@ -4505,6 +4541,15 @@
 							<string>C53C6CFB-1B45-452A-A0E2-01A8B1FAEA9F</string>
 							<key>OutputName</key>
 							<string>Dictionary Value</string>
+							<key>Aggrandizements</key>
+							<array>
+								<dict>
+									<key>Type</key>
+									<string>WFCoercionVariableAggrandizement</string>
+									<key>CoercionItemClass</key>
+									<string>WFStringContentItem</string>
+								</dict>
+							</array>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>
@@ -4879,6 +4924,15 @@
 							<string>C53C6CFB-1B45-452A-A0E2-01A8B1FAEA9F</string>
 							<key>OutputName</key>
 							<string>Dictionary Value</string>
+							<key>Aggrandizements</key>
+							<array>
+								<dict>
+									<key>Type</key>
+									<string>WFCoercionVariableAggrandizement</string>
+									<key>CoercionItemClass</key>
+									<string>WFStringContentItem</string>
+								</dict>
+							</array>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>

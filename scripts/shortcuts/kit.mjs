@@ -68,6 +68,8 @@ export function dict(obj) {
 
 /** Bedingungen der Aktion „Wenn“ (Zahlen wie in der Kurzbefehle-App). */
 export const COND = { is: 4, isNot: 5, beginsWith: 8, contains: 99, any: 100, empty: 101 };
+/** Bedingungen, die mit Text vergleichen */
+export const TEXT_CONDS = [4, 5, 8, 99];
 
 export class Shortcut {
   constructor(name, opts = {}) {
@@ -184,6 +186,9 @@ export class Shortcut {
   // ---------- Ablauf ----------
   /** Wenn ref <cond> [wert] … sonst … */
   if(ref, cond, value, then, otherwise) {
+    // Textvergleich auf einem nachgeschlagenen Wörterbuchwert: die App kennt dessen Typ nicht und verlangt dann ein
+    // anderes Vergleichsfeld („Wähle einen Wert für jeden Parameter“, auf dem Mac nachgestellt) → erst in Text umwandeln
+    if (TEXT_CONDS.includes(COND[cond]) && ref.base.Type === 'ActionOutput' && ref.base.OutputName === 'Dictionary Value' && !ref.aggr.length) ref = ref.as(CLS.text);
     const g = this.uuid('if');
     const start = { GroupingIdentifier: g, WFControlFlowMode: 0, WFCondition: COND[cond], WFInput: { Type: 'Variable', Variable: attachment(ref) } };
     if (value !== undefined && value !== null) start.WFConditionalActionString = txt(...[].concat(value));

@@ -68,7 +68,12 @@ export function missingParams(a: Action): string[] {
   const id = short(a);
   const p = a.WFWorkflowActionParameters;
   const need = [...(REQUIRED[id] ?? [])];
-  if (id === 'conditional' && p.WFControlFlowMode === 0) need.push('WFInput', 'WFCondition', ...([4, 5, 8, 99].includes(p.WFCondition) ? ['WFConditionalActionString'] : []));
+  if (id === 'conditional' && p.WFControlFlowMode === 0) {
+    need.push('WFInput', 'WFCondition', ...([4, 5, 8, 99].includes(p.WFCondition) ? ['WFConditionalActionString'] : []));
+    // Textvergleich auf rohem „Wörterbuchwert“: auf dem Mac nachgestellt → „Wähle einen Wert für jeden Parameter“
+    const r = p.WFInput?.Variable?.Value;
+    if ([4, 5, 8, 99].includes(p.WFCondition) && r?.Type === 'ActionOutput' && r.OutputName === 'Dictionary Value' && !r.Aggrandizements?.length) return ['WFInput: Wörterbuchwert erst in Text umwandeln'];
+  }
   if (id === 'choosefrommenu' && p.WFControlFlowMode === 0) need.push('WFMenuItems');
   if (id === 'choosefrommenu' && p.WFControlFlowMode === 1) need.push('WFMenuItemTitle');
   if (id === 'documentpicker.save' && p.WFAskWhereToSave !== false) return ['WFAskWhereToSave: false'];
