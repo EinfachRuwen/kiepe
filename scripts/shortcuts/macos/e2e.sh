@@ -206,7 +206,7 @@ on run argv
           end try
           set {ex, ey} to position of e
           set dump to dump & r & " | " & t & " | " & d & " | " & ex & "," & ey & linefeed
-          if r is in {"AXTextField", "AXTextArea", "AXTable", "AXOutline", "AXList", "AXRow", "AXCell", "AXScrollArea", "AXCollectionView"} then set isList to true
+          if r is in {"AXTextField", "AXTextArea", "AXTable", "AXOutline", "AXList", "AXRow", "AXCell", "AXCollectionView"} then set isList to true
           if r is "AXStaticText" and (t starts with "Allow “" or t starts with "Erlauben, dass" or t contains "“ erlauben") then set hit to true
           if r is "AXButton" then
             if ey > byy or (ey = byy and ex > bx) then
@@ -306,6 +306,60 @@ end run
 AS
 }
 
+# choose_menu <Text>: im Menü (Liste) die Zeile mit diesem Text auswählen und „Done“ drücken (so geht ein Menü auf dem Mac)
+choose_menu() {
+  osascript - "$1" <<'AS' 2>&1
+on run argv
+  set want to item 1 of argv
+  tell application "System Events"
+    if not (exists process "ShortcutsViewService") then return ""
+    set p to process "ShortcutsViewService"
+    repeat with w in (every window of p)
+      set es to entire contents of w
+      set theRow to missing value
+      set best to missing value
+      set bx to -1
+      set byy to -1
+      repeat with i from 1 to count of es
+        set e to item i of es
+        try
+          set r to role of e
+          if r is "AXRow" then set lastRow to e
+          if r is "AXStaticText" then
+            set t to ""
+            try
+              set t to (value of e) as text
+            end try
+            if t is "" or t is "missing value" then set t to (name of e) as text
+            if theRow is missing value and (t is want or t ends with (" " & want)) then set theRow to lastRow
+          end if
+          if r is "AXButton" then
+            set {ex, ey} to position of e
+            if ey > byy or (ey = byy and ex > bx) then
+              set best to e
+              set bx to ex
+              set byy to ey
+            end if
+          end if
+        end try
+      end repeat
+      if theRow is not missing value then
+        try
+          set value of attribute "AXSelected" of theRow to true
+        on error m
+          return "Auswahl ging nicht: " & m
+        end try
+        delay 0.7
+        if best is not missing value then perform action "AXPress" of best
+        return "„" & want & "“ gewählt, Done gedrückt"
+      end if
+    end repeat
+  end tell
+  return ""
+end run
+AS
+}
+
 # run_menu <Name> <Bezeichnung> <Menüpunkt>: Kurzbefehl starten und im Menü einen Punkt wählen
 run_menu() {
   local name="$1" label="$2" item="$3"
@@ -313,7 +367,7 @@ run_menu() {
   shortcuts run "$name" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" &
   local pid=$!
   local r=""
-  for i in 1 2 3 4 5 6; do sleep 3; r=$(click_text "$item"); [ -n "$r" ] && break; done
+  for i in 1 2 3 4 5 6; do sleep 3; r=$(choose_menu "$item"); [ -n "$r" ] && break; done
   log "  Menü: ${r:-„$item“ nicht gefunden}"
   watch_run $pid "$label"
   wait $pid; local st=$?
