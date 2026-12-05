@@ -55,7 +55,7 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 ### Rezepte und Kochen
 - **Rezepte aus Social Media**: Link von **Instagram** (Posts, Reels, Karussells), **TikTok**, **YouTube/Shorts**, **Pinterest**, Facebook, Threads oder X einfügen oder teilen. Kiepe liest die Beschreibung (Caption) samt Titelbild, folgt einem Rezeptlink darin (Blog, Pinterest-Quelle) und lässt die Caption von Workers AI zu einem sauberen Rezept ordnen; bei wenig Text liest die KI auch Texteinblendungen im Titelbild. Ohne KI oder bei ausgeschöpftem Tageskontingent übernimmt ein eigener Caption-Leser (Emoji-Listen, 1️⃣-Schritte, Hashtags weg). Originaltext, Account und Link bleiben im Rezept erhalten
 - **Import von überall**: Link einfügen (schema.org/JSON-LD, Microdata oder Seitentext, samt Titelfoto), Text einfügen (Mail, Chat, PDF), Dateien ziehen: ZIP-Exporte anderer Rezept-Apps (`.crumb`, `.paprikarecipes`, `.melarecipes`), JSON/schema.org, Markdown, Text und gespeicherte Webseiten. **Osta-PDFs** (in Osta ein Rezept als PDF teilen) liest Kiepe ohne KI direkt im Browser: Zutaten, Schritte, Portionen, Zeiten, Nährwerte und Titelfoto, auch viele PDFs auf einmal (pdf.js wird nur dafür nachgeladen). Ganze Sammlungen mit Hunderten Rezepten und Fotos in unter einer Minute, Doppelte werden erkannt, leere Einträge auf Wunsch neu von der Webseite geholt
-- **Schneller importieren**: Teilen-Menü der installierten App (Android), Lesezeichen-Knopf für den Desktop, Link auf die Bibliothek ziehen oder einfügen, Kurzbefehl fürs iPhone, KI-Assistenten per MCP
+- **Schneller importieren**: Teilen-Menü der installierten App (Android), Lesezeichen-Knopf für den Desktop, Link auf die Bibliothek ziehen oder einfügen, [fertige Kurzbefehle fürs iPhone](docs/KURZBEFEHLE.md) (Teilen → „Kiepe“), KI-Assistenten per MCP
 - **Kochbücher**: eigene und gemeinsame Sammlungen mit Rollen (Besitz, Bearbeiten, Nur lesen) und Einladungslink mit QR-Code. Gemeinsame Kochbücher teilen auch den Essensplan
 - **Ordnen**: Ordner, intelligente Ordner mit Regeln (Tags, Zeit, Bewertung, Favoriten, Suche, „lange nicht gekocht“), farbige Tags, Favoriten, Bewertung, Kochverlauf mit Notizen, Suche über Titel, Zutaten, Tags und Notizen (Akzente egal, „Phrase“, -Ausschluss, `tag:`)
 - **Zutatenbilder**: 1905 freigestellte Fotos (Studio-Look, auch im Dunkelmodus) neben jeder Zutat. Erkannt über rund 8000 Begriffe mit Mehrzahl, regionalen Namen (Paradeiser, Erdäpfel, Obers, Topfen …), englischen Namen und zusammengesetzten Wörtern. Liste und Synonyme: `data/ingredients/*.txt`, danach `node scripts/build-ingredients.mjs`
@@ -139,6 +139,23 @@ Clients mit eingebauter Remote-MCP-Unterstützung (z. B. Claude Code: `claude mc
 
 ## Siri & Kurzbefehle
 
+### Fertige Kurzbefehle (iPhone, iPad, Mac)
+
+Kiepe bringt sechs fertige, signierte Kurzbefehle mit – damit fühlt sich Kiepe auf dem iPhone an wie eine App, ohne eine zu sein. In Kiepe **`/kurzbefehle`** öffnen (auch über Einstellungen → Integrationen → Siri & Kurzbefehle), **„Kiepe“ laden**, **Verbinden** tippen, fertig. Adresse und Token muss man nirgends abtippen.
+
+| Kurzbefehl | Was er kann |
+| --- | --- |
+| **Kiepe** | alles in einem: Liste ansehen und abhaken, Neues eintragen, Heute & Essensplan, Rezepte suchen/planen/auf die Liste, Kassenbon fotografieren, Einkauf melden. Im Teilen-Menü erkennt er selbst, ob ein Link, Text, Foto oder PDF ein Rezept, ein Kassenbon oder Einkauf ist |
+| **Auf die Einkaufsliste** | „Hey Siri, Auf die Einkaufsliste“ → „Milch, zwei Kilo Äpfel und Brot“ |
+| **Rezept an Kiepe** | Rezept aus Safari, Instagram, TikTok, Foto, PDF oder Zwischenablage speichern |
+| **Bon an Kiepe** | Kassenbon als PDF oder Foto ablegen |
+| **Was gibt es heute** | sagt, was heute auf dem Essensplan steht |
+| **Ich gehe einkaufen** | sagt den anderen Bescheid und zeigt, was fehlt (ideal als Automation am Supermarkt) |
+
+Anleitung, Sicherheit, Erkennung beim Teilen, Schnittstelle `/api/shortcut/*` sowie Bauen und Signieren: **[docs/KURZBEFEHLE.md](docs/KURZBEFEHLE.md)**.
+
+### Eigene Kurzbefehle
+
 In Kiepe unter **Einstellungen → Integrationen → Siri & Kurzbefehle** stehen der Link und die API-Vorlage für deine Listen zum Kopieren.
 
 **1. Per Link** (öffnet Kiepe, du musst im Browser angemeldet sein):
@@ -198,7 +215,7 @@ Highlights: a full recipe manager (import from links, text and other apps' ZIP e
 
 New in this version: quantity and note suggestions for every catalog item, **quick share for a shopping trip** (24-hour guest link with QR code, one tap, revocable), **„Needed again soon“**: Kiepe learns your repurchase rhythm from your own history (weekly, alternating, regular, irregular) and suggests items once it has seen enough, after a learning phase of at least 3 weeks and 3 purchases per item. **Extensions**: upload a manifest (JSON) under Settings → Extensions; each extension gets its own token with fine-grained permissions, signed webhooks, a one-time-code connect flow and links on the recipe page and meal plan (guide: `docs/ERWEITERUNGEN.md`, in German). **Custom icons**: upload a picture (shrunk to 256 px in the browser) or let an AI assistant create icons via MCP (`get_icon_style`, `create_icon`, `list_icons`, `delete_icon`, with strict validation). MCP also exposes statistics and repurchase data (`get_stats`, `get_purchase_history`, `get_repurchase_suggestions`). Grouped settings with sub-pages, light and dark.
 
-Siri & Shortcuts: open `https://YOUR-HOST/add?list=Groceries&item=Milk` (signed in) or, in the background, `POST /api/add?format=text` with `Authorization: Bearer kp_…` and JSON `{"list":"Groceries","text":"2 kg apples, milk"}`. Settings → Integrations has copyable links and step-by-step instructions. Home Assistant: custom integration in `custom_components/kiepe` (HACS custom repository), one to-do entity and one “open items” sensor per list plus a `kiepe.notify` action.
+Ready-made Apple Shortcuts (iPhone, iPad, Mac): open `/kurzbefehle` in Kiepe, get the all-in-one “Kiepe” shortcut (list, check off, add, today, meal plan, recipes, receipts, share-sheet detection of recipes/receipts/items) plus five helpers, then tap *Connect* – no URL or token to type. Details: [docs/KURZBEFEHLE.md](docs/KURZBEFEHLE.md) (German). Build your own: open `https://YOUR-HOST/add?list=Groceries&item=Milk` (signed in) or, in the background, `POST /api/add?format=text` with `Authorization: Bearer kp_…` and JSON `{"list":"Groceries","text":"2 kg apples, milk"}`. Settings → Integrations has copyable links and step-by-step instructions. Home Assistant: custom integration in `custom_components/kiepe` (HACS custom repository), one to-do entity and one “open items” sensor per list plus a `kiepe.notify` action.
 
 Development: `npm install && npm run db:migrate:local && npm run build && npx wrangler dev`. Tests: `npm test`. Deployment and update guide (German): [DEPLOY.md](DEPLOY.md).
 

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "shortcuts": [
+    {
+      "name": "Kiepe",
+      "file": "Kiepe.shortcut",
+      "actions": 356,
+      "source": "634194bca334a1cf0e62d70ccd6a3dcd9af2e677bf37db2736319e30f40d61fc"
+    },
+    {
+      "name": "Auf die Einkaufsliste",
+      "file": "Auf die Einkaufsliste.shortcut",
+      "actions": 53,
+      "source": "f0bc53205bcb1321126468516823ba1157e32892cf66d5305ae468f75fe22f40"
+    },
+    {
+      "name": "Rezept an Kiepe",
+      "file": "Rezept an Kiepe.shortcut",
+      "actions": 160,
+      "source": "ff083662214b5b3a7d6e54162a8a15cc2aa18b0189cc0b7e1dfd0b9b02836df9"
+    },
+    {
+      "name": "Bon an Kiepe",
+      "file": "Bon an Kiepe.shortcut",
+      "actions": 111,
+      "source": "731232423cd77b5ad46ee21f58ad30cbd7171b161ea844ba8a123c233cb5606d"
+    },
+    {
+      "name": "Was gibt es heute",
+      "file": "Was gibt es heute.shortcut",
+      "actions": 47,
+      "source": "ad3b9673ee60f3079479c9ebf17b7c7fc5367bb2ba6907f044547da4fa70558f"
+    },
+    {
+      "name": "Ich gehe einkaufen",
+      "file": "Ich gehe einkaufen.shortcut",
+      "actions": 44,
+      "source": "206091a3b894e66bc235ee8cb19e1531d4c9506d245e1912cde64051892630e8"
+    }
+  ],
+  "signedAt": "2026-12-05",
+  "signedWith": "hubsign"
+}

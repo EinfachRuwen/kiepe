@@ -45,7 +45,7 @@ function serviceWorker(): Plugin {
         }
       };
       walk(dist);
-      const shell = files.filter((f) => !f.endsWith('sw.js') && f !== '/version.json' && !f.startsWith('/app-icons/icon-') && !f.endsWith('.map') && !f.includes('maskable') && f !== '/icons-extra.svg' && !f.startsWith('/i/') && !f.startsWith('/ingredients/') && !f.startsWith('/fonts/pdf/') && !/^\/assets\/(pdf|ostapdf)[-.]/.test(f));
+      const shell = files.filter((f) => !f.endsWith('sw.js') && f !== '/version.json' && !f.startsWith('/app-icons/icon-') && !f.endsWith('.map') && !f.includes('maskable') && f !== '/icons-extra.svg' && !f.startsWith('/i/') && !f.startsWith('/ingredients/') && !f.startsWith('/kurzbefehle/') && f !== '/_headers' && !f.startsWith('/fonts/pdf/') && !/^\/assets\/(pdf|ostapdf)[-.]/.test(f));
       shell.push('/app-icons/icon-192.png');
       const tpl = readFileSync('web/sw.template.js', 'utf8');
       writeFileSync(join(dist, 'sw.js'), tpl.replace('__VERSION__', Date.now().toString(36)).replace('__ASSETS__', JSON.stringify(shell)));

@@ -14,6 +14,7 @@ import { invitationRoutes } from './routes/invitations';
 import { listRoutes } from './routes/lists';
 import { adminRoutes } from './routes/admin';
 import { quickAddRoutes } from './routes/quickadd';
+import { shortcutRoutes } from './routes/shortcut';
 import { recipeRoutes, publicRecipe } from './routes/recipes';
 import { extraRoutes, mealPlanIcs } from './routes/extras';
 import { formatMinutes, makeAheadStep } from '../shared/recipe/steps';
@@ -174,6 +175,7 @@ app.route('/api', extraRoutes);
 app.route('/api', extensionRoutes);
 app.route('/api/lists', listRoutes);
 app.route('/api', quickAddRoutes);
+app.route('/api/shortcut', shortcutRoutes);
 app.route('/api/admin', adminRoutes);
 app.all('/api/*', (c) => c.json({ error: 'not_found', message: 'Unbekannter Endpunkt' }, 404));
 

@@ -44,6 +44,7 @@ import { ShopMode } from './views/ShopMode';
 import { safeGet, safeSet } from './lib/storage';
 import { patch, post } from './api';
 import { EXT_DOCS_PATH, ExtensionDocs } from './views/Extensions';
+import { SHORTCUTS_PATH, Kurzbefehle } from './views/Kurzbefehle';
 
 function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
@@ -291,6 +292,7 @@ function App() {
   else if (path === '/bons') view = <Bons />;
   else if (path === '/settings') view = <Settings />;
   else if (path === EXT_DOCS_PATH) view = <ExtensionDocs />;
+  else if (path === SHORTCUTS_PATH) view = <Kurzbefehle />;
   else if (path === '/admin' && me.role === 'admin') view = <Admin />;
   else { navigate('/', true); return null; }
 
