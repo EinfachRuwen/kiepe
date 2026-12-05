@@ -12,6 +12,7 @@ import { knownPrices, latestPrices, matchReceiptForList, priceTrends, storeCompa
 import { applyReceipt, backfillReceipts, bonCsv, bonFileId, bonSummary, deleteReceipt, listReceipts, receiptDetail, saveBon, setBonFile, setBonLines, updateBon } from '../bons';
 import { photoResponse, storePhoto } from '../photos';
 import { parseReceiptText } from '../../shared/receipt-text';
+import { migrateProducts } from '../products-backfill';
 
 export const receiptRoutes = new Hono<AppEnv>();
 
@@ -37,8 +38,9 @@ receiptRoutes.post('/lists/:id/receipt/apply', async (c) => {
   await requireListRole(c.env, a.user.id, listId, 'editor');
   const b = await parseBody(c, z.object({
     lines: z.array(z.object({
-      itemId: z.string().max(40).optional(), name: z.string().trim().min(1).max(120), priceCents: z.number().int().min(1).max(5_000_000),
+      itemId: z.string().max(40).optional(), name: z.string().trim().min(1).max(120), priceCents: z.number().int().min(-5_000_000).max(5_000_000),
       check: z.boolean(), quantity: z.number().int().min(1).max(99).nullable().optional(),
+      raw: z.string().trim().max(120).nullable().optional(), product: z.string().trim().max(120).nullable().optional(), article: z.string().trim().max(80).nullable().optional(),
     })).min(1).max(150),
     storeId: z.string().max(40).nullable().optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
@@ -65,7 +67,10 @@ receiptRoutes.get('/prices/trends', async (c) => {
 
 // ---------- Bon-Ablage ----------
 const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const LINE = z.object({ name: z.string().trim().min(1).max(120), priceCents: z.number().int().min(-5_000_000).max(5_000_000), quantity: z.number().int().min(1).max(99).nullable().optional() });
+const LINE = z.object({
+  name: z.string().trim().min(1).max(120), priceCents: z.number().int().min(-5_000_000).max(5_000_000), quantity: z.number().int().min(1).max(99).nullable().optional(),
+  raw: z.string().trim().max(120).nullable().optional(), product: z.string().trim().max(120).nullable().optional(), article: z.string().trim().max(80).nullable().optional(),
+});
 const META = {
   merchant: z.string().trim().max(80).optional(), date: DAY.optional(), kind: z.enum(['groceries', 'other']).optional(),
   returnUntil: DAY.nullable().optional(), warrantyUntil: DAY.nullable().optional(), note: z.string().max(500).optional(),
@@ -124,6 +129,7 @@ receiptRoutes.post('/receipts', async (c) => {
 receiptRoutes.get('/receipts', async (c) => {
   const a = requireScope(c, 'read');
   await backfillReceipts(c.env);
+  await migrateProducts(c.env);
   const q = c.req.query();
   const kind = q.kind === 'groceries' || q.kind === 'other' || q.kind === 'warranty' ? q.kind : undefined;
   return c.json({ receipts: await listReceipts(c.env, a.user.id, { q: q.q, kind, from: q.from, to: q.to, limit: Number(q.limit) || 30, offset: Number(q.offset) || 0 }) });
@@ -171,6 +177,7 @@ receiptRoutes.delete('/receipts/:id', async (c) => {
 });
 receiptRoutes.get('/prices/known', async (c) => {
   const a = requireScope(c, 'read');
+  await migrateProducts(c.env);
   return c.json({ prices: await knownPrices(c.env, a.user.id) }, 200, { 'cache-control': 'private, max-age=300' });
 });
 receiptRoutes.get('/prices/compare', async (c) => {

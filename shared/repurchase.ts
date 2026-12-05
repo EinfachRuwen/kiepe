@@ -33,7 +33,10 @@ export interface Purchase { key: string; name: string; at: number }
 export interface Suggestion {
   key: string; name: string; lastAt: number; expectedAt: number; intervalDays: number; spreadDays: number;
   confidence: number; pattern: Pattern; purchases: number; overdueDays: number; reason: string;
+  /** Wahrscheinlichkeit, dass der Kauf in den nächsten HORIZON_DAYS Tagen fällig ist (0..1), für Statistik und MCP. */
+  dueProbability?: number;
 }
+const ago = (days: number) => { const d = Math.round(days); return d <= 0 ? 'zuletzt heute' : d === 1 ? 'zuletzt gestern' : `zuletzt vor ${d} Tagen`; };
 export interface Analysis { learning: boolean; accountDays: number; reason?: string; suggestions: Suggestion[]; items: number }
 
 const median = (a: number[]): number => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -119,11 +122,12 @@ export function analyzeItem(name: string, key: string, times: number[], now: num
   const cv = spread / m;
   if (pattern === 'regular') {
     if (cv > 0.7) pattern = 'irregular';
-    reason = pattern === 'irregular' ? 'sehr unregelmäßig' : `etwa alle ${Math.round(m)} Tage`;
+    reason = pattern === 'irregular' ? 'unregelmäßig' : `etwa alle ${Math.round(m)} Tage`;
   }
   const expectedAt = last + m * DAY;
   const overdue = elapsed - m;
   let confidence: number;
+  let dueProbability: number | undefined;
   if (alt) {
     // Abwechselnd kurz/lang: eine einzelne Weibull-Verteilung passt nicht, hier gilt der erwartete nächste Abstand.
     const dueFrom = m - Math.min(spread, 0.15 * m + 0.5);
@@ -138,9 +142,10 @@ export function analyzeItem(name: string, key: string, times: number[], now: num
     const meanIv = iv.reduce((a, b) => a + b, 0) / iv.length;
     if (activity(t, now) * meanIv < MIN_ACTIVITY_RATIO) return null; // Bedarf erloschen (relativ zum eigenen Rhythmus)
     confidence = Math.round((0.5 + 0.5 * Math.min(1, (pDue - DUE_PROBABILITY) / 0.5)) * 100) / 100;
-    reason += `, in den nächsten ${HORIZON_DAYS} Tagen zu ${Math.round(pDue * 100)} % fällig`;
+    dueProbability = Math.round(pDue * 100) / 100;
   }
-  return { key, name, lastAt: last, expectedAt, intervalDays: Math.round(m * 10) / 10, spreadDays: Math.round(spread * 10) / 10, confidence, pattern, purchases: t.length, overdueDays: Math.round(overdue * 10) / 10, reason };
+  reason += `, ${ago(elapsed)}`;
+  return { dueProbability, key, name, lastAt: last, expectedAt, intervalDays: Math.round(m * 10) / 10, spreadDays: Math.round(spread * 10) / 10, confidence, pattern, purchases: t.length, overdueDays: Math.round(overdue * 10) / 10, reason };
 }
 
 export function analyze(purchases: Purchase[], now: number, cfg: Partial<RepurchaseConfig> = {}): Analysis {

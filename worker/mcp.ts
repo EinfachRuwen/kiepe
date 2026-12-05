@@ -59,14 +59,20 @@ Nutze get_today (vielleicht ist schon etwas geplant), what_can_i_cook${a.zutat?.
     name: 'einkauf_abschliessen', title: 'Einkauf abschließen', description: 'Kassenbon übernehmen, Liste aufräumen und die anderen informieren.',
     arguments: [{ name: 'liste', description: 'Name der Einkaufsliste (optional)' }],
     text: (a) => `Ich war einkaufen${opt(a.liste, ' (Liste: ')}${a.liste?.trim() ? ')' : ''}.
-1. Wenn ich einen Kassenbon anhänge: lies ihn selbst (nicht scan_receipt, das kostet Kiepe-KI) und schick alle Positionen mit Text und Preis sowie Datum und Laden vom Bon an apply_receipt (bei mehreren Bons: einen Aufruf pro Bon), zuerst mit preview=true. Kiepe ordnet sie den Artikeln der Liste zu; wo du sicher bist, gib item an, und für den Preisverlauf einen verständlichen clean_name. Zeig mir kurz die Zuordnung, frag bei „unsicher“ nach und übernimm dann ohne preview.
+1. Wenn ich einen Kassenbon anhänge: lies ihn selbst (nicht scan_receipt, das kostet Kiepe-KI) und schick alle Positionen mit Text und Preis sowie Datum und Laden vom Bon an apply_receipt (bei mehreren Bons: einen Aufruf pro Bon), zuerst mit preview=true. Auch Rabatte (negativ), Pfand und Pfandrückgabe mitschicken, Kiepe verrechnet sie selbst. Kiepe ordnet die Zeilen den Artikeln der Liste zu; wo du sicher bist, gib item an. Lass den Bon-Text, wie er ist, und gib pro Produkt article an: das Wort, das ich auf den Zettel schreiben würde (z. B. „Wasser“ für Mineralwasser, „Aufschnitt“ für veganen Spicker), am besten eines aus vocabulary der Vorschau. Zeig mir kurz die Zuordnung, frag bei „unsicher“ nach und übernimm dann ohne preview.
 2. Ohne Bon: frag, was ich bekommen habe, und hake es mit complete_items ab.
 3. Räum danach mit complete_items (clear_done) auf und frag, ob die anderen per notify_list (done) Bescheid bekommen sollen.`,
   },
   {
+    name: 'produkte_zuordnen', title: 'Produkte zuordnen', description: 'Produkte von Kassenbons den eigenen Wörtern zuordnen („Saskia Mineralwasser medium“ → „Wasser“), damit Bald wieder nötig, Preise und Statistik stimmen.',
+    arguments: [],
+    text: () => `Hilf mir, meine Kiepe-Artikel aufzuräumen. Hol mit get_articles meine Wörter und mit list_unassigned_products die Produkte ohne Wort (danach auch mit include_guesses=true die automatischen Vermutungen).
+Schlag für jedes Produkt das Wort vor, das ich auf den Einkaufszettel schreiben würde: kurz und allgemein („Wasser“, „Aufschnitt“, „Joghurt“), bei Marken, die ich als Gattung nutze, die Marke („Nutella“ auch für die Eigenmarke), vorhandene Wörter bevorzugt. Zeig mir eine kurze Tabelle (Produkt, Laden, vorgeschlagenes Wort), frag bei Zweifeln nach und ordne nach meinem OK mit assign_products zu (gleiche Wörter in einem Aufruf). Doppelte Wörter (z. B. „Mineralwasser“ und „Wasser“) mit merge_articles zusammenlegen.`,
+  },
+  {
     name: 'bons_ablegen', title: 'Bons ablegen', description: 'Angehängte Kassenbons und Rechnungen in die Bon-Ablage legen (ohne Kiepe-KI).',
     arguments: [],
-    text: () => `Leg die angehängten Kassenbons/Rechnungen in meine Kiepe-Bon-Ablage, einen save_receipt-Aufruf pro Bon. Lies jeden Bon selbst: Händler, Datum, Endbetrag und alle Positionen mit Zeilenpreis; schick das Foto/PDF als image_base64 mit.
+    text: () => `Leg die angehängten Kassenbons/Rechnungen in meine Kiepe-Bon-Ablage, einen save_receipt-Aufruf pro Bon. Lies jeden Bon selbst: Händler, Datum, Endbetrag und alle Positionen mit Zeilenpreis (auch Rabatte und Pfandrückgabe, negativ), bei Lebensmitteln pro Zeile article = das Wort, das ich auf den Zettel schreiben würde (siehe get_articles); schick das Foto/PDF als image_base64 mit.
 Art: Supermarkt-Einkäufe kind "groceries", alles andere (Drogerie-Nonfood, Elektronik, Kleidung, Baumarkt, Restaurant …) kind "other". Bei Elektronik und Haushaltsgeräten warranty_until = Kaufdatum + 2 Jahre; steht ein Umtauschrecht auf dem Bon, return_until setzen. Gibt es eine Bon-Nummer, als external_id "<händler>:<nummer>" (verhindert Doppelte).
 Zum Schluss: kurze Tabelle (Datum, Händler, Betrag, Art) und ob etwas doppelt war (duplicate=true).`,
   },

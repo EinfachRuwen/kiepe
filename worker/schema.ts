@@ -15,6 +15,7 @@ import m0014 from '../migrations/0014_fehler_und_kaufhistorie.sql';
 import m0015 from '../migrations/0015_einstieg_erneut.sql';
 import m0016 from '../migrations/0016_erweiterungen.sql';
 import m0017 from '../migrations/0017_einkaeufe.sql';
+import m0018 from '../migrations/0018_artikel_und_produkte.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -138,6 +139,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0017_einkaeufe.sql',
     sql: m0017,
     applied: async (db) => /\bwarranty_until\b/.test((await tableSql(db, 'receipts')) ?? '') && (await tableSql(db, 'receipt_lines')) !== null && /\breceipt_id\b/.test((await tableSql(db, 'purchases')) ?? '') && /\breceipt_id\b/.test((await tableSql(db, 'prices')) ?? '') && (await indexExists(db, 'idx_purchases_receipt', 'idx_prices_receipt', 'idx_receipts_external', 'idx_receipt_lines_receipt')),
+  },
+  {
+    name: '0018_artikel_und_produkte.sql',
+    sql: m0018,
+    applied: async (db) => (await tableSql(db, 'product_aliases')) !== null && /\bnet_cents\b/.test((await tableSql(db, 'receipt_lines')) ?? '') && /\bproduct_id\b/.test((await tableSql(db, 'purchases')) ?? '') && /\bproduct_id\b/.test((await tableSql(db, 'prices')) ?? '') && (await indexExists(db, 'idx_articles_owner_norm', 'idx_products_article', 'idx_purchases_product', 'idx_prices_product', 'idx_receipt_lines_product')),
   },
 ];
 

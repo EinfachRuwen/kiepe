@@ -18,6 +18,8 @@ const de = {
   undoAsk: 'Diesen Einkauf aus Statistik und Preisen löschen? Abgehakte Artikel bleiben abgehakt.', undone: 'Einkauf gelöscht', budgets: 'Budgets in diesem Monat',
   weekdays: 'Einkaufstage', emptyT: 'Noch nichts zu zählen', empty: 'Die Statistik füllt sich, sobald ihr Artikel abhakt oder Kassenbons übernehmt (in der Liste „Kassenbon fotografieren“ oder per KI-Assistent).',
   wd: 'Mo,Di,Mi,Do,Fr,Sa,So', allBons: 'Alle Bons →', other: 'Sonstiges', unknownStore: 'ohne Laden',
+  saved: 'Gespart', savedHint: 'Rabatte und Aktionen auf Kassenbons', deposit: 'Pfandkonto', depositHint: '{p} bezahlt, {b} zurück',
+  sort: '{n} Produkte vom Bon ohne dein Wort', sortGo: 'Zuordnen →',
 };
 const en: typeof de = {
   title: 'Statistics', d30: '30 days', d90: '3 months', d365: '12 months',
@@ -29,6 +31,8 @@ const en: typeof de = {
   undoAsk: 'Remove this trip from statistics and prices? Checked items stay checked.', undone: 'Trip deleted', budgets: 'Budgets this month',
   weekdays: 'Shopping days', emptyT: 'Nothing to count yet', empty: 'Statistics fill up as you check off items or add receipts (“Photograph receipt” in a list, or via an AI assistant).',
   wd: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', allBons: 'All receipts →', other: 'Other', unknownStore: 'no store',
+  saved: 'Saved', savedHint: 'Discounts and offers on receipts', deposit: 'Deposit account', depositHint: '{p} paid, {b} returned',
+  sort: '{n} products from receipts without your word', sortGo: 'Sort →',
 };
 type K = keyof typeof de;
 const st = (k: K, v?: Record<string, string | number>) => { let s: string = (getLang() === 'en' ? en : de)[k]; for (const [a, b] of Object.entries(v ?? {})) s = s.replaceAll(`{${a}}`, String(b)); return s; };
@@ -146,6 +150,13 @@ export function Stats() {
           <small>{st('distinct', { n: k.distinctItems })}</small>
         </div>
       </div>
+      {s.extras && (s.extras.savedCents > 0 || s.extras.depositPaidCents > 0) && (
+        <div class="st-kpis st-kpis-2">
+          {s.extras.savedCents > 0 && <div class="st-kpi"><span class="st-kpi-label">{st('saved')}</span><strong class="st-good">{money(s.extras.savedCents)}</strong><small>{st('savedHint')}</small></div>}
+          {s.extras.depositPaidCents > 0 && <div class="st-kpi"><span class="st-kpi-label">{st('deposit')}</span><strong>{money(s.extras.depositOpenCents)}</strong><small>{st('depositHint', { p: money(s.extras.depositPaidCents), b: money(s.extras.depositBackCents) })}</small></div>}
+        </div>
+      )}
+      {s.unassigned > 0 && <a class="st-sort" href="/artikel"><span class="grow">{st('sort', { n: s.unassigned })}</span><span>{st('sortGo')}</span></a>}
 
       <div class="st-grid">
         <section class="st-card st-wide">

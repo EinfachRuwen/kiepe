@@ -16,6 +16,8 @@ const de = {
   unsure: 'unsicher', none: 'nicht zugeordnet', change: 'Zuordnung ändern', search: 'Artikel suchen', noMatch: 'Nur Preis speichern', onList: 'auf der Liste',
   done: '{n} abgehakt, {p} Preise gespeichert', bad: 'Das Foto konnte nicht gelesen werden.', prices: 'Preise', pItem: 'Artikel', pLast: 'Letzter Preis', pChange: 'Seit {d} Tagen',
   pHint: 'Aus gescannten Kassenbons. Prozent gegenüber dem ersten Preis im Zeitraum.', include: 'Position übernehmen', dupe: 'Diesen Bon gibt es schon, er wurde nicht doppelt gezählt.',
+  pairT: 'Gehört das zusammen?', pairHint: 'Diese Einträge sind noch offen, diese Produkte vom Bon hatten keinen. Was davon ist dasselbe? Kiepe merkt es sich für die nächsten Bons.',
+  pairNone: 'nichts davon', pairSave: 'Merken und abhaken', pairSkip: 'Überspringen', pairDone: '{n} abgehakt und gemerkt',
 };
 const en: typeof de = {
   title: 'Receipt', link: 'Photograph receipt', hint: 'Photo of the receipt: Kiepe reads the lines, checks off what you bought and remembers the prices.',
@@ -23,6 +25,8 @@ const en: typeof de = {
   unsure: 'unsure', none: 'not matched', change: 'Change match', search: 'Search items', noMatch: 'Save price only', onList: 'on the list',
   done: '{n} checked off, {p} prices saved', bad: 'The photo could not be read.', prices: 'Prices', pItem: 'Item', pLast: 'Last price', pChange: 'Last {d} days',
   pHint: 'From scanned receipts. Percent compared with the first price in the period.', include: 'Include line', dupe: 'This receipt was already added and was not counted twice.',
+  pairT: 'Does this belong together?', pairHint: 'These items are still open and these products from the receipt had none. Which are the same? Kiepe remembers it for the next receipts.',
+  pairNone: 'none of these', pairSave: 'Remember and check off', pairSkip: 'Skip', pairDone: '{n} checked off and remembered',
 };
 type K = keyof typeof de;
 const rt = (k: K, v?: Record<string, string | number>) => { let s: string = (getLang() === 'en' ? en : de)[k]; for (const [a, b] of Object.entries(v ?? {})) s = s.replaceAll(`{${a}}`, String(b)); return s; };
@@ -36,7 +40,8 @@ export function useAiEnabled(): boolean {
 }
 
 interface Match { itemId?: string; name: string; confidence: number }
-interface Line { text: string; priceCents: number; quantity?: number | null; match: Match | null; on: boolean }
+interface Line { text: string; priceCents: number; quantity?: number | null; match: Match | null; on: boolean; picked?: boolean }
+interface Leftovers { items: Array<{ id: string; name: string }>; products: Array<{ id: string; name: string; priceCents: number }> }
 interface Read { lines: Array<Omit<Line, 'on'>>; total: number; store: string; date: string | null }
 const toDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); });
 const UNSURE = 0.8;
@@ -59,7 +64,8 @@ export function ReceiptEntry({ listId, variant, onOpen }: { listId: string; vari
 
 export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId: string; onClose: () => void }) {
   const detail = useStore((s) => s.details[listId]);
-  const [phase, setPhase] = useState<'pick' | 'busy' | 'review'>('pick');
+  const [phase, setPhase] = useState<'pick' | 'busy' | 'review' | 'pair'>('pick');
+  const [rest, setRest] = useState<Leftovers | null>(null);
   const [read, setRead] = useState<Read | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const [edit, setEdit] = useState(-1);
@@ -67,7 +73,7 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
   const [photo, setPhoto] = useState<string | null>(null);
   const cam = useRef<HTMLInputElement>(null);
   const pick = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (open) { setPhase('pick'); setRead(null); setLines([]); setEdit(-1); } }, [open]);
+  useEffect(() => { if (open) { setPhase('pick'); setRead(null); setLines([]); setEdit(-1); setRest(null); } }, [open]);
 
   const scan = async (file: File | undefined) => {
     if (!file) return;
@@ -90,15 +96,20 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
     setBusy(true);
     try {
       const chosen = lines.filter((l) => l.on);
-      const r = await post<{ checked: number; saved: number; duplicate?: boolean }>(`/api/lists/${listId}/receipt/apply`, {
-        lines: chosen.map((l) => ({ ...(l.match?.itemId ? { itemId: l.match.itemId } : {}), name: l.match?.name ?? l.text, priceCents: l.priceCents, check: true, ...(l.quantity ? { quantity: l.quantity } : {}) })),
+      // raw/product: der Bon-Text bleibt das Produkt; ein selbst gewählter Katalog-Artikel ist dein Wort dafür
+      const r = await post<{ checked: number; saved: number; duplicate?: boolean; leftovers?: Leftovers }>(`/api/lists/${listId}/receipt/apply`, {
+        lines: chosen.map((l) => ({
+          ...(l.match?.itemId ? { itemId: l.match.itemId } : {}), name: l.match?.name ?? l.text, priceCents: l.priceCents, check: true, ...(l.quantity ? { quantity: l.quantity } : {}),
+          raw: l.text, product: l.text, ...(l.picked && l.match && !l.match.itemId ? { article: l.match.name } : {}),
+        })),
         ...(detail?.list.store ? { storeId: detail.list.store.id } : {}), ...(read?.date ? { date: read.date } : {}),
         ...(photo ? { file: photo } : {}), // Original in die Bon-Ablage
       });
       await refreshList(listId).catch(() => undefined);
       refreshKnownPrices();
       toast(r.duplicate ? rt('dupe') : rt('done', { n: r.checked, p: r.saved }));
-      onClose();
+      if (!r.duplicate && r.leftovers?.items.length && r.leftovers.products.length) { setRest(r.leftovers); setPhase('pair'); }
+      else onClose();
     } catch (e) { errorToast(e); } finally { setBusy(false); }
   };
   const setLine = (i: number, patch: Partial<Line>) => setLines(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
@@ -130,7 +141,7 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
                       <small>{l.match ? `${l.text}${unsure ? ` · ${rt('unsure')}` : ''}` : rt('none')}</small>
                     </button>
                     <span class="rc-price">{money(l.priceCents)}</span>
-                    {edit === i && <MatchEditor detail={detail} onPick={(m) => { setLine(i, { match: m, on: !!m }); setEdit(-1); }} />}
+                    {edit === i && <MatchEditor detail={detail} onPick={(m) => { setLine(i, { match: m, on: !!m, picked: true }); setEdit(-1); }} />}
                   </li>
                 );
               })}
@@ -142,8 +153,54 @@ export function ReceiptSheet({ open, listId, onClose }: { open: boolean; listId:
             </div>
           </>
         )}
+        {phase === 'pair' && rest && <Pairing listId={listId} rest={rest} onDone={onClose} />}
       </div>
     </Sheet>
+  );
+}
+
+/** Nach dem Bon: offene Einträge und Produkte ohne Wort einander zuordnen („Aufschnitt“ = „Veg. Spicker Grillgemüse“). */
+function Pairing({ listId, rest, onDone }: { listId: string; rest: Leftovers; onDone: () => void }) {
+  // Vorschlag: der Eintrag, dessen Name im Produktnamen vorkommt (oder umgekehrt), sonst nichts
+  const guess = (p: { name: string }) => {
+    const pn = normalize(p.name);
+    const hit = rest.items.filter((i) => { const n = normalize(i.name); return n.length >= 3 && (pn.includes(n) || n.includes(pn)); });
+    return hit.length === 1 ? hit[0].id : '';
+  };
+  const [pick, setPick] = useState<Record<string, string>>(() => Object.fromEntries(rest.products.map((p) => [p.id, guess(p)])));
+  const [busy, setBusy] = useState(false);
+  const pairs = Object.entries(pick).filter(([, itemId]) => itemId).map(([productId, itemId]) => ({ productId, itemId }));
+  const save = async () => {
+    setBusy(true);
+    try {
+      const r = await post<{ checked: number }>(`/api/lists/${listId}/pairs`, { pairs });
+      await refreshList(listId).catch(() => undefined);
+      refreshKnownPrices();
+      toast(rt('pairDone', { n: r.checked }));
+      onDone();
+    } catch (e) { errorToast(e); setBusy(false); }
+  };
+  const money = (c: number) => formatMoney(c, 'EUR', getLang());
+  return (
+    <div class="rc-pair">
+      <h3>{rt('pairT')}</h3>
+      <p class="muted">{rt('pairHint')}</p>
+      <ul class="rc-list">
+        {rest.products.map((p) => (
+          <li key={p.id} class="rc-pairrow">
+            <span class="rc-text"><b>{p.name}</b><small>{money(p.priceCents)}</small></span>
+            <select class="input" value={pick[p.id] ?? ''} aria-label={p.name} onChange={(e) => setPick({ ...pick, [p.id]: (e.target as HTMLSelectElement).value })}>
+              <option value="">{rt('pairNone')}</option>
+              {rest.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+            </select>
+          </li>
+        ))}
+      </ul>
+      <div class="sheet-actions split">
+        <Button variant="quiet" onClick={onDone}>{rt('pairSkip')}</Button>
+        <Button variant="primary" disabled={busy || !pairs.length} onClick={() => void save()}>{rt('pairSave')}</Button>
+      </div>
+    </div>
   );
 }
 

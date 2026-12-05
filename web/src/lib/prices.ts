@@ -3,7 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { get } from '../api';
 import { normalize } from '../../../shared/normalize';
 
-export interface KnownPrice { s: string | null; c: number; d: string }
+/** s: Laden, c: Cent, d: Datum, p: Produkt vom Bon (wenn es anders heißt als dein Wort). */
+export interface KnownPrice { s: string | null; c: number; d: string; p?: string | null }
 type Map_ = Record<string, KnownPrice[]>;
 
 let cache: { at: number; map: Map_ } | null = null;
@@ -36,13 +37,14 @@ export function pricesOf(map: Map_ | null, item: { name: string; catalogId?: str
 }
 
 /** Preis für Summen: eigener Preis, sonst der zuletzt bezahlte (im Laden der Liste bevorzugt). */
-export function priceFor(map: Map_ | null, item: { name: string; catalogId?: string | null; priceCents?: number | null }, store?: string | null): { cents: number; estimated: boolean } | null {
+export function priceFor(map: Map_ | null, item: { name: string; catalogId?: string | null; priceCents?: number | null }, store?: string | null): { cents: number; estimated: boolean; product?: string | null } | null {
   if (item.priceCents) return { cents: item.priceCents, estimated: false };
   const a = pricesOf(map, item);
   if (!a.length) return null;
   const inStore = store ? a.find((p) => p.s === store) : undefined;
   const latest = inStore ?? [...a].sort((x, y) => y.d.localeCompare(x.d))[0];
-  return { cents: latest.c, estimated: true };
+  const product = latest.p && normalize(latest.p) !== normalize(item.name) ? latest.p : null;
+  return { cents: latest.c, estimated: true, product };
 }
 
 /** Summe einer Artikelliste mit Anteil geschätzter Preise. */

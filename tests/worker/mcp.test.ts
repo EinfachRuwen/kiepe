@@ -95,7 +95,7 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     // ohne item: Kiepe ordnet wie in der App zu, versteht Bon-Kürzel; Vorschau speichert nichts
     await tool('add_items', { list_id: listId, items: ['Milch', 'Zwiebeln'] });
     const pre = await tool('apply_receipt', { list_id: listId, preview: true, lines: [{ name: 'H-MILCH 1,5% 1L', price: 1.19 }, { name: 'GEMUES.ZWIEBELN 500G', price: 0.99 }, { name: 'PFAND', price: 0.25 }] });
-    expect(pre.lines.map((l: any) => [l.item, l.status])).toEqual([['Milch', 'erkannt'], [null, 'unsicher'], [null, 'nicht zugeordnet']]);
+    expect(pre.lines.map((l: any) => [l.item, l.status])).toEqual([['Milch', 'erkannt'], [null, 'unsicher'], [null, 'Pfand']]);
     expect(pre.lines[1].vielleicht).toBe('Zwiebeln');
     expect((await tool('get_list', { list_id: listId })).items).toHaveLength(2);
     const done = await tool('apply_receipt', { list_id: listId, lines: [{ name: 'H-MILCH 1,5% 1L', price: 1.19 }, { name: 'GEMUES.ZWIEBELN 500G', price: 0.99, item: 'Zwiebeln' }] });
@@ -108,6 +108,34 @@ describe.skipIf(!hasSqlite)('MCP', () => {
     expect(k.prices['n:butter'][0].c).toBe(249);
     expect(JSON.stringify(prices)).toContain('249');
     await tool('delete_store', { store_id: s.id });
+  });
+
+  it('Eigene Wörter: article am Bon, Rabatt verrechnet, zuordnen und zusammenlegen', async () => {
+    const { id: listId } = await tool('create_list', { name: 'Wörter' });
+    const day = new Date().toISOString().slice(0, 10);
+    const r = await tool('apply_receipt', { list_id: listId, date: day, lines: [
+      { name: 'Saskia Mineralw. medium', price: 0.19, article: 'Wasser' }, { name: 'Pfand 0,25 EM', price: 0.25 },
+      { name: 'Nuss-Nougat-Creme', price: 1.99 }, { name: 'Lidl Plus Rabatt', price: -0.5 },
+    ] });
+    expect(r.lines.map((l: any) => l.status)).toEqual(['nicht zugeordnet', 'Pfand', 'nicht zugeordnet', 'Rabatt (wird vom Produkt darüber abgezogen)']);
+    const hist = (await tool('get_purchase_history', { days: 2 })).purchases;
+    expect(hist.map((h: any) => h.name).sort()).toEqual(['Nuss-Nougat-Creme', 'Wasser']);
+    expect(hist.find((h: any) => h.name === 'Nuss-Nougat-Creme').priceCents).toBe(149);
+    const pre = await tool('apply_receipt', { list_id: listId, preview: true, lines: [{ name: 'X', price: 1 }] });
+    expect(pre.vocabulary).toContain('Wasser');
+    // zweimal gekauft → taucht in „ohne Wort“ auf
+    await tool('apply_receipt', { list_id: listId, date: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), lines: [{ name: 'Nuss-Nougat-Creme', price: 1.99 }] });
+    const un = (await tool('list_unassigned_products')).products;
+    const nn = un.find((p: any) => p.name === 'Nuss-Nougat-Creme');
+    expect(nn).toBeTruthy();
+    await tool('assign_products', { product_ids: [nn.id], word: 'Nutella' });
+    const arts = (await tool('get_articles')).articles;
+    expect(arts.map((a: any) => a.name)).toEqual(expect.arrayContaining(['Nutella', 'Wasser']));
+    expect((await tool('get_purchase_history', { days: 5 })).purchases.filter((h: any) => h.name === 'Nutella')).toHaveLength(2);
+    const nutella = arts.find((a: any) => a.name === 'Nutella'), wasser = arts.find((a: any) => a.name === 'Wasser');
+    await tool('rename_article', { article_id: nutella.id, name: 'Nuss-Creme' });
+    await tool('merge_articles', { from_ids: [nutella.id], into_id: wasser.id });
+    expect((await tool('get_articles')).articles.map((a: any) => a.name)).not.toContain('Nuss-Creme');
   });
 
   it('Kassenbon wird Einkauf: Kaufverlauf mit Bon-Datum, Statistik, doppelt erkannt, löschbar', async () => {
