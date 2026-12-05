@@ -19,6 +19,29 @@ const OBJ = '￼';
 const short = (a: Action) => a.WFWorkflowActionIdentifier.replace(/^is\.workflow\.actions\./, '');
 const b64 = (bytes: Uint8Array) => { let s = ''; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); };
 
+/** Parameter, ohne die eine Aktion nicht läuft (so wie die Kurzbefehle-App sie selbst immer schreibt). */
+export const REQUIRED: Record<string, string[]> = {
+  'documentpicker.open': ['WFGetFilePath'],
+  'documentpicker.save': ['WFFolder', 'WFInput', 'WFFileDestinationPath'],
+  setvariable: ['WFVariableName', 'WFInput'], gettext: ['WFTextActionText'], 'detect.dictionary': ['WFInput'], getitemtype: ['WFInput'],
+  'detect.link': ['WFInput'], 'text.combine': ['text'], 'text.replace': ['WFInput', 'WFReplaceTextFind'], urlencode: ['WFInput'],
+  base64encode: ['WFInput'], gettextfrompdf: ['WFInput'], 'image.resize': ['WFImage'], 'image.convert': ['WFInput', 'WFImageFormat'],
+  'format.date': ['WFDate'], setclipboard: ['WFInput'], choosefromlist: ['WFInput'], alert: ['WFAlertActionMessage'],
+  notification: ['WFNotificationActionBody'], showresult: ['Text'], speaktext: ['WFText'], openurl: ['WFInput'], share: ['WFInput'],
+  downloadurl: ['WFURL', 'WFHTTPMethod'], ask: ['WFAskActionPrompt'],
+};
+export function missingParams(a: Action): string[] {
+  const id = short(a);
+  const p = a.WFWorkflowActionParameters;
+  const need = [...(REQUIRED[id] ?? [])];
+  if (id === 'conditional' && p.WFControlFlowMode === 0) need.push('WFInput', 'WFCondition', ...([4, 5, 8, 99].includes(p.WFCondition) ? ['WFConditionalActionString'] : []));
+  if (id === 'choosefrommenu' && p.WFControlFlowMode === 0) need.push('WFMenuItems');
+  if (id === 'choosefrommenu' && p.WFControlFlowMode === 1) need.push('WFMenuItemTitle');
+  if (id === 'documentpicker.save' && p.WFAskWhereToSave !== false) return ['WFAskWhereToSave: false'];
+  if (id === 'documentpicker.open' && p.WFShowFilePicker !== false) return ['WFShowFilePicker: false'];
+  return need.filter((k) => p[k] === undefined || p[k] === null || p[k] === '');
+}
+
 export async function runShortcut(actions: Action[], env: SimEnv, input?: SimInput): Promise<SimResult> {
   const out = new Map<string, unknown>();
   const vars = new Map<string, unknown>();
@@ -83,10 +106,13 @@ export async function runShortcut(actions: Action[], env: SimEnv, input?: SimInp
     const p = a.WFWorkflowActionParameters;
     const id = short(a);
     let result: unknown;
+    // wie die Kurzbefehle-App: fehlt ein Pflichtparameter, bricht der Kurzbefehl ab
+    const missing = missingParams(a);
+    if (missing.length) throw new Error(`Wähle einen Wert für jeden Parameter in dieser Aktion: ${id} (${missing.join(', ')})`);
     switch (id) {
       case 'comment': break;
-      case 'documentpicker.open': result = env.files.get(p.WFGetFilePath) ?? null; break;
-      case 'documentpicker.save': env.files.set(p.WFFileDestinationPath, asText(value(p.WFInput))); result = p.WFFileDestinationPath; break;
+      case 'documentpicker.open': result = env.files.get(text(p.WFGetFilePath)) ?? null; break;
+      case 'documentpicker.save': env.files.set(text(p.WFFileDestinationPath), asText(value(p.WFInput))); result = text(p.WFFileDestinationPath); break;
       case 'detect.dictionary': {
         const val = value(p.WFInput);
         if (val && typeof val === 'object' && !(val as any).__file) result = val;

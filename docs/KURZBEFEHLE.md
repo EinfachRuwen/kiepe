@@ -71,6 +71,9 @@ Nach einem gespeicherten Rezept bietet „Kiepe“ an: in Kiepe öffnen, Zutaten
 
 ## Hilfe
 
+- **„Laden“ tut nichts** – Safari fragt beim ersten Mal „Möchtest du … laden?“ → „Laden“. Öffnet sich die
+  Kurzbefehle-App danach nicht, oben in Safari auf den Pfeil (Downloads) tippen und die Datei öffnen. In der
+  installierten Kiepe-App (Home-Bildschirm) öffnet „Laden“ die Datei in Safari.
 - **„Kiepe hat nicht wie erwartet geantwortet“** – Adresse falsch oder Token widerrufen: in „Kiepe“ → ⚙️ →
   Neu verbinden.
 - **Kurzbefehl fehlt im Teilen-Menü** – im Teilen-Menü ganz nach rechts → „Mehr“ → „Bearbeiten“ → Kiepe
@@ -95,7 +98,7 @@ Nach einem gespeicherten Rezept bietet „Kiepe“ an: in Kiepe öffnen, Zutaten
 | `worker/routes/shortcut.ts` | Schnittstelle `/api/shortcut/*` |
 | `shared/shortcut.ts` | Erkennung beim Teilen, Wochenübersicht, Einrichtungscode |
 | `web/src/views/Kurzbefehle.tsx` | Seite `/kurzbefehle` (Laden, Verbinden, Tipps) |
-| `tests/shortcuts.test.ts` | Aufbau der Kurzbefehle: Blöcke, Verweise, Routen, keine Tokens, Dateien aktuell und signiert |
+| `tests/shortcuts.test.ts` | Aufbau der Kurzbefehle: Pflichtparameter jeder Aktion, Blöcke, Verweise, Routen, keine Tokens, Dateien aktuell und signiert |
 | `tests/support/shortcut-sim.ts`, `tests/worker/shortcut-sim.test.ts` | Simulator: führt die Kurzbefehle gegen den echten Worker aus (Einrichten, Siri, Teilen, Liste, Rezepte …) |
 
 ### Ändern, bauen, signieren

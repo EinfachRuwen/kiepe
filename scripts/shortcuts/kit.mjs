@@ -50,6 +50,8 @@ function tokenString(x) {
   const t = typeof x === 'string' || x instanceof Ref ? txt(x) : x;
   return typeof t === 'string' ? { Value: { string: t }, WFSerializationType: 'WFTextTokenString' } : t;
 }
+/** Der Ordner „Kurzbefehle“ in iCloud Drive (bzw. auf dem Gerät). */
+export const SHORTCUTS_FOLDER = { fileLocation: { WFFileLocationType: 'Shortcuts', relativeSubpath: '', appContainerBundleIdentifier: 'com.apple.shortcuts' }, filename: 'Documents', displayName: 'Shortcuts' };
 const attachment = (ref) => ({ Value: ref.value(), WFSerializationType: 'WFTextTokenAttachment' });
 
 /** Wörterbuch-Parameter (JSON-Körper, Kopfzeilen). Werte: Text/Verweis/txt(…) oder true/false. */
@@ -121,8 +123,12 @@ export class Shortcut {
   setClipboard(ref) { this.act('setclipboard', { WFInput: attachment(ref), WFLocalOnly: true }); }
 
   // ---------- Dateien (Ordner „Kurzbefehle“ in iCloud Drive bzw. auf dem Gerät) ----------
-  getFile(path) { return this.act('documentpicker.open', { WFGetFilePath: path, WFFileErrorIfNotFound: false, WFShowFilePicker: false }, 'File'); }
-  saveFile(ref, path) { this.act('documentpicker.save', { WFInput: attachment(ref), WFAskWhereToSave: false, WFFileDestinationPath: path, WFSaveFileOverwrite: true }, 'Saved File'); }
+  // „Datei sichern“ braucht seit iOS 14 den Ordner als Parameter, sonst bricht der Kurzbefehl mit „Wähle einen Wert
+  // für jeden Parameter in dieser Aktion“ ab. „Datei abrufen“ liest ohne Angabe aus dem Ordner „Kurzbefehle“
+  // (so schreibt es die Kurzbefehle-App selbst). Ordner wie von der App geschrieben, ohne die gerätespezifischen
+  // Kennungen (fileProviderDomainID, crossDeviceItemID): Der Typ „Shortcuts“ wird auf jedem Gerät aufgelöst.
+  getFile(path) { return this.act('documentpicker.open', { WFGetFilePath: tokenString(path), WFFileErrorIfNotFound: false, WFShowFilePicker: false }, 'File'); }
+  saveFile(ref, path) { this.act('documentpicker.save', { WFFolder: SHORTCUTS_FOLDER, WFInput: attachment(ref), WFAskWhereToSave: false, WFFileDestinationPath: tokenString(path), WFSaveFileOverwrite: true }, 'Saved File'); }
 
   // ---------- Ein- und Ausgabe ----------
   ask(prompt, { def, type = 'Text' } = {}) {
