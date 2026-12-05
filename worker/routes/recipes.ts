@@ -6,9 +6,9 @@ import { recordUsage } from '../aiusage';
 import { z } from 'zod';
 import type { AppEnv, Env, SessionUser } from '../env';
 import { auth, requireScope } from '../auth';
-import { getSettings, rateLimit, requireListRole } from '../db';
+import { getSetting, getSettings, rateLimit, requireListRole, setSetting } from '../db';
 import { inviteBody, sendInvitation } from './invitations';
-import { HttpError, baseUrl, now, randomId, sha256 } from '../util';
+import { HttpError, b64url, baseUrl, now, randomId, sha256, timingSafeEqual } from '../util';
 import { parseBody } from '../validate';
 import { bookAudience, emit, mealPayload } from '../extensions';
 import { etagMatches, libraryRev, makeEtag } from '../etag';
@@ -208,23 +208,69 @@ recipeRoutes.delete('/recipes/:id', async (c) => {
   return c.json({ ok: true });
 });
 
+/** Kopie eines Rezepts (mit eigenem Bild) in ein Kochbuch. */
+async function copyRecipe(env: Env, userId: string, row: RecipeRow, book: string, title?: string): Promise<string> {
+  const data = serializeRecipe(row);
+  let imageId: string | null = null;
+  if (row.image_id) {
+    const p = await env.DB.prepare('SELECT * FROM photos WHERE id = ?').bind(row.image_id).first<any>();
+    if (p && !p.r2) { imageId = randomId(20); await env.DB.prepare('INSERT INTO photos (id, user_id, mime, data, r2, created_at) VALUES (?, ?, ?, ?, 0, ?)').bind(imageId, userId, p.mime, p.data, now()).run(); }
+    else if (p && p.r2 && env.PHOTOS) {
+      const obj = await env.PHOTOS.get(`photos/${row.image_id}`);
+      if (obj) imageId = await storePhoto(env, userId, await obj.arrayBuffer(), MAX_RECIPE_IMAGE * 2);
+    }
+  }
+  return createRecipe(env, userId, book, { ...data, title: title ?? data.title, favorite: false, rating: data.rating } as Partial<RecipeData>, { imageId });
+}
+
 recipeRoutes.post('/recipes/:id/duplicate', async (c) => {
   const a = requireScope(c, 'write');
   const { row } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'viewer');
   const b = await parseBody(c, z.object({ cookbookId: z.string().max(40).optional(), title: z.string().trim().min(1).max(200).optional() }));
-  const book = b.cookbookId ?? row.cookbook_id!;
-  const data = serializeRecipe(row);
-  let imageId: string | null = null;
-  if (row.image_id) {
-    const p = await c.env.DB.prepare('SELECT * FROM photos WHERE id = ?').bind(row.image_id).first<any>();
-    if (p && !p.r2) { imageId = randomId(20); await c.env.DB.prepare('INSERT INTO photos (id, user_id, mime, data, r2, created_at) VALUES (?, ?, ?, ?, 0, ?)').bind(imageId, a.user.id, p.mime, p.data, now()).run(); }
-    else if (p && p.r2 && c.env.PHOTOS) {
-      const obj = await c.env.PHOTOS.get(`photos/${row.image_id}`);
-      if (obj) imageId = await storePhoto(c.env, a.user.id, await obj.arrayBuffer(), MAX_RECIPE_IMAGE * 2);
-    }
-  }
-  const id = await createRecipe(c.env, a.user.id, book, { ...data, title: b.title ?? data.title, favorite: false, rating: data.rating } as Partial<RecipeData>, { imageId });
+  const id = await copyRecipe(c.env, a.user.id, row, b.cookbookId ?? row.cookbook_id!, b.title);
   return c.json({ id }, 201);
+});
+
+// ---------- Kiepe-Link (innerhalb der Instanz) ----------
+/** Schlüssel für Kiepe-Links: einmal pro Instanz erzeugt. Wer den Link hat (und hier ein Konto), darf das Rezept übernehmen. */
+async function linkKey(env: Env, recipeId: string): Promise<string> {
+  let secret = await getSetting(env, 'recipe_link_secret');
+  if (!secret) { secret = randomId(32); await setSetting(env, 'recipe_link_secret', secret); }
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`recipe:${recipeId}`)));
+  return b64url(sig.slice(0, 16));
+}
+
+/** Link zum Weitergeben an andere auf dieser Instanz: öffnet das Rezept oder übernimmt es ins eigene Kochbuch. */
+recipeRoutes.get('/recipes/:id/link', async (c) => {
+  const a = requireScope(c, 'read');
+  const { row } = await recipeFor(c.env, a.user.id, c.req.param('id'), 'viewer');
+  return c.json({ url: `${baseUrl(c.req.raw, c.env)}/recipes/${row.id}?k=${await linkKey(c.env, row.id)}` });
+});
+
+/**
+ * Kiepe-Link öffnen: Rezept schon zugänglich → öffnen. Gleiches Rezept (Titel und Quelle) schon in der eigenen
+ * Bibliothek → das öffnen. Sonst als Kopie ins Standard-Kochbuch übernehmen.
+ */
+recipeRoutes.post('/recipes/:id/open-link', async (c) => {
+  const a = requireScope(c, 'write');
+  const id = c.req.param('id');
+  const b = await parseBody(c, z.object({ k: z.string().max(60) }));
+  if (!timingSafeEqual(b.k, await linkKey(c.env, id))) throw new HttpError(404, 'not_found', a.user.lang === 'en' ? 'This link is invalid.' : 'Dieser Link ist ungültig.');
+  const mine = await recipeFor(c.env, a.user.id, id, 'viewer').catch(() => null);
+  if (mine) return c.json({ id, imported: false });
+  const row = await c.env.DB.prepare('SELECT * FROM recipes WHERE id = ?').bind(id).first<RecipeRow>();
+  if (!row) throw new HttpError(404, 'not_found', a.user.lang === 'en' ? 'This recipe no longer exists.' : 'Dieses Rezept gibt es nicht mehr.');
+  const book = await ensureCookbooks(c.env, a.user.id, a.user.lang);
+  const same = await c.env.DB.prepare(
+    `SELECT r.id FROM recipes r JOIN cookbook_members m ON m.user_id = ? AND (m.cookbook_id = r.cookbook_id OR m.cookbook_id IN (SELECT cookbook_id FROM recipe_links WHERE recipe_id = r.id))
+     WHERE lower(r.title) = lower(?) AND COALESCE(r.source_url, '') = COALESCE(?, '') LIMIT 1`,
+  ).bind(a.user.id, row.title, row.source_url ?? null).first<{ id: string }>();
+  if (same) return c.json({ id: same.id, imported: false, existing: true });
+  await rateLimit(c.env, `recipe-link:${a.user.id}`, 30, 3600_000);
+  const copy = await copyRecipe(c.env, a.user.id, row, book);
+  const name = (await c.env.DB.prepare('SELECT name FROM cookbooks WHERE id = ?').bind(book).first<{ name: string }>())?.name ?? '';
+  return c.json({ id: copy, imported: true, cookbook: name }, 201);
 });
 
 recipeRoutes.post('/recipes/:id/move', async (c) => {

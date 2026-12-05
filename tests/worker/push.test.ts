@@ -42,7 +42,7 @@ describe.skipIf(!hasSqlite)('Push', () => {
     const ada = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind('ada').first();
     listId = await createList(env, ada, { name: 'Einkauf' });
     for (const id of ['bo', 'cy']) await env.DB.prepare("INSERT INTO list_members (list_id, user_id, role, joined_at) VALUES (?, ?, 'editor', 0)").bind(listId, id).run();
-    call = (path, as, json) => worker.fetch(new Request(`https://kiepe.example${path}`, {
+    call = async (path, as, json) => worker.fetch(new Request(`https://kiepe.example${path}`, {
       method: 'POST', body: JSON.stringify(json ?? {}),
       headers: { cookie: `kiepe_session=sess-${as}`, 'x-csrf-token': `c-${as}`, 'content-type': 'application/json' },
     }), env, ctx);

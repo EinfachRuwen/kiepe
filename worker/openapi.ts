@@ -93,6 +93,8 @@ const ops: Op[] = [
   ['post', '/api/recipes/{id}/cooked', 'Als gekocht vermerken (Kochverlauf), optional Notiz und Bewertung', 'write', S({ servings: n, note: s, rating: n })],
   ['post', '/api/recipes/{id}/to-list', 'Zutaten (skaliert) auf eine Liste; only = Zeilennummern der Zutaten', 'write', S({ listId: s, servings: n, only: { type: 'array', items: n } }, ['listId'])],
   ['post', '/api/recipes/{id}/share', 'Öffentlichen Link erstellen (ohne Konto lesbar)', 'write'],
+  ['get', '/api/recipes/{id}/link', 'Kiepe-Link für Leute mit Konto auf dieser Instanz', 'read'],
+  ['post', '/api/recipes/{id}/open-link', 'Kiepe-Link öffnen: Rezept öffnen oder ins Standard-Kochbuch übernehmen', 'write', S({ k: s }, ['k'])],
   ['delete', '/api/recipes/{id}/share', 'Öffentlichen Link widerrufen', 'write'],
   ['get', '/api/public/recipes/{token}', 'Öffentlich geteiltes Rezept', 'public'],
   ['post', '/api/recipe-folders', 'Ordner anlegen; mit rule ein intelligenter Ordner (tags, anyTags, maxMinutes, minRating, favorite, query, notCookedDays, neverCooked)', 'write', S({ cookbookId: s, name: s, rule: { type: 'object' } }, ['name'])],

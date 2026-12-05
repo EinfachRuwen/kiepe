@@ -198,6 +198,8 @@ button.r-tag.is-on { background: var(--accent); color: var(--accent-ink); }
 .r-share { list-style: none; margin: 0; padding: 0; display: grid; }
 .r-share button { display: grid; grid-template-columns: 24px 1fr auto; gap: var(--s3); align-items: center; width: 100%; padding: var(--s3) 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .r-share button:hover strong { color: var(--accent); }
+.r-share button.is-ready strong, .r-share button.is-ready svg { color: var(--accent); }
+.r-share button:disabled { opacity: .55; cursor: default; }
 .r-share span { display: grid; }
 .r-share small { color: var(--ink-3); font-size: var(--fs-sm); }
 .r-share .spinner { width: 20px; height: 20px; border-width: 2px; }
