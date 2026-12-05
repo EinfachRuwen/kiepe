@@ -169,60 +169,76 @@ install_shortcut() {
 # Apples Datenschutzabfrage „Allow … to send/connect to …“ bestätigen. Sie gehört einem Hintergrundprozess der
 # Kurzbefehle, deshalb über alle Prozesse suchen; Knopf ganz rechts („Always Allow“ bzw. „Allow“)
 allow_network() {
-  osascript <<'AS' 2>&1
-set skip to {"Dock", "SystemUIServer", "ControlCenter", "Spotlight", "WindowManager", "Finder", "Terminal", "NotificationCenter", "TextInputMenuAgent"}
-tell application "System Events"
-  repeat with p in (every process)
-    set pn to name of p
-    if pn is not in skip then
+  osascript - "${1:-1}" "$OUT/abfrage-aufbau.txt" <<'AS' 2>&1
+on run argv
+  set attempt to (item 1 of argv) as integer
+  set dumpFile to item 2 of argv
+  tell application "System Events"
+    if not (exists process "ShortcutsViewService") then return ""
+    set p to process "ShortcutsViewService"
+    repeat with w in (every window of p)
+      set es to {}
       try
-        repeat with w in (every window of p)
-          set es to {}
-          try
-            set es to entire contents of w
-          end try
-          set hit to false
-          repeat with i from 1 to count of es
-            set e to item i of es
-            try
-              if role of e is "AXStaticText" then
-                set t to ""
-                try
-                  set t to (value of e) as text
-                end try
-                if t is "" or t is "missing value" then set t to (name of e) as text
-                if t starts with "Allow “" or t starts with "Erlauben, dass" or t contains "“ erlauben" then set hit to true
-              end if
-            end try
-            if hit then exit repeat
-          end repeat
-          if hit then
-            repeat with i from 1 to count of es
-              set e to item i of es
-              try
-                if role of e is "AXButton" then
-                  set bn to ""
-                  try
-                    set bn to (name of e) as text
-                  end try
-                  if bn is in {"Always Allow", "Immer erlauben"} then
-                    perform action "AXPress" of e
-                    return pn & ": " & bn
-                  end if
-                end if
-              end try
-            end repeat
-            set {x, y} to position of w
-            set {wd, ht} to size of w
-            click at {x + wd - 71, y + ht - 22}
-            return pn & ": Klick rechts unten bei " & ((x + wd - 71) as text) & "," & ((y + ht - 22) as text)
-          end if
-        end repeat
+        set es to entire contents of w
       end try
-    end if
-  end repeat
-end tell
-return ""
+      set hit to false
+      set dump to ""
+      set best to missing value
+      set bx to -1
+      set byy to -1
+      repeat with i from 1 to count of es
+        set e to item i of es
+        try
+          set r to role of e
+          set t to ""
+          try
+            set t to (value of e) as text
+          end try
+          if t is "" or t is "missing value" then
+            try
+              set t to (name of e) as text
+            end try
+          end if
+          set d to ""
+          try
+            set d to (description of e) as text
+          end try
+          set {ex, ey} to position of e
+          set dump to dump & r & " | " & t & " | " & d & " | " & ex & "," & ey & linefeed
+          if r is "AXStaticText" and (t starts with "Allow “" or t starts with "Erlauben, dass" or t contains "“ erlauben") then set hit to true
+          if r is "AXButton" then
+            if ey > byy or (ey = byy and ex > bx) then
+              set best to e
+              set bx to ex
+              set byy to ey
+            end if
+          end if
+        end try
+      end repeat
+      if hit and best is not missing value then
+        try
+          set fh to open for access (POSIX file dumpFile) with write permission
+          set eof of fh to 0
+          write dump to fh as «class utf8»
+          close access fh
+        end try
+        set {wd, ht} to size of best
+        if attempt mod 3 is 1 then
+          perform action "AXPress" of best
+          return "AXPress auf Knopf rechts unten (" & bx & "," & byy & ")"
+        else if attempt mod 3 is 2 then
+          click best
+          return "click auf Knopf rechts unten (" & bx & "," & byy & ")"
+        else
+          set frontmost of p to true
+          click at {bx + wd / 2, byy + ht / 2}
+          return "Klick an Position " & (bx + wd / 2) & "," & (byy + ht / 2)
+        end if
+      end if
+    end repeat
+  end tell
+  return ""
+end run
 AS
 }
 
@@ -300,7 +316,7 @@ watch_run() {
     kill -0 "$pid" 2>/dev/null || return 0
     snap "$label-$i"
     dialogs > "$OUT/dialog-$label-$i.txt"
-    r=$(allow_network); [ -n "$r" ] && log "  erlaubt: $r"
+    r=$(allow_network $i); [ -n "$r" ] && log "  erlaubt: $r"
     [ $i = 3 ] && windows_all > "$OUT/fenster-$label.txt"
     # Ergebnis gesehen (Bildschirmfoto oben) → mit „OK“ schließen, damit der Kurzbefehl endet
     if [ -z "$r" ] && [ $i -ge 2 ]; then r=$(click_text "OK"); [ -n "$r" ] && log "  OK: $r"; fi
@@ -328,7 +344,7 @@ run_text() {
   open "$url"
   for i in $(seq 1 8); do
     sleep 3; snap "$label-$i"; dialogs > "$OUT/dialog-$label-$i.txt"
-    r=$(allow_network); [ -n "$r" ] && log "  erlaubt: $r"
+    r=$(allow_network $i); [ -n "$r" ] && log "  erlaubt: $r"
     [ $i = 3 ] && windows_all > "$OUT/fenster-$label.txt"
   done
 }

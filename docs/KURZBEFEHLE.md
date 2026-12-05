@@ -7,20 +7,23 @@ Laden und dort verbindet man sie mit einem Tipp.
 
 ## Einrichten (für alle)
 
-1. Auf dem iPhone in Safari Kiepe öffnen und anmelden, dann **`/kurzbefehle`** aufrufen.
-2. **„Kiepe“ laden** tippen → die Kurzbefehle-App öffnet sich → „Kurzbefehl hinzufügen“. Nach Wunsch die
-   kleinen Helfer dazu laden.
-3. **Verbinden** tippen. Kiepe legt dabei ein Token „Kurzbefehle (iPhone)“ an und gibt es zusammen mit der
-   Adresse an den Kurzbefehl weiter. Der speichert beides in `Kurzbefehle/kiepe-verbindung.txt` (iCloud Drive)
-   und meldet „Kiepe ist eingerichtet ✓“. Alle Kiepe-Kurzbefehle auf dem Gerät nutzen diese eine Verbindung.
+1. Auf dem iPhone in **Safari** Kiepe öffnen, anmelden und **`/kurzbefehle`** aufrufen.
+2. **„Kiepe-Code kopieren“** tippen. Kiepe legt dabei ein Token „Kurzbefehle (iPhone)“ an und kopiert deinen
+   persönlichen Kiepe-Code (Adresse und Token) in die Zwischenablage.
+3. **„Kiepe“ laden** tippen → Safari fragt „Laden?“ → **Laden** → die Kurzbefehle-App öffnet sich →
+   **„Kurzbefehl hinzufügen“**.
+4. Die Kurzbefehle-App fragt jetzt nach dem **Kiepe-Code**: ins Feld tippen → **Einfügen** →
+   **„Kurzbefehl hinzufügen“**. Fertig.
 
-Klappt das Öffnen nicht (z. B. im Browser eines anderen Herstellers): **Code kopieren** tippen und danach
-einen beliebigen Kiepe-Kurzbefehl starten. Er findet den Code in der Zwischenablage, speichert ihn und
-ersetzt ihn dort durch „Kiepe ist verbunden ✓“. Wer einen Kurzbefehl ohne Verbindung startet, wird nach der Adresse gefragt und
-landet auf derselben Seite.
+Die kleinen Helfer lädst du genauso, mit demselben Code (er bleibt in der Zwischenablage). Beim ersten Senden
+fragt iOS einmal pro Kurzbefehl „Darf … an deine Kiepe-Adresse senden?“ → **Immer erlauben**.
+
+Der Code steckt danach fest im jeweiligen Kurzbefehl (ganz oben, Text-Aktion „Kiepe-Code“). Es gibt keine
+Datei und keine weitere Einrichtung. Wer das Feld leer lässt, bekommt beim Start den Hinweis „Kiepe verbinden“
+und lädt den Kurzbefehl einfach noch einmal.
 
 Widerrufen: Einstellungen → API-Tokens → „Kurzbefehle (iPhone)“. Neu verbinden: in „Kiepe“ → ⚙️ Verbindung →
-🔄 Neu verbinden.
+🔄 Neu verbinden (öffnet `/kurzbefehle`), dann die Kurzbefehle neu laden.
 
 ## Die Kurzbefehle
 
@@ -63,8 +66,9 @@ Nach einem gespeicherten Rezept bietet „Kiepe“ an: in Kiepe öffnen, Zutaten
 
 ## Sicherheit und Datenschutz
 
-- Die Dateien enthalten **weder Adresse noch Token**; sie sind für alle Kiepe-Instanzen gleich. Die Verbindung
-  entsteht erst auf dem Gerät und liegt nur in `kiepe-verbindung.txt` in deinem iCloud Drive.
+- Die Dateien enthalten **weder Adresse noch Token**; sie sind für alle Kiepe-Instanzen gleich. Den Kiepe-Code
+  fügst du erst beim Hinzufügen auf deinem Gerät ein; er liegt dann nur in deinen Kurzbefehlen. Teile einen
+  eingerichteten Kurzbefehl deshalb nicht weiter (oder widerrufe danach das Token).
 - Das Token darf lesen und schreiben, aber nichts in den Einstellungen ändern, keine Tokens anlegen und keine
   Push-Geräte umleiten (das geht nur mit Anmeldung in der App).
 - Die Kurzbefehle sprechen nur mit deiner Kiepe-Adresse (`/api/shortcut/…`), mit niemandem sonst.
@@ -72,8 +76,11 @@ Nach einem gespeicherten Rezept bietet „Kiepe“ an: in Kiepe öffnen, Zutaten
 ## Hilfe
 
 - **„Laden“ tut nichts** – Safari fragt beim ersten Mal „Möchtest du … laden?“ → „Laden“. Öffnet sich die
-  Kurzbefehle-App danach nicht, oben in Safari auf den Pfeil (Downloads) tippen und die Datei öffnen. In der
-  installierten Kiepe-App (Home-Bildschirm) öffnet „Laden“ die Datei in Safari.
+  Kurzbefehle-App danach nicht, oben in Safari auf den Pfeil (Downloads) tippen und die Datei öffnen. Die
+  Seite in **Safari** öffnen, nicht in der installierten Kiepe-App (Home-Bildschirm) – dort zeigt Kiepe einen
+  Hinweis mit Link.
+- **„Kiepe verbinden“ beim Start** – beim Hinzufügen wurde kein Code eingefügt: auf `/kurzbefehle` den Code
+  kopieren, den Kurzbefehl noch einmal laden und den Code einfügen (den alten Kurzbefehl kannst du löschen).
 - **„Kiepe hat nicht wie erwartet geantwortet“** – Adresse falsch oder Token widerrufen: in „Kiepe“ → ⚙️ →
   Neu verbinden.
 - **Kurzbefehl fehlt im Teilen-Menü** – im Teilen-Menü ganz nach rechts → „Mehr“ → „Bearbeiten“ → Kiepe
@@ -94,12 +101,13 @@ Nach einem gespeicherten Rezept bietet „Kiepe“ an: in Kiepe öffnen, Zutaten
 | `scripts/shortcuts/kit.mjs` | kleiner Baukasten für Kurzbefehl-Aktionen (Variablen, Wenn, Menüs, Webabfragen) und Property-List-Ausgabe |
 | `scripts/shortcuts/definitions.mjs` | die sechs Kurzbefehle; `VERSION` muss zu `SHORTCUT_VERSION` in `shared/shortcut.ts` passen |
 | `scripts/build-shortcuts.mjs` | baut `shortcuts/unsigned/*.shortcut` (lesbares XML) und `manifest.json` |
-| `scripts/sign-shortcuts.mjs` | signiert nach `public/kurzbefehle/` (ausgeliefert unter `/kurzbefehle/<Name>.shortcut`) |
+| `scripts/sign-shortcuts.mjs` | signiert nach `public/kurzbefehle/`; ausgeliefert als Download unter `/api/shortcut/file/<Name>` (Worker, immer `application/octet-stream`, nie HTML) |
 | `worker/routes/shortcut.ts` | Schnittstelle `/api/shortcut/*` |
-| `shared/shortcut.ts` | Erkennung beim Teilen, Wochenübersicht, Einrichtungscode |
-| `web/src/views/Kurzbefehle.tsx` | Seite `/kurzbefehle` (Laden, Verbinden, Tipps) |
+| `shared/shortcut.ts` | Erkennung beim Teilen, Wochenübersicht, Kiepe-Code, Dateinamen und Download-Adressen |
+| `web/src/views/Kurzbefehle.tsx` | Seite `/kurzbefehle` (Kiepe-Code kopieren, Laden, Tipps) |
 | `tests/shortcuts.test.ts` | Aufbau der Kurzbefehle: Pflichtparameter jeder Aktion, Blöcke, Verweise, Routen, keine Tokens, Dateien aktuell und signiert |
-| `tests/support/shortcut-sim.ts`, `tests/worker/shortcut-sim.test.ts` | Simulator: führt die Kurzbefehle gegen den echten Worker aus (Einrichten, Siri, Teilen, Liste, Rezepte …) |
+| `tests/support/shortcut-sim.ts`, `tests/worker/shortcut-sim.test.ts` | Simulator: führt die Kurzbefehle gegen den echten Worker aus (Einrichtungsfrage, Siri, Teilen, Liste, Rezepte …) |
+| `scripts/shortcuts/macos/e2e.sh`, `.github/workflows/kurzbefehle-macos.yml` | echter Test auf einem Mac (siehe unten) |
 
 ### Ändern, bauen, signieren
 
@@ -118,6 +126,29 @@ unsignierte Fassung neuer ist als die signierte (`source`-Prüfsumme in `public/
 
 Ändert sich die Schnittstelle so, dass alte Kurzbefehle nicht mehr passen, `SHORTCUT_VERSION` und `VERSION`
 erhöhen. `/api/shortcut/hello` meldet die Version; die alten Routen sollten dann noch eine Weile weiter antworten.
+
+### Einrichtungsfrage statt Datei
+
+Jeder Kurzbefehl beginnt mit einer leeren Text-Aktion „Kiepe-Code“, an der eine Einrichtungsfrage hängt
+(`WFWorkflowImportQuestions`, in `kit.mjs` → `question()`). Die Kurzbefehle-App fragt beim Hinzufügen danach und
+schreibt die Antwort in die Aktion. Danach liest der Kurzbefehl `url` und `token` aus dem JSON. Es gibt bewusst
+keine Datei mehr (`Datei abrufen`/`Datei sichern`): diese Aktionen scheitern ohne iCloud Drive oder fertig
+gewählten Ordner mit „Wähle einen Wert für jeden Parameter“ bzw. „selected location doesn't exist“.
+
+### Auf dem Mac prüfen
+
+Der Workflow **„Kurzbefehle prüfen (macOS)“** läuft bei jeder Änderung an den Kurzbefehlen (oder von Hand über
+„Run workflow“) auf einem Mac von GitHub. `scripts/shortcuts/macos/e2e.sh`:
+
+1. baut Kiepe und startet es lokal (`wrangler dev`), legt einen Nutzer und ein Token an,
+2. importiert die **signierten** Dateien aus `public/kurzbefehle/` in die echte Kurzbefehle-App, beantwortet die
+   Einrichtungsfrage mit dem Kiepe-Code und prüft mit `shortcuts list`, dass alle sechs da sind,
+3. führt sie aus (`shortcuts run`, Teilen über `shortcuts://run-shortcut`, Menüpunkte per Klick), bestätigt Apples
+   Datenschutzabfrage und prüft auf dem Server, ob angekommen ist, was ankommen soll,
+4. prüft zusätzlich, dass eine leer beantwortete Einrichtungsfrage ohne Fehler läuft.
+
+Protokoll (`log.txt`, ✅/❌ je Prüfung), Fenstertexte und Bildschirmfotos jedes Schritts liegen im Artefakt
+`kurzbefehle-macos` des Laufs.
 
 ### Schnittstelle `/api/shortcut/*`
 
