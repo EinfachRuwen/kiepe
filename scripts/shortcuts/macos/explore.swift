@@ -2,7 +2,7 @@
 import Foundation
 import ObjectiveC
 
-for fw in ["WorkflowKit", "ActionKit", "WorkflowEditor"] {
+for fw in ["WorkflowKit"] {
   let p = "/System/Library/PrivateFrameworks/\(fw).framework/\(fw)"
   print("dlopen \(fw):", dlopen(p, RTLD_NOW) != nil)
 }

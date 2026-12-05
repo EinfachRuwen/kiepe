@@ -1,4 +1,4 @@
-# Prüft die fertigen Kurzbefehle auf einem echten Mac mit den Frameworks der Kurzbefehle-App.
+# Prüft die fertigen Kurzbefehle auf einem echten Mac mit der Kurzbefehle-App.
 # Details: docs/KURZBEFEHLE.md → „Prüfen auf dem Mac“
 name: Kurzbefehle prüfen (macOS)
 on:
@@ -10,17 +10,21 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Erkunden
+      - name: WorkflowKit erkunden
         run: |
           mkdir -p out
-          sw_vers > out/system.txt
-          for fw in ActionKit WorkflowKit; do ls -la /System/Library/PrivateFrameworks/$fw.framework/Versions/A/Resources/ > out/res-$fw.txt 2>&1 || ls -laR /System/Library/PrivateFrameworks/$fw.framework > out/res-$fw.txt 2>&1; done
-          for fw in ActionKit WorkflowKit; do
-            for f in $(find /System/Library/PrivateFrameworks/$fw.framework/ -path "*en.lproj*" -name "*.strings" 2>/dev/null) $(find /System/Library/PrivateFrameworks/$fw.framework/ -name "*.loctable" 2>/dev/null); do
-              plutil -convert json -o - "$f" 2>/dev/null | grep -o '"[^"]*parameter[^"]*"' | grep -i "value for each\|missing" | head -20 | sed "s|^|$f: |" >> out/strings.txt || true
-            done
-          done
           swiftc -O scripts/shortcuts/macos/explore.swift -o explore 2>out/swiftc.txt && ./explore > out/explore.txt 2>&1 || true
+      - name: Rechte für Bedienung per Skript
+        run: |
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service, client from access" > out/tcc-system.txt 2>&1 || true
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "select service, client from access" > out/tcc-user.txt 2>&1 || true
+      - name: Import versuchen
+        run: |
+          open -a Shortcuts; sleep 8; screencapture -x out/01-app.png || true
+          open "public/kurzbefehle/Was gibt es heute.shortcut"; sleep 8; screencapture -x out/02-import.png || true
+          osascript -e 'tell application "System Events" to tell process "Shortcuts" to get entire contents of front window' > out/ui.txt 2>&1 || true
+          osascript -e 'tell application "System Events" to tell process "Shortcuts" to get name of every button of every window' >> out/ui.txt 2>&1 || true
+          shortcuts list > out/list.txt 2>&1 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
