@@ -3,6 +3,7 @@
 // falsch gesetzte Variablen im Text, unbekannte Aktionen, Aufrufe von Kiepe-Routen, die es nicht gibt.
 import { describe, it, expect } from 'vitest';
 import { readFile } from 'node:fs/promises';
+import { missingParams } from './support/shortcut-sim';
 
 type Action = { WFWorkflowActionIdentifier: string; WFWorkflowActionParameters: Record<string, any> };
 type Sc = { name: string; actions: Action[]; plist(): Record<string, any> };
@@ -44,6 +45,21 @@ describe.each(all.map((sc) => [sc.name, sc] as const))('Kurzbefehl „%s“', (_
 
   it('nutzt nur bekannte Aktionen', () => {
     for (const a of acts) expect(KNOWN.has(short(a)), short(a)).toBe(true);
+  });
+
+  it('setzt bei jeder Aktion alle Pflichtparameter (sonst: „Wähle einen Wert für jeden Parameter“)', () => {
+    for (const [i, a] of acts.entries()) expect(missingParams(a), `${short(a)} #${i}`).toEqual([]);
+  });
+
+  it('speichert die Verbindung im Ordner „Kurzbefehle“', () => {
+    const files = acts.filter((a) => short(a) === 'documentpicker.save');
+    expect(files.length).toBeGreaterThan(0);
+    for (const a of files) {
+      const p = a.WFWorkflowActionParameters;
+      const folder = p.WFFolder;
+      expect(folder.fileLocation).toMatchObject({ WFFileLocationType: 'Shortcuts', relativeSubpath: '' });
+      expect(folder).toMatchObject({ filename: 'Documents', displayName: 'Shortcuts' });
+    }
   });
 
   it('schließt jeden Wenn- und Menü-Block und hat passende Menüeinträge', () => {

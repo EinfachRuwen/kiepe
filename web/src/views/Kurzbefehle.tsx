@@ -28,6 +28,9 @@ const MORE: Sc[] = [
 ];
 const NAMES = [MAIN, ...MORE].map((s) => s.name);
 const fileUrl = (name: string) => `${SHORTCUTS_PATH}/${encodeURIComponent(name)}.shortcut`;
+/** Als App auf dem Home-Bildschirm lädt iOS nichts herunter: dann in Safari öffnen (target=_blank). */
+const standalone = () => (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches;
+const dl = (name: string) => ({ href: fileUrl(name), download: `${name}.shortcut`, ...(standalone() ? { target: '_blank', rel: 'noopener' } : {}) });
 const isApple = () => /iPhone|iPad|Macintosh/.test(navigator.userAgent);
 
 export function Kurzbefehle() {
@@ -94,7 +97,7 @@ export function Kurzbefehle() {
             <div class="grow"><h3>Kiepe</h3><p>{L(...MAIN.what)}</p></div>
           </div>
           <p class="hint">{L(...MAIN.how)}</p>
-          <a class="btn btn-primary sc-get" href={fileUrl(MAIN.name)} download={`${MAIN.name}.shortcut`}><Glyph name="download" /><span>{L('„Kiepe“ laden', 'Get “Kiepe”')}</span></a>
+          <a class="btn btn-primary sc-get" {...dl(MAIN.name)}><Glyph name="download" /><span>{L('„Kiepe“ laden', 'Get “Kiepe”')}</span></a>
         </article>
         <p class="hint">{L('Dazu, wenn du magst – kleine Helfer für je eine Sache:', 'Optional helpers that do one thing each:')}</p>
         <ul class="sc-grid">
@@ -103,11 +106,11 @@ export function Kurzbefehle() {
               <div class="sc-card-head"><span class="sc-ico"><Glyph name={s.icon} size={20} /></span><h3>{s.name}</h3></div>
               <p>{L(...s.what)}</p>
               <p class="hint">{s.say && <>{L('Siri: ', 'Siri: ')}<strong>{L(...s.say)}</strong>. </>}{L(...s.how)}</p>
-              <a class="btn sc-get-small" href={fileUrl(s.name)} download={`${s.name}.shortcut`}><Glyph name="download" size={18} /><span>{L('Laden', 'Get')}</span></a>
+              <a class="btn sc-get-small" {...dl(s.name)}><Glyph name="download" size={18} /><span>{L('Laden', 'Get')}</span></a>
             </li>
           ))}
         </ul>
-        <p class="hint">{L('Nach dem Tippen auf „Laden“ öffnet sich die Kurzbefehle-App: „Kurzbefehl hinzufügen“ wählen.', 'After tapping “Get”, the Shortcuts app opens: choose “Add Shortcut”.')}</p>
+        <p class="hint">{L('Nach dem Tippen auf „Laden“ fragt Safari kurz nach („Laden“), dann öffnet sich die Kurzbefehle-App: „Kurzbefehl hinzufügen“ wählen. Öffnet sie sich nicht von selbst: oben in Safari auf den Pfeil (Downloads) tippen und die Datei öffnen.', 'After tapping “Get”, Safari asks once (“Download”), then the Shortcuts app opens: choose “Add Shortcut”. If it does not open by itself, tap the downloads arrow in Safari and open the file.')}</p>
       </section>
 
       <section id="verbinden" class={`sc-step${connectMode ? ' is-current' : ''}`}>

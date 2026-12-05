@@ -61,7 +61,8 @@ export function match(pattern: string, path: string): Record<string, string> | n
 /** Link, der den Client-Router nutzt */
 export function onLink(e: MouseEvent) {
   const a = (e.target as HTMLElement).closest('a');
-  if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  // Downloads (z. B. /kurzbefehle/*.shortcut) muss der Browser selbst laden
+  if (!a || a.target || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
   const href = a.getAttribute('href');
   if (!href || !href.startsWith('/') || href.startsWith('/api')) return;
   e.preventDefault();

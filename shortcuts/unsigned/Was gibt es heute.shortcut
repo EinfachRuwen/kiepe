@@ -46,7 +46,15 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>WFGetFilePath</key>
-				<string>kiepe-verbindung.txt</string>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>kiepe-verbindung.txt</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
 				<key>WFFileErrorIfNotFound</key>
 				<false/>
 				<key>WFShowFilePicker</key>
@@ -260,6 +268,22 @@
 			<string>is.workflow.actions.documentpicker.save</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
+				<key>WFFolder</key>
+				<dict>
+					<key>fileLocation</key>
+					<dict>
+						<key>WFFileLocationType</key>
+						<string>Shortcuts</string>
+						<key>relativeSubpath</key>
+						<string></string>
+						<key>appContainerBundleIdentifier</key>
+						<string>com.apple.shortcuts</string>
+					</dict>
+					<key>filename</key>
+					<string>Documents</string>
+					<key>displayName</key>
+					<string>Shortcuts</string>
+				</dict>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -277,7 +301,15 @@
 				<key>WFAskWhereToSave</key>
 				<false/>
 				<key>WFFileDestinationPath</key>
-				<string>kiepe-verbindung.txt</string>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>kiepe-verbindung.txt</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
 				<key>WFSaveFileOverwrite</key>
 				<true/>
 				<key>UUID</key>
