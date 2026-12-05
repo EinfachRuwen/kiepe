@@ -4654,30 +4654,10 @@ Was hast du im Korb? (mehrere möglich)</string>
 					<key>Value</key>
 					<dict>
 						<key>string</key>
-						<string>￼
-
-￼</string>
+						<string>￼</string>
 						<key>attachmentsByRange</key>
 						<dict>
 							<key>{0, 1}</key>
-							<dict>
-								<key>Type</key>
-								<string>ActionOutput</string>
-								<key>OutputUUID</key>
-								<string>6B95789C-76FA-4F46-A2CA-F8578C3A4811</string>
-								<key>OutputName</key>
-								<string>Dictionary</string>
-								<key>Aggrandizements</key>
-								<array>
-									<dict>
-										<key>Type</key>
-										<string>WFDictionaryValueVariableAggrandizement</string>
-										<key>DictionaryKey</key>
-										<string>message</string>
-									</dict>
-								</array>
-							</dict>
-							<key>{3, 1}</key>
 							<dict>
 								<key>Type</key>
 								<string>ActionOutput</string>

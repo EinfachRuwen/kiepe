@@ -115,7 +115,7 @@ function kiepe() {
     }],
     ['🍽️ Heute', () => {
       const t = api(sc, ['today?day=', v('Heute')]);
-      sc.menu([t.key('message'), '\n\n', t.key('text')], [
+      sc.menu([t.key('text')], [
         ['📖 Rezept öffnen', () => sc.openUrl(t.key('open'))],
         ['✓ Ok', () => {}],
       ]);
