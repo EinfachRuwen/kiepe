@@ -109,6 +109,34 @@ end run
 AS
 }
 
+# „Add Shortcut“ in der Einrichtungsfrage: das Feld ist mehrzeilig (Return macht nur eine neue Zeile), der Knopf
+# hat keinen Titel → Klick an seine Lage: 23 pt links vom rechten Rand des Feldes, 69 pt unter seiner Unterkante
+confirm_setup() {
+  osascript <<'AS' 2>&1
+try
+  tell application "System Events" to tell process "Shortcuts"
+    set frontmost to true
+    delay 0.5
+    repeat with w in (every window)
+      repeat with e in (entire contents of w)
+        try
+          if role of e is "AXTextArea" then
+            set {x, y} to position of e
+            set {wd, ht} to size of e
+            click at {x + wd - 23, y + ht + 69}
+            return "geklickt bei " & ((x + wd - 23) as text) & "," & ((y + ht + 69) as text)
+          end if
+        end try
+      end repeat
+    end repeat
+  end tell
+  return "kein Eingabefeld gefunden"
+on error m
+  return "Fehler: " & m
+end try
+AS
+}
+
 # install_shortcut <Datei> <Name> <Code>: öffnen, „Add Shortcut…“, Code in die Einrichtungsfrage, hinzufügen
 install_shortcut() {
   local file="$1" name="$2" code="$3" tag; tag=$(echo "$name" | tr ' ' '-')
@@ -121,7 +149,7 @@ install_shortcut() {
     osascript -e 'tell application "System Events" to tell process "Shortcuts" to keystroke "v" using command down'; sleep 1
   fi
   snap "setup-ausgefuellt-$tag"
-  osascript -e 'tell application "System Events" to tell process "Shortcuts" to keystroke return'; sleep 4
+  r=$(confirm_setup); log "  Einrichtung $name: $r"; sleep 4
   if shortcuts list 2>/dev/null | grep -qx "$name"; then log "  ✓ $name hinzugefügt"; else log "  ✗ $name nicht hinzugefügt"; snap "setup-fehler-$tag"; fi
 }
 
