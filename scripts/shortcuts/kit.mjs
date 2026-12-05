@@ -189,6 +189,8 @@ export class Shortcut {
     // Textvergleich auf einem nachgeschlagenen Wörterbuchwert: die App kennt dessen Typ nicht und verlangt dann ein
     // anderes Vergleichsfeld („Wähle einen Wert für jeden Parameter“, auf dem Mac nachgestellt) → erst in Text umwandeln
     if (TEXT_CONDS.includes(COND[cond]) && ref.base.Type === 'ActionOutput' && ref.base.OutputName === 'Dictionary Value' && !ref.aggr.length) ref = ref.as(CLS.text);
+    // dasselbe für Schlüssel einer Antwort (antwort.key('state')): Wert erst über eine Text-Aktion als Text holen
+    if (TEXT_CONDS.includes(COND[cond]) && ref.aggr.some((a) => a.Type === 'WFDictionaryValueVariableAggrandizement')) ref = this.text([ref]);
     const g = this.uuid('if');
     const start = { GroupingIdentifier: g, WFControlFlowMode: 0, WFCondition: COND[cond], WFInput: { Type: 'Variable', Variable: attachment(ref) } };
     if (value !== undefined && value !== null) start.WFConditionalActionString = txt(...[].concat(value));

@@ -151,8 +151,10 @@ dürfen Namen übersetzt sein und sich ändern. Komma, Semikolon und Backslash w
 
 ### Auf dem Mac prüfen
 
-Der Workflow **„Kurzbefehle prüfen (macOS)“** läuft bei jeder Änderung an den Kurzbefehlen (oder von Hand über
-„Run workflow“) auf einem Mac von GitHub. `scripts/shortcuts/macos/e2e.sh`:
+Der Workflow **„Kurzbefehle prüfen (macOS)“** läuft **nur von Hand**: GitHub → Actions → „Kurzbefehle prüfen
+(macOS)“ → „Run workflow“. Mac-Minuten kosten etwa zehnmal so viel wie Linux-Minuten, deshalb startet ein Push ihn
+nicht. Erst alles mit dem Simulator prüfen (`npx vitest run`), dann höchstens einmal auf dem Mac.
+`scripts/shortcuts/macos/e2e.sh`:
 
 1. baut Kiepe und startet es lokal (`wrangler dev`), legt einen Nutzer und ein Token an,
 2. importiert die **signierten** Dateien aus `public/kurzbefehle/` in die echte Kurzbefehle-App, beantwortet die
@@ -166,7 +168,19 @@ Protokoll (`log.txt`, ✅/❌ je Prüfung), Fenstertexte und Bildschirmfotos jed
 
 Neue Technik zuerst klein ausprobieren: Versuchs-Kurzbefehle in `scripts/shortcuts/macos/experiment.mjs` und
 `experiment.sh` eintragen und die leere Datei `scripts/shortcuts/macos/nur-versuch` anlegen. Dann läuft auf dem
-Mac nur der Versuch (rund 4 Minuten). Danach die Datei wieder löschen.
+Mac beim nächsten Start von Hand nur der Versuch (rund 4 Minuten). Danach die Datei wieder löschen.
+
+### Regeln aus den Mac-Läufen
+
+Diese Fehler zeigen sich erst in der echten App („Wähle einen Wert für jeden Parameter in dieser Aktion“). Der
+Simulator (`tests/support/shortcut-sim.ts`) und die Strukturtests bilden sie nach, damit sie gar nicht erst entstehen:
+
+- **Kein Textvergleich auf einem Wörterbuchwert.** „Wenn … ist/ist nicht/enthält/beginnt mit“ auf
+  `antwort.key('state')` oder auf der Ausgabe von „Wörterbuchwert abrufen“ bricht ab. `kit.if()` holt den Wert
+  deshalb automatisch erst als Text (Text-Aktion bzw. Umwandlung in Text). „hat einen Wert“/„ist leer“ gehen direkt.
+- **Keine Auswahl im „Sonst“-Zweig.** Erst den einfachen Fall erledigen und mit „Kurzbefehl beenden“ aufhören,
+  dann auf oberster Ebene wählen (Muster in `cardMenu`, `shoppingList`, `recipeBrowser`).
+- **Bash 3.2** auf dem Mac: Variablen vor Umlauten oder Anführungszeichen immer als `${name}` schreiben.
 
 ### Schnittstelle `/api/shortcut/*`
 

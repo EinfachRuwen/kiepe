@@ -89,11 +89,16 @@ function handleShare(sc, as, after) {
   sc.stop();
 }
 
-/** Nach dem Teilen: bei Rezepten gleich weiter (öffnen, Zutaten auf die Liste, heute kochen), sonst Mitteilung. */
+/**
+ * Nach dem Teilen: bei Rezepten gleich weiter (öffnen, Zutaten auf die Liste, heute kochen), sonst Mitteilung. Endet.
+ * Auswahl-Aktionen stehen nie im „Sonst“-Zweig: erst den einfachen Fall erledigen und enden, dann das Menü.
+ */
 function afterShareInteractive(sc) {
-  return (r) => sc.if(r.key('kind'), 'is', 'recipe', () => {
+  return (r) => {
+    sc.if(r.key('kind'), 'isNot', 'recipe', () => { say(sc, r); sc.stop(); });
     cardMenu(sc, ['saved&recipe=', r.key('id')], recipeCases(sc, ['open', 'list', 'today']));
-  }, () => say(sc, r));
+    sc.stop();
+  };
 }
 
 /** Was man mit einem Rezept tun kann (Schlüssel aus den Karten-Menüs „recipe“, „saved“, „today“). */
@@ -159,26 +164,26 @@ function kiepe() {
   return sc;
 }
 
-/** Einkaufsliste: (bei mehreren Listen erst wählen) offene Artikel als Karten, Gewähltes abhaken. */
+/** Einkaufsliste: (bei mehreren Listen erst wählen) offene Artikel als Karten, Gewähltes abhaken. Endet. */
 function shoppingList(sc) {
   const ls = api(sc, 'lists');
   sc.set('Liste', ls.key('defaultList'));
   sc.if(ls.key('multi'), 'is', 'yes', () => sc.set('Liste', sc.chooseCards(ls.key('cards'), ls.key('title')).as(TEXT)));
   const l = api(sc, ['list?list=', sc.urlEncode(v('Liste'))]);
-  sc.if(l.key('state'), 'is', 'empty', () => sc.alert(l.key('message'), 'Einkaufsliste'), () => {
-    const chosen = sc.chooseCards(l.key('cards'), l.key('title'), true);
-    say(sc, api(sc, 'check', { list: v('Liste'), items: sc.join(chosen) }));
-  });
+  sc.if(l.key('state'), 'is', 'empty', () => { sc.alert(l.key('message'), 'Einkaufsliste'); sc.stop(); });
+  const chosen = sc.chooseCards(l.key('cards'), l.key('title'), true);
+  say(sc, api(sc, 'check', { list: v('Liste'), items: sc.join(chosen) }));
+  sc.stop();
 }
 
 function recipeBrowser(sc) {
   const q = sc.ask('Rezept suchen (leer = zuletzt geändert)', { def: '' });
   const qe = sc.urlEncode(q);
   const found = api(sc, ['recipes?q=', qe]);
-  sc.if(found.key('state'), 'is', 'empty', () => sc.alert(found.key('message'), 'Rezepte'), () => {
-    const pick = sc.chooseCards(found.key('cards'), found.key('title'));
-    cardMenu(sc, ['recipe&recipe=', sc.urlEncode(pick.as(TEXT)), '&q=', qe], recipeCases(sc, ['show', 'list', 'today', 'tomorrow', 'cooked', 'share', 'open']));
-  });
+  sc.if(found.key('state'), 'is', 'empty', () => { sc.alert(found.key('message'), 'Rezepte'); sc.stop(); });
+  const pick = sc.chooseCards(found.key('cards'), found.key('title'));
+  cardMenu(sc, ['recipe&recipe=', sc.urlEncode(pick.as(TEXT)), '&q=', qe], recipeCases(sc, ['show', 'list', 'today', 'tomorrow', 'cooked', 'share', 'open']));
+  sc.stop();
 }
 
 function notifyMenu(sc) {

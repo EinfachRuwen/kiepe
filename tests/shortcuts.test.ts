@@ -79,6 +79,19 @@ describe.each(all.map((sc) => [sc.name, sc] as const))('Kurzbefehl „%s“', (_
     expect(stack).toEqual([]);
   });
 
+  it('wählt nie in einem „Sonst“-Zweig (Vorsicht nach Mac-Fehler: erst einfachen Fall erledigen und enden)', () => {
+    const stack: boolean[] = [];
+    for (const [i, a] of acts.entries()) {
+      const p = a.WFWorkflowActionParameters;
+      if (short(a) === 'conditional') {
+        if (p.WFControlFlowMode === 0) stack.push(false);
+        if (p.WFControlFlowMode === 1) stack[stack.length - 1] = true;
+        if (p.WFControlFlowMode === 2) stack.pop();
+      }
+      if (short(a) === 'choosefromlist') expect(stack.includes(true), `Auswahl #${i} im Sonst-Zweig`).toBe(false);
+    }
+  });
+
   it('verweist nur auf Ergebnisse, die vorher entstehen, und auf gesetzte Variablen', () => {
     const uuids = new Map<string, number>();
     const vars = new Set<string>();

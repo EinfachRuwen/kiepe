@@ -73,6 +73,8 @@ export function missingParams(a: Action): string[] {
     // Textvergleich auf rohem „Wörterbuchwert“: auf dem Mac nachgestellt → „Wähle einen Wert für jeden Parameter“
     const r = p.WFInput?.Variable?.Value;
     if ([4, 5, 8, 99].includes(p.WFCondition) && r?.Type === 'ActionOutput' && r.OutputName === 'Dictionary Value' && !r.Aggrandizements?.length) return ['WFInput: Wörterbuchwert erst in Text umwandeln'];
+    // ebenso ein Schlüssel einer Antwort (Wörterbuchwert über Variable): auf dem Mac „Wähle einen Wert…“ vor jeder Anzeige
+    if ([4, 5, 8, 99].includes(p.WFCondition) && r?.Aggrandizements?.some((x: any) => x.Type === 'WFDictionaryValueVariableAggrandizement')) return ['WFInput: Wörterbuchwert erst als Text holen'];
   }
   if (id === 'choosefrommenu' && p.WFControlFlowMode === 0) need.push('WFMenuItems');
   if (id === 'choosefrommenu' && p.WFControlFlowMode === 1) need.push('WFMenuItemTitle');

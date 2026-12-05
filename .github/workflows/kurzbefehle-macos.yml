@@ -2,9 +2,9 @@
 # die Kurzbefehle-App importieren und ausführen (scripts/shortcuts/macos/e2e.sh). Protokoll und Bildschirmfotos
 # landen als Artefakt „kurzbefehle-macos“. Details: docs/KURZBEFEHLE.md → „Auf dem Mac prüfen“
 name: Kurzbefehle prüfen (macOS)
+# Nur von Hand starten (Actions → „Kurzbefehle prüfen (macOS)“ → Run workflow): Mac-Minuten sind teuer
+# (etwa 10× Linux). Ein voller Lauf dauert rund 12 Minuten.
 on:
-  push:
-    paths: ['scripts/shortcuts/**', 'shortcuts/**', 'public/kurzbefehle/**', 'worker/routes/shortcut.ts', 'shared/shortcut*.ts', '.github/workflows/kurzbefehle-macos.yml']
   workflow_dispatch:
 jobs:
   macos:
