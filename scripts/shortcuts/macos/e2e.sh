@@ -113,27 +113,40 @@ AS
 # hat keinen Titel → Klick an seine Lage: 23 pt links vom rechten Rand des Feldes, 69 pt unter seiner Unterkante
 confirm_setup() {
   osascript <<'AS' 2>&1
-try
-  tell application "System Events" to tell process "Shortcuts"
-    set frontmost to true
-    delay 0.5
-    repeat with w in (every window)
-      repeat with e in (entire contents of w)
+set msg to ""
+tell application "System Events" to tell process "Shortcuts"
+  set frontmost to true
+  delay 0.5
+  set ws to every window
+  repeat with w in ws
+    set es to {}
+    try
+      set es to entire contents of w
+    on error m
+      set msg to msg & "[Fenster: " & m & "] "
+    end try
+    repeat with i from 1 to count of es
+      set e to item i of es
+      set r to ""
+      try
+        set r to role of e
+      end try
+      if r is "AXTextArea" then
         try
-          if role of e is "AXTextArea" then
-            set {x, y} to position of e
-            set {wd, ht} to size of e
-            click at {x + wd - 23, y + ht + 69}
-            return "geklickt bei " & ((x + wd - 23) as text) & "," & ((y + ht + 69) as text)
-          end if
+          set pp to position of e
+          set ss to size of e
+          set cx to (item 1 of pp) + (item 1 of ss) - 23
+          set cy to (item 2 of pp) + (item 2 of ss) + 69
+          click at {cx, cy}
+          return "geklickt bei " & (cx as text) & "," & (cy as text)
+        on error m
+          set msg to msg & "[Feld: " & m & "] "
         end try
-      end repeat
+      end if
     end repeat
-  end tell
-  return "kein Eingabefeld gefunden"
-on error m
-  return "Fehler: " & m
-end try
+  end repeat
+  return "kein Eingabefeld gefunden (" & (count of ws) & " Fenster) " & msg
+end tell
 AS
 }
 
