@@ -568,6 +568,6 @@ expect "Menü → Heute zeigt den Tag" sh -c "cat '$OUT'/fenster-menue-heute-*.t
 expect "Menü → Essensplan zeigt die Woche" sh -c "cat '$OUT'/fenster-menue-essensplan-*.txt | grep -Eq '(Mo|Di|Mi|Do|Fr|Sa|So) [0-9]+\\.'"
 expect "Hauptmenü zeigt Karten mit Live-Infos" sh -c "grep -q 'offen' '$OUT'/fenster-menue-heute-schritt1.txt && grep -q 'Verbunden als' '$OUT'/fenster-menue-heute-schritt1.txt"
 expect "Menü → Verbindung meldet „Verbunden“" sh -c "cat '$OUT'/fenster-menue-verbindung-*.txt | grep -q 'Verbunden'"
-expect "nirgends „Wähle einen Wert…“ oder ein Fehler" sh -c "! cat '$OUT'/fenster-*-*.txt | grep -Eiq 'choose a value|Wähle einen Wert|parameter|nicht wie erwartet|location doesn|error|Fehler'"
+expect "nirgends „Wähle einen Wert…“ oder ein Fehler (Fenster und Fehlerausgabe)" sh -c "! cat '$OUT'/fenster-*-*.txt '$OUT'/run-*.err | grep -Eiq 'choose a value|Wähle einen Wert|parameter|nicht wie erwartet|location doesn|error|Fehler'"
 log "Fertig: $FAILS Prüfungen fehlgeschlagen"
 exit $FAILS
