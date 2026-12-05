@@ -169,7 +169,7 @@ install_shortcut() {
 # Apples Datenschutzabfrage „Allow … to send/connect to …“ bestätigen. Sie gehört einem Hintergrundprozess der
 # Kurzbefehle, deshalb über alle Prozesse suchen; Knopf ganz rechts („Always Allow“ bzw. „Allow“)
 allow_network() {
-  osascript - "${1:-1}" "$OUT/abfrage-aufbau.txt" <<'AS' 2>&1
+  osascript - "${1:-1}" "${2:-$OUT/abfrage-aufbau.txt}" <<'AS' 2>&1
 on run argv
   set attempt to (item 1 of argv) as integer
   set dumpFile to item 2 of argv
@@ -182,6 +182,7 @@ on run argv
         set es to entire contents of w
       end try
       set hit to false
+      set isList to false
       set dump to ""
       set best to missing value
       set bx to -1
@@ -205,6 +206,7 @@ on run argv
           end try
           set {ex, ey} to position of e
           set dump to dump & r & " | " & t & " | " & d & " | " & ex & "," & ey & linefeed
+          if r is in {"AXTextField", "AXTextArea", "AXTable", "AXOutline", "AXList", "AXRow", "AXCell", "AXScrollArea", "AXCollectionView"} then set isList to true
           if r is "AXStaticText" and (t starts with "Allow “" or t starts with "Erlauben, dass" or t contains "“ erlauben") then set hit to true
           if r is "AXButton" then
             if ey > byy or (ey = byy and ex > bx) then
@@ -215,6 +217,18 @@ on run argv
           end if
         end try
       end repeat
+      if best is not missing value then
+        try
+          set fh to open for access (POSIX file dumpFile) with write permission
+          set eof of fh to 0
+          write dump to fh as «class utf8»
+          close access fh
+        end try
+      end if
+      if (not hit) and (not isList) and best is not missing value and attempt > 1 then
+        perform action "AXPress" of best
+        return "Ergebnis gesehen, Knopf rechts unten gedrückt"
+      end if
       if hit and best is not missing value then
         try
           set fh to open for access (POSIX file dumpFile) with write permission
@@ -225,10 +239,10 @@ on run argv
         set {wd, ht} to size of best
         if attempt mod 3 is 1 then
           perform action "AXPress" of best
-          return "AXPress auf Knopf rechts unten (" & bx & "," & byy & ")"
+          return "erlaubt (AXPress " & bx & "," & byy & ")"
         else if attempt mod 3 is 2 then
           click best
-          return "click auf Knopf rechts unten (" & bx & "," & byy & ")"
+          return "erlaubt (click " & bx & "," & byy & ")"
         else
           set frontmost of p to true
           click at {bx + wd / 2, byy + ht / 2}
@@ -263,10 +277,22 @@ on run argv
                 end try
                 if t is "" or t is "missing value" then set t to (name of e) as text
                 if t is want or t ends with (" " & want) then
+                  set target to e
+                  repeat 4 times
+                    try
+                      perform action "AXPress" of target
+                      return (name of p) & ": " & t & " (AXPress auf " & (role of target) & ")"
+                    end try
+                    try
+                      set target to value of attribute "AXParent" of target
+                    on error
+                      exit repeat
+                    end try
+                  end repeat
                   set {x, y} to position of e
                   set {wd, ht} to size of e
                   click at {x + wd / 2, y + ht / 2}
-                  return (name of p) & ": " & t
+                  return (name of p) & ": " & t & " (Klick)"
                 end if
               end try
             end repeat
@@ -316,10 +342,9 @@ watch_run() {
     kill -0 "$pid" 2>/dev/null || return 0
     snap "$label-$i"
     dialogs > "$OUT/dialog-$label-$i.txt"
-    r=$(allow_network $i); [ -n "$r" ] && log "  erlaubt: $r"
+    # Datenschutzabfrage erlauben; ein Ergebnis (Bildschirmfoto oben) mit „Done“ schließen
+    r=$(allow_network $i "$OUT/fenster-$label-$i.txt"); [ -n "$r" ] && log "  $r"
     [ $i = 3 ] && windows_all > "$OUT/fenster-$label.txt"
-    # Ergebnis gesehen (Bildschirmfoto oben) → mit „OK“ schließen, damit der Kurzbefehl endet
-    if [ -z "$r" ] && [ $i -ge 2 ]; then r=$(click_text "OK"); [ -n "$r" ] && log "  OK: $r"; fi
   done
   log "  hängt, Bildschirm siehe $label"; kill "$pid" 2>/dev/null
 }
@@ -344,7 +369,7 @@ run_text() {
   open "$url"
   for i in $(seq 1 8); do
     sleep 3; snap "$label-$i"; dialogs > "$OUT/dialog-$label-$i.txt"
-    r=$(allow_network $i); [ -n "$r" ] && log "  erlaubt: $r"
+    r=$(allow_network $i "$OUT/fenster-$label-$i.txt"); [ -n "$r" ] && log "  $r"
     [ $i = 3 ] && windows_all > "$OUT/fenster-$label.txt"
   done
 }
@@ -427,5 +452,11 @@ run_menu "Kiepe" "menue-heute" "Heute"
 run_menu "Kiepe" "menue-essensplan" "Essensplan"
 run_menu "Kiepe" "menue-verbindung" "Verbindung"
 snap ende
+# Was die Kurzbefehle angezeigt haben (Fenstertexte aller Schritte)
+expect "„Was gibt es heute“ sagt, was geplant ist" sh -c "cat '$OUT'/fenster-heute-*.txt | grep -q 'heute Abend'"
+expect "Menü → Heute zeigt den Tag" sh -c "cat '$OUT'/fenster-menue-heute-*.txt | grep -q 'heute Abend'"
+expect "Menü → Essensplan zeigt die Woche" sh -c "cat '$OUT'/fenster-menue-essensplan-*.txt | grep -Eq '(Mo|Di|Mi|Do|Fr|Sa|So) [0-9]+\\.'"
+expect "Menü → Verbindung meldet „Verbunden“" sh -c "cat '$OUT'/fenster-menue-verbindung-*.txt | grep -q 'Verbunden'"
+expect "nirgends „Wähle einen Wert…“ oder ein Fehler" sh -c "! cat '$OUT'/fenster-*-*.txt | grep -Eiq 'choose a value|Wähle einen Wert|parameter|nicht wie erwartet|location doesn|error|Fehler'"
 log "Fertig: $FAILS Prüfungen fehlgeschlagen"
 exit $FAILS
