@@ -9,5 +9,8 @@ while IFS= read -r name; do
   head -c 4 "$EXP/$name.shortcut" | grep -q AEA1 || { log "  ✗ nicht signiert"; continue; }
   install_shortcut "$EXP/$name.shortcut" "$name" ""
 done < $EXP.names
-run_steps "Test Roh" "versuch-roh" "Heute"
-run_steps "Test Text" "versuch-text" "Heute"
+run_steps "Test Mehrfach Titel" "versuch-titel" "#1|#2"
+run_steps "Test Mehrfach Wenn" "versuch-wenn" "#1|#2"
+install_shortcut "public/kurzbefehle/Kiepe.shortcut" "Kiepe" "$CODE"
+run_steps "Kiepe" "versuch-einkaufsliste" "Einkaufsliste" "#1|#2"
+show_error "versuch-einkaufsliste"

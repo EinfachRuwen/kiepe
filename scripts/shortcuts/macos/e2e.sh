@@ -397,6 +397,53 @@ end run
 AS
 }
 
+# show_error <Bezeichnung>: bei „Please choose a value …“ auf „Show“ drücken → die Kurzbefehle-App zeigt die
+# fehlerhafte Aktion; Bildschirmfoto und Texte des Editors festhalten
+show_error() {
+  local label="$1"
+  r=$(osascript <<'AS' 2>&1
+tell application "System Events"
+  repeat with p in (every process)
+    try
+      repeat with w in (every window of p)
+        set es to entire contents of w
+        set hit to false
+        repeat with e in es
+          try
+            if role of e is "AXStaticText" and ((value of e) as text) contains "choose a value" then set hit to true
+          end try
+        end repeat
+        if hit then
+          set best to missing value
+          set bx to -1
+          repeat with e in es
+            try
+              if role of e is "AXButton" then
+                set {ex, ey} to position of e
+                if ex > bx then
+                  set best to e
+                  set bx to ex
+                end if
+              end if
+            end try
+          end repeat
+          perform action "AXPress" of best
+          return "Show gedrückt (" & (name of p) & ")"
+        end if
+      end repeat
+    end try
+  end repeat
+end tell
+return "kein Fehlerfenster"
+AS
+)
+  log "  Fehlerstelle: $r"
+  sleep 6; snap "$label-fehlerstelle"
+  osascript -e 'tell application "System Events" to tell process "Shortcuts" to set frontmost to true' >/dev/null 2>&1; sleep 2
+  snap "$label-fehlerstelle-editor"
+  dialogs > "$OUT/editor-$label.txt"
+}
+
 # run_steps <Name> <Bezeichnung> <Schritt>…: Kurzbefehl starten und nacheinander wählen (Kartenname, „A|B“ mehrere, „#2“ = 2. Zeile)
 run_steps() {
   local name="$1" label="$2"; shift 2
