@@ -347,14 +347,44 @@ on run argv
           end if
         end try
       end repeat
+      -- „#n“: n-te Zeile (bei Mehrfachauswahl hat die Liste nur Kästchen, keine lesbaren Texte)
+      set allRows to {}
+      repeat with i from 1 to count of es
+        try
+          if role of (item i of es) is "AXRow" then set end of allRows to (item i of es)
+        end try
+      end repeat
+      repeat with want in argv
+        set wt to want as text
+        if wt starts with "#" then
+          set k to (text 2 thru -1 of wt) as integer
+          if k ≤ (count of allRows) then
+            set rw to item k of allRows
+            set pressed to false
+            try
+              perform action "AXPress" of (checkbox 1 of UI element 1 of rw)
+              set pressed to true
+            end try
+            if pressed then
+              set end of rowsFound to missing value
+            else
+              set end of rowsFound to rw
+            end if
+          end if
+        end if
+      end repeat
       if (count of rowsFound) > 0 then
         repeat with rw in rowsFound
+          if contents of rw is missing value then
+            delay 0.3
+          else
           try
             set value of attribute "AXSelected" of rw to true
           on error m
             return "Auswahl ging nicht: " & m
           end try
           delay 0.4
+          end if
         end repeat
         delay 0.5
         if best is not missing value then perform action "AXPress" of best
@@ -367,19 +397,28 @@ end run
 AS
 }
 
-# run_menu <Name> <Bezeichnung> <Menüpunkt>: Kurzbefehl starten und im Menü einen Punkt wählen
-run_menu() {
+# run_steps <Name> <Bezeichnung> <Schritt>…: Kurzbefehl starten und nacheinander wählen (Kartenname, „A|B“ mehrere, „#2“ = 2. Zeile)
+run_steps() {
   local name="$1" label="$2"; shift 2
   log "▶ $label ($*)"
   shortcuts run "$name" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" &
   local pid=$!
-  local r=""
-  for i in 1 2 3 4 5 6; do sleep 3; r=$(choose_menu "$@"); [ -n "$r" ] && break; done
-  snap "$label-gewaehlt"
-  log "  Menü: ${r:-„$*“ nicht gefunden}"
+  local k=0
+  for step in "$@"; do
+    k=$((k+1))
+    local r="" args
+    IFS='|' read -r -a args <<< "$step"
+    for i in $(seq 1 10); do
+      sleep 2
+      a=$(allow_network 1 "$OUT/fenster-$label-schritt$k.txt"); [ -n "$a" ] && log "  $a"
+      r=$(choose_menu "${args[@]}"); [ -n "$r" ] && break
+    done
+    snap "$label-schritt$k"
+    log "  Schritt $k („$step“): ${r:-nicht gefunden}"
+  done
   watch_run $pid "$label"
   wait $pid; local st=$?
-  log "  Status $st | Ausgabe: $(head -c 400 "$OUT/run-$label.out" | tr '\n' ' ') | Fehler: $(head -c 400 "$OUT/run-$label.err" | tr '\n' ' ')"
+  log "  Status $st | Ausgabe: $(head -c 300 "$OUT/run-$label.out" | tr '\n' ' ') | Fehler: $(head -c 300 "$OUT/run-$label.err" | tr '\n' ' ')"
 }
 
 # Fenster aller Prozesse (für das Protokoll, wenn etwas hängt)
@@ -403,7 +442,6 @@ watch_run() {
     sleep 3
     kill -0 "$pid" 2>/dev/null || return 0
     snap "$label-$i"
-    dialogs > "$OUT/dialog-$label-$i.txt"
     # Datenschutzabfrage erlauben; ein Ergebnis (Bildschirmfoto oben) mit „Done“ schließen
     r=$(allow_network $i "$OUT/fenster-$label-$i.txt"); [ -n "$r" ] && log "  $r"
     [ $i = 3 ] && windows_all > "$OUT/fenster-$label.txt"
@@ -430,10 +468,12 @@ run_text() {
   local url; url=$(node -e 'console.log("shortcuts://run-shortcut?name="+encodeURIComponent(process.argv[1])+"&input=text&text="+encodeURIComponent(process.argv[2]))' "$name" "$text")
   open "$url"
   for i in $(seq 1 8); do
-    sleep 3; snap "$label-$i"; dialogs > "$OUT/dialog-$label-$i.txt"
+    sleep 3; snap "$label-$i"
     r=$(allow_network $i "$OUT/fenster-$label-$i.txt"); [ -n "$r" ] && log "  $r"
     [ $i = 3 ] && windows_all > "$OUT/fenster-$label.txt"
   done
+  # offenes Karten-Menü nach dem Teilen (z. B. „Rezept gespeichert“) schließen
+  r=$(choose_menu "Fertig"); [ -n "$r" ] && log "  Menü geschlossen: $r"
 }
 
 api() { curl -s -H "authorization: Bearer $TOKEN" "$BASE/api/shortcut/$1"; }
@@ -513,14 +553,20 @@ cupsfilter /tmp/bon.txt > /tmp/bon.pdf 2>/dev/null
 run_cli "Bon an Kiepe" "bon" /tmp/bon.pdf
 expect "„Bon an Kiepe“ endet ohne Fehler" test ! -s "$OUT/run-bon.err"
 
-run_menu "Kiepe" "menue-heute" "Heute"
-run_menu "Kiepe" "menue-essensplan" "Essensplan"
-run_menu "Kiepe" "menue-verbindung" "Verbindung"
+run_steps "Kiepe" "menue-heute" "Heute" "Ok"
+run_steps "Kiepe" "menue-essensplan" "Essensplan"
+run_steps "Kiepe" "menue-verbindung" "Verbindung" "Passt"
+OPEN_VORHER=$(curl -s -H "authorization: Bearer $TOKEN" "$BASE/api/shortcut/list" | node -pe 'JSON.parse(require("fs").readFileSync(0)).count')
+run_steps "Kiepe" "menue-einkaufsliste" "Einkaufsliste" "#1|#2"
+OPEN_NACHHER=$(curl -s -H "authorization: Bearer $TOKEN" "$BASE/api/shortcut/list" | node -pe 'JSON.parse(require("fs").readFileSync(0)).count')
+expect "Einkaufsliste: zwei Karten abgehakt ($OPEN_VORHER → $OPEN_NACHHER offen)" test "$OPEN_NACHHER" -eq $((OPEN_VORHER-2))
+run_steps "Kiepe" "menue-melden" "Einkauf melden" "Fehlt noch was?"
 snap ende
 # Was die Kurzbefehle angezeigt haben (Fenstertexte aller Schritte)
 expect "„Was gibt es heute“ sagt, was geplant ist" sh -c "cat '$OUT'/fenster-heute-*.txt | grep -q 'heute Abend'"
 expect "Menü → Heute zeigt den Tag" sh -c "cat '$OUT'/fenster-menue-heute-*.txt | grep -q 'heute Abend'"
 expect "Menü → Essensplan zeigt die Woche" sh -c "cat '$OUT'/fenster-menue-essensplan-*.txt | grep -Eq '(Mo|Di|Mi|Do|Fr|Sa|So) [0-9]+\\.'"
+expect "Hauptmenü zeigt Karten mit Live-Infos" sh -c "grep -q 'offen' '$OUT'/fenster-menue-heute-schritt1.txt && grep -q 'Verbunden als' '$OUT'/fenster-menue-heute-schritt1.txt"
 expect "Menü → Verbindung meldet „Verbunden“" sh -c "cat '$OUT'/fenster-menue-verbindung-*.txt | grep -q 'Verbunden'"
 expect "nirgends „Wähle einen Wert…“ oder ein Fehler" sh -c "! cat '$OUT'/fenster-*-*.txt | grep -Eiq 'choose a value|Wähle einen Wert|parameter|nicht wie erwartet|location doesn|error|Fehler'"
 log "Fertig: $FAILS Prüfungen fehlgeschlagen"

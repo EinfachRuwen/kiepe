@@ -4,7 +4,7 @@
 name: Kurzbefehle prüfen (macOS)
 on:
   push:
-    paths: ['scripts/shortcuts/**', 'shortcuts/**', 'public/kurzbefehle/**', 'worker/routes/shortcut.ts', '.github/workflows/kurzbefehle-macos.yml']
+    paths: ['scripts/shortcuts/**', 'shortcuts/**', 'public/kurzbefehle/**', 'worker/routes/shortcut.ts', 'shared/shortcut*.ts', '.github/workflows/kurzbefehle-macos.yml']
   workflow_dispatch:
 jobs:
   macos:

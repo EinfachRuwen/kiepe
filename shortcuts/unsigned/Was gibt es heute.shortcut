@@ -61,7 +61,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>WFCommentActionText</key>
-				<string>Kiepe-Kurzbefehl „Was gibt es heute“ (Version 1). Oben steht dein Kiepe-Code (Adresse und Zugang), den du beim Hinzufügen eingefügt hast.</string>
+				<string>Kiepe-Kurzbefehl „Was gibt es heute“ (Version 2). Oben steht dein Kiepe-Code (Adresse und Zugang), den du beim Hinzufügen eingefügt hast.</string>
 			</dict>
 		</dict>
 		<dict>
@@ -477,7 +477,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>WFAlertActionMessage</key>
-				<string>Kiepe hat nicht wie erwartet geantwortet. Ist die Adresse richtig und das Internet da? Zum Prüfen „Kiepe“ öffnen → ⚙️ Verbindung.</string>
+				<string>Kiepe hat nicht wie erwartet geantwortet. Ist die Adresse richtig und das Internet da? Zum Prüfen „Kiepe“ öffnen → Verbindung.</string>
 				<key>WFAlertActionTitle</key>
 				<string>Kiepe</string>
 				<key>WFAlertActionCancelButtonShown</key>

@@ -6,7 +6,7 @@
 // Kurzbefehl. Keine Dateien, keine Ordner, kein iCloud nötig. Den Code gibt es in Kiepe unter /kurzbefehle.
 import { Shortcut, txt, v, input, CLS, COLOR, GLYPH } from './kit.mjs';
 
-export const VERSION = 1; // = SHORTCUT_VERSION in shared/shortcut.ts
+export const VERSION = 2; // = SHORTCUT_VERSION in shared/shortcut.ts
 
 // ---------- gemeinsame Bausteine ----------
 
@@ -20,13 +20,29 @@ function api(sc, path, body, method = body ? 'POST' : 'GET') {
   return sc.dictionary(r);
 }
 
+const TEXT = CLS.text;
+const BAD = 'Kiepe hat nicht wie erwartet geantwortet. Ist die Adresse richtig und das Internet da? Zum Prüfen „Kiepe“ öffnen → Verbindung.';
+
 /** Antwort als Mitteilung (oder Hinweis, wenn Kiepe nicht wie erwartet antwortet). */
 function say(sc, r, how = 'notify') {
   sc.if(r.key('message'), 'any', null, () => {
     if (how === 'show') sc.show(r.key('message'));
     else if (how === 'alert') sc.alert(r.key('message'), 'Kiepe');
     else sc.notify(r.key('message'));
-  }, () => sc.alert('Kiepe hat nicht wie erwartet geantwortet. Ist die Adresse richtig und das Internet da? Zum Prüfen „Kiepe“ öffnen → ⚙️ Verbindung.', 'Kiepe'));
+  }, () => sc.alert(BAD, 'Kiepe'));
+}
+
+/**
+ * Karten-Menü von Kiepe (GET /api/shortcut/menu?name=…): Karten mit Symbol und Live-Unterzeile zeigen, dann nach
+ * dem festen Schlüssel der gewählten Karte verzweigen. cases: [[Schlüssel, (Menüantwort) => {…}], …]
+ */
+function cardMenu(sc, query, cases) {
+  const m = api(sc, ['menu?name=', ...[].concat(query)]);
+  sc.if(m.key('cards'), 'empty', null, () => { say(sc, m, 'alert'); sc.stop(); });
+  const chosen = sc.chooseCards(m.key('cards'), m.key('title'));
+  const key = sc.getValue(m.key('keys'), chosen.as(TEXT));
+  for (const [k, fn] of cases) sc.if(key, 'is', k, () => fn(m));
+  return m;
 }
 
 /** Anfang jedes Kurzbefehls: Kiepe-Code (aus der Einrichtungsfrage) lesen → Variablen Adresse und Token. */
@@ -62,9 +78,9 @@ function handleShare(sc, as, after) {
     sc.set('Antwort', api(sc, 'share', { file: b, pdfText: pt, as: v('Zweck') }));
   });
   sc.if(v('Art'), 'is', 'bild', () => {
-    if (!as) sc.menu('Was ist auf dem Foto?', [
-      ['🧾 Kassenbon ablegen', () => sc.setText('Zweck', 'receipt')],
-      ['📖 Rezept abtippen lassen', () => sc.setText('Zweck', 'recipe')],
+    if (!as) cardMenu(sc, 'photo', [
+      ['receipt', () => sc.setText('Zweck', 'receipt')],
+      ['recipe', () => sc.setText('Zweck', 'recipe')],
     ]);
     const b = sc.base64(sc.jpeg(input));
     sc.set('Antwort', api(sc, 'share', { file: b, as: v('Zweck') }));
@@ -76,13 +92,23 @@ function handleShare(sc, as, after) {
 /** Nach dem Teilen: bei Rezepten gleich weiter (öffnen, Zutaten auf die Liste, heute kochen), sonst Mitteilung. */
 function afterShareInteractive(sc) {
   return (r) => sc.if(r.key('kind'), 'is', 'recipe', () => {
-    sc.menu([r.key('message')], [
-      ['📖 Rezept öffnen', () => sc.openUrl(r.key('open'))],
-      ['🛒 Zutaten auf die Liste', () => say(sc, api(sc, 'recipe', { recipe: r.key('id'), action: 'list' }))],
-      ['🍽️ Heute kochen', () => say(sc, api(sc, 'recipe', { recipe: r.key('id'), action: 'today', day: v('Heute') }))],
-      ['✓ Fertig', () => {}],
-    ]);
+    cardMenu(sc, ['saved&recipe=', r.key('id')], recipeCases(sc, ['open', 'list', 'today']));
   }, () => say(sc, r));
+}
+
+/** Was man mit einem Rezept tun kann (Schlüssel aus den Karten-Menüs „recipe“, „saved“, „today“). */
+function recipeCases(sc, keys) {
+  const r = (m, action, extra = {}) => api(sc, 'recipe', { recipe: m.key('id'), action, ...extra });
+  const all = {
+    show: (m) => { const x = r(m, 'show'); sc.show(x.key('text')); },
+    list: (m) => say(sc, r(m, 'list')),
+    today: (m) => say(sc, r(m, 'today', { day: v('Heute') })),
+    tomorrow: (m) => say(sc, r(m, 'tomorrow', { day: v('Heute') })),
+    cooked: (m) => say(sc, r(m, 'cooked')),
+    share: (m) => { const x = r(m, 'share'); sc.share(x.key('url')); },
+    open: (m) => sc.openUrl(m.key('open')),
+  };
+  return keys.map((k) => [k, all[k]]);
 }
 
 // ---------- 1. Kiepe (alles in einem) ----------
@@ -96,83 +122,72 @@ function kiepe() {
   sc.set('Heute', sc.today());
   sc.comment('Aus dem Teilen-Menü gestartet: Geteiltes verarbeiten.');
   sc.if(input, 'any', null, () => handleShare(sc, null, afterShareInteractive(sc)));
-  sc.comment('Ohne Eingabe: das Kiepe-Menü.');
-  sc.menu('Kiepe', [
-    ['➕ Etwas auf die Liste', () => {
+  sc.comment('Ohne Eingabe: das Kiepe-Menü. Karten, Texte und Reihenfolge kommen von Kiepe (/api/shortcut/menu).');
+  sc.setText('Weiter', '-');
+  cardMenu(sc, ['main&v=', String(VERSION), '&day=', v('Heute')], [
+    ['update', (m) => sc.openUrl(m.key('update'))],
+    ['add', () => {
       const what = sc.ask('Was fehlt?');
       say(sc, api(sc, 'add', { text: what }));
     }],
-    ['🛒 Einkaufsliste', () => {
-      const ls = api(sc, 'lists');
-      sc.set('Liste', ls.key('defaultList'));
-      sc.if(ls.key('multi'), 'is', 'yes', () => sc.set('Liste', sc.chooseList(ls.key('names'), 'Welche Liste?')));
-      const q = sc.urlEncode(v('Liste'));
-      const l = api(sc, ['list?list=', q]);
-      sc.if(l.key('state'), 'is', 'empty', () => sc.alert(l.key('message'), '🛒 Einkaufsliste'), () => {
-        const chosen = sc.chooseList(l.key('labels'), [l.key('message'), '\nWas hast du im Korb? (mehrere möglich)'], true);
-        say(sc, api(sc, 'check', { list: v('Liste'), items: sc.join(chosen) }));
-      });
-    }],
-    ['🍽️ Heute', () => {
-      const t = api(sc, ['today?day=', v('Heute')]);
-      sc.menu([t.key('text')], [
-        ['📖 Rezept öffnen', () => sc.openUrl(t.key('open'))],
-        ['✓ Ok', () => {}],
-      ]);
-    }],
-    ['📅 Essensplan', () => {
+    ['list', () => shoppingList(sc)],
+    ['today', () => cardMenu(sc, ['today&day=', v('Heute')], [
+      ...recipeCases(sc, ['open', 'list', 'cooked']),
+      ['recipes', () => sc.setText('Weiter', 'recipes')],
+    ])],
+    ['plan', () => {
       const w = api(sc, ['week?from=', v('Heute')]);
-      sc.alert(w.key('text'), ['📅 ', w.key('message')]);
+      sc.alert(w.key('text'), ['Essensplan · ', w.key('message')]);
     }],
-    ['📖 Rezepte', () => recipeBrowser(sc)],
-    ['🔗 Rezept aus der Zwischenablage', () => {
+    ['recipes', () => sc.setText('Weiter', 'recipes')],
+    ['clipboard', () => {
       const c = sc.text([sc.clipboard()]);
       afterShareInteractive(sc)(api(sc, 'share', { text: c, as: 'recipe' }));
     }],
-    ['📷 Kassenbon fotografieren', () => {
+    ['receipt', () => {
       const b = sc.base64(sc.jpeg(sc.takePhoto()));
       say(sc, api(sc, 'share', { file: b, as: 'receipt' }));
     }],
-    ['📣 Einkauf melden', () => notifyMenu(sc)],
-    ['↗︎ Kiepe öffnen', () => sc.openUrl(v('Adresse'))],
-    ['⚙️ Verbindung', () => {
-      const h = api(sc, 'hello');
-      sc.menu([h.key('message')], [
-        ['✓ Passt', () => {}],
-        ['🔄 Neu verbinden', () => sc.openUrl(v('Adresse'), '/kurzbefehle')],
-      ]);
-    }],
+    ['notify', () => notifyMenu(sc)],
+    ['open', (m) => sc.openUrl(m.key('open'))],
+    ['settings', () => cardMenu(sc, ['connection&v=', String(VERSION)], [['reconnect', (m) => sc.openUrl(m.key('open'))]])],
   ]);
+  sc.comment('Rezepte (aus dem Menü oder von „Heute“ aus): suchen, wählen, etwas damit tun.');
+  sc.if(v('Weiter'), 'is', 'recipes', () => recipeBrowser(sc));
   // ohne Ergebnis enden: sonst zeigt Siri (oder der Mac) die Rohdaten der letzten Aktion
   sc.stop();
   return sc;
 }
 
+/** Einkaufsliste: (bei mehreren Listen erst wählen) offene Artikel als Karten, Gewähltes abhaken. */
+function shoppingList(sc) {
+  const ls = api(sc, 'lists');
+  sc.set('Liste', ls.key('defaultList'));
+  sc.if(ls.key('multi'), 'is', 'yes', () => sc.set('Liste', sc.chooseCards(ls.key('cards'), ls.key('title')).as(TEXT)));
+  const l = api(sc, ['list?list=', sc.urlEncode(v('Liste'))]);
+  sc.if(l.key('state'), 'is', 'empty', () => sc.alert(l.key('message'), 'Einkaufsliste'), () => {
+    const chosen = sc.chooseCards(l.key('cards'), l.key('title'), true);
+    say(sc, api(sc, 'check', { list: v('Liste'), items: sc.join(chosen) }));
+  });
+}
+
 function recipeBrowser(sc) {
   const q = sc.ask('Rezept suchen (leer = zuletzt geändert)', { def: '' });
-  const found = api(sc, ['recipes?q=', sc.urlEncode(q)]);
-  sc.if(found.key('state'), 'is', 'empty', () => sc.alert(found.key('message'), '📖 Rezepte'), () => {
-    sc.set('Rezept', sc.chooseList(found.key('labels'), found.key('message')));
-    const r = (action, extra = {}) => api(sc, 'recipe', { recipe: v('Rezept'), q, action, ...extra });
-    sc.menu([v('Rezept')], [
-      ['📄 Anzeigen', () => { const x = r('show'); sc.show(x.key('text')); }],
-      ['🛒 Zutaten auf die Liste', () => say(sc, r('list'))],
-      ['🍽️ Heute kochen', () => say(sc, r('today', { day: v('Heute') }))],
-      ['🌙 Morgen kochen', () => say(sc, r('tomorrow', { day: v('Heute') }))],
-      ['✅ Heute gekocht', () => say(sc, r('cooked'))],
-      ['🔗 Teilen', () => { const x = r('share'); sc.share(x.key('url')); }],
-      ['↗︎ In Kiepe öffnen', () => { const x = r('open'); sc.openUrl(x.key('open')); }],
-    ]);
+  const qe = sc.urlEncode(q);
+  const found = api(sc, ['recipes?q=', qe]);
+  sc.if(found.key('state'), 'is', 'empty', () => sc.alert(found.key('message'), 'Rezepte'), () => {
+    const pick = sc.chooseCards(found.key('cards'), found.key('title'));
+    cardMenu(sc, ['recipe&recipe=', sc.urlEncode(pick.as(TEXT)), '&q=', qe], recipeCases(sc, ['show', 'list', 'today', 'tomorrow', 'cooked', 'share', 'open']));
   });
 }
 
 function notifyMenu(sc) {
   const send = (type, extra = {}) => say(sc, api(sc, 'notify', { type, ...extra }));
-  sc.menu('An alle auf der Liste', [
-    ['🚶 Ich gehe einkaufen', () => send('going')],
-    ['✅ Einkauf erledigt', () => send('done')],
-    ['❓ Fehlt noch was?', () => send('add_request')],
-    ['💬 Eigene Nachricht', () => { const m = sc.ask('Nachricht'); send('message', { message: m }); }],
+  cardMenu(sc, 'notify', [
+    ['going', () => send('going')],
+    ['done', () => send('done')],
+    ['add_request', () => send('add_request')],
+    ['message', () => { const m = sc.ask('Nachricht'); send('message', { message: m }); }],
   ]);
 }
 

@@ -61,7 +61,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>WFCommentActionText</key>
-				<string>Kiepe-Kurzbefehl „Ich gehe einkaufen“ (Version 1). Oben steht dein Kiepe-Code (Adresse und Zugang), den du beim Hinzufügen eingefügt hast.</string>
+				<string>Kiepe-Kurzbefehl „Ich gehe einkaufen“ (Version 2). Oben steht dein Kiepe-Code (Adresse und Zugang), den du beim Hinzufügen eingefügt hast.</string>
 			</dict>
 		</dict>
 		<dict>

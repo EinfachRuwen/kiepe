@@ -114,6 +114,8 @@ export class Shortcut {
   /** Text in eine Variable schreiben (über eine Text-Aktion). */
   setText(name, ...parts) { return this.set(name, this.text(parts)); }
   stop() { this.act('exit'); }
+  /** Wert aus einem Wörterbuch mit berechnetem Schlüssel („Wörterbuchwert abrufen“). */
+  getValue(dictRef, ...key) { return this.act('getvalueforkey', { WFInput: attachment(dictRef), WFGetDictionaryValueType: 'Value', WFDictionaryKey: txt(...key) }, 'Dictionary Value'); }
   dictionary(ref) { return this.act('detect.dictionary', { WFInput: attachment(ref) }, 'Dictionary'); }
   typeOf(ref) { return this.act('getitemtype', { WFInput: attachment(ref) }, 'Type'); }
   urls(ref) { return this.act('detect.link', { WFInput: txt(ref) }, 'URLs'); }
@@ -149,6 +151,14 @@ export class Shortcut {
   }
   /** Einem Inhalt einen Namen (mit Endung) geben, z. B. Text → „Kiepe.vcf“. */
   setName(ref, name) { return this.act('setitemname', { WFInput: attachment(ref), WFName: txt(...[].concat(name)), WFDontIncludeFileExtension: false }, 'Renamed Item'); }
+  /**
+   * Auswahl aus Karten: vCard-Text → „Kiepe.vcf“ → als Kontakte wählen (Symbol, Titel, Unterzeile).
+   * Ergebnis: gewählte Karte(n); als Text (.as(TEXT)) ist das ihr Name.
+   */
+  chooseCards(vcardRef, prompt, multiple = false) {
+    const f = this.setName(this.text([vcardRef], 'Karten'), 'Kiepe.vcf');
+    return this.chooseList(f.as(CLS.contact), prompt, multiple);
+  }
   chooseList(ref, prompt, multiple = false) {
     return this.act('choosefromlist', { WFInput: attachment(ref), WFChooseFromListActionPrompt: txt(...[].concat(prompt)), WFChooseFromListActionSelectMultiple: multiple, ...(multiple ? { WFChooseFromListActionSelectAll: false } : {}) }, 'Chosen Item');
   }
@@ -237,4 +247,4 @@ export const toPlist = (obj) => `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTY
 export const COLOR = { red: 4282601983, orange: 4271458815, yellow: 4274264319, green: 4292093695, teal: 431817727, lightblue: 1440408063, blue: 463140863, violet: 2071128575, pink: 3980825855, gray: 3031607807 };
 export const GLYPH = { cart: 59828, utensils: 59863, list: 59445, book: 59465, document: 59726, euro: 59448, walking: 59812, sun: 59845, check: 59690, text: 61465 };
 /** Eingabetypen fürs Teilen-Menü */
-export const CLS = { url: 'WFURLContentItem', text: 'WFStringContentItem', rich: 'WFRichTextContentItem', web: 'WFSafariWebPageContentItem', pdf: 'WFPDFContentItem', image: 'WFImageContentItem', file: 'WFGenericFileContentItem', article: 'WFArticleContentItem' };
+export const CLS = { contact: 'WFContactContentItem', url: 'WFURLContentItem', text: 'WFStringContentItem', rich: 'WFRichTextContentItem', web: 'WFSafariWebPageContentItem', pdf: 'WFPDFContentItem', image: 'WFImageContentItem', file: 'WFGenericFileContentItem', article: 'WFArticleContentItem' };

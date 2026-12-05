@@ -17,9 +17,9 @@ const KNOWN = new Set([
   'comment', 'gettext', 'setvariable', 'exit', 'detect.dictionary', 'getitemtype', 'detect.link', 'text.combine', 'text.replace', 'urlencode',
   'base64encode', 'gettextfrompdf', 'image.resize', 'image.convert', 'takephoto', 'format.date', 'getclipboard', 'setclipboard',
   'documentpicker.open', 'documentpicker.save', 'ask', 'choosefromlist', 'alert', 'notification', 'showresult', 'speaktext', 'openurl', 'share',
-  'downloadurl', 'conditional', 'choosefrommenu',
+  'downloadurl', 'conditional', 'choosefrommenu', 'setitemname', 'getvalueforkey',
 ]);
-const ROUTES = new Set(['hello', 'lists', 'add', 'list', 'check', 'notify', 'today', 'week', 'recipes', 'recipe', 'share']);
+const ROUTES = new Set(['hello', 'lists', 'add', 'list', 'check', 'notify', 'today', 'week', 'recipes', 'recipe', 'share', 'menu']);
 
 /** Alle Verweise (attachments, WFInput-Variablen) in einem Parameterbaum. */
 function refs(x: any, out: any[] = []): any[] {

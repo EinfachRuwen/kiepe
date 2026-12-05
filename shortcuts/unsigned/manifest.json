@@ -1,10 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "shortcuts": [
     {
       "name": "Kiepe",
       "file": "Kiepe.shortcut",
-      "actions": 303
+      "actions": 458
     },
     {
       "name": "Auf die Einkaufsliste",
@@ -14,7 +14,7 @@
     {
       "name": "Rezept an Kiepe",
       "file": "Rezept an Kiepe.shortcut",
-      "actions": 131
+      "actions": 159
     },
     {
       "name": "Bon an Kiepe",

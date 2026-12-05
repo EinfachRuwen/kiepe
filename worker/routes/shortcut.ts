@@ -29,7 +29,7 @@ import { matchQuery, score, sortRecipes } from '../../shared/recipe/search';
 import { formatMinutes } from '../../shared/recipe/steps';
 import { resolveListRef } from '../../shared/quickadd';
 import { todayText } from '../../shared/today';
-import { SHORTCUT_FILES, SHORTCUT_VERSION, addDays, dayOr, detectShare, firstUrl, imageMime, itemLabel, sniffFile, splitChoices, uniqueLabels, weekText, type ShareAs } from '../../shared/shortcut';
+import { SHORTCUT_FILES, SHORTCUT_VERSION, addDays, cardMenu, vcards, type Card, dayOr, detectShare, firstUrl, imageMime, itemLabel, sniffFile, splitChoices, uniqueLabels, weekText, type ShareAs } from '../../shared/shortcut';
 import pkg from '../../package.json';
 
 export const shortcutRoutes = new Hono<AppEnv>();
@@ -61,12 +61,138 @@ shortcutRoutes.get('/hello', async (c) => {
   });
 });
 
+/**
+ * Karten-Menüs der Kurzbefehle (ab Version 2): Überschrift, Karten (vCards mit Symbol und Live-Unterzeile) und
+ * `keys` (angezeigter Name → fester Schlüssel, nach dem der Kurzbefehl verzweigt). Texte und Reihenfolge kommen von
+ * hier, damit sich das Menü ändern lässt, ohne dass alle ihre Kurzbefehle neu laden müssen.
+ *   name=main (v=Version des Kurzbefehls, day) · today (day) · recipe (recipe, q) · saved (recipe)
+ *   · notify · photo · connection (v)
+ */
+shortcutRoutes.get('/menu', async (c) => {
+  const a = requireScope(c, 'read');
+  const E = en(a);
+  const lang = E ? 'en' : 'de';
+  const q = (k: string) => c.req.query(k) ?? '';
+  const name = q('name') || 'main';
+  const base = baseUrl(c.req.raw, c.env);
+  const version = Number(q('v')) || 0;
+  const json = (title: string, cards: Card[], extra: Record<string, unknown> = {}) => c.json({ ok: true, menu: name, ...cardMenu(title, cards), ...extra });
+
+  switch (name) {
+    case 'main': {
+      const day = dayOr(q('day'));
+      const [t, plan, lib] = await Promise.all([
+        rest(c, 'GET', '/api/today', undefined, { day }),
+        rest(c, 'GET', '/api/mealplan', undefined, { from: day, to: addDays(day, 6) }),
+        library(c.env, a.user.id, a.user.lang),
+      ]);
+      const listName: string = t.list?.name ?? (E ? 'your list' : 'deiner Liste');
+      const open = Number(t.list?.open ?? 0);
+      const planned = new Set(((plan.entries ?? []) as Array<{ day: string }>).map((e) => e.day)).size;
+      const n = lib.recipes.length;
+      const tonight = t.tonight ? `${t.tonight.title}${t.tonight.minutes ? ` · ${formatMinutes(t.tonight.minutes, lang)}` : ''}` : (E ? 'Nothing planned yet' : 'Noch nichts geplant');
+      const cards: Card[] = [
+        ...(version && version < SHORTCUT_VERSION ? [{ key: 'update', name: E ? 'New shortcuts' : 'Neue Kurzbefehle', sub: E ? 'Tap to get the new version' : 'Tippen und neu laden – es gibt Neues', icon: 'update' as const }] : []),
+        { key: 'add', name: E ? 'Add to list' : 'Auf die Liste', sub: E ? 'e.g. “2 kg apples, milk and bread”' : 'z. B. „2 kg Äpfel, Milch und Brot“', icon: 'add' },
+        { key: 'list', name: E ? 'Shopping list' : 'Einkaufsliste', sub: open ? `${E ? `${open} open` : `${open} offen`} · ${listName}` : (E ? `All done · ${listName}` : `Alles erledigt · ${listName}`), icon: 'list' },
+        { key: 'today', name: E ? 'Today' : 'Heute', sub: tonight, icon: 'today' },
+        { key: 'plan', name: E ? 'Meal plan' : 'Essensplan', sub: E ? `${planned} of 7 days planned` : `${planned} von 7 Tagen geplant`, icon: 'plan' },
+        { key: 'recipes', name: E ? 'Recipes' : 'Rezepte', sub: n ? (E ? `${n} recipes · search and plan` : `${n === 1 ? '1 Rezept' : `${n} Rezepte`} · suchen und planen`) : (E ? 'No recipes yet' : 'Noch keine Rezepte'), icon: 'recipes' },
+        { key: 'clipboard', name: E ? 'Recipe from clipboard' : 'Rezept aus der Zwischenablage', sub: E ? 'Copied link or recipe text' : 'Kopierten Link oder Rezepttext übernehmen', icon: 'clipboard' },
+        { key: 'receipt', name: E ? 'Photograph receipt' : 'Kassenbon fotografieren', sub: E ? 'File it in Kiepe' : 'Bon in Kiepe ablegen', icon: 'receipt' },
+        { key: 'notify', name: E ? 'Shopping news' : 'Einkauf melden', sub: E ? `Tell everyone on “${listName}”` : `Allen auf „${listName}“ Bescheid sagen`, icon: 'notify' },
+        { key: 'open', name: E ? 'Open Kiepe' : 'Kiepe öffnen', sub: new URL(base).host, icon: 'open' },
+        { key: 'settings', name: E ? 'Connection' : 'Verbindung', sub: E ? `Connected as ${a.user.name}` : `Verbunden als ${a.user.name}`, icon: 'settings' },
+      ];
+      return json('Kiepe', cards, { update: `${base}/kurzbefehle`, open: `${base}/` });
+    }
+    case 'today': {
+      const day = dayOr(q('day'));
+      const t = await rest(c, 'GET', '/api/today', undefined, { day });
+      const tonight = t.tonight ? `${E ? 'Tonight' : 'Heute Abend'}: ${t.tonight.title}${t.tonight.minutes ? ` (${formatMinutes(t.tonight.minutes, lang)})` : ''}` : (E ? 'Nothing planned for tonight.' : 'Für heute Abend ist nichts geplant.');
+      const listLine = t.list ? (E ? `${t.list.open} open on “${t.list.name}”.` : `${t.list.open} offen auf „${t.list.name}“.`) : '';
+      const note = todayText(t.note ?? []).replace(/\s+/g, ' ').trim();
+      const title = [tonight, note, listLine].filter(Boolean).join('\n');
+      const rid: string | null = t.tonight?.recipeId ?? null;
+      const cards: Card[] = rid
+        ? [
+          { key: 'open', name: E ? 'Open recipe' : 'Rezept öffnen', sub: t.tonight.title, icon: 'show' },
+          { key: 'list', name: E ? 'Ingredients to the list' : 'Zutaten auf die Liste', sub: t.list?.name ? `→ ${t.list.name}` : undefined, icon: 'list' },
+          { key: 'cooked', name: E ? 'Cooked it' : 'Gekocht', sub: E ? 'Note it for today' : 'Für heute vermerken', icon: 'cooked' },
+          { key: 'ok', name: 'Ok', icon: 'ok' },
+        ]
+        : [
+          { key: 'recipes', name: E ? 'Pick a recipe' : 'Rezept aussuchen', sub: E ? 'Search your recipes and plan it' : 'In deinen Rezepten suchen und planen', icon: 'recipes' },
+          { key: 'ok', name: 'Ok', icon: 'ok' },
+        ];
+      return json(title, cards, { id: rid, recipe: t.tonight?.title ?? null, open: rid ? `${base}/recipes/${rid}` : `${base}/` });
+    }
+    case 'recipe':
+    case 'saved': {
+      const ref = q('recipe').trim();
+      const hits = await recipeHits(c, a, q('q').trim(), 200);
+      const hit = hits.find((h) => h.id === ref || h.label === ref) ?? (await recipeHits(c, a, '', 5000)).find((h) => h.id === ref || h.title.toLowerCase() === ref.toLowerCase());
+      if (!hit) throw new HttpError(404, 'not_found', E ? `No recipe “${ref}”.` : `Kein Rezept „${ref}“ gefunden.`);
+      const lists = await listsForUser(c.env, a.user.id);
+      const def = resolveListRef(lists, null, a.user.default_list_id);
+      const toList = def ? `→ ${def.name}` : undefined;
+      const facts = [hit.minutes ? formatMinutes(hit.minutes, lang) : '', hit.servings ? (E ? `${hit.servings} servings` : `${hit.servings} Portionen`) : ''].filter(Boolean).join(' · ') || undefined;
+      const extra = { id: hit.id, recipe: hit.title, open: `${base}/recipes/${hit.id}` };
+      if (name === 'saved') {
+        return json(E ? `“${hit.title}” is in your recipes.` : `„${hit.title}“ ist in deinen Rezepten.`, [
+          { key: 'open', name: E ? 'Open recipe' : 'Rezept öffnen', sub: facts, icon: 'show' },
+          { key: 'list', name: E ? 'Ingredients to the list' : 'Zutaten auf die Liste', sub: toList, icon: 'list' },
+          { key: 'today', name: E ? 'Cook today' : 'Heute kochen', sub: E ? 'Put it on tonight’s plan' : 'Für heute Abend einplanen', icon: 'today' },
+          { key: 'done', name: E ? 'Done' : 'Fertig', icon: 'ok' },
+        ], extra);
+      }
+      return json(hit.title, [
+        { key: 'show', name: E ? 'Show' : 'Anzeigen', sub: facts ?? (E ? 'Ingredients and steps' : 'Zutaten und Schritte'), icon: 'show' },
+        { key: 'list', name: E ? 'Ingredients to the list' : 'Zutaten auf die Liste', sub: toList, icon: 'list' },
+        { key: 'today', name: E ? 'Cook today' : 'Heute kochen', sub: E ? 'Put it on tonight’s plan' : 'Für heute Abend einplanen', icon: 'today' },
+        { key: 'tomorrow', name: E ? 'Cook tomorrow' : 'Morgen kochen', sub: E ? 'Put it on tomorrow’s plan' : 'Für morgen Abend einplanen', icon: 'tomorrow' },
+        { key: 'cooked', name: E ? 'Cooked today' : 'Heute gekocht', sub: E ? 'Note it' : 'Vermerken', icon: 'cooked' },
+        { key: 'share', name: E ? 'Share' : 'Teilen', sub: E ? 'Public link' : 'Öffentlicher Link', icon: 'share' },
+        { key: 'open', name: E ? 'Open in Kiepe' : 'In Kiepe öffnen', sub: new URL(base).host, icon: 'open' },
+      ], extra);
+    }
+    case 'notify': {
+      const lists = await listsForUser(c.env, a.user.id);
+      const l = resolveListRef(lists, null, a.user.default_list_id);
+      const ln = l?.name ?? (E ? 'your list' : 'deiner Liste');
+      return json(E ? `To everyone on “${ln}”` : `An alle auf „${ln}“`, [
+        { key: 'going', name: E ? 'I’m going shopping' : 'Ich gehe einkaufen', sub: E ? 'Others can still add things' : 'Die anderen können noch etwas eintragen', icon: 'going' },
+        { key: 'done', name: E ? 'Shopping done' : 'Einkauf erledigt', sub: E ? 'Everything is bought' : 'Alles ist gekauft', icon: 'done' },
+        { key: 'add_request', name: E ? 'Anything missing?' : 'Fehlt noch was?', sub: E ? 'Ask the others' : 'Die anderen fragen', icon: 'ask' },
+        { key: 'message', name: E ? 'Own message' : 'Eigene Nachricht', sub: E ? 'Write something' : 'Selbst etwas schreiben', icon: 'message' },
+      ]);
+    }
+    case 'photo':
+      return json(E ? 'What is on the photo?' : 'Was ist auf dem Foto?', [
+        { key: 'receipt', name: E ? 'Receipt' : 'Kassenbon', sub: E ? 'File it' : 'Ablegen', icon: 'receipt' },
+        { key: 'recipe', name: E ? 'Recipe' : 'Rezept', sub: E ? 'Let Kiepe type it' : 'Von Kiepe abtippen lassen', icon: 'recipes' },
+      ]);
+    case 'connection': {
+      const inst = (await getSetting(c.env, 'instance_name')) ?? 'Kiepe';
+      const old = version && version < SHORTCUT_VERSION;
+      return json(E ? `Connected to ${inst} as ${a.user.name}.` : `Verbunden mit ${inst} als ${a.user.name}.`, [
+        { key: 'ok', name: E ? 'All good' : 'Passt', sub: `Kiepe ${pkg.version} · ${E ? 'shortcuts' : 'Kurzbefehle'} v${version || '?'}${old ? (E ? ' (update available)' : ' (Update da)') : ''}`, icon: 'ok' },
+        { key: 'reconnect', name: old ? (E ? 'Get new shortcuts' : 'Kurzbefehle neu laden') : (E ? 'Reconnect' : 'Neu verbinden'), sub: E ? 'Opens “Shortcuts” in Kiepe' : 'Öffnet „Kurzbefehle“ in Kiepe', icon: old ? 'update' : 'reconnect' },
+      ], { open: `${base}/kurzbefehle` });
+    }
+    default:
+      throw new HttpError(404, 'not_found', E ? 'Unknown menu.' : 'Dieses Menü gibt es nicht.');
+  }
+});
+
 /** Listen zur Auswahl (Namen) mit Anzahl offener Artikel. */
 shortcutRoutes.get('/lists', async (c) => {
   const a = requireScope(c, 'read');
   const lists = (await listsForUser(c.env, a.user.id)).filter((l) => l.kind !== 'template');
   const def = resolveListRef(lists, null, a.user.default_list_id);
-  return c.json({ ok: true, multi: lists.length > 1 ? 'yes' : 'no', names: lists.map((l) => l.name), defaultList: def?.name ?? null, labels: uniqueLabels(lists.map((l) => `${l.name} (${l.openCount ?? 0})`)), message: lists.map((l) => `${l.name}: ${l.openCount ?? 0}`).join('\n') });
+  const openText = (n: number) => (en(a) ? `${n} open` : `${n} offen`);
+  const cards = vcards(lists.map((l) => ({ name: l.name, sub: `${openText(l.openCount ?? 0)}${l.id === def?.id ? (en(a) ? ' · default' : ' · Standard') : ''}`, icon: 'lists' as const })));
+  return c.json({ ok: true, multi: lists.length > 1 ? 'yes' : 'no', names: lists.map((l) => l.name), defaultList: def?.name ?? null, labels: uniqueLabels(lists.map((l) => `${l.name} (${l.openCount ?? 0})`)), cards, title: en(a) ? 'Which list?' : 'Welche Liste?', message: lists.map((l) => `${l.name}: ${l.openCount ?? 0}`).join('\n') });
 });
 
 /** Artikel per Freitext hinzufügen (wie /api/add), Antwort mit Satz für Siri. */
@@ -83,15 +209,18 @@ shortcutRoutes.get('/list', async (c) => {
   const l = await pickList(c, a, c.req.query('list'), false);
   const d = await rest(c, 'GET', `/api/lists/${enc(l.id)}`);
   const today = new Date().toISOString().slice(0, 10);
-  const open = (d.items as Array<{ name: string; spec: string; status: string; dueDate: string | null }>).filter((i) => i.status === 'open' && (!i.dueDate || i.dueDate <= today));
+  const open = (d.items as Array<{ name: string; spec: string; note?: string | null; status: string; dueDate: string | null }>).filter((i) => i.status === 'open' && (!i.dueDate || i.dueDate <= today));
   const labels = uniqueLabels(open.map(itemLabel));
+  const names = uniqueLabels(open.map((i) => i.name));
+  const cards = vcards(open.map((i, k) => ({ name: names[k], sub: [i.spec, i.note].filter(Boolean).join(' · ') || undefined, icon: 'item' as const })));
   const n = open.length;
-  const names = open.slice(0, 8).map((i) => i.name);
+  const first = open.slice(0, 8).map((i) => i.name);
   const message = n === 0
     ? (en(a) ? `“${l.name}” is empty.` : `Auf „${l.name}“ steht nichts.`)
-    : en(a) ? `${n} item${n === 1 ? '' : 's'} on “${l.name}”: ${names.join(', ')}${n > 8 ? ' …' : ''}.`
-      : `${n === 1 ? '1 Artikel' : `${n} Artikel`} auf „${l.name}“: ${names.join(', ')}${n > 8 ? ' …' : ''}.`;
-  return c.json({ ok: true, state: n ? 'ok' : 'empty', list: l.name, count: n, labels, text: labels.map((x) => `• ${x}`).join('\n') || '–', message, open: `${baseUrl(c.req.raw, c.env)}/lists/${l.id}` });
+    : en(a) ? `${n} item${n === 1 ? '' : 's'} on “${l.name}”: ${first.join(', ')}${n > 8 ? ' …' : ''}.`
+      : `${n === 1 ? '1 Artikel' : `${n} Artikel`} auf „${l.name}“: ${first.join(', ')}${n > 8 ? ' …' : ''}.`;
+  const title = en(a) ? `${l.name} · ${n} open – what is in your basket?` : `${l.name} · ${n} offen – was ist im Korb?`;
+  return c.json({ ok: true, state: n ? 'ok' : 'empty', list: l.name, count: n, labels, names, cards, title, text: labels.map((x) => `• ${x}`).join('\n') || '–', message, open: `${baseUrl(c.req.raw, c.env)}/lists/${l.id}` });
 });
 
 /** Abhaken: gewählte Beschriftungen (Zeilen) oder alle. */
@@ -109,11 +238,13 @@ shortcutRoutes.post('/check', async (c) => {
   const d = await rest(c, 'GET', `/api/lists/${enc(l.id)}`);
   const open = (d.items as Array<{ id: string; name: string; spec: string; status: string }>).filter((i) => i.status === 'open');
   const labels = uniqueLabels(open.map(itemLabel));
+  const cardNames = uniqueLabels(open.map((i) => i.name));
   const lc = (s: string) => s.toLocaleLowerCase('de');
   const ids: string[] = [];
   const names: string[] = [];
   for (const w of wanted) {
     let idx = labels.indexOf(w);
+    if (idx < 0) idx = cardNames.indexOf(w);
     if (idx < 0) idx = open.findIndex((i, k) => !ids.includes(i.id) && (lc(i.name) === lc(w) || lc(labels[k]) === lc(w)));
     if (idx >= 0 && !ids.includes(open[idx].id)) { ids.push(open[idx].id); names.push(open[idx].name); }
   }
@@ -157,14 +288,14 @@ shortcutRoutes.get('/week', async (c) => {
   return c.json({ ok: true, count: entries.length, text: weekText(entries, from, 7, en(a) ? 'en' : 'de'), message: en(a) ? `${planned} of 7 days planned.` : `${planned} von 7 Tagen geplant.`, open: `${baseUrl(c.req.raw, c.env)}/plan` });
 });
 
-type Hit = { id: string; title: string; minutes: number | null; label: string };
+type Hit = { id: string; title: string; minutes: number | null; servings: number | null; label: string };
 async function recipeHits(c: Context<AppEnv>, a: AuthInfo, q: string, limit = 40): Promise<Hit[]> {
   const lib = await library(c.env, a.user.id, a.user.lang);
   let list = lib.recipes.filter((r) => matchQuery(r, q));
   list = q ? [...list].sort((x, y) => score(y, q) - score(x, q)) : sortRecipes(list, 'recent', a.user.lang);
   const top = list.slice(0, limit);
   const labels = uniqueLabels(top.map((r) => r.title));
-  return top.map((r, i) => ({ id: r.id, title: r.title, minutes: totalTime(r) || null, label: labels[i] }));
+  return top.map((r, i) => ({ id: r.id, title: r.title, minutes: totalTime(r) || null, servings: Number((r as { servings?: number }).servings) || null, label: labels[i] }));
 }
 
 /** Rezepte suchen: Titel zum Auswählen (ohne q die zuletzt geänderten). */
@@ -172,8 +303,10 @@ shortcutRoutes.get('/recipes', async (c) => {
   const a = requireScope(c, 'read');
   const q = (c.req.query('q') ?? '').slice(0, 200).trim();
   const hits = await recipeHits(c, a, q);
+  const lang = en(a) ? 'en' : 'de';
+  const cards = vcards(hits.map((h) => ({ name: h.label, sub: [h.minutes ? formatMinutes(h.minutes, lang) : '', h.servings ? (en(a) ? `${h.servings} servings` : `${h.servings} Portionen`) : ''].filter(Boolean).join(' · ') || undefined, icon: 'recipe' as const })));
   return c.json({
-    ok: true, state: hits.length ? 'ok' : 'empty', count: hits.length, labels: hits.map((h) => h.label),
+    ok: true, state: hits.length ? 'ok' : 'empty', count: hits.length, labels: hits.map((h) => h.label), cards, title: en(a) ? 'Which recipe?' : 'Welches Rezept?',
     message: hits.length ? (en(a) ? `${hits.length} recipes found.` : `${hits.length === 1 ? '1 Rezept' : `${hits.length} Rezepte`} gefunden.`) : (en(a) ? 'No recipe found.' : q ? `Kein Rezept zu „${q}“ gefunden.` : 'Noch keine Rezepte.'),
   });
 });
