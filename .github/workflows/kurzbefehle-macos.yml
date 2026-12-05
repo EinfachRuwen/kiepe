@@ -1,4 +1,4 @@
-# Prüft die fertigen Kurzbefehle auf einem echten Mac gegen die Aktionsliste der Kurzbefehle-App (WFActions.plist).
+# Prüft die fertigen Kurzbefehle auf einem echten Mac mit den Frameworks der Kurzbefehle-App.
 # Details: docs/KURZBEFEHLE.md → „Prüfen auf dem Mac“
 name: Kurzbefehle prüfen (macOS)
 on:
@@ -10,20 +10,19 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: System
-        run: sw_vers; ls /System/Applications | grep -i short || true; which shortcuts || true
-      - name: Aktionslisten suchen
+      - name: Erkunden
         run: |
           mkdir -p out
-          sudo find /System/Library /System/Applications /System/Cryptexes /Library/Apple -iname "WFActions*.plist" 2>/dev/null | tee out/found.txt || true
-          sudo find /System/Library/PrivateFrameworks -maxdepth 1 -iname "*Workflow*" -o -maxdepth 1 -iname "*Shortcut*" -o -maxdepth 1 -iname "*ActionKit*" 2>/dev/null | tee out/frameworks.txt || true
-          i=0; while read -r f; do i=$((i+1)); echo "$f" > "out/actions-$i.path"; plutil -convert json -o "out/actions-$i.json" "$f" || cp "$f" "out/actions-$i.plist"; done < out/found.txt
-          ls -la out
-      - name: shortcuts-Befehl
-        run: |
-          shortcuts --help 2>&1 | tee out/cli.txt || true
-          shortcuts list 2>&1 | head -20 | tee -a out/cli.txt || true
+          sw_vers > out/system.txt
+          for fw in ActionKit WorkflowKit; do ls -la /System/Library/PrivateFrameworks/$fw.framework/Versions/A/Resources/ > out/res-$fw.txt 2>&1 || ls -laR /System/Library/PrivateFrameworks/$fw.framework > out/res-$fw.txt 2>&1; done
+          for fw in ActionKit WorkflowKit; do
+            for f in $(find /System/Library/PrivateFrameworks/$fw.framework/ -path "*en.lproj*" -name "*.strings" 2>/dev/null) $(find /System/Library/PrivateFrameworks/$fw.framework/ -name "*.loctable" 2>/dev/null); do
+              plutil -convert json -o - "$f" 2>/dev/null | grep -o '"[^"]*parameter[^"]*"' | grep -i "value for each\|missing" | head -20 | sed "s|^|$f: |" >> out/strings.txt || true
+            done
+          done
+          swiftc -O scripts/shortcuts/macos/explore.swift -o explore 2>out/swiftc.txt && ./explore > out/explore.txt 2>&1 || true
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: kurzbefehle-macos
           path: out
