@@ -11095,6 +11095,12 @@ Was hast du im Korb? (mehrere möglich)</string>
 				<string>E7C555CE-C0B6-47F3-A7FD-B3BD570FCF67</string>
 			</dict>
 		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.exit</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict/>
+		</dict>
 	</array>
 </dict>
 </plist>

@@ -143,6 +143,8 @@ function kiepe() {
       ]);
     }],
   ]);
+  // ohne Ergebnis enden: sonst zeigt Siri (oder der Mac) die Rohdaten der letzten Aktion
+  sc.stop();
   return sc;
 }
 
