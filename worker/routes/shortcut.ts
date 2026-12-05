@@ -19,7 +19,7 @@ import { recordUsage } from '../aiusage';
 import { hasAI } from '../ai';
 import { createRecipe, ensureCookbooks, library, recipeFor, serializeRecipe } from '../recipebook';
 import { adoptImage } from './recipes';
-import { listsForUser } from '../lists';
+import { listsForUser, notifySummary } from '../lists';
 import { quickAdd } from '../quickadd';
 import { actorFrom } from '../auth';
 import { parseRecipeText } from '../../shared/recipe/textimport';
@@ -260,9 +260,7 @@ shortcutRoutes.post('/notify', async (c) => {
   const l = await pickList(c, a, b.list || undefined, false);
   if (b.type === 'message' && !b.message?.trim()) throw new HttpError(400, 'empty', en(a) ? 'No message given.' : 'Keine Nachricht angegeben.');
   const r = await rest(c, 'POST', `/api/lists/${enc(l.id)}/notify`, { type: b.type, message: b.message?.trim() || undefined });
-  const who = Number(r?.recipients ?? 0);
-  const de = { going: 'Ich gehe einkaufen', done: 'Einkauf erledigt', add_request: 'Fehlt noch was?', message: 'Nachricht' }[b.type];
-  return c.json({ ok: true, message: who === 0 ? (en(a) ? `Nobody else is on “${l.name}”.` : `Auf „${l.name}“ ist sonst niemand.`) : en(a) ? `Sent to ${who} ${who === 1 ? 'person' : 'people'}.` : `„${de}“ an ${who === 1 ? '1 Person' : `${who} Personen`} gesendet.` });
+  return c.json({ ok: true, message: notifySummary({ recipients: Number(r?.recipients ?? 0), reachable: Number(r?.reachable ?? 0), pushed: Number(r?.pushed ?? 0) }, en(a) ? 'en' : 'de', l.name) });
 });
 
 /** Heute: Notiz wie auf dem Startbildschirm, Gericht des Abends. */

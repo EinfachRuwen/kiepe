@@ -7,7 +7,7 @@ import { A11yOptions, DesignPicker } from './DesignPicker';
 import { HouseholdSection } from './Household';
 import { Button, Field, IconButton, Icon, Segmented, Sheet, Switch, copyText, confirmDialog, relTime, Glyph } from '../ui';
 import { del, get, patch, post } from '../api';
-import { disablePush, enablePush, pushState } from '../lib/device';
+import { disablePush, enablePush, pushEndpoint, pushState } from '../lib/device';
 import { navigate } from '../router';
 import { LegalLinks } from './Legal';
 import { prepareIcon } from '../lib/imageIcon';
@@ -103,24 +103,66 @@ export function Settings() {
   );
 }
 
+interface PushTest { sent: number; devices: number; registered: boolean; enabled?: boolean; failed: { status: number; reason: string; service: string }[] }
+
+/** Ergebnis von „Test senden“ als Satz: was angekommen ist oder woran es hängt. */
+function pushTestText(r: PushTest, E: boolean): string {
+  if (!r.registered) return E ? 'The server doesn’t know this device yet. Turn notifications off and on again.' : 'Der Server kennt dieses Gerät noch nicht. Benachrichtigungen einmal aus- und wieder einschalten.';
+  if (r.enabled === false) return E ? 'Notifications are switched off for your account.' : 'Benachrichtigungen sind für dein Konto ausgeschaltet.';
+  if (r.sent) return E ? 'Sent. It should appear within a few seconds.' : 'Gesendet. Sie sollte in ein paar Sekunden erscheinen.';
+  const f = r.failed[0];
+  if (!f) return E ? 'No device to send to.' : 'Kein Gerät zum Senden.';
+  const who = f.service.includes('apple') ? 'Apple' : f.service.includes('google') ? 'Google' : f.service.includes('mozilla') ? 'Mozilla' : (E ? 'The push service' : 'Der Push-Dienst');
+  return E ? `${who} refused (${f.status}${f.reason ? `: ${f.reason}` : ''}).` : `${who} hat abgelehnt (${f.status}${f.reason ? `: ${f.reason}` : ''}).`;
+}
+
 function Notifications({ vapid, digest, onDigest, emailEnabled }: { vapid: string; digest: boolean; onDigest: (v: boolean) => void; emailEnabled: boolean }) {
+  const E = getLang() === 'en';
   const [state, setPush] = useState<string>('…');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
   useEffect(() => { void pushState().then(setPush); }, []);
+  const test = async () => {
+    setBusy(true);
+    try { const r = await post<PushTest>('/api/push/test', { endpoint: await pushEndpoint() }); setNote(pushTestText(r, E)); } catch (e) { errorToast(e); } finally { setBusy(false); }
+  };
+  const enable = async () => {
+    setBusy(true);
+    setNote('');
+    try {
+      const r = await enablePush(vapid);
+      setPush(r === 'denied' ? 'denied' : r === 'on' ? 'on' : 'off');
+      if (r === 'dismissed') setNote(E ? 'Notifications weren’t allowed. Tap again and choose “Allow”.' : 'Benachrichtigungen wurden nicht erlaubt. Noch einmal tippen und „Erlauben“ wählen.');
+      if (r === 'on') { toast(E ? 'Notifications on' : 'Benachrichtigungen an'); await test(); }
+    } catch (e) {
+      const m = (e as Error)?.message;
+      setNote(m === 'sw_missing' ? (E ? 'The app isn’t fully loaded yet. Close Kiepe completely, open it again and retry.' : 'Die App ist noch nicht ganz geladen. Kiepe ganz schließen, wieder öffnen und erneut tippen.')
+        : m === 'push_key' ? (E ? 'The server has no push key. Please try again later.' : 'Der Server hat keinen Push-Schlüssel. Bitte später erneut versuchen.')
+        : (E ? `Couldn’t turn on: ${m}` : `Einschalten ging nicht: ${m}`));
+    } finally { setBusy(false); }
+  };
   return (
     <section>
       <h2><span class="sec-ico"><Glyph name="bell" size={18} /></span><span>{t('settings.notifications')}</span></h2>
-      {state === 'unsupported' ? <p class="hint">{t('settings.pushUnsupported')}</p> : (
-        <div class="switch-row">
-          <span><span class="switch-label">{t('settings.push')}</span></span>
-          {state === 'on' ? (
-            <span class="row-actions">
-              <Button variant="quiet" onClick={() => post('/api/push/test').then((r) => toast(r.sent ? '✓' : t('common.error')))}>{t('settings.pushTest')}</Button>
-              <Button onClick={async () => { await disablePush(); setPush('off'); }}>{getLang() === 'en' ? 'Turn off' : 'Ausschalten'}</Button>
-            </span>
-          ) : (
-            <Button variant="primary" disabled={state === 'denied'} onClick={async () => { try { if (await enablePush(vapid)) setPush('on'); } catch (e) { errorToast(e); } }}>{t('settings.pushEnable')}</Button>
-          )}
-        </div>
+      {state === 'install' ? (
+        <p class="hint">{E ? 'On iPhone and iPad, notifications only work in the installed app: Share → “Add to Home Screen”, then open Kiepe from the Home Screen and turn them on here.' : 'Auf iPhone und iPad gehen Benachrichtigungen nur in der installierten App: Teilen → „Zum Home-Bildschirm“, dann Kiepe vom Home-Bildschirm öffnen und hier einschalten.'}</p>
+      ) : state === 'unsupported' ? <p class="hint">{t('settings.pushUnsupported')}</p> : (
+        <>
+          <div class="switch-row">
+            <span><span class="switch-label">{t('settings.push')}</span>{state === 'on' && <small class="muted"> · {t('settings.pushOn')}</small>}</span>
+            {state === 'on' ? (
+              <span class="row-actions">
+                <Button variant="quiet" disabled={busy} onClick={test}>{t('settings.pushTest')}</Button>
+                <Button disabled={busy} onClick={async () => { await disablePush(); setPush('off'); setNote(''); }}>{E ? 'Turn off' : 'Ausschalten'}</Button>
+              </span>
+            ) : state === 'denied' ? null : (
+              <Button variant="primary" disabled={busy || state === '…'} onClick={enable}>{t('settings.pushEnable')}</Button>
+            )}
+          </div>
+          {state === 'denied' && <p class="hint">{E ? 'Notifications are blocked for Kiepe. iPhone: Settings → Notifications → Kiepe → Allow Notifications. Android/desktop: site settings in the browser (lock icon) → Notifications → Allow. Then reopen this page.' : 'Benachrichtigungen sind für Kiepe blockiert. iPhone: Einstellungen → Mitteilungen → Kiepe → Mitteilungen erlauben. Android/Computer: im Browser die Website-Einstellungen (Schloss-Symbol) → Benachrichtigungen → Zulassen. Danach diese Seite neu öffnen.'}</p>}
+          {note && <p class="hint" role="status">{note}</p>}
+          <p class="hint">{E ? 'Notifications reach the other people on a list (e.g. “I’m going shopping”), not yourself.' : 'Benachrichtigungen gehen an die anderen Personen einer Liste (z. B. „Ich gehe einkaufen“), nicht an dich selbst.'}</p>
+        </>
       )}
       {emailEnabled && <Switch label={t('settings.digest')} checked={digest} onChange={onDigest} />}
     </section>

@@ -18,7 +18,7 @@ import { parseBody } from '../validate';
 import { addItems, createList, transferOwnedLists } from '../lists';
 import { loadCatalog, catalogOverrides } from '../catalog';
 import { normalize } from '../../shared/normalize';
-import { getVapidKeys, pushToUsers } from '../push';
+import { getVapidKeys, pushReport, rememberPushSubject } from '../push';
 import { sendVerification } from './public';
 import { storeOrder, type StoreRow } from '../storeorder';
 import { ensureCookbooks, transferCookbooks } from '../recipebook';
@@ -400,6 +400,7 @@ meRoutes.post('/push/subscribe', async (c) => {
   const b = await parseBody(c, z.object({ endpoint: z.url({ protocol: /^https$/ }).max(1000), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }));
   await c.env.DB.prepare('INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth')
     .bind(randomId(), a.user.id, b.endpoint, b.keys.p256dh, b.keys.auth, now()).run();
+  await rememberPushSubject(c.env, c.req.url);
   return c.json({ ok: true });
 });
 meRoutes.post('/push/unsubscribe', async (c) => {
@@ -411,8 +412,16 @@ meRoutes.post('/push/unsubscribe', async (c) => {
 meRoutes.post('/push/test', async (c) => {
   const a = sessionOnly(c);
   await rateLimit(c.env, `push-test:${a.user.id}`, 10, 600_000);
-  const n = await pushToUsers(c.env, [a.user.id], { title: 'Kiepe', body: 'So sehen Benachrichtigungen aus.', url: '/' });
-  return c.json({ sent: n });
+  // optional: nur das eigene Gerät prüfen (endpoint) – sonst alle Geräte des Kontos
+  const b = await c.req.json<{ endpoint?: string }>().catch(() => ({} as { endpoint?: string }));
+  const en = a.user.lang === 'en';
+  const msg = { title: 'Kiepe', body: en ? 'This is what notifications look like.' : 'So sehen Benachrichtigungen aus.', url: '/', tag: 'push-test' };
+  if (b.endpoint) {
+    const own = await c.env.DB.prepare('SELECT id FROM push_subscriptions WHERE endpoint = ? AND user_id = ?').bind(b.endpoint, a.user.id).first();
+    if (!own) return c.json({ sent: 0, devices: 0, failed: [], registered: false });
+  }
+  const r = await pushReport(c.env, [a.user.id], msg);
+  return c.json({ ...r, registered: true, enabled: !!a.user.notify_push });
 });
 
 // ---------- Fotos ----------

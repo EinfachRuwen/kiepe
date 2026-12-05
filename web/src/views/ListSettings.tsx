@@ -173,8 +173,8 @@ export function NotifySheet({ open, listId, onClose }: { open: boolean; listId: 
   const [msg, setMsg] = useState('');
   const send = async (type: string, message?: string) => {
     try {
-      const r = await post<{ recipients: number }>(`/api/lists/${listId}/notify`, { type, message });
-      toast(r.recipients ? t('notify.sent', { n: r.recipients }) : t('notify.none'));
+      const r = await post<{ recipients: number; message?: string }>(`/api/lists/${listId}/notify`, { type, message });
+      toast(r.message ?? (r.recipients ? t('notify.sent', { n: r.recipients }) : t('notify.none')));
       onClose();
       setMsg('');
     } catch (e) { errorToast(e); }
