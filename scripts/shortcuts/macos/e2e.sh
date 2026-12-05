@@ -166,6 +166,132 @@ install_shortcut() {
   if shortcuts list 2>/dev/null | grep -qx "$name"; then log "  ✓ $name hinzugefügt"; else log "  ✗ $name nicht hinzugefügt"; snap "setup-fehler-$tag"; fi
 }
 
+# Apples Datenschutzabfrage „Allow … to send/connect to …“ bestätigen. Sie gehört einem Hintergrundprozess der
+# Kurzbefehle, deshalb über alle Prozesse suchen; Knopf ganz rechts („Always Allow“ bzw. „Allow“)
+allow_network() {
+  osascript <<'AS' 2>&1
+set skip to {"Dock", "SystemUIServer", "ControlCenter", "Spotlight", "WindowManager", "Finder", "Terminal", "NotificationCenter", "TextInputMenuAgent"}
+tell application "System Events"
+  repeat with p in (every process)
+    set pn to name of p
+    if pn is not in skip then
+      try
+        repeat with w in (every window of p)
+          set es to {}
+          try
+            set es to entire contents of w
+          end try
+          set hit to false
+          repeat with i from 1 to count of es
+            set e to item i of es
+            try
+              if role of e is "AXStaticText" then
+                set t to ""
+                try
+                  set t to (value of e) as text
+                end try
+                if t is "" or t is "missing value" then set t to (name of e) as text
+                if t starts with "Allow “" or t starts with "Erlauben, dass" or t contains "“ erlauben" then set hit to true
+              end if
+            end try
+            if hit then exit repeat
+          end repeat
+          if hit then
+            repeat with i from 1 to count of es
+              set e to item i of es
+              try
+                if role of e is "AXButton" then
+                  set bn to ""
+                  try
+                    set bn to (name of e) as text
+                  end try
+                  if bn is in {"Always Allow", "Immer erlauben"} then
+                    perform action "AXPress" of e
+                    return pn & ": " & bn
+                  end if
+                end if
+              end try
+            end repeat
+            set {x, y} to position of w
+            set {wd, ht} to size of w
+            click at {x + wd - 71, y + ht - 22}
+            return pn & ": Klick rechts unten bei " & ((x + wd - 71) as text) & "," & ((y + ht - 22) as text)
+          end if
+        end repeat
+      end try
+    end if
+  end repeat
+end tell
+return ""
+AS
+}
+
+# click_text <Text>: einen sichtbaren Text (z. B. Menüpunkt) in irgendeinem Fenster anklicken
+click_text() {
+  osascript - "$1" <<'AS' 2>&1
+on run argv
+  set want to item 1 of argv
+  set skip to {"Dock", "SystemUIServer", "ControlCenter", "Spotlight", "WindowManager", "Finder", "Terminal", "NotificationCenter", "TextInputMenuAgent"}
+  tell application "System Events"
+    repeat with p in (every process)
+      if (name of p) is not in skip then
+        try
+          repeat with w in (every window of p)
+            set es to entire contents of w
+            repeat with i from 1 to count of es
+              set e to item i of es
+              try
+                set t to ""
+                try
+                  set t to (value of e) as text
+                end try
+                if t is "" or t is "missing value" then set t to (name of e) as text
+                if t is want or t ends with (" " & want) then
+                  set {x, y} to position of e
+                  set {wd, ht} to size of e
+                  click at {x + wd / 2, y + ht / 2}
+                  return (name of p) & ": " & t
+                end if
+              end try
+            end repeat
+          end repeat
+        end try
+      end if
+    end repeat
+  end tell
+  return ""
+end run
+AS
+}
+
+# run_menu <Name> <Bezeichnung> <Menüpunkt>: Kurzbefehl starten und im Menü einen Punkt wählen
+run_menu() {
+  local name="$1" label="$2" item="$3"
+  log "▶ $label ($item)"
+  shortcuts run "$name" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" &
+  local pid=$!
+  local r=""
+  for i in 1 2 3 4 5 6; do sleep 3; r=$(click_text "$item"); [ -n "$r" ] && break; done
+  log "  Menü: ${r:-„$item“ nicht gefunden}"
+  watch_run $pid "$label"
+  wait $pid; local st=$?
+  log "  Status $st | Fehler: $(head -c 400 "$OUT/run-$label.err" | tr '\n' ' ')"
+}
+
+# Fenster aller Prozesse (für das Protokoll, wenn etwas hängt)
+windows_all() {
+  osascript -e 'set o to ""
+tell application "System Events"
+repeat with p in (every process)
+try
+set c to count of windows of p
+if c > 0 then set o to o & (name of p) & " (Hintergrund: " & (background only of p as text) & "): " & c & " Fenster" & linefeed
+end try
+end repeat
+end tell
+return o' 2>&1
+}
+
 # Dialoge beobachten, solange ein Kurzbefehl läuft (Bildschirmfotos, Texte, Netzwerk-Erlaubnis bestätigen)
 watch_run() {
   local pid="$1" label="$2"
@@ -174,7 +300,10 @@ watch_run() {
     kill -0 "$pid" 2>/dev/null || return 0
     snap "$label-$i"
     dialogs > "$OUT/dialog-$label-$i.txt"
-    r=$(click_any "Always Allow" "Immer erlauben" "Allow" "Erlauben"); [ -n "$r" ] && log "  $r"
+    r=$(allow_network); [ -n "$r" ] && log "  erlaubt: $r"
+    [ $i = 3 ] && windows_all > "$OUT/fenster-$label.txt"
+    # Ergebnis gesehen (Bildschirmfoto oben) → mit „OK“ schließen, damit der Kurzbefehl endet
+    if [ -z "$r" ] && [ $i -ge 2 ]; then r=$(click_text "OK"); [ -n "$r" ] && log "  OK: $r"; fi
   done
   log "  hängt, Bildschirm siehe $label"; kill "$pid" 2>/dev/null
 }
@@ -199,7 +328,8 @@ run_text() {
   open "$url"
   for i in $(seq 1 8); do
     sleep 3; snap "$label-$i"; dialogs > "$OUT/dialog-$label-$i.txt"
-    r=$(click_any "Always Allow" "Immer erlauben" "Allow" "Erlauben"); [ -n "$r" ] && log "  $r"
+    r=$(allow_network); [ -n "$r" ] && log "  erlaubt: $r"
+    [ $i = 3 ] && windows_all > "$OUT/fenster-$label.txt"
   done
 }
 
@@ -277,7 +407,9 @@ cupsfilter /tmp/bon.txt > /tmp/bon.pdf 2>/dev/null
 run_cli "Bon an Kiepe" "bon" /tmp/bon.pdf
 expect "„Bon an Kiepe“ endet ohne Fehler" test ! -s "$OUT/run-bon.err"
 
-run_cli "Kiepe" "kiepe-menue"
+run_menu "Kiepe" "menue-heute" "Heute"
+run_menu "Kiepe" "menue-essensplan" "Essensplan"
+run_menu "Kiepe" "menue-verbindung" "Verbindung"
 snap ende
 log "Fertig: $FAILS Prüfungen fehlgeschlagen"
 exit $FAILS
