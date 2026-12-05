@@ -22,6 +22,8 @@ export class Ref {
   key(k) { return new Ref(this.base, [...this.aggr, { Type: 'WFDictionaryValueVariableAggrandizement', DictionaryKey: k }]); }
   /** als bestimmter Typ (z. B. WFStringContentItem für Text). */
   as(cls) { return new Ref(this.base, [...this.aggr, { Type: 'WFCoercionVariableAggrandizement', CoercionItemClass: cls }]); }
+  /** Eigenschaft eines Inhalts (z. B. 'Name' eines Kontakts). */
+  prop(name) { return new Ref(this.base, [...this.aggr, { Type: 'WFPropertyVariableAggrandizement', PropertyName: name }]); }
   value() { return this.aggr.length ? { ...this.base, Aggrandizements: this.aggr } : { ...this.base }; }
 }
 
@@ -145,6 +147,8 @@ export class Shortcut {
   ask(prompt, { def, type = 'Text' } = {}) {
     return this.act('ask', { WFAskActionPrompt: txt(...[].concat(prompt)), WFInputType: type, ...(def !== undefined ? { WFAskActionDefaultAnswer: txt(...[].concat(def)) } : {}), WFAllowsMultilineText: false }, 'Provided Input');
   }
+  /** Einem Inhalt einen Namen (mit Endung) geben, z. B. Text → „Kiepe.vcf“. */
+  setName(ref, name) { return this.act('setitemname', { WFInput: attachment(ref), WFName: txt(...[].concat(name)), WFDontIncludeFileExtension: false }, 'Renamed Item'); }
   chooseList(ref, prompt, multiple = false) {
     return this.act('choosefromlist', { WFInput: attachment(ref), WFChooseFromListActionPrompt: txt(...[].concat(prompt)), WFChooseFromListActionSelectMultiple: multiple, ...(multiple ? { WFChooseFromListActionSelectAll: false } : {}) }, 'Chosen Item');
   }

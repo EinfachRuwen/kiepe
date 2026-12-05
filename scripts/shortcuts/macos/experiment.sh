@@ -1,5 +1,5 @@
 #!/bin/bash
-# Versuch auf dem Mac (wird von e2e.sh eingebunden): leere Einrichtungsfrage
+# Versuche auf dem Mac (wird von e2e.sh eingebunden): Karten-Menü (vCards), Auswahl lesen
 EXP=/tmp/kiepe-exp; rm -rf $EXP
 node scripts/shortcuts/macos/experiment.mjs $EXP > $EXP.names
 while IFS= read -r name; do
@@ -8,5 +8,6 @@ while IFS= read -r name; do
   for k in 1 2 3; do curl -sS -o "$EXP/$name.shortcut" -X POST https://hubsign.routinehub.services/sign -H 'Content-Type: application/json' --data-binary @/tmp/hs.json; head -c 4 "$EXP/$name.shortcut" | grep -q AEA1 && break; sleep 5; done
   head -c 4 "$EXP/$name.shortcut" | grep -q AEA1 || { log "  ✗ nicht signiert"; continue; }
   install_shortcut "$EXP/$name.shortcut" "$name" ""
-  run_cli "$name" "versuch-leer"
 done < $EXP.names
+run_menu "Test Karten" "versuch-karten" "Heute"
+run_menu "Test Karten Mehrfach" "versuch-mehrfach" "Einkaufsliste" "Heute"

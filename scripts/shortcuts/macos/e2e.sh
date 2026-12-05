@@ -308,30 +308,34 @@ AS
 
 # choose_menu <Text>: im Menü (Liste) die Zeile mit diesem Text auswählen und „Done“ drücken (so geht ein Menü auf dem Mac)
 choose_menu() {
-  osascript - "$1" <<'AS' 2>&1
+  osascript - "$@" <<'AS' 2>&1
 on run argv
-  set want to item 1 of argv
   tell application "System Events"
     if not (exists process "ShortcutsViewService") then return ""
     set p to process "ShortcutsViewService"
     repeat with w in (every window of p)
       set es to entire contents of w
-      set theRow to missing value
+      set rowsFound to {}
       set best to missing value
       set bx to -1
       set byy to -1
+      set lastRow to missing value
       repeat with i from 1 to count of es
         set e to item i of es
         try
           set r to role of e
           if r is "AXRow" then set lastRow to e
-          if r is "AXStaticText" then
+          if r is "AXStaticText" and lastRow is not missing value then
             set t to ""
             try
               set t to (value of e) as text
             end try
             if t is "" or t is "missing value" then set t to (name of e) as text
-            if theRow is missing value and (t is want or t ends with (" " & want)) then set theRow to lastRow
+            repeat with want in argv
+              if t is (want as text) or t ends with (" " & (want as text)) then
+                if rowsFound does not contain {lastRow} then set end of rowsFound to lastRow
+              end if
+            end repeat
           end if
           if r is "AXButton" then
             set {ex, ey} to position of e
@@ -343,15 +347,18 @@ on run argv
           end if
         end try
       end repeat
-      if theRow is not missing value then
-        try
-          set value of attribute "AXSelected" of theRow to true
-        on error m
-          return "Auswahl ging nicht: " & m
-        end try
-        delay 0.7
+      if (count of rowsFound) > 0 then
+        repeat with rw in rowsFound
+          try
+            set value of attribute "AXSelected" of rw to true
+          on error m
+            return "Auswahl ging nicht: " & m
+          end try
+          delay 0.4
+        end repeat
+        delay 0.5
         if best is not missing value then perform action "AXPress" of best
-        return "„" & want & "“ gewählt, Done gedrückt"
+        return ((count of rowsFound) as text) & " Zeile(n) gewählt, Done gedrückt"
       end if
     end repeat
   end tell
@@ -362,16 +369,17 @@ AS
 
 # run_menu <Name> <Bezeichnung> <Menüpunkt>: Kurzbefehl starten und im Menü einen Punkt wählen
 run_menu() {
-  local name="$1" label="$2" item="$3"
-  log "▶ $label ($item)"
+  local name="$1" label="$2"; shift 2
+  log "▶ $label ($*)"
   shortcuts run "$name" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" &
   local pid=$!
   local r=""
-  for i in 1 2 3 4 5 6; do sleep 3; r=$(choose_menu "$item"); [ -n "$r" ] && break; done
-  log "  Menü: ${r:-„$item“ nicht gefunden}"
+  for i in 1 2 3 4 5 6; do sleep 3; r=$(choose_menu "$@"); [ -n "$r" ] && break; done
+  snap "$label-gewaehlt"
+  log "  Menü: ${r:-„$*“ nicht gefunden}"
   watch_run $pid "$label"
   wait $pid; local st=$?
-  log "  Status $st | Fehler: $(head -c 400 "$OUT/run-$label.err" | tr '\n' ' ')"
+  log "  Status $st | Ausgabe: $(head -c 400 "$OUT/run-$label.out" | tr '\n' ' ') | Fehler: $(head -c 400 "$OUT/run-$label.err" | tr '\n' ' ')"
 }
 
 # Fenster aller Prozesse (für das Protokoll, wenn etwas hängt)
@@ -469,9 +477,12 @@ CODE=$(node -e 'console.log(JSON.stringify({kiepe:"setup",url:process.argv[1],to
 curl -s -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{"text":"Milch, Brot, Eier"}' "$BASE/api/shortcut/add" > /dev/null
 log "Server läuft, Token angelegt"
 
-# ---------- 2. Versuch: leere Einrichtungsfrage ----------
+# ---------- 2. Versuche (scripts/shortcuts/macos/experiment.sh) ----------
 open -a Shortcuts; sleep 6
-source scripts/shortcuts/macos/experiment.sh
+if [ -f scripts/shortcuts/macos/nur-versuch ]; then
+  source scripts/shortcuts/macos/experiment.sh
+  log "Nur Versuch (nur-versuch vorhanden) – fertig"; exit 0
+fi
 
 # ---------- 3. Import mit Einrichtungsfrage ----------
 while IFS= read -r name; do
