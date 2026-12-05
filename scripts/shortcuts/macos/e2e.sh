@@ -84,6 +84,33 @@ end run
 AS
 }
 
+# „Add Shortcut“ im Importfenster: der Knopf hat für die Bedienhilfen keinen Titel, deshalb über seine Lage
+# (rechts neben der Kachel, unter dem Namen)
+add_shortcut() {
+  osascript <<'AS' 2>&1
+tell application "System Events" to tell process "Shortcuts"
+  set frontmost to true
+  set w to front window
+  set {wx, wy} to position of w
+  set out to ""
+  repeat with e in (entire contents of w)
+    try
+      if role of e is "AXButton" then
+        set {bx, by} to position of e
+        set {bw, bh} to size of e
+        set out to out & ((bx - wx) as text) & "," & ((by - wy) as text) & " " & (bw as text) & "x" & (bh as text) & "; "
+        if (by - wy) > 80 and (by - wy) < 220 and (bx - wx) > 150 and bw > 70 and bw < 260 then
+          click e
+          return "Add Shortcut geklickt (" & out & ")"
+        end if
+      end if
+    end try
+  end repeat
+  return "Add Shortcut nicht gefunden: " & out
+end tell
+AS
+}
+
 # ---------- 1. Kiepe-Server ----------
 log "Kiepe bauen und starten"
 npm ci --no-audit --no-fund >/dev/null 2>&1 && npm run build >/dev/null 2>&1 || { log "Build fehlgeschlagen"; exit 1; }
@@ -105,10 +132,10 @@ open -a Shortcuts; sleep 6
 while IFS= read -r name; do
   log "Import: $name"
   open "public/kurzbefehle/$name.shortcut"; sleep 5
-  r=$(click_any "Add Shortcut" "Kurzbefehl hinzufügen"); log "  $r"
-  sleep 3
-  r=$(click_any "Replace" "Ersetzen"); [ -n "$r" ] && log "  $r"
-  sleep 1
+  r=$(add_shortcut); log "  $r"
+  sleep 4
+  snap "import-$(echo "$name" | tr ' ' '-')"
+  dialogs > "$OUT/dialog-import-$(echo "$name" | tr ' ' '-').txt"
 done < <(node -pe 'require("./public/kurzbefehle/manifest.json").shortcuts.map(s=>s.name).join("\n")')
 snap import
 shortcuts list > "$OUT/list.txt" 2>&1; log "Bibliothek: $(tr '\n' '|' < "$OUT/list.txt")"
