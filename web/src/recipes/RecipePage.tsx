@@ -46,7 +46,20 @@ export function RecipePage({ id }: { id: string }) {
   const [failed, setFailed] = useState(false);
   const r: Recipe | null = detail?.recipe ?? cached;
   const load = () => get<RecipeDetail>(`/api/recipes/${id}`).then((d) => { setDetail(d); patchLocal(id, d.recipe); }).catch((e) => { if (!cached) setFailed(true); if (e?.status === 404) setFailed(true); });
-  useEffect(() => { void load(); rememberViewed(id); window.scrollTo(0, 0); }, [id]);
+  useEffect(() => {
+    // Kiepe-Link (?k=…): öffnen, wenn schon da, sonst ins eigene Kochbuch übernehmen
+    const k = new URLSearchParams(location.search).get('k');
+    if (k) {
+      void post<{ id: string; imported: boolean; existing?: boolean; cookbook?: string }>(`/api/recipes/${id}/open-link`, { k }).then(async (res) => {
+        if (res.imported) { await loadLibrary(true).catch(() => undefined); toast(rt('share.kiepeLinkImported', { book: res.cookbook ?? '' })); }
+        else if (res.existing) toast(rt('share.kiepeLinkExisting'));
+        if (res.id !== id) navigate(`/recipes/${res.id}`, true);
+        else { history.replaceState(null, '', `/recipes/${id}`); void load(); }
+      }).catch((e) => { setFailed(true); errorToast(e); });
+      return;
+    }
+    void load(); rememberViewed(id); window.scrollTo(0, 0);
+  }, [id]);
   if (!r) return <div class="page">{failed ? <div class="r-none"><p>{rt('recipe.notFound')}</p><a href="/recipes">{rt('recipe.backToLib')}</a></div> : <Spinner />}</div>;
   return <RecipeView r={r} detail={detail} reload={load} />;
 }

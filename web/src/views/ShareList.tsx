@@ -42,6 +42,12 @@ export function ShareList({ open, detail, onClose, onGuest, onNotify }: { open: 
     <Sheet open={open} onClose={onClose} title={t('share.title', { list: list.name })}>
       {open && (
         <div class="share-sheet">
+          {onNotify && (
+            <section>
+              <h3><Glyph name="bell" size={18} />{t('list.notify')}</h3>
+              <Button icon="bell" onClick={onNotify}>{t('share.notify')}</Button>
+            </section>
+          )}
           {owner ? (
             <>
               <section>
@@ -64,12 +70,6 @@ export function ShareList({ open, detail, onClose, onGuest, onNotify }: { open: 
           <section>
             <Button icon="share" onClick={() => void shareListText(detail).catch(errorToast)}>{t('list.shareText')}</Button>
           </section>
-          {onNotify && (
-            <section>
-              <h3><Glyph name="bell" size={18} />{t('list.notify')}</h3>
-              <Button icon="bell" onClick={onNotify}>{t('share.notify')}</Button>
-            </section>
-          )}
         </div>
       )}
     </Sheet>

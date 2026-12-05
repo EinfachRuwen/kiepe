@@ -72,11 +72,31 @@ async function encrypt(payload: Uint8Array, p256dh: string, authSecret: string):
 
 export interface PushSubscriptionRow { id: string; endpoint: string; p256dh: string; auth: string }
 
-/** Sendet eine Push-Nachricht. Gibt false zurück, wenn das Abo nicht mehr existiert (404/410). */
-export async function sendPush(env: Env, sub: PushSubscriptionRow, message: unknown, subject = 'mailto:admin@example.org'): Promise<boolean> {
+/** Ergebnis eines Versands an ein Gerät. reason: Begründung des Push-Dienstes (z. B. Apples „BadJwtToken“). */
+export interface PushResult { ok: boolean; gone: boolean; status: number; reason: string; service: string }
+
+/**
+ * Absenderangabe (VAPID „sub“). Apple lehnt Push mit 403 ab, wenn sie nicht stimmt – reservierte Beispiel-Domains
+ * gelten als verdächtig. Reihenfolge: Secret VAPID_SUBJECT, sonst die eigene Adresse der Instanz (beim Anmelden eines
+ * Geräts gemerkt), sonst eine Notlösung.
+ */
+export async function vapidSubject(env: Env): Promise<string> {
+  return env.VAPID_SUBJECT || (await getSetting(env, 'push_subject')) || 'mailto:admin@example.org';
+}
+
+/** Eigene Adresse als Absenderangabe merken (nur echte https-Adressen, nicht localhost). */
+export async function rememberPushSubject(env: Env, requestUrl: string): Promise<void> {
+  const u = new URL(requestUrl);
+  if (u.protocol !== 'https:' || /^(localhost|127\.|\[::1\])/.test(u.hostname)) return;
+  if ((await getSetting(env, 'push_subject')) !== u.origin) await setSetting(env, 'push_subject', u.origin);
+}
+
+/** Sendet eine Push-Nachricht an ein Gerät und meldet, was der Push-Dienst geantwortet hat. */
+export async function sendPushDetailed(env: Env, sub: PushSubscriptionRow, message: unknown): Promise<PushResult> {
   const keys = await getVapidKeys(env);
   const audience = new URL(sub.endpoint).origin;
-  const jwt = await vapidJwt(keys, audience, env.VAPID_SUBJECT || subject);
+  const service = audience.replace(/^https:\/\//, '');
+  const jwt = await vapidJwt(keys, audience, await vapidSubject(env));
   const body = await encrypt(new TextEncoder().encode(JSON.stringify(message)), sub.p256dh, sub.auth);
   const r = await fetch(sub.endpoint, {
     method: 'POST',
@@ -85,34 +105,55 @@ export async function sendPush(env: Env, sub: PushSubscriptionRow, message: unkn
       'content-encoding': 'aes128gcm',
       'content-type': 'application/octet-stream',
       ttl: '86400',
-      urgency: 'normal',
+      urgency: 'high',
     },
     body,
   });
-  if (r.status === 404 || r.status === 410) return false;
-  if (r.status >= 400) await recordError(env, { kind: 'push', code: `push_${r.status}`, message: `Push-Dienst antwortete mit ${r.status}`, path: audience.replace(/^https:\/\//, '') });
-  return true;
+  if (r.status < 400) return { ok: true, gone: false, status: r.status, reason: '', service };
+  const text = (await r.text().catch(() => '')).slice(0, 300);
+  let reason = text;
+  try { reason = (JSON.parse(text) as { reason?: string }).reason ?? text; } catch { /* Klartext */ }
+  const gone = r.status === 404 || r.status === 410;
+  if (!gone) await recordError(env, { kind: 'push', code: `push_${r.status}`, message: `Push-Dienst antwortete mit ${r.status}${reason ? `: ${reason}` : ''}`, path: service });
+  return { ok: false, gone, status: r.status, reason, service };
 }
 
-/** Push an alle Geräte mehrerer Nutzer, abgelaufene Abos werden entfernt. */
-export async function pushToUsers(env: Env, userIds: string[], message: unknown): Promise<number> {
-  if (!userIds.length) return 0;
+/** Sendet eine Push-Nachricht. Gibt false zurück, wenn das Abo nicht mehr existiert (404/410). */
+export async function sendPush(env: Env, sub: PushSubscriptionRow, message: unknown): Promise<boolean> {
+  return !(await sendPushDetailed(env, sub, message)).gone;
+}
+
+export interface PushReport { devices: number; sent: number; failed: { status: number; reason: string; service: string }[] }
+
+/** Push an alle Geräte mehrerer Nutzer mit Bericht; abgelaufene Abos werden entfernt. */
+export async function pushReport(env: Env, userIds: string[], message: unknown): Promise<PushReport> {
+  const rep: PushReport = { devices: 0, sent: 0, failed: [] };
+  if (!userIds.length) return rep;
   const placeholders = userIds.map(() => '?').join(',');
   const { results } = await env.DB.prepare(
     `SELECT p.id, p.endpoint, p.p256dh, p.auth FROM push_subscriptions p JOIN users u ON u.id = p.user_id WHERE p.user_id IN (${placeholders}) AND u.notify_push = 1 AND u.disabled = 0`,
   ).bind(...userIds).all<PushSubscriptionRow>();
-  let sent = 0;
+  rep.devices = results.length;
   await Promise.all(
     results.map(async (s) => {
       try {
-        const ok = await sendPush(env, s, message);
-        if (!ok) await env.DB.prepare('DELETE FROM push_subscriptions WHERE id = ?').bind(s.id).run();
-        else sent++;
+        const r = await sendPushDetailed(env, s, message);
+        if (r.ok) rep.sent++;
+        else {
+          if (r.gone) await env.DB.prepare('DELETE FROM push_subscriptions WHERE id = ?').bind(s.id).run();
+          rep.failed.push({ status: r.status, reason: r.gone ? 'abgelaufen' : r.reason, service: r.service });
+        }
       } catch (e) {
-        /* einzelne Fehler ignorieren, aber protokollieren */
-        await recordError(env, { kind: 'push', code: 'push_failed', message: String((e as Error)?.message ?? e), path: 'send' });
+        const message = String((e as Error)?.message ?? e);
+        rep.failed.push({ status: 0, reason: message, service: '' });
+        await recordError(env, { kind: 'push', code: 'push_failed', message, path: 'send' });
       }
     }),
   );
-  return sent;
+  return rep;
+}
+
+/** Push an alle Geräte mehrerer Nutzer, abgelaufene Abos werden entfernt. Gibt die Zahl erreichter Geräte zurück. */
+export async function pushToUsers(env: Env, userIds: string[], message: unknown): Promise<number> {
+  return (await pushReport(env, userIds, message)).sent;
 }

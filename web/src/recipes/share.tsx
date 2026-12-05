@@ -1,8 +1,8 @@
 // Teilen: Text, PDF, Drucken, Markdown, Kiepe-Datei und öffentlicher Link (mit QR-Code).
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import qrcode from 'qrcode-generator';
 import { Button, Glyph, Sheet, Spinner, copyText, confirmDialog } from '../ui';
-import { api, del, post } from '../api';
+import { api, del, get, post } from '../api';
 import { errorToast, toast, useStore } from '../store';
 import { PersonPicker } from '../views/InvitePeople';
 import { t } from '../i18n';
@@ -118,41 +118,94 @@ export async function exportRecipes(recipes: Recipe[], kind: 'pdf' | 'markdown' 
     const md = recipes.map((r) => recipeToMarkdown(r, { lang: lang(), image: absImage(r) })).join('\n\n---\n\n');
     downloadBlob(`${base}.md`, new Blob([md], { type: 'text/markdown;charset=utf-8' }));
   } else {
-    const data = { format: 'kiepe-recipes', version: 1, exportedAt: new Date().toISOString(), recipes: recipes.map(({ id, cookbookId: _c, createdBy: _b, image, hasOwnImage: _h, folderIds, ...r }) => ({ ...r, uid: id, imageUrl: absImage({ image }), folders: lib.folders.filter((f) => folderIds.includes(f.id)).map((f) => f.name) })) };
-    downloadBlob(`${base}.kiepe.json`, new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    downloadBlob(`${base}.kiepe.json`, recipesJson(recipes, lib));
   }
+}
+
+/** Kiepe-Datei (JSON) für andere Installationen. */
+function recipesJson(recipes: Recipe[], lib: Pick<Library, 'folders'>): Blob {
+  const data = { format: 'kiepe-recipes', version: 1, exportedAt: new Date().toISOString(), recipes: recipes.map(({ id, cookbookId: _c, createdBy: _b, image, hasOwnImage: _h, folderIds, ...r }) => ({ ...r, uid: id, imageUrl: absImage({ image }), folders: lib.folders.filter((f) => folderIds.includes(f.id)).map((f) => f.name) })) };
+  return new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+}
+
+/** Handy/Tablet: Teilen-Menü statt Download (ein Download landet in der Home-Bildschirm-App in einer Vorschau ohne Zurück). */
+const touch = () => matchMedia('(pointer: coarse)').matches;
+type ShareNav = Navigator & { canShare?: (d: unknown) => boolean };
+
+/**
+ * Datei über das Teilen-Menü weitergeben – muss direkt im Tippen aufgerufen werden (kein await davor), sonst
+ * verweigert iOS das Teilen. false: Teilen geht hier nicht (dann herunterladen).
+ */
+function shareFileNow(file: File, title: string): Promise<boolean> | false {
+  const nav = navigator as ShareNav;
+  if (!touch() || !nav.canShare?.({ files: [file] })) return false;
+  return nav.share({ files: [file], title }).then(() => true, (e) => { if ((e as Error).name !== 'AbortError') errorToast(e); return true; });
 }
 
 export function ShareSheet({ r, factor, servings, system, canEdit, shareUrl, onChanged, onClose }: { r: Recipe; factor: number; servings: number | null; system: UnitSystem; canEdit: boolean; shareUrl: string | null; onChanged: () => void; onClose: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [url, setUrl] = useState(shareUrl);
-  const instance = useStore((s) => s.instance);
+  const [kiepeUrl, setKiepeUrl] = useState<string | null>(null);
+  const [pdf, setPdf] = useState<{ file: File; print: boolean } | null>(null);
   const opts = { servings: r.servings ? servings : undefined, system, lang: lang(), link: url };
   const text = useMemo(() => recipeToText(r, opts), [r, servings, system, url]);
   const scaledNote = factor !== 1 ? rt('share.scaledNote', { n: servings ?? `${Math.round(factor * 100) / 100}×` }) : null;
-  void instance;
+  // Kiepe-Link vorab holen: iOS teilt nur direkt aus dem Tippen heraus, nicht nach dem Warten auf den Server
+  useEffect(() => { void get<{ url: string }>(`/api/recipes/${r.id}/link`).then((x) => setKiepeUrl(x.url)).catch(() => undefined); }, [r.id]);
+  useEffect(() => setPdf(null), [servings, system, url]);
 
   const run = async (key: string, fn: () => Promise<void>) => { setBusy(key); try { await fn(); } catch (e) { errorToast(e); } finally { setBusy(null); } };
   const shareText = () => run('text', async () => {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: r.title, text }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
+    if (navigator.share && touch()) { try { await navigator.share({ title: r.title, text }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
     toast((await copyText(text)) ? rt('share.copied') : rt('share.copyFailed'));
   });
-  const pdf = () => run('pdf', async () => { await shareOrDownload(`${slug(r.title)}.pdf`, await makePdf([r], { servings: r.servings ? servings : null, system, link: url }), r.title); });
+  const shareKiepe = () => {
+    if (!kiepeUrl) return;
+    if (navigator.share && touch()) { void navigator.share({ title: r.title, text: r.title, url: kiepeUrl }).catch((e) => { if ((e as Error).name !== 'AbortError') errorToast(e); }); return; }
+    void copyText(kiepeUrl).then((ok) => toast(ok ? rt('share.copied') : rt('share.copyFailed')));
+  };
+  /** PDF: am Handy erst erzeugen, dann mit dem nächsten Tippen teilen; am Computer gleich herunterladen bzw. drucken. */
+  const makeOrSharePdf = (print: boolean) => {
+    if (pdf) { const shared = shareFileNow(pdf.file, r.title); if (shared === false) downloadBlob(pdf.file.name, pdf.file); return; }
+    if (print && !touch()) { onClose(); void printRecipe(r, { servings: r.servings ? servings : null, system, link: url }); return; }
+    void run(print ? 'print' : 'pdf', async () => {
+      const blob = await makePdf([r], { servings: r.servings ? servings : null, system, link: url });
+      const file = new File([blob], `${slug(r.title)}.pdf`, { type: 'application/pdf' });
+      const nav = navigator as ShareNav;
+      if (touch() && nav.canShare?.({ files: [file] })) setPdf({ file, print });
+      else downloadBlob(file.name, blob);
+    });
+  };
   const md = () => run('md', async () => {
     const m = recipeToMarkdown(r, { ...opts, image: absImage(r) });
-    if (await copyText(m)) toast(rt('share.mdCopied')); else downloadBlob(`${slug(r.title)}.md`, new Blob([m], { type: 'text/markdown;charset=utf-8' }));
+    if (await copyText(m)) toast(rt('share.mdCopied')); else if (!touch()) downloadBlob(`${slug(r.title)}.md`, new Blob([m], { type: 'text/markdown;charset=utf-8' })); else toast(rt('share.copyFailed'));
   });
+  const file = () => {
+    const f = new File([recipesJson([r], { folders: [] })], `${slug(r.title)}.kiepe.json`, { type: 'application/json' });
+    if (shareFileNow(f, r.title) === false) downloadBlob(f.name, f);
+  };
   const link = () => run('link', async () => { const res = await post<{ url: string }>(`/api/recipes/${r.id}/share`, {}); setUrl(res.url); onChanged(); });
+  const pdfRow = (print: boolean) => {
+    const ready = pdf && pdf.print === print;
+    return (
+      <li><button type="button" class={ready ? 'is-ready' : ''} onClick={() => makeOrSharePdf(print)} disabled={!!busy || (!!pdf && !ready)}>
+        <Glyph name={print ? 'printer' : 'file'} />
+        <span><strong>{ready ? rt('share.pdfReady') : print ? rt('share.print') : rt('share.pdf')}</strong><small>{ready ? (print ? rt('share.printMobile') : rt('share.pdfReadyHint')) : print ? (touch() ? rt('share.printMobile') : rt('share.printHint')) : rt('share.pdfHint')}</small></span>
+        {busy === (print ? 'print' : 'pdf') ? <Spinner /> : ready ? <Glyph name="share" /> : null}
+      </button></li>
+    );
+  };
 
   return (
     <Sheet open onClose={onClose} title={rt('share.title')}>
       {scaledNote && <p class="hint">{scaledNote}</p>}
       <ul class="r-share">
+        <li><button type="button" onClick={shareKiepe} disabled={!kiepeUrl}><Glyph name="link" /><span><strong>{rt('share.kiepeLink')}</strong><small>{rt('share.kiepeLinkHint')}</small></span>{!kiepeUrl && <Spinner />}</button></li>
         <li><button type="button" onClick={shareText} disabled={!!busy}><Glyph name="copy" /><span><strong>{rt('share.text')}</strong><small>{rt('share.textHint')}</small></span>{busy === 'text' && <Spinner />}</button></li>
-        <li><button type="button" onClick={pdf} disabled={!!busy}><Glyph name="file" /><span><strong>{rt('share.pdf')}</strong><small>{rt('share.pdfHint')}</small></span>{busy === 'pdf' && <Spinner />}</button></li>
-        <li><button type="button" onClick={() => { onClose(); void printRecipe(r, { servings: r.servings ? servings : null, system, link: url }); }}><Glyph name="printer" /><span><strong>{rt('share.print')}</strong><small>{rt('share.printHint')}</small></span></button></li>
+        {pdfRow(false)}
+        {pdfRow(true)}
         <li><button type="button" onClick={md} disabled={!!busy}><Glyph name="download" /><span><strong>Markdown</strong><small>{rt('share.mdHint')}</small></span></button></li>
-        <li><button type="button" onClick={() => { const lib = { cookbooks: [], recipes: [r], folders: [], tagColors: [] }; void exportRecipes([r], 'json', lib as unknown as Library); }}><Glyph name="book" /><span><strong>{rt('share.file')}</strong><small>{rt('share.fileHint')}</small></span></button></li>
+        <li><button type="button" onClick={file} disabled={!!busy}><Glyph name="book" /><span><strong>{rt('share.file')}</strong><small>{rt('share.fileHint')}</small></span></button></li>
       </ul>
       <PeopleShare r={r} />
       <section class="r-publink">

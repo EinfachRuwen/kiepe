@@ -5,7 +5,7 @@ import { iconMapFor } from './icons';
 import { requireListRole, type ListRole } from './db';
 import { HttpError, now, randomId } from './util';
 import { broadcast } from './hub';
-import { pushToUsers } from './push';
+import { pushReport } from './push';
 import { loadCatalog } from './catalog';
 import { normalize } from '../shared/normalize';
 import { stepSpec } from '../shared/quantity';
@@ -423,6 +423,19 @@ const NOTIFY_TEXT: Record<string, { de: string; en: string }> = {
   message: { de: '{name}: {message}', en: '{name}: {message}' },
 };
 
+/** Ein Satz, was aus einer Benachrichtigung geworden ist (für Toast, Kurzbefehl, Siri). */
+export function notifySummary(r: { recipients: number; reachable: number; pushed: number }, lang: 'de' | 'en', list: string): string {
+  const E = lang === 'en';
+  const people = (n: number) => (E ? `${n} ${n === 1 ? 'person' : 'people'}` : n === 1 ? '1 Person' : `${n} Personen`);
+  if (!r.recipients) return E ? `Nobody else is on “${list}” yet. Invite someone to notify them.` : `Auf „${list}“ ist sonst noch niemand. Lade jemanden ein, dann kommt die Nachricht an.`;
+  if (!r.reachable) return E ? `Nobody on “${list}” has turned on notifications yet; they’ll see it in the list’s history.` : `Niemand auf „${list}“ hat Benachrichtigungen eingeschaltet. Sie sehen es im Verlauf der Liste.`;
+  if (!r.pushed) return E ? 'The push service refused delivery. Check Settings → Notifications → Send test.' : 'Der Push-Dienst hat die Zustellung abgelehnt. Prüfen: Einstellungen → Benachrichtigungen → Test senden.';
+  const rest = r.recipients - r.reachable;
+  const head = E ? `Sent to ${people(r.reachable)}.` : `An ${people(r.reachable)} gesendet.`;
+  if (!rest) return head;
+  return head + (E ? ` ${people(rest)} without notifications will see it in the history.` : ` ${people(rest)} ohne Benachrichtigungen ${rest === 1 ? 'sieht' : 'sehen'} es im Verlauf.`);
+}
+
 /** Benachrichtigt alle anderen Mitglieder einer Liste (Push + Aktivitätsverlauf). */
 export async function notifyMembers(env: Env, user: SessionUser, listId: string, type: keyof typeof NOTIFY_TEXT, message?: string) {
   await requireListRole(env, user.id, listId, 'viewer');
@@ -433,10 +446,19 @@ export async function notifyMembers(env: Env, user: SessionUser, listId: string,
   const byLang = new Map<string, string[]>();
   for (const r of results) byLang.set(r.lang === 'en' ? 'en' : 'de', [...(byLang.get(r.lang === 'en' ? 'en' : 'de') ?? []), r.id]);
   let sent = 0;
+  let devices = 0;
   for (const [lang, ids] of byLang) {
     const tpl = NOTIFY_TEXT[type][lang as 'de' | 'en'];
     const body = tpl.replace('{name}', user.name).replace('{list}', list?.name ?? '').replace('{message}', message ?? '');
-    sent += await pushToUsers(env, ids, { title: list?.name ?? 'Kiepe', body, url: `/lists/${listId}`, tag: `list-${listId}` });
+    const r = await pushReport(env, ids, { title: list?.name ?? 'Kiepe', body, url: `/lists/${listId}`, tag: `list-${listId}-${type}` });
+    sent += r.sent;
+    devices += r.devices;
   }
-  return { recipients: results.length, pushed: sent };
+  // reachable: Mitglieder mit mindestens einem Gerät, auf dem Benachrichtigungen an sind
+  const reachable = results.length ? ((await env.DB.prepare(
+    `SELECT COUNT(DISTINCT p.user_id) AS n FROM push_subscriptions p JOIN users u ON u.id = p.user_id WHERE p.user_id IN (${results.map(() => '?').join(',')}) AND u.notify_push = 1 AND u.disabled = 0`,
+  ).bind(...results.map((r) => r.id)).first<{ n: number }>())?.n ?? 0) : 0;
+  const lang = user.lang === 'en' ? 'en' : 'de';
+  const report = { recipients: results.length, reachable, devices, pushed: sent };
+  return { ...report, message: notifySummary(report, lang, list?.name ?? '') };
 }

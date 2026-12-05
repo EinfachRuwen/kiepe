@@ -119,6 +119,7 @@ export function ListView({ id }: { id: string }) {
         </div>
         <div class="list-actions">
           <IconButton icon={nextLayout === 'zeilen' ? 'rows' : 'grid'} label={t(nextLayout === 'zeilen' ? 'layout.toRows' : 'layout.toGrid')} onClick={() => setListLayout(nextLayout)} />
+          {list.kind === 'shopping' && detail.members.length > 1 && <IconButton icon="bell" label={t('list.notify')} onClick={() => setSheet('notify')} />}
           <IconButton icon="share" label={t('list.share')} onClick={() => setSheet('share')} />
           <IconButton icon="more" label={t('list.more')} onClick={() => setSheet('more')} />
         </div>
@@ -155,6 +156,7 @@ export function ListView({ id }: { id: string }) {
       <Sheet open={sheet === 'more'} onClose={() => setSheet((v) => (v === 'more' ? '' : v))} title={t('list.more')}>
         <div class="more-sheet">
           <div class="lines">
+            {list.kind === 'shopping' && <button type="button" class="line" onClick={() => setSheet('notify')}><Glyph name="bell" size={24} /><span>{t('list.notify')}</span><Glyph name="forward" size={18} /></button>}
             <button type="button" class="line" onClick={() => setSheet('activity')}><Glyph name="history" size={24} /><span>{t('list.activity')}</span><Glyph name="forward" size={18} /></button>
             <button type="button" class="line" onClick={() => setSheet('settings')}><Glyph name="gear" size={24} /><span>{t('list.settings')}</span><Glyph name="forward" size={18} /></button>
             <a class="line" href="/stats"><Glyph name="chart" size={24} /><span>{getLang() === 'en' ? 'Statistics & trips' : 'Statistik & Einkäufe'}</span><Glyph name="forward" size={18} /></a>

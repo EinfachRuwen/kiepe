@@ -170,9 +170,9 @@ describe.skipIf(!hasSqlite)('Kurzbefehle im Simulator', () => {
 
   it('Menü: Einkauf melden und „Ich gehe einkaufen“', async () => {
     let r = await runShortcut(byName('Kiepe'), { ...sim, files: connected(), answers: ['Einkauf melden', 'Einkauf erledigt'] });
-    expect(r.shown[0].text).toBe('Auf „Einkauf“ ist sonst niemand.');
+    expect(r.shown[0].text).toBe('Auf „Einkauf“ ist sonst noch niemand. Lade jemanden ein, dann kommt die Nachricht an.');
     r = await runShortcut(byName('Ich gehe einkaufen'), { ...sim, files: connected() });
-    expect(r.shown[0].text).toMatch(/Auf „Einkauf“ ist sonst niemand\.\nAuf „Einkauf“ steht nichts\./);
+    expect(r.shown[0].text).toMatch(/Auf „Einkauf“ ist sonst noch niemand\. Lade jemanden ein, dann kommt die Nachricht an\.\nAuf „Einkauf“ steht nichts\./);
   });
 
   it('Rezept an Kiepe ohne Eingabe nimmt die Zwischenablage', async () => {

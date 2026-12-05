@@ -67,21 +67,67 @@ function urlB64ToUint8Array(s: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-export async function pushState(): Promise<'unsupported' | 'denied' | 'on' | 'off'> {
-  if (!pushSupported()) return 'unsupported';
+export type PushStateName = 'unsupported' | 'install' | 'denied' | 'on' | 'off';
+
+/** iPhone/iPad im Browser statt als Home-Bildschirm-App: dort gibt es Push erst nach „Zum Home-Bildschirm“. */
+export function needsInstallForPush(): boolean {
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  return ios && !standalone;
+}
+
+export async function pushState(): Promise<PushStateName> {
+  if (!pushSupported()) return needsInstallForPush() ? 'install' : 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();
-  return sub ? 'on' : 'off';
+  if (!sub) return 'off';
+  // Server-Stand auffrischen: ein Gerät, das der Server vergessen hat (abgelaufen, neue Schlüssel), sieht sonst „an“ aus
+  if (Notification.permission === 'granted') void post('/api/push/subscribe', sub.toJSON()).catch(() => undefined);
+  return Notification.permission === 'granted' ? 'on' : 'off';
 }
 
-export async function enablePush(publicKey: string): Promise<boolean> {
+/** Wartet auf den Service Worker, aber nicht ewig (sonst „passiert gar nichts“ beim Tippen). */
+async function swReady(ms = 8000): Promise<ServiceWorkerRegistration> {
+  if (!(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => undefined);
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error('sw_timeout')), ms)),
+  ]);
+}
+
+/**
+ * Push einschalten. Ergebnis statt stillem Abbruch: 'on' | 'denied' (abgelehnt) | 'dismissed' (Abfrage geschlossen).
+ * Fehler (kein Service Worker, Push-Dienst nicht erreichbar) werfen mit verständlicher Meldung.
+ */
+export async function enablePush(publicKey: string): Promise<'on' | 'denied' | 'dismissed'> {
+  // die Abfrage muss direkt im Tippen passieren (iOS): deshalb zuerst, vor jedem await
   const perm = await Notification.requestPermission();
-  if (perm !== 'granted') return false;
-  const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(publicKey) as BufferSource });
+  if (perm === 'denied') return 'denied';
+  if (perm !== 'granted') return 'dismissed';
+  const key = publicKey || ((await fetch('/api/push/key').then((r) => r.json()).catch(() => ({}))) as { publicKey?: string }).publicKey || '';
+  if (!key) throw new Error('push_key');
+  let reg: ServiceWorkerRegistration;
+  try { reg = await swReady(); } catch { throw new Error('sw_missing'); }
+  const appKey = urlB64ToUint8Array(key) as BufferSource;
+  let sub: PushSubscription;
+  try {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+  } catch {
+    // altes Abo mit anderem Schlüssel: abmelden und neu anmelden
+    const old = await reg.pushManager.getSubscription();
+    if (!old) throw new Error('push_subscribe');
+    await old.unsubscribe().catch(() => undefined);
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+  }
   await post('/api/push/subscribe', sub.toJSON());
-  return true;
+  return 'on';
+}
+
+/** Endpunkt des Push-Abos dieses Geräts (für „Test senden“ nur an dieses Gerät). */
+export async function pushEndpoint(): Promise<string | undefined> {
+  const reg = await navigator.serviceWorker.getRegistration();
+  return (await reg?.pushManager.getSubscription())?.endpoint;
 }
 
 export async function disablePush(): Promise<void> {

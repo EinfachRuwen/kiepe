@@ -235,7 +235,7 @@ img.icon { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .sheet-inner { display: flex; flex-direction: column; max-height: 92dvh; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s3) var(--s2) var(--s5); border-bottom: 1px solid var(--rule); }
 .sheet-head h2 { font-size: var(--fs-md); line-height: 24px; font-weight: 500; }
-.sheet-body { padding: var(--s4) var(--s5) var(--s5); overflow-y: auto; display: grid; gap: var(--s4); }
+.sheet-body { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: var(--s4); }
 .toasts { position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--s3) + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; display: grid; gap: var(--s2); width: min(92vw, 440px); pointer-events: none; }
 /* Steht die Eingabeleiste unten, liegen die Hinweise darüber */
 body[data-dock] .toasts { bottom: calc(var(--nav-h) + 76px + env(safe-area-inset-bottom)); }
