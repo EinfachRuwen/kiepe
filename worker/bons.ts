@@ -5,7 +5,9 @@ import type { Env } from './env';
 import type { Actor } from './lists';
 import { broadcastChange, itemKey, setItemStatus } from './lists';
 import { loadCatalog } from './catalog';
-import { receiptQuery, type ReceiptItem } from './receipt';
+import type { ReceiptItem } from './receipt';
+import { netLines } from '../shared/products';
+import { ProductBook, invalidateInsights, runBatched } from './products';
 import { HttpError, now, randomId } from './util';
 import { dropMemo } from './memo';
 import { unwrapDb } from './d1guard';
@@ -14,7 +16,11 @@ import { pushToUsers } from './push';
 
 const DAY_MS = 864e5;
 export type BonKind = 'groceries' | 'other';
-export interface ApplyLine { itemId?: string; name: string; priceCents: number; check: boolean; quantity?: number | null }
+/**
+ * Eine Bon-Zeile zum Übernehmen. name: Anzeigename (Artikel der Liste oder Produkt), raw: genau der Bon-Text,
+ * product: sauberer Produktname, article: eigenes Wort (z. B. vom Assistenten), itemId: Artikel der Liste.
+ */
+export interface ApplyLine { itemId?: string; name: string; priceCents: number; check: boolean; quantity?: number | null; raw?: string | null; product?: string | null; article?: string | null }
 export interface BonMeta {
   storeId?: string | null; merchant?: string | null; date?: string | null; kind?: BonKind; fileId?: string | null; source?: string;
   externalId?: string | null; returnUntil?: string | null; warrantyUntil?: string | null; note?: string | null; totalCents?: number | null;
@@ -23,7 +29,7 @@ const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2
 
 function invalidate(env: Env, userId: string) {
   dropMemo(env, `stats-v2:${userId}:`);
-  dropMemo(env, `repurchase:${userId}:`);
+  invalidateInsights(env, userId);
 }
 
 async function ownStore(env: Env, userId: string, storeId: string | null | undefined) {
@@ -36,6 +42,13 @@ async function storeByName(env: Env, userId: string, merchant: string) {
   if (!m) return null;
   const { results } = await env.DB.prepare('SELECT id, name FROM stores WHERE user_id = ?').bind(userId).all<{ id: string; name: string }>();
   return results.find((s) => s.name.toLowerCase() === m) ?? results.find((s) => m.startsWith(s.name.toLowerCase()) || s.name.toLowerCase().startsWith(m)) ?? null;
+}
+
+/** Händlername für Produkte: eingetragener Händler, sonst Name des Ladens. */
+async function merchantOf(env: Env, merchant: string | null | undefined, storeId: string | null | undefined): Promise<string> {
+  if (merchant && merchant.trim()) return merchant;
+  if (!storeId) return '';
+  return (await env.DB.prepare('SELECT name FROM stores WHERE id = ?').bind(storeId).first<{ name: string }>())?.name ?? '';
 }
 
 /** Standardliste für Lebensmittel-Bons ohne Liste (Kaufverlauf braucht eine Liste). */
@@ -73,19 +86,27 @@ export async function saveBon(env: Env, actor: Actor, userId: string, listId: st
     return { checked: 0, saved: 0, duplicate: true, receiptId: dupe.id };
   }
   const receiptId = randomId();
+  const netted = netLines(lines.map((l) => ({ ...l, text: l.product || l.raw || l.name })));
+  const lineIds = lines.map(() => randomId());
   const stmts: D1PreparedStatement[] = [env.DB.prepare(
     'INSERT INTO receipts (id, user_id, list_id, store_id, bought_at, total_cents, lines, created_at, kind, merchant, file_id, source, external_id, return_until, warranty_until, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
   ).bind(receiptId, userId, listId, store?.id ?? null, boughtAt, total, lines.length, now(), kind, merchant, meta.fileId ?? null, (meta.source ?? 'scan').slice(0, 20), externalId,
     isDay(meta.returnUntil) ? meta.returnUntil : null, isDay(meta.warrantyUntil) ? meta.warrantyUntil : null, String(meta.note ?? '').slice(0, 500))];
-  lines.forEach((l, i) => stmts.push(env.DB.prepare('INSERT INTO receipt_lines (id, receipt_id, pos, name, price_cents, quantity) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(randomId(), receiptId, i, l.name.trim().slice(0, 120) || '?', l.priceCents, l.quantity && l.quantity > 1 ? l.quantity : null)));
+  lines.forEach((l, i) => stmts.push(env.DB.prepare('INSERT INTO receipt_lines (id, receipt_id, pos, name, price_cents, quantity, raw_text, kind, net_cents) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(lineIds[i], receiptId, i, (l.product || l.name).trim().slice(0, 120) || '?', l.priceCents, l.quantity && l.quantity > 1 ? l.quantity : null,
+      l.raw ? String(l.raw).trim().slice(0, 120) : null, netted[i].kind, netted[i].netCents)));
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
   let checked = 0;
+  let unmatched: Leftovers = { items: [], products: [] };
   // Nachgetragener älterer Bon (vergessen, Stapel vom Assistenten): zählt mit seinem Datum, hakt aber nichts auf der aktuellen Liste ab
   const late = boughtAt < now() - 2 * DAY_MS;
-  if (kind === 'groceries') checked = await recordGroceries(env, actor, userId, receiptId, listId ?? await defaultShoppingList(env, userId), lines, { at: boughtAt, storeId: store?.id ?? null }, !!listId && !late);
+  if (kind === 'groceries') {
+    const r = await recordGroceries(env, actor, userId, receiptId, listId ?? await defaultShoppingList(env, userId), lines.map((l, i) => ({ ...l, lineId: lineIds[i] })), { at: boughtAt, storeId: store?.id ?? null, merchant: merchant || store?.name || '' }, !!listId && !late);
+    checked = r.checked;
+    unmatched = r.leftovers;
+  }
   invalidate(env, userId);
-  return { checked, saved: lines.length, receiptId };
+  return { checked, saved: lines.length, receiptId, leftovers: unmatched };
 }
 
 /** Bon übernehmen aus einer Liste (App, MCP): wie bisher, jetzt als Bon in der Ablage. */
@@ -93,45 +114,72 @@ export function applyReceipt(env: Env, actor: Actor, listId: string, userId: str
   return saveBon(env, actor, userId, listId, lines, { ...opts, kind: 'groceries' });
 }
 
-/** Lebensmittel-Zeilen in Preise und Kaufverlauf schreiben; Artikel der Liste abhaken, wenn gewünscht. */
-async function recordGroceries(env: Env, actor: Actor, userId: string, receiptId: string, listId: string | null, lines: ApplyLine[], at: { at: number; storeId: string | null }, fromList: boolean): Promise<number> {
-  const { matcher } = await loadCatalog(env);
+/** Was nach einem Bon übrig bleibt: offene Listeneinträge und neue Produkte ohne eigenes Wort (für die Frage „Gehört das zusammen?“). */
+export interface Leftovers { items: Array<{ id: string; name: string; category: string | null }>; products: Array<{ id: string; name: string; priceCents: number }> }
+
+/**
+ * Lebensmittel-Zeilen in Preise und Kaufverlauf schreiben; Artikel der Liste abhaken, wenn gewünscht.
+ * Rabatte werden mit der Zeile darüber verrechnet, Pfand, Rabatte und Tüten zählen nicht als Kauf. Jede Produktzeile
+ * bekommt ihr Produkt (über Händler und Bon-Text); ein zugeordneter Listeneintrag bringt dem Produkt das eigene Wort bei.
+ */
+async function recordGroceries(env: Env, actor: Actor, userId: string, receiptId: string, listId: string | null, lines: Array<ApplyLine & { lineId?: string }>, at: { at: number; storeId: string | null; merchant: string }, fromList: boolean): Promise<{ checked: number; leftovers: Leftovers }> {
+  const { byId } = await loadCatalog(env);
+  const book = await ProductBook.open(env, userId, at.merchant);
   let checked = 0;
   const stmts: D1PreparedStatement[] = [];
   const seen = new Set<string>();
-  const bon = { ...at, receiptId };
-  for (const l of lines) {
+  const bon = { at: at.at, storeId: at.storeId, receiptId };
+  const netted = netLines(lines.map((l) => ({ ...l, text: l.product || l.raw || l.name })));
+  const fresh: Leftovers['products'] = [];
+  for (const { line: l, kind, netCents } of netted) {
+    if (kind !== 'product') continue;
     const item = fromList && listId && l.itemId ? await env.DB.prepare('SELECT id, name, catalog_id, category, spec, status FROM list_items WHERE id = ? AND list_id = ?').bind(l.itemId, listId).first<ReceiptItem & { category: string | null; spec: string }>() : null;
     const qty = l.quantity && l.quantity > 1 ? l.quantity : 1;
-    let name = (item?.name ?? l.name).trim().slice(0, 120);
-    if (!name) continue;
+    const productName = (l.product || (item ? l.raw : null) || l.name || l.raw || '').trim().slice(0, 120);
+    if (!productName) continue;
+    const product = book.resolve(l.raw, productName);
+    const wasKnown = !!product.article_id && product.article_source !== 'catalog';
+    if (item) book.assign(product.id, item.name, 'list', item.catalog_id);
+    if (l.article) book.assign(product.id, l.article, 'ai');
+    if (l.lineId) stmts.push(env.DB.prepare('UPDATE receipt_lines SET product_id = ? WHERE id = ?').bind(product.id, l.lineId));
+    const name = (item?.name ?? productName).slice(0, 120);
     let purchased = false;
     if (item && listId && !seen.has(item.id)) {
       seen.add(item.id);
-      await env.DB.prepare('UPDATE list_items SET price_cents = ?, updated_at = ? WHERE id = ?').bind(l.priceCents, now(), item.id).run();
+      await env.DB.prepare('UPDATE list_items SET price_cents = ?, updated_at = ? WHERE id = ?').bind(netCents, now(), item.id).run();
       if (l.check && item.status === 'open') {
         await setItemStatus(env, actor, listId, item.id, 'done', { preauthorized: true, quiet: true, learn: false, purchase: bon });
+        // der Kauf vom Abhaken bekommt Produkt und Bon-Preis
+        await env.DB.prepare('UPDATE purchases SET product_id = ?, price_cents = ? WHERE id = (SELECT id FROM purchases WHERE list_id = ? AND receipt_id = ? AND name = ? AND product_id IS NULL ORDER BY purchased_at DESC LIMIT 1)')
+          .bind(product.id, netCents, listId, receiptId, item.name).run();
         checked++; purchased = true;
       } else if (item.status === 'done') {
         // gerade im Laden abgehakt: diesen Kauf mit Bon-Preis, -Datum und -Laden versehen statt einen zweiten anzulegen
-        const r = await env.DB.prepare('UPDATE purchases SET price_cents = ?, purchased_at = ?, store_id = COALESCE(?, store_id), receipt_id = ? WHERE id = (SELECT id FROM purchases WHERE list_id = ? AND name = ? AND receipt_id IS NULL AND purchased_at > ? ORDER BY purchased_at DESC LIMIT 1)')
-          .bind(l.priceCents, at.at, at.storeId, receiptId, listId, item.name, now() - 2 * DAY_MS).run();
+        const r = await env.DB.prepare('UPDATE purchases SET price_cents = ?, purchased_at = ?, store_id = COALESCE(?, store_id), receipt_id = ?, product_id = ? WHERE id = (SELECT id FROM purchases WHERE list_id = ? AND name = ? AND receipt_id IS NULL AND purchased_at > ? ORDER BY purchased_at DESC LIMIT 1)')
+          .bind(netCents, at.at, at.storeId, receiptId, product.id, listId, item.name, now() - 2 * DAY_MS).run();
         purchased = !!r.meta.changes;
       }
     }
-    const hit = item ? null : matcher.best(receiptQuery(l.name) || l.name, 0.8);
-    if (!item && hit && !/[a-zäöü]/.test(l.name)) name = hit.item.de; // reiner Bon-Text in Großbuchstaben: Katalogname ist verständlicher
-    const catalogId = item?.catalog_id ?? hit?.item.id ?? null;
+    if (!item && !wasKnown && !product.article_id && !l.article) fresh.push({ id: product.id, name: product.name, priceCents: netCents });
+    const catalogId = item?.catalog_id ?? product.catalog_id ?? null;
     if (!purchased && listId) {
-      stmts.push(env.DB.prepare('INSERT INTO purchases (id, list_id, user_id, name, catalog_id, category, spec, price_cents, purchased_at, store_id, receipt_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(randomId(), listId, userId, name, catalogId, item?.category ?? hit?.item.c ?? null, item?.spec ?? (qty > 1 ? `${qty}×` : ''), l.priceCents, at.at, at.storeId, receiptId));
+      stmts.push(env.DB.prepare('INSERT INTO purchases (id, list_id, user_id, name, catalog_id, category, spec, price_cents, purchased_at, store_id, receipt_id, product_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(randomId(), listId, userId, name, catalogId, item?.category ?? (catalogId ? byId.get(catalogId)?.c ?? null : null), item?.spec ?? (qty > 1 ? `${qty}×` : ''), netCents, at.at, at.storeId, receiptId, product.id));
     }
-    stmts.push(env.DB.prepare('INSERT INTO prices (id, user_id, list_id, store_id, name, norm, catalog_id, price_cents, quantity_text, bought_at, source, receipt_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(randomId(), userId, listId, at.storeId, name, itemKey(name), catalogId, Math.round(l.priceCents / qty), qty > 1 ? `${qty}×` : '', at.at, 'receipt', receiptId));
+    if (netCents > 0) {
+      stmts.push(env.DB.prepare('INSERT INTO prices (id, user_id, list_id, store_id, name, norm, catalog_id, price_cents, quantity_text, bought_at, source, receipt_id, product_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(randomId(), userId, listId, at.storeId, product.name, itemKey(product.name), catalogId, Math.round(netCents / qty), qty > 1 ? `${qty}×` : '', at.at, 'receipt', receiptId, product.id));
+    }
   }
-  for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+  await runBatched(env, [...book.stmts, ...stmts]);
   if (listId && (checked || seen.size)) await broadcastChange(env, listId, actor);
-  return checked;
+  // Reste für die Frage „Gehört das zusammen?“: offene Einträge der Liste, die der Bon nicht abgehakt hat
+  let items: Leftovers['items'] = [];
+  if (fromList && listId && fresh.length) {
+    items = (await env.DB.prepare("SELECT id, name, category FROM list_items WHERE list_id = ? AND status = 'open' ORDER BY position LIMIT 60").bind(listId).all<{ id: string; name: string; category: string | null }>()).results
+      .filter((i) => !seen.has(i.id));
+  }
+  return { checked, leftovers: { items, products: items.length ? fresh.slice(0, 40) : [] } };
 }
 
 async function dropGroceries(env: Env, receiptId: string) {
@@ -203,26 +251,30 @@ export async function updateBon(env: Env, actor: Actor, userId: string, id: stri
   else if (set.kind === 'groceries' || (r.kind === 'groceries' && moved)) {
     // neu aufbauen: aus den Positionen der Ablage (abgehakte Artikel bleiben, wie sie sind)
     await dropGroceries(env, id);
-    const { results } = await env.DB.prepare('SELECT name, price_cents, quantity FROM receipt_lines WHERE receipt_id = ? ORDER BY pos').bind(id).all<any>();
-    const at = { at: (set.bought_at as number | undefined) ?? r.bought_at, storeId: (set.store_id as string | null | undefined) !== undefined ? (set.store_id as string | null) : r.store_id };
-    await recordGroceries(env, actor, userId, id, r.list_id ?? await defaultShoppingList(env, userId), results.map((x) => ({ name: x.name, priceCents: x.price_cents, quantity: x.quantity, check: false })), at, false);
+    const { results } = await env.DB.prepare('SELECT id, name, price_cents, quantity, raw_text FROM receipt_lines WHERE receipt_id = ? ORDER BY pos').bind(id).all<any>();
+    const storeId = (set.store_id as string | null | undefined) !== undefined ? (set.store_id as string | null) : r.store_id;
+    const at = { at: (set.bought_at as number | undefined) ?? r.bought_at, storeId, merchant: await merchantOf(env, (set.merchant as string | undefined) ?? r.merchant, storeId) };
+    await recordGroceries(env, actor, userId, id, r.list_id ?? await defaultShoppingList(env, userId), results.map((x) => ({ name: x.name, priceCents: x.price_cents, quantity: x.quantity, raw: x.raw_text, check: false, lineId: x.id })), at, false);
   }
   invalidate(env, userId);
   return receiptDetail(env, userId, id);
 }
 
 /** Positionen nachträglich setzen (z. B. Bon ohne KI hochgeladen, später von einem Assistenten gelesen). Ersetzt alle Positionen. */
-export async function setBonLines(env: Env, actor: Actor, userId: string, id: string, lines: Array<{ name: string; priceCents: number; quantity?: number | null }>) {
+export async function setBonLines(env: Env, actor: Actor, userId: string, id: string, lines: Array<{ name: string; priceCents: number; quantity?: number | null; raw?: string | null; product?: string | null; article?: string | null }>) {
   const r = await env.DB.prepare('SELECT * FROM receipts WHERE id = ? AND user_id = ?').bind(id, userId).first<any>();
   if (!r) throw new HttpError(404, 'not_found', 'Bon nicht gefunden');
   const stmts = [env.DB.prepare('DELETE FROM receipt_lines WHERE receipt_id = ?').bind(id)];
-  lines.forEach((l, i) => stmts.push(env.DB.prepare('INSERT INTO receipt_lines (id, receipt_id, pos, name, price_cents, quantity) VALUES (?, ?, ?, ?, ?, ?)').bind(randomId(), id, i, l.name.trim().slice(0, 120) || '?', l.priceCents, l.quantity && l.quantity > 1 ? l.quantity : null)));
+  const netted = netLines(lines.map((l) => ({ ...l, text: l.product || l.raw || l.name })));
+  const lineIds = lines.map(() => randomId());
+  lines.forEach((l, i) => stmts.push(env.DB.prepare('INSERT INTO receipt_lines (id, receipt_id, pos, name, price_cents, quantity, raw_text, kind, net_cents) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(lineIds[i], id, i, (l.product || l.name).trim().slice(0, 120) || '?', l.priceCents, l.quantity && l.quantity > 1 ? l.quantity : null, l.raw ? String(l.raw).slice(0, 120) : null, netted[i].kind, netted[i].netCents)));
   const total = lines.reduce((s, l) => s + l.priceCents, 0);
   stmts.push(env.DB.prepare('UPDATE receipts SET lines = ?, total_cents = CASE WHEN total_cents = 0 THEN ? ELSE total_cents END WHERE id = ?').bind(lines.length, total, id));
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
   if (r.kind === 'groceries') {
     await dropGroceries(env, id);
-    await recordGroceries(env, actor, userId, id, r.list_id ?? await defaultShoppingList(env, userId), lines.map((l) => ({ ...l, check: false })), { at: r.bought_at, storeId: r.store_id }, false);
+    await recordGroceries(env, actor, userId, id, r.list_id ?? await defaultShoppingList(env, userId), lines.map((l, i) => ({ ...l, check: false, lineId: lineIds[i] })), { at: r.bought_at, storeId: r.store_id, merchant: await merchantOf(env, r.merchant, r.store_id) }, false);
   }
   invalidate(env, userId);
   return receiptDetail(env, userId, id);

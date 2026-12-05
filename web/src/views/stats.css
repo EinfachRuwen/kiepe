@@ -65,3 +65,8 @@
 .st-grid { align-items: start; }
 .st-h2link { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
 .st-h2link a { font-size: var(--fs-sm); font-weight: 500; color: var(--accent); text-decoration: none; }
+.st-kpis-2 { margin-top: calc(-1 * var(--s2)); }
+@media (min-width: 760px) { .st-kpis-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.st-kpi strong.st-good { font-weight: 600; }
+.st-sort { display: flex; align-items: center; gap: var(--s3); background: var(--sunk); border-radius: var(--r-md); padding: var(--s3) var(--s4); margin-bottom: var(--s4); font-size: var(--fs-sm); color: var(--ink); text-decoration: none; }
+.st-sort > span:last-child { color: var(--accent); font-weight: 500; white-space: nowrap; }

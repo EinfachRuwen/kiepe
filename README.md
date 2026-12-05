@@ -109,6 +109,8 @@ Werkzeuge für Listen und Artikel: `list_lists`, `get_list`, `create_list`, `upd
 
 Werkzeuge für Einkauf und Preise: `scan_receipt`, `apply_receipt` (Kassenbon übernehmen), `get_prices`, `get_price_trends`, `list_stores`, `create_store`, `update_store`, `delete_store` (Läden und Reihenfolge der Gänge), `get_stats`, `get_purchase_history`, `get_repurchase_suggestions`.
 
+Werkzeuge für eigene Wörter (Meine Artikel): `get_articles`, `list_unassigned_products`, `assign_products`, `rename_article`, `merge_articles`. Ein Kassenbon kennt „Saskia Mineralwasser medium“, du schreibst „Wasser“: Kiepe trennt Bon-Zeile, Produkt und dein Wort, damit Bald wieder nötig, Preise und Statistik dein Wort zeigen. Rabatte werden mit dem Produkt verrechnet, Pfand und Tüten zählen nie als Kauf. Konzept: [docs/konzept/ARTIKEL-UND-PRODUKTE.md](docs/konzept/ARTIKEL-UND-PRODUKTE.md).
+
 Bon-Ablage (alle Kassenbons und Rechnungen mit Original, Fristen und Export): `save_receipt`, `search_receipts`, `get_receipt`, `update_receipt`, `set_receipt_lines`, `get_receipt_summary`, `delete_receipt`. Automatischer Import per REST (z. B. Home Assistant): siehe [docs/BONS.md](docs/BONS.md).
 
 Werkzeuge für den Alltag: `get_today` (wie der Heute-Bildschirm), `plan_meal`, `get_meal_plan`, `update_meal`, `delete_meal`, `meal_plan_to_list`, `suggest_meals` (ohne KI), `suggest_week_ai`, `what_can_i_cook` (nach Vorrat, auch „Reste verwerten“), `get_seasonal`.

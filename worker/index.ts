@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
+import { migrateProducts } from './products-backfill';
 import { todayRoutes } from './routes/today';
 import { aiWeekRoutes } from './routes/aiweek';
+import { articleRoutes } from './routes/articles';
 import { receiptRoutes } from './routes/receipt';
 import { bonReminders } from './bons';
 import { iconResponse } from './icons';
@@ -170,6 +172,7 @@ app.route('/api', meRoutes);
 app.route('/api', todayRoutes);
 app.route('/api', aiWeekRoutes);
 app.route('/api', receiptRoutes);
+app.route('/api', articleRoutes);
 app.route('/api', invitationRoutes);
 app.route('/api', recipeRoutes);
 app.route('/api', extraRoutes);
@@ -201,6 +204,7 @@ async function daily(env: Env) {
   ]);
   await makeAheadReminders(env).catch((e) => console.error('Vorbereiten-Erinnerung', e));
   await bonReminders(env).catch((e) => console.error('Bon-Erinnerung', e));
+  await migrateProducts(env, 5000).catch((e) => console.error('Produkte übernehmen', e));
   await dailyMaintenance(env, critical); // Kaufhistorie, Fehlerübersicht, Sicherung nach R2
   if (critical) return; // Tageslimit fast erreicht: Tagesüberblick-Mails entfallen heute
   const settings = await getSettings(env);

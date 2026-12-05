@@ -84,6 +84,11 @@ export function Settings() {
       <Notifications vapid={instance?.vapidPublicKey ?? ''} digest={!!me.notify_digest} onDigest={(v) => save({ notifyDigest: v }, { notify_digest: +v })} emailEnabled={!!instance?.emailEnabled} />
       </div>
       <div class={'set-group-body lay-a'} id="grp-lists" hidden={!show('lists')}><h2 class="set-group-h">{t('group.lists')}</h2>
+        <a class="sc-promo" href="/artikel">
+          <span class="sc-ico"><Glyph name="grid" size={20} /></span>
+          <span class="grow"><strong>{getLang() === 'en' ? 'My items' : 'Meine Artikel'}</strong><small>{getLang() === 'en' ? 'How you write things: “water” for the mineral water on the receipt. Used for needed again soon, prices and statistics.' : 'Wie du Dinge aufschreibst: „Wasser“ für das Mineralwasser vom Kassenbon. Gilt für Bald wieder nötig, Preise und Statistik.'}</small></span>
+          <Glyph name="chevron" size={18} />
+        </a>
         <Stores />
         <CustomIcons />
         <Learned />

@@ -82,7 +82,8 @@ describe('Nachkauf', () => {
   it('Erklärtext nennt Rhythmus und Wahrscheinlichkeit', () => {
     const s = analyzeItem('k', 'k', every(15, 0, 5).map(at), at(60 + 15));
     expect(s?.reason).toMatch(/etwa alle 15 Tage/);
-    expect(s?.reason).toMatch(/\d+ % fällig/);
+    expect(s?.reason).toMatch(/zuletzt vor \d+ Tagen/);
+    expect(s?.dueProbability).toBeGreaterThan(0);
   });
   it('Muster-Labels bleiben: Wochentag und abwechselnd', () => {
     expect(analyzeItem('b', 'b', [5, 12, 26, 33, 40, 54].map(at), at(61))?.reason).toMatch(/Wochentag/);

@@ -227,7 +227,7 @@ export async function addAndNotify(listId: string, inputs: AddInput[]) {
 }
 
 // ---------- Eingabe ----------
-interface Soon { key: string; name: string; reason: string; confidence: number }
+interface Soon { key: string; name: string; reason: string; confidence: number; catalogId?: string | null; product?: string | null }
 /** Nachkauf-Vorschläge: erscheint erst nach der Lernphase und nur bei hohem Vertrauen. */
 function SoonAgain({ listId, openCount }: { listId: string; openCount: number }) {
   const [items, setItems] = useState<Soon[]>([]);
@@ -246,12 +246,13 @@ function SoonAgain({ listId, openCount }: { listId: string; openCount: number })
       <div class="lines">
         {items.map((x) => (
           <button type="button" class="line" key={x.key} onClick={() => { setItems((y) => y.filter((z) => z.key !== x.key)); void addItems(listId, [{ name: x.name }]).catch(errorToast); }}>
-            <ItemPic item={{ name: x.name, icon: null, catalogId: null }} size={40} />
-            <span>{x.name}{x.reason && <><br /><small>{x.reason}</small></>}</span>
+            <ItemPic item={{ name: x.name, icon: null, catalogId: x.catalogId ?? null }} size={40} />
+            <span>{x.name}{(x.reason || x.product) && <><br /><small>{[x.product, x.reason].filter(Boolean).join(' · ')}</small></>}</span>
             <Glyph name="plus" size={20} />
           </button>
         ))}
       </div>
+      <a class="soon-fix" href="/artikel">{t('soon.fix')}</a>
     </div>
   );
 }

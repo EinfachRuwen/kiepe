@@ -118,7 +118,7 @@ export function ItemSheet({ listId, item, kind, onClose }: { listId: string; ite
             {paid.length > 0 && (
               <small class="paid-hint">
                 {getLang() === 'en' ? 'Paid: ' : 'Bezahlt: '}
-                {paid.map((p, i) => <span key={i}>{i ? ' · ' : ''}{formatMoney(p.c, 'EUR', getLang())}{p.s ? ` ${getLang() === 'en' ? 'at' : 'bei'} ${p.s}` : ''}{i === 0 && paid.length > 1 && paid.some((x) => x.s) ? (getLang() === 'en' ? ' (cheapest)' : ' (am günstigsten)') : ''}</span>)}
+                {paid.map((p, i) => <span key={i}>{i ? ' · ' : ''}{formatMoney(p.c, 'EUR', getLang())}{p.s ? ` ${getLang() === 'en' ? 'at' : 'bei'} ${p.s}` : ''}{p.p && p.p.toLowerCase() !== item.name.toLowerCase() ? ` (${p.p})` : ''}{i === 0 && paid.length > 1 && paid.some((x) => x.s) ? (getLang() === 'en' ? ' (cheapest)' : ' (am günstigsten)') : ''}</span>)}
               </small>
             )}
           </Field>

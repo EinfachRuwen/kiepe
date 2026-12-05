@@ -130,7 +130,9 @@ Der Rohtext alter Bons ist verloren (siehe 1.5). Für den Altbestand ist der Ali
 
 ## 8. Reihenfolge
 
-Jede Etappe ist ein eigener PR und für sich schon eine Verbesserung.
+**Stand:** Etappen 0 bis 4 sind umgesetzt (in einem Schritt statt in mehreren PRs): Migration `0018_artikel_und_produkte.sql`, `shared/products.ts` (Zeilen einordnen, Rabatte verrechnen, strenger Katalog), `worker/products.ts` (Produkte, Artikel, Auflösung beim Lesen), `worker/products-backfill.ts` (Altbestand in Portionen, vor Auswertungen und täglich im Cron), `worker/routes/articles.ts`, die Seite „Meine Artikel“ (`/artikel`), die Frage „Gehört das zusammen?“ nach dem Bon, Produkt-Hinweise bei Preisen, Gespart und Pfandkonto in der Statistik sowie die MCP-Werkzeuge `get_articles`, `list_unassigned_products`, `assign_products`, `rename_article`, `merge_articles` und der Prompt `produkte_zuordnen`. Klammern in Listennamen landen nicht im Wort (`articleName`); der Listeneintrag selbst bleibt unverändert. Offen ist Etappe 5.
+
+Die Etappen waren als eigene PRs gedacht, jede für sich schon eine Verbesserung.
 
 0. **Sofort, ohne neues Modell:** Nicht-Produkte erkennen und aus Kaufverlauf, Preisen und Nachkauf heraushalten (auch rückwirkend), Rabatte verrechnen, negative Zeilen nicht mehr klemmen. Katalog-Treffer für Käufe nur noch streng (Kopfwort, kein Wort-Treffer). Listennamen: Klammern und „Supermarkt:“ in die Angabe statt in den Namen. Nachkauf zeigt bei Katalogtreffern den Katalognamen statt des letzten Bon-Namens.
 1. **Datenmodell** (Tabellen oben), Rohtext ab sofort speichern, Migration Stufen 1 bis 3.

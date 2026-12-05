@@ -33,6 +33,7 @@ import { applyA11y, applyDesign } from './designs';
 import { Cards } from './views/Cards';
 import { Stats } from './views/Stats';
 import { Bons } from './views/Bons';
+import { Articles } from './views/Articles';
 import { Settings } from './views/Settings';
 import { Admin } from './views/Admin';
 import { GuestView } from './views/Guest';
@@ -290,6 +291,7 @@ function App() {
   else if (path === '/cards') view = <Cards />;
   else if (path === '/stats') view = <Stats />;
   else if (path === '/bons') view = <Bons />;
+  else if (path === '/artikel') view = <Articles />;
   else if (path === '/settings') view = <Settings />;
   else if (path === EXT_DOCS_PATH) view = <ExtensionDocs />;
   else if (path === SHORTCUTS_PATH) view = <Kurzbefehle />;

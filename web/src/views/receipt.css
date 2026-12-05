@@ -25,3 +25,10 @@
 .rc-link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 body[data-shop] .rc-link { color: var(--room-shop-accent, var(--accent)); }
 /* Statistik: Preise als ruhige Tabelle */
+/* Nach dem Bon: „Gehört das zusammen?“ */
+.rc-pair { display: grid; gap: var(--s3); }
+.rc-pair h3 { margin: 0; font-size: var(--fs-md); }
+.rc-pair p { margin: 0; font-size: var(--fs-sm); line-height: 20px; }
+.rc-pairrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 45%); align-items: center; gap: var(--s3); min-height: 56px; border-bottom: 1px solid var(--rule); }
+.rc-pairrow:last-child { border-bottom: 0; }
+.rc-pairrow .rc-text { cursor: default; }

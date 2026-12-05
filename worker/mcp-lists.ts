@@ -10,9 +10,20 @@ import { HttpError } from './util';
 import { ICON_STYLE, createIcon, deleteIcon, listIcons } from './icons';
 import { fullStats, purchaseHistory, repurchase } from './insights';
 import { bonFileId } from './bons';
+import { classifyLine } from '../shared/products';
+import { assignProducts, listArticles, loadArticles, mergeArticles, renameArticle, scopesOf, unassignedProducts } from './products';
 import { type McpTool, arr, bool, cents, defined, num, obj, rest, str, DAY } from './mcp-kit';
 
 const LIST = str('ID der Liste (aus list_lists)');
+const ARTICLE = str('dein bzw. des Nutzers Wort dafür, wie es auf dem Einkaufszettel stünde, z. B. "Wasser" für "Saskia Mineralwasser medium", "Aufschnitt" für "Veg. Spicker Grillgemüse" (optional; vorhandene Wörter: get_articles)');
+const PRODUCT = str('verständlicher Produktname, z. B. "Rügenwalder Veganer Spicker Grillgemüse" für "RÜGENW.VEG.SPICK.GRILLG" (optional, sonst der Bon-Text)');
+const BON_LINE = obj({ name: str('Text auf dem Bon'), price: num('Zeilenpreis in Euro, Rabatte und Pfandrückgabe negativ'), quantity: num('Anzahl'), product: PRODUCT, article: ARTICLE }, ['name', 'price']);
+/** Bon-Zeile aus MCP-Argumenten: Bon-Text bleibt Rohtext, Produkt und eigenes Wort optional. */
+const bonLine = (l: any) => defined({
+  name: String(l.name ?? '').slice(0, 120) || '?', raw: String(l.name ?? '').slice(0, 120) || undefined, priceCents: cents(l.price) ?? 0,
+  quantity: l.quantity ? Math.max(1, Math.round(Number(l.quantity))) : undefined,
+  product: l.product ? String(l.product).slice(0, 120) : undefined, article: l.article ? String(l.article).slice(0, 80) : undefined,
+});
 const enc = encodeURIComponent;
 
 async function findItem(c: Context<AppEnv>, a: AuthInfo, listId: string, ref: string) {
@@ -260,7 +271,7 @@ export const listTools: McpTool[] = [
     description: 'Kassenbon oder Rechnung in der Bon-Ablage speichern, ohne Kiepe-KI: Lies den Bon selbst und gib merchant, date, total und lines an; das Foto/PDF (image_base64) wird als Original abgelegt (ohne R2 höchstens ca. 1,2 MB). kind "groceries" (Supermarkt, Standard) zählt in Preisen, Kaufverlauf und Statistik; "other" (Drogerie-Nonfood, Elektronik, Baumarkt, Kleidung …) nur in der Ablage, mit return_until/warranty_until für Erinnerungen. external_id (z. B. Bon-Nummer aus einer Händler-App) verhindert Doppelte. Auch alte, vergessene Bons einfach mit ihrem Datum ablegen. Mit list_id und Abhaken lieber apply_receipt.',
     inputSchema: obj({
       merchant: str('Händler, z. B. "Kaufland"'), date: DAY, total: num('Endbetrag in Euro'), kind: { type: 'string', enum: ['groceries', 'other'] },
-      lines: { type: 'array', description: 'Positionen (optional)', items: obj({ name: str('Text auf dem Bon'), price: num('Zeilenpreis in Euro'), quantity: num('Anzahl') }, ['name', 'price']) },
+      lines: { type: 'array', description: 'Positionen (optional), alle Zeilen wie auf dem Bon, auch Rabatt (negativ), Pfand und Pfandrückgabe (negativ): Kiepe verrechnet sie selbst', items: BON_LINE },
       image_base64: str('Foto (JPEG/PNG/WebP) oder PDF als Base64 oder data:-URL (optional)'),
       return_until: DAY, warranty_until: DAY, note: str('Notiz, z. B. "Föhn für Lisa"'), external_id: str('eindeutige Bon-ID der Quelle (optional)'),
     }, ['merchant', 'date']), scope: 'write',
@@ -270,7 +281,7 @@ export const listTools: McpTool[] = [
         const raw = String(args.image_base64);
         file = raw.startsWith('data:') ? raw : `data:${raw.startsWith('JVBER') ? 'application/pdf' : raw.startsWith('iVBOR') ? 'image/png' : raw.startsWith('UklGR') ? 'image/webp' : 'image/jpeg'};base64,${raw}`;
       }
-      const lines = (Array.isArray(args.lines) ? args.lines : []).slice(0, 300).map((l: any) => defined({ name: String(l.name ?? '').slice(0, 120) || '?', priceCents: cents(l.price) ?? 0, quantity: l.quantity ? Math.max(1, Math.round(Number(l.quantity))) : undefined }));
+      const lines = (Array.isArray(args.lines) ? args.lines : []).slice(0, 300).map(bonLine);
       return rest(c, 'POST', '/api/receipts', defined({
         merchant: args.merchant ? String(args.merchant).slice(0, 80) : undefined, date: args.date, totalCents: cents(args.total) ?? undefined, kind: args.kind,
         lines, file, returnUntil: args.return_until, warrantyUntil: args.warranty_until, note: args.note ? String(args.note).slice(0, 500) : undefined,
@@ -300,8 +311,8 @@ export const listTools: McpTool[] = [
   {
     name: 'set_receipt_lines', title: 'Bon-Positionen setzen',
     description: 'Alle Positionen eines Bons ersetzen, z. B. nachdem du einen in der App nur abgelegten Bon gelesen hast (get_receipt mit include_image). Bei Lebensmittel-Bons werden Preise und Kaufverlauf neu aufgebaut.',
-    inputSchema: obj({ receipt_id: str('ID des Bons'), lines: { type: 'array', items: obj({ name: str('Text'), price: num('Zeilenpreis in Euro'), quantity: num('Anzahl') }, ['name', 'price']) } }, ['receipt_id', 'lines']), scope: 'write',
-    run: async (_a, args, c) => rest(c, 'PUT', `/api/receipts/${enc(args.receipt_id)}/lines`, { lines: (Array.isArray(args.lines) ? args.lines : []).slice(0, 300).map((l: any) => defined({ name: String(l.name ?? '').slice(0, 120) || '?', priceCents: cents(l.price) ?? 0, quantity: l.quantity ? Math.max(1, Math.round(Number(l.quantity))) : undefined })) }),
+    inputSchema: obj({ receipt_id: str('ID des Bons'), lines: { type: 'array', items: BON_LINE } }, ['receipt_id', 'lines']), scope: 'write',
+    run: async (_a, args, c) => rest(c, 'PUT', `/api/receipts/${enc(args.receipt_id)}/lines`, { lines: (Array.isArray(args.lines) ? args.lines : []).slice(0, 300).map(bonLine) }),
   },
   {
     name: 'get_receipt_summary', title: 'Ausgaben (Haushaltsbuch)',
@@ -327,10 +338,10 @@ export const listTools: McpTool[] = [
   },
   {
     name: 'apply_receipt', title: 'Kassenbon übernehmen',
-    description: 'Kassenbon übernehmen, den du selbst gelesen hast (kostet keine Kiepe-KI): Preise speichern und passende Artikel der Liste abhaken. Gib name wie auf dem Bon und price an; item (Artikel der Liste, ID oder Name) ist optional, ohne item ordnet Kiepe selbst zu (wie in der App, versteht Bon-Kürzel wie "H-MILCH 1,5% 1L"). Sichere Zuordnungen werden abgehakt, unsichere nur gemeldet (status "unsicher"): dann nachfragen und mit item erneut senden. preview=true zeigt die Zuordnung, ohne etwas zu speichern. Die Antwort sagt pro Zeile, wohin sie ging. Ein Bon wird ein Einkauf mit Datum (date vom Bon angeben!) und Laden; jede Zeile zählt im Kaufverlauf, in der Statistik und für „bald wieder fällig“. Derselbe Bon zweimal wird erkannt (duplicate=true). Vergessene ältere Bons lassen sich jederzeit nachtragen (date angeben): Ist der Bon älter als 2 Tage, wird nichts auf der Liste abgehakt, er zählt aber mit seinem Datum in Kaufverlauf und Statistik. Die Liste ist für die Preise egal, aber nur Artikel dieser Liste werden abgehakt.',
+    description: 'Kassenbon übernehmen, den du selbst gelesen hast (kostet keine Kiepe-KI): Preise speichern und passende Artikel der Liste abhaken. Gib name wie auf dem Bon und price an; item (Artikel der Liste, ID oder Name) ist optional, ohne item ordnet Kiepe selbst zu (wie in der App, versteht Bon-Kürzel wie "H-MILCH 1,5% 1L"). Sichere Zuordnungen werden abgehakt, unsichere nur gemeldet (status "unsicher"): dann nachfragen und mit item erneut senden. preview=true zeigt die Zuordnung, ohne etwas zu speichern. Die Antwort sagt pro Zeile, wohin sie ging. Ein Bon wird ein Einkauf mit Datum (date vom Bon angeben!) und Laden; jede Zeile zählt im Kaufverlauf, in der Statistik und für „bald wieder fällig“. Derselbe Bon zweimal wird erkannt (duplicate=true). Vergessene ältere Bons lassen sich jederzeit nachtragen (date angeben): Ist der Bon älter als 2 Tage, wird nichts auf der Liste abgehakt, er zählt aber mit seinem Datum in Kaufverlauf und Statistik. Die Liste ist für die Preise egal, aber nur Artikel dieser Liste werden abgehakt. Alle Zeilen mitschicken, auch Rabatte (negativ), Pfand und Pfandrückgabe: Kiepe zieht Rabatte vom Produkt darüber ab und zählt Pfand, Rabatte und Tüten nie als Kauf. Den Bon-Text nicht umschreiben; stattdessen pro Zeile article = das Wort, das der Nutzer auf den Zettel schreiben würde („Wasser“, „Aufschnitt“, „Nutella“ auch für die Eigenmarke). preview=true liefert dazu vocabulary, die schon bekannten Wörter: die bevorzugt verwenden.',
     inputSchema: obj({
       list_id: LIST,
-      lines: { type: 'array', description: 'Positionen', items: obj({ name: str('Text auf dem Bon'), price: num('Preis in Euro (Gesamtpreis der Zeile)'), item: str('Artikel der Liste, ID oder Name (optional)'), clean_name: str('verständlicher Name für den Preisverlauf, z. B. "Butter" (optional)'), check: bool('abhaken (Standard true)'), quantity: num('Anzahl') }, ['name', 'price']) },
+      lines: { type: 'array', description: 'Positionen', items: obj({ name: str('Text auf dem Bon'), price: num('Preis in Euro (Gesamtpreis der Zeile, Rabatt/Pfandrückgabe negativ)'), item: str('Artikel der Liste, ID oder Name (optional)'), article: ARTICLE, product: PRODUCT, clean_name: str('veraltet, wie product'), check: bool('abhaken (Standard true)'), quantity: num('Anzahl') }, ['name', 'price']) },
       store_id: str('Laden (optional, sonst der Laden der Liste)'), date: DAY, preview: bool('nur zeigen, nichts speichern'), image_base64: str('Foto des Bons als Base64 oder data:-URL, wird als Original in der Bon-Ablage gespeichert (optional)'),
     }, ['list_id', 'lines']), scope: 'write',
     run: async (a, args, c) => {
@@ -339,32 +350,85 @@ export const listTools: McpTool[] = [
       const recent = Date.now() - 6 * 3600_000;
       const items = d.items.filter((i) => i.status === 'open' || (i.doneAt ?? 0) > recent);
       const byRef = (ref: string) => { const n = normalize(ref); return items.find((i) => i.id === ref) ?? items.find((i) => normalize(i.name) === n && i.status === 'open') ?? items.find((i) => normalize(i.name) === n); };
-      const input = (Array.isArray(args.lines) ? args.lines : []).slice(0, 150).map((l: any) => ({ text: String(l.name ?? '').slice(0, 120), price: Math.max(1, cents(l.price) ?? 1), ref: l.item ? String(l.item) : '', clean: l.clean_name ? String(l.clean_name).slice(0, 120) : '', check: l.check !== false, quantity: l.quantity ? Math.round(Number(l.quantity)) : undefined }));
+      const input = (Array.isArray(args.lines) ? args.lines : []).slice(0, 150).map((l: any) => {
+        const text = String(l.name ?? '').slice(0, 120);
+        const price = cents(l.price) ?? 0;
+        const product = String(l.product ?? l.clean_name ?? '').slice(0, 120);
+        return { text, price, ref: l.item ? String(l.item) : '', product, article: l.article ? String(l.article).slice(0, 80) : '', check: l.check !== false, quantity: l.quantity ? Math.round(Number(l.quantity)) : undefined, kind: classifyLine(product || text, price) };
+      });
+      // Wörter, die die Liste oder der Assistent nennt, zählen auch für die Zuordnung zu Listeneinträgen
       // 1. ausdrücklich angegebene Artikel
       const used = new Set<string>();
-      const picked = input.map((l: any) => { const it = l.ref ? byRef(l.ref) : undefined; if (it && !used.has(it.id)) { used.add(it.id); return it; } return undefined; });
-      // 2. Rest wie in der App zuordnen (ohne KI), nur unter den noch freien Artikeln
-      const rest_ = input.map((l: any, i: number) => ({ l, i })).filter((x: any) => !picked[x.i]);
+      const picked = input.map((l: any) => { if (l.kind !== 'product') return undefined; const it = l.ref ? byRef(l.ref) : l.article ? byRef(l.article) : undefined; if (it && !used.has(it.id)) { used.add(it.id); return it; } return undefined; });
+      // 2. Rest wie in der App zuordnen (ohne KI), nur unter den noch freien Artikeln; Rabatt, Pfand, Tüten nie
+      const rest_ = input.map((l: any, i: number) => ({ l, i })).filter((x: any) => !picked[x.i] && x.l.kind === 'product');
       const { matcher } = await loadCatalog(c.env);
       const free = items.filter((i) => !used.has(i.id)).map((i) => ({ id: i.id, name: i.name, catalog_id: i.catalogId ?? null, status: i.status }));
-      const auto = matchReceipt(rest_.map((x: any) => ({ text: x.l.ref || x.l.text, priceCents: x.l.price })), free, matcher);
-      const result: any[] = input.map((l: any, i: number) => ({ bon: l.text, price: l.price / 100, item: picked[i]?.name ?? null, itemId: picked[i]?.id, status: picked[i] ? 'angegeben' : 'nicht zugeordnet', saved_as: l.clean || picked[i]?.name || l.text, check: l.check && !!picked[i] }));
+      const auto = matchReceipt(rest_.map((x: any) => ({ text: x.l.ref || x.l.article || x.l.product || x.l.text, priceCents: x.l.price })), free, matcher);
+      const KIND: Record<string, string> = { discount: 'Rabatt (wird vom Produkt darüber abgezogen)', deposit: 'Pfand', deposit_return: 'Pfandrückgabe', bag: 'Tüte', other: 'kein Produkt' };
+      const result: any[] = input.map((l: any, i: number) => ({
+        bon: l.text, price: l.price / 100, item: picked[i]?.name ?? null, itemId: picked[i]?.id,
+        status: l.kind !== 'product' ? KIND[l.kind] : picked[i] ? 'angegeben' : 'nicht zugeordnet',
+        product: l.product || l.text, article: picked[i]?.name ?? (l.article || null), check: l.check && !!picked[i],
+      }));
       rest_.forEach((x: any, k: number) => {
         const m = auto[k]; const r = result[x.i];
-        if (!m) return;
-        if (m.itemId && m.confidence >= 0.8) { r.item = m.name; r.itemId = m.itemId; r.status = 'erkannt'; r.check = x.l.check; r.saved_as = x.l.clean || m.name; }
-        else if (m.itemId) { r.status = 'unsicher'; r.vielleicht = m.name; r.saved_as = x.l.clean || x.l.ref || x.l.text; }
-        else if (m.confidence >= 0.8 && !x.l.clean) r.saved_as = m.name; // nicht auf der Liste, aber im Katalog: sauberer Name für den Preisverlauf
+        if (!m || !m.itemId) return; // Katalog-Treffer ohne Listeneintrag: kein Wort raten, das macht Kiepe streng selbst
+        if (m.confidence >= 0.8) { r.item = m.name; r.itemId = m.itemId; r.status = 'erkannt'; r.check = x.l.check; r.article = m.name; }
+        else { r.status = 'unsicher'; r.vielleicht = m.name; }
       });
       const out = result.map(({ itemId: _i, ...r }) => r);
-      if (args.preview) return { preview: true, lines: out };
-      const lines = result.map((r: any, i: number) => defined({ itemId: r.status === 'unsicher' ? undefined : r.itemId, name: r.saved_as, priceCents: input[i].price, check: r.status !== 'unsicher' && r.check, quantity: input[i].quantity }));
+      if (args.preview) {
+        const arts = await loadArticles(c.env, await scopesOf(c.env, a.user.id));
+        return { preview: true, lines: out, vocabulary: [...new Set([...arts.byId.values()].map((x) => x.name))].sort((x, y) => x.localeCompare(y, 'de')).slice(0, 400) };
+      }
+      const lines = result.map((r: any, i: number) => defined({
+        itemId: r.status === 'unsicher' ? undefined : r.itemId, name: (r.status === 'unsicher' ? null : r.item) || input[i].article || input[i].product || input[i].text,
+        raw: input[i].text, product: input[i].product || input[i].text, article: input[i].article || undefined,
+        priceCents: input[i].price, check: r.status !== 'unsicher' && r.check, quantity: input[i].quantity,
+      }));
       if (!lines.length) throw new HttpError(400, 'empty', 'Keine Positionen angegeben');
       const raw = args.image_base64 ? String(args.image_base64) : '';
       const file = raw ? (raw.startsWith('data:') ? raw : `data:${raw.startsWith('iVBOR') ? 'image/png' : 'image/jpeg'};base64,${raw}`) : undefined;
       const res = await rest(c, 'POST', `/api/lists/${enc(listId)}/receipt/apply`, defined({ lines, storeId: args.store_id, date: args.date, file }));
       return { ...res, lines: out };
     },
+  },
+
+  // ---------- Meine Artikel (eigene Wörter und ihre Produkte) ----------
+  {
+    name: 'get_articles', title: 'Meine Artikel',
+    description: 'Wortschatz des Nutzers: eigene Wörter (wie auf dem Einkaufszettel, z. B. "Wasser") mit den Produkten vom Kassenbon, die dazugehören (Laden, Käufe, letzter Preis in Cent, Quelle: manual/list/ai/catalog). Bald wieder nötig, Preise und Statistik rechnen mit diesen Wörtern. Vor apply_receipt nützlich, um article passend zu wählen.',
+    inputSchema: obj({}), scope: 'read',
+    run: async (a, _args, c) => ({ articles: await listArticles(c.env, a.user.id) }),
+  },
+  {
+    name: 'list_unassigned_products', title: 'Produkte ohne Wort',
+    description: 'Produkte von Kassenbons, die mehrmals gekauft wurden, aber noch kein eigenes Wort haben (wichtigste zuerst). include_guesses=true zeigt auch automatische Katalog-Zuordnungen (suggestion). Mit assign_products zuordnen; im Zweifel den Nutzer fragen, wie er es aufschreibt.',
+    inputSchema: obj({ include_guesses: bool('auch automatische Zuordnungen prüfen'), min_purchases: num('mindestens so oft gekauft (Standard 2)'), limit: num('max. Produkte (Standard 50)') }), scope: 'read',
+    run: async (a, args, c) => ({ products: await unassignedProducts(c.env, a.user.id, { includeCatalog: !!args.include_guesses, minPurchases: Number(args.min_purchases) || 2, limit: Number(args.limit) || 50 }) }),
+  },
+  {
+    name: 'assign_products', title: 'Produkte zuordnen',
+    description: 'Produkte (IDs aus list_unassigned_products oder get_articles) einem eigenen Wort zuordnen, z. B. "Saskia Mineralwasser medium" und "Saskia still" zu "Wasser". Gilt rückwirkend für Verlauf, Preise und Vorschläge und für alle künftigen Bons. Gibt es das Wort noch nicht, wird es angelegt. Zählt wie eine Entscheidung des Nutzers (wird nie automatisch überschrieben).',
+    inputSchema: obj({ product_ids: arr('Produkt-IDs'), word: str('das eigene Wort') }, ['product_ids', 'word']), scope: 'write',
+    run: async (a, args, c) => {
+      const ids = (Array.isArray(args.product_ids) ? args.product_ids : [args.product_ids]).map(String).filter(Boolean).slice(0, 200);
+      if (!ids.length || !String(args.word ?? '').trim()) throw new HttpError(400, 'bad_request', 'product_ids und word angeben');
+      return assignProducts(c.env, a.user.id, ids, String(args.word).trim().slice(0, 80));
+    },
+  },
+  {
+    name: 'rename_article', title: 'Wort umbenennen',
+    description: 'Eigenes Wort umbenennen (ID aus get_articles). Der alte Name bleibt als Schreibvariante erhalten. Gibt es den neuen Namen schon, werden beide zusammengelegt.',
+    inputSchema: obj({ article_id: str('ID des Worts'), name: str('neuer Name') }, ['article_id', 'name']), scope: 'write',
+    run: async (a, args, c) => renameArticle(c.env, a.user.id, String(args.article_id), String(args.name ?? '').trim().slice(0, 80)),
+  },
+  {
+    name: 'merge_articles', title: 'Wörter zusammenlegen',
+    description: 'Mehrere eigene Wörter zu einem zusammenlegen (z. B. "Mineralwasser" in "Wasser"): Produkte wandern mit, die alten Namen bleiben als Schreibvarianten.',
+    inputSchema: obj({ from_ids: arr('IDs der Wörter, die aufgehen'), into_id: str('ID des Worts, das bleibt') }, ['from_ids', 'into_id']), scope: 'write',
+    run: async (a, args, c) => mergeArticles(c.env, a.user.id, (Array.isArray(args.from_ids) ? args.from_ids : [args.from_ids]).map(String).slice(0, 50), String(args.into_id)),
   },
 
   // ---------- Läden ----------

@@ -375,6 +375,7 @@ button.section-title[aria-expanded='true'] .glyph { transform: rotate(180deg); }
 .cat-head .icon { filter: var(--cutout-shadow); }
 .cat.is-open .tiles { padding-bottom: var(--s4); }
 .soon-again { margin: var(--s2) 0 var(--s6); }
+.soon-fix { display: inline-block; margin-top: var(--s2); font-size: var(--fs-xs); color: var(--ink-3); }
 .empty { display: grid; justify-items: center; text-align: center; gap: var(--s3); padding: var(--s7) var(--s4); color: var(--ink-2); }
 .empty .icon { filter: var(--cutout-shadow); }
 .empty h3 { color: var(--ink); font-size: var(--fs-lg); line-height: 28px; }

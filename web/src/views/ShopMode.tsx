@@ -172,7 +172,7 @@ export function ShopMode({ listId }: { listId: string }) {
               return (
                 <button type="button" key={i.id} class={`shop-row ${i.status === 'done' ? 'is-done' : ''}`} disabled={!canEdit} onClick={() => tap(i)}>
                   <ItemPic item={i} size={56} />
-                  <span class="shop-name"><span class="t">{itemLabel(i)}</span>{(parts.rest.length > 0 || p) && <small>{[...parts.rest, ...(p ? [`${p.estimated ? '≈ ' : ''}${money(p.cents)}`] : [])].join(' · ')}</small>}</span>
+                  <span class="shop-name"><span class="t">{itemLabel(i)}</span>{(parts.rest.length > 0 || p) && <small>{[...parts.rest, ...(p ? [`${p.estimated ? '≈ ' : ''}${money(p.cents)}${p.product ? ` ${p.product}` : ''}`] : [])].join(' · ')}</small>}</span>
                   <span class="shop-qty">{parts.qty}</span>
                 </button>
               );
