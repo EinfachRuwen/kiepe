@@ -87,27 +87,25 @@ AS
 # „Add Shortcut“ im Importfenster: der Knopf hat für die Bedienhilfen keinen Titel, deshalb über seine Lage
 # (rechts neben der Kachel, unter dem Namen)
 add_shortcut() {
-  osascript <<'AS' 2>&1
-tell application "System Events" to tell process "Shortcuts"
-  set frontmost to true
-  set w to front window
-  set {ox, oy} to position of w
-  set out to ""
-  repeat with e in (entire contents of w)
-    try
-      if role of e is "AXButton" then
-        set {ex, ey} to position of e
-        set {ew, eh} to size of e
-        set out to out & ((ex - ox) as text) & "," & ((ey - oy) as text) & " " & (ew as text) & "x" & (eh as text) & "; "
-        if (ey - oy) > 80 and (ey - oy) < 220 and (ex - ox) > 150 and ew > 70 and ew < 260 then
-          click e
-          return "Add Shortcut geklickt (" & out & ")"
-        end if
+  osascript - "$1" <<'AS' 2>&1
+on run argv
+  try
+    tell application "System Events" to tell process "Shortcuts"
+      set frontmost to true
+      delay 0.5
+      set w to (first window whose name is not "All Shortcuts")
+      set {ox, oy} to position of w
+      if (item 1 of argv) is "return" then
+        keystroke return
+        return "Eingabetaste"
       end if
-    end try
-  end repeat
-  return "Add Shortcut nicht gefunden: " & out
-end tell
+      click at {ox + 241, oy + 137}
+      return "geklickt bei " & ((ox + 241) as text) & "," & ((oy + 137) as text)
+    end tell
+  on error m
+    return "Fehler: " & m
+  end try
+end run
 AS
 }
 
@@ -132,8 +130,9 @@ open -a Shortcuts; sleep 6
 while IFS= read -r name; do
   log "Import: $name"
   open "public/kurzbefehle/$name.shortcut"; sleep 5
-  r=$(add_shortcut); log "  $r"
-  sleep 4
+  r=$(add_shortcut click); log "  $r"; sleep 4
+  if ! shortcuts list 2>/dev/null | grep -qx "$name"; then r=$(add_shortcut return); log "  $r"; sleep 4; fi
+  shortcuts list 2>/dev/null | grep -qx "$name" && log "  ✓ in der Bibliothek" || log "  ✗ nicht importiert"
   snap "import-$(echo "$name" | tr ' ' '-')"
   dialogs > "$OUT/dialog-import-$(echo "$name" | tr ' ' '-').txt"
 done < <(node -pe 'require("./public/kurzbefehle/manifest.json").shortcuts.map(s=>s.name).join("\n")')
