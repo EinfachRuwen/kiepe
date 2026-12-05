@@ -1,30 +1,23 @@
-# Prüft die fertigen Kurzbefehle auf einem echten Mac mit der Kurzbefehle-App.
-# Details: docs/KURZBEFEHLE.md → „Prüfen auf dem Mac“
+# Echter Testlauf der fertigen Kurzbefehle auf einem Mac: Kiepe lokal starten, die signierten Kurzbefehle in
+# die Kurzbefehle-App importieren und ausführen (scripts/shortcuts/macos/e2e.sh). Protokoll und Bildschirmfotos
+# landen als Artefakt „kurzbefehle-macos“. Details: docs/KURZBEFEHLE.md → „Auf dem Mac prüfen“
 name: Kurzbefehle prüfen (macOS)
 on:
   push:
-    paths: ['scripts/shortcuts/**', 'shortcuts/**', 'public/kurzbefehle/**', '.github/workflows/kurzbefehle-macos.yml']
+    paths: ['scripts/shortcuts/**', 'shortcuts/**', 'public/kurzbefehle/**', 'worker/routes/shortcut.ts', '.github/workflows/kurzbefehle-macos.yml']
   workflow_dispatch:
 jobs:
   macos:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: WorkflowKit erkunden
-        run: |
-          mkdir -p out
-          swiftc -O scripts/shortcuts/macos/explore.swift -o explore 2>out/swiftc.txt && ./explore > out/explore.txt 2>&1 || true
-      - name: Rechte für Bedienung per Skript
-        run: |
-          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service, client from access" > out/tcc-system.txt 2>&1 || true
-          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "select service, client from access" > out/tcc-user.txt 2>&1 || true
-      - name: Import versuchen
-        run: |
-          open -a Shortcuts; sleep 8; screencapture -x out/01-app.png || true
-          open "public/kurzbefehle/Was gibt es heute.shortcut"; sleep 8; screencapture -x out/02-import.png || true
-          osascript -e 'tell application "System Events" to tell process "Shortcuts" to get entire contents of front window' > out/ui.txt 2>&1 || true
-          osascript -e 'tell application "System Events" to tell process "Shortcuts" to get name of every button of every window' >> out/ui.txt 2>&1 || true
-          shortcuts list > out/list.txt 2>&1 || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Kurzbefehle auf dem Mac ausführen
+        run: scripts/shortcuts/macos/e2e.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
