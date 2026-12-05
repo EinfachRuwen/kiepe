@@ -1,7 +1,7 @@
 // Ganze Abläufe der fertigen Kurzbefehle gegen den echten Worker (Simulator: tests/support/shortcut-sim.ts).
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createEnv, hasSqlite } from '../support/d1';
-import { runShortcut, type SimEnv } from '../support/shortcut-sim';
+import { install, runShortcut, type SimEnv } from '../support/shortcut-sim';
 import { migrate } from '../../worker/schema';
 import { createList, listDetail } from '../../worker/lists';
 import { sha256 } from '../../worker/util';
@@ -9,7 +9,7 @@ import { setupCode } from '../../shared/shortcut';
 import worker from '../../worker/index';
 
 const defs: any = await import(/* @vite-ignore */ new URL('../../scripts/shortcuts/definitions.mjs', import.meta.url).href);
-const byName = (n: string) => defs.buildAll().find((s: any) => s.name === n).actions;
+const plistOf = (n: string) => defs.buildAll().find((s: any) => s.name === n).plist();
 
 const user = { id: 'u1', email: 'a@example.org', name: 'Ada', role: 'admin', lang: 'de', theme: 'system', email_verified: 1, notify_push: 0, notify_digest: 0, default_list_id: null, created_at: 0 } as const;
 const ctx = { waitUntil: () => undefined, passThroughOnException: () => undefined } as any;
@@ -31,7 +31,9 @@ describe.skipIf(!hasSqlite)('Kurzbefehle im Simulator', () => {
   let env: any;
   let listId: string;
   let sim: SimEnv;
-  const connected = () => new Map([['kiepe-verbindung.txt', setupCode(BASE, token)]]);
+  /** eingerichteter Kurzbefehl: Kiepe-Code beim Hinzufügen eingefügt */
+  const byName = (n: string) => install(plistOf(n), [setupCode(BASE, token)]);
+  const connected = () => new Map<string, string>();
 
   beforeEach(async () => {
     ({ env } = createEnv());
@@ -42,25 +44,30 @@ describe.skipIf(!hasSqlite)('Kurzbefehle im Simulator', () => {
     sim = { fetch: async (req) => worker.fetch(req, env, ctx), files: new Map() };
   });
 
-  it('Einrichten ohne Verbindung: fragt die Adresse und öffnet die Verbinden-Seite', async () => {
-    const r = await runShortcut(byName('Kiepe'), { ...sim, answers: ['kiepe.example/ '] });
-    expect(r.opened).toEqual([`${BASE}/kurzbefehle?verbinden=1&kurzbefehl=Kiepe`]);
+  it('fragt beim Hinzufügen nach dem Kiepe-Code', () => {
+    for (const sc of defs.buildAll()) {
+      const p = sc.plist();
+      expect(p.WFWorkflowImportQuestions, sc.name).toHaveLength(1);
+      expect(p.WFWorkflowImportQuestions[0]).toMatchObject({ Category: 'Parameter', ParameterKey: 'WFTextActionText', Text: defs.QUESTION });
+      expect(p.WFWorkflowActions[p.WFWorkflowImportQuestions[0].ActionIndex].WFWorkflowActionIdentifier).toBe('is.workflow.actions.gettext');
+    }
+  });
+
+  it('ohne Code: freundlicher Hinweis und Ende, keine Anfrage', async () => {
+    const r = await runShortcut(install(plistOf('Kiepe'), ['']), sim);
+    expect(r.shown).toEqual([{ kind: 'alert', title: 'Kiepe verbinden', text: expect.stringContaining('Seite „Kurzbefehle“') }]);
     expect(r.requests).toEqual([]);
   });
 
-  it('Einrichten mit Code als Eingabe (Knopf in Kiepe): speichert, prüft, meldet Erfolg', async () => {
-    const r = await runShortcut(byName('Kiepe'), sim, { type: 'Text', text: setupCode(BASE, token) });
-    expect(sim.files.get('kiepe-verbindung.txt')).toBe(setupCode(BASE, token));
-    expect(r.shown[0]).toMatchObject({ kind: 'alert', title: 'Kiepe ist eingerichtet ✓' });
-    expect(r.shown[0].text).toMatch(/Verbunden mit .* als Ada/);
+  it('mit Code: ⚙️ Verbindung meldet Name und Instanz', async () => {
+    const r = await runShortcut(byName('Kiepe'), { ...sim, answers: ['Verbindung', 'Passt'] });
+    expect(r.requests[0].url).toBe(`${BASE}/api/shortcut/hello`);
+    expect(r.shown).toEqual([]);
   });
 
-  it('Einrichten über die Zwischenablage, auch aus einem kleinen Kurzbefehl', async () => {
-    const s2 = { ...sim, clipboard: setupCode(BASE, token) };
-    const r = await runShortcut(byName('Auf die Einkaufsliste'), s2);
-    expect(sim.files.has('kiepe-verbindung.txt')).toBe(true);
-    expect(s2.clipboard).toBe('Kiepe ist verbunden ✓');
-    expect(r.shown[0].title).toBe('Kiepe ist eingerichtet ✓');
+  it('Code mit Leerzeichen und Zeilenumbruch (beim Einfügen) geht auch', async () => {
+    const r = await runShortcut(install(plistOf('Auf die Einkaufsliste'), [`\n  ${setupCode(BASE, token)}  \n`]), { ...sim, answers: ['Milch'] });
+    expect(r.shown[0].text).toMatch(/Milch steht jetzt auf „Einkauf“/);
   });
 
   it('Siri: auf die Einkaufsliste', async () => {

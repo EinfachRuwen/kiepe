@@ -51,15 +51,11 @@ describe.each(all.map((sc) => [sc.name, sc] as const))('Kurzbefehl „%s“', (_
     for (const [i, a] of acts.entries()) expect(missingParams(a), `${short(a)} #${i}`).toEqual([]);
   });
 
-  it('liest und speichert die Verbindung im Ordner „Kurzbefehle“', () => {
-    const files = acts.filter((a) => short(a).startsWith('documentpicker'));
-    expect(files.length).toBeGreaterThan(0);
-    for (const a of files) {
-      const p = a.WFWorkflowActionParameters;
-      const folder = p.WFFile ?? p.WFFolder;
-      expect(folder.fileLocation).toMatchObject({ WFFileLocationType: 'Shortcuts', relativeSubpath: '' });
-      expect(folder).toMatchObject({ filename: 'Documents', displayName: 'Shortcuts' });
-    }
+  it('braucht keine Dateien, Ordner oder iCloud: der Code kommt aus der Einrichtungsfrage', () => {
+    expect(acts.filter((a) => short(a).startsWith('documentpicker'))).toEqual([]);
+    const q = sc.plist().WFWorkflowImportQuestions;
+    expect(q).toHaveLength(1);
+    expect(acts[q[0].ActionIndex].WFWorkflowActionParameters).toHaveProperty(q[0].ParameterKey, '');
   });
 
   it('schließt jeden Wenn- und Menü-Block und hat passende Menüeinträge', () => {

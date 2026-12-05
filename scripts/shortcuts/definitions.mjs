@@ -1,26 +1,17 @@
 // Die fertigen Kiepe-Kurzbefehle (iPhone, iPad, Mac). Gebaut von scripts/build-shortcuts.mjs, geprüft von
 // tests/shortcuts.test.ts, Anleitung in docs/KURZBEFEHLE.md. Gespräch mit Kiepe über /api/shortcut/* (worker/routes/shortcut.ts).
 //
-// Alle Kurzbefehle sind allgemein: Adresse und Token stehen nicht drin. Beim ersten Start verbindet sich der
-// Kurzbefehl mit deiner Kiepe (Seite /kurzbefehle → „Verbinden“) und merkt sich die Verbindung in der Datei
-// „kiepe-verbindung.txt“ im Ordner „Kurzbefehle“ (iCloud Drive bzw. „Auf meinem iPhone“). Alle Kiepe-Kurzbefehle
-// teilen sich diese eine Verbindung.
+// Alle Kurzbefehle sind allgemein: Adresse und Token stehen nicht in den Dateien. Beim Hinzufügen fragt die
+// Kurzbefehle-App einmal nach dem Kiepe-Code (Einrichtungsfrage, WFWorkflowImportQuestions) und behält ihn fest im
+// Kurzbefehl. Keine Dateien, keine Ordner, kein iCloud nötig. Den Code gibt es in Kiepe unter /kurzbefehle.
 import { Shortcut, txt, v, input, CLS, COLOR, GLYPH } from './kit.mjs';
 
-const CFG = 'kiepe-verbindung.txt';
-const SETUP_MARK = '"kiepe":"setup"';
 export const VERSION = 1; // = SHORTCUT_VERSION in shared/shortcut.ts
 
 // ---------- gemeinsame Bausteine ----------
 
-/** Verbindung aus der Datei lesen → Variablen Adresse und Token. */
-function loadConfig(sc) {
-  sc.comment(`Kiepe-Kurzbefehl ${sc.name} (Version ${VERSION}). Verbindung zu deiner Kiepe lesen (Datei „${CFG}“ im Ordner „Kurzbefehle“).`);
-  const d = sc.dictionary(sc.getFile(CFG));
-  sc.set('Adresse', d.key('url'));
-  sc.set('Token', d.key('token'));
-}
-
+/** Text der Einrichtungsfrage (erscheint beim Hinzufügen des Kurzbefehls). */
+export const QUESTION = 'Füge hier deinen Kiepe-Code ein. Du bekommst ihn in Kiepe auf der Seite „Kurzbefehle“ – beim Laden ist er schon kopiert, also einfach einfügen.';
 /** Aufruf von /api/shortcut/<path> mit Token; Ergebnis als Wörterbuch. */
 function api(sc, path, body, method = body ? 'POST' : 'GET') {
   const r = sc.request([v('Adresse'), '/api/shortcut/', ...[].concat(path)], {
@@ -35,54 +26,20 @@ function say(sc, r, how = 'notify') {
     if (how === 'show') sc.show(r.key('message'));
     else if (how === 'alert') sc.alert(r.key('message'), 'Kiepe');
     else sc.notify(r.key('message'));
-  }, () => sc.alert('Kiepe hat nicht wie erwartet geantwortet. Ist die Adresse richtig und das Internet da? Zum neu Verbinden den Kurzbefehl „Kiepe“ öffnen → ⚙️ Verbindung.', 'Kiepe'));
+  }, () => sc.alert('Kiepe hat nicht wie erwartet geantwortet. Ist die Adresse richtig und das Internet da? Zum Prüfen „Kiepe“ öffnen → ⚙️ Verbindung.', 'Kiepe'));
 }
 
-/** Einrichtungscode übernehmen: speichern, prüfen, Bescheid geben, Ende. */
-function applySetup(sc, code, fromClipboard) {
-  sc.saveFile(code, CFG);
+/** Anfang jedes Kurzbefehls: Kiepe-Code (aus der Einrichtungsfrage) lesen → Variablen Adresse und Token. */
+function prelude(sc) {
+  const code = sc.question(QUESTION, 'Kiepe-Code');
+  sc.comment(`Kiepe-Kurzbefehl „${sc.name}“ (Version ${VERSION}). Oben steht dein Kiepe-Code (Adresse und Zugang), den du beim Hinzufügen eingefügt hast.`);
   const d = sc.dictionary(code);
   sc.set('Adresse', d.key('url'));
   sc.set('Token', d.key('token'));
-  if (fromClipboard) sc.setClipboard(sc.text('Kiepe ist verbunden ✓'));
-  const r = api(sc, 'hello');
-  sc.if(r.key('ok'), 'any', null,
-    () => sc.alert([r.key('message'), '\n\nSo geht es weiter:\n• „Kiepe“ öffnen: Liste, Rezepte, Essensplan, Einkauf melden\n• Im Teilen-Menü „Kiepe“ wählen: Rezept-Links, Rezepttexte, Kassenbons (PDF/Foto), Einkaufszettel\n• Siri: „Hey Siri, auf die Einkaufsliste“'], 'Kiepe ist eingerichtet ✓'),
-    () => sc.alert(['Kiepe hat den Zugang nicht angenommen: ', r.key('message'), '\n\nÖffne die Seite „Kurzbefehle“ in Kiepe und verbinde noch einmal.'], 'Verbinden hat nicht geklappt'));
-  sc.stop();
-}
-
-/** Einrichten: Code aus der Zwischenablage oder Adresse erfragen und die Verbinden-Seite öffnen. Endet immer. */
-function setup(sc) {
-  sc.comment('Einrichten: Code aus der Zwischenablage übernehmen oder die Seite „Kurzbefehle“ deiner Kiepe öffnen.');
-  const clip = sc.text([sc.clipboard()]);
-  sc.if(clip, 'contains', SETUP_MARK, () => applySetup(sc, clip, true), () => {
-    sc.alert('Einmal verbinden, dann geht alles ohne Anmelden: Gib gleich die Adresse deiner Kiepe ein. Kiepe öffnet sich, du tippst auf „Mit Kurzbefehl verbinden“ und landest wieder hier.', 'Kiepe verbinden');
-    const a = sc.ask('Adresse deiner Kiepe', { def: 'https://' });
-    sc.set('Neu', sc.replace(a, '^\\s+|[\\s/]+$', ''));
-    sc.if(v('Neu'), 'contains', '://', () => {}, () => sc.setText('Neu', 'https://', v('Neu')));
-    sc.openUrl(v('Neu'), `/kurzbefehle?verbinden=1&kurzbefehl=${encodeURIComponent(sc.name)}`);
+  sc.if(v('Adresse'), 'empty', null, () => {
+    sc.alert('Dieser Kurzbefehl ist noch nicht mit deiner Kiepe verbunden. Öffne in Kiepe die Seite „Kurzbefehle“, lade ihn dort noch einmal und füge beim Hinzufügen deinen Kiepe-Code ein.', 'Kiepe verbinden');
+    sc.stop();
   });
-  sc.stop();
-}
-
-/**
- * Anfang jedes Kurzbefehls: Verbindung lesen; fehlt sie, einrichten (endet dann).
- * acceptsSetup: der Einrichtungscode kann auch als Eingabe kommen (Knopf „Mit Kurzbefehl verbinden“ in Kiepe).
- */
-function prelude(sc, acceptsSetup = false) {
-  loadConfig(sc);
-  if (acceptsSetup) {
-    sc.setText('Code', '-');
-    sc.if(input, 'any', null, () => {
-      sc.if(sc.typeOf(input), 'contains', 'Text', () => {
-        const t = sc.text([input]);
-        sc.if(t, 'contains', SETUP_MARK, () => sc.set('Code', t));
-      });
-    });
-    sc.if(v('Code'), 'contains', SETUP_MARK, () => applySetup(sc, v('Code'), false));
-  }
-  sc.if(v('Adresse'), 'empty', null, () => setup(sc));
 }
 
 /** Etwas aus dem Teilen-Menü an Kiepe geben. as: null (Kiepe entscheidet), 'recipe' oder 'receipt'. Endet immer. */
@@ -131,11 +88,11 @@ function afterShareInteractive(sc) {
 // ---------- 1. Kiepe (alles in einem) ----------
 function kiepe() {
   const sc = new Shortcut('Kiepe', {
-    color: COLOR.green, glyph: GLYPH.cart, acceptsSetup: true,
+    color: COLOR.green, glyph: GLYPH.cart,
     types: ['ActionExtension'],
     inputs: [CLS.url, CLS.text, CLS.rich, CLS.web, CLS.article, CLS.pdf, CLS.image, CLS.file],
   });
-  prelude(sc, true);
+  prelude(sc);
   sc.set('Heute', sc.today());
   sc.comment('Aus dem Teilen-Menü gestartet: Geteiltes verarbeiten.');
   sc.if(input, 'any', null, () => handleShare(sc, null, afterShareInteractive(sc)));
@@ -182,7 +139,7 @@ function kiepe() {
       const h = api(sc, 'hello');
       sc.menu([h.key('message')], [
         ['✓ Passt', () => {}],
-        ['🔄 Neu verbinden', () => sc.openUrl(v('Adresse'), '/kurzbefehle?verbinden=1&kurzbefehl=Kiepe')],
+        ['🔄 Neu verbinden', () => sc.openUrl(v('Adresse'), '/kurzbefehle')],
       ]);
     }],
   ]);

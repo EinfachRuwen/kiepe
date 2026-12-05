@@ -109,6 +109,66 @@ end run
 AS
 }
 
+# install_shortcut <Datei> <Name> <Code>: öffnen, „Add Shortcut…“, Code in die Einrichtungsfrage, hinzufügen
+install_shortcut() {
+  local file="$1" name="$2" code="$3" tag; tag=$(echo "$name" | tr ' ' '-')
+  open "$file"; sleep 5
+  r=$(add_shortcut click); log "  Import $name: $r"; sleep 3
+  snap "setup-$tag"
+  dialogs > "$OUT/dialog-setup-$tag.txt"
+  if [ -n "$code" ]; then
+    echo -n "$code" | pbcopy
+    osascript -e 'tell application "System Events" to tell process "Shortcuts" to keystroke "v" using command down'; sleep 1
+  fi
+  snap "setup-ausgefuellt-$tag"
+  osascript -e 'tell application "System Events" to tell process "Shortcuts" to keystroke return'; sleep 4
+  if shortcuts list 2>/dev/null | grep -qx "$name"; then log "  ✓ $name hinzugefügt"; else log "  ✗ $name nicht hinzugefügt"; snap "setup-fehler-$tag"; fi
+}
+
+# Dialoge beobachten, solange ein Kurzbefehl läuft (Bildschirmfotos, Texte, Netzwerk-Erlaubnis bestätigen)
+watch_run() {
+  local pid="$1" label="$2"
+  for i in $(seq 1 12); do
+    sleep 3
+    kill -0 "$pid" 2>/dev/null || return 0
+    snap "$label-$i"
+    dialogs > "$OUT/dialog-$label-$i.txt"
+    r=$(click_any "Always Allow" "Immer erlauben" "Allow" "Erlauben"); [ -n "$r" ] && log "  $r"
+  done
+  log "  hängt, Bildschirm siehe $label"; kill "$pid" 2>/dev/null
+}
+
+# run_cli <Name> <Bezeichnung> [Eingabedatei]
+run_cli() {
+  local name="$1" label="$2" input="${3:-}"
+  log "▶ $label"
+  if [ -n "$input" ]; then shortcuts run "$name" -i "$input" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" & else shortcuts run "$name" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" & fi
+  local pid=$!
+  watch_run $pid "$label"
+  wait $pid; local st=$?
+  log "  Status $st | Ausgabe: $(head -c 300 "$OUT/run-$label.out" | tr '\n' ' ') | Fehler: $(head -c 400 "$OUT/run-$label.err" | tr '\n' ' ')"
+  return $st
+}
+
+# run_text <Name> <Bezeichnung> <Text>: wie Teilen von Text (URL-Schema der Kurzbefehle-App)
+run_text() {
+  local name="$1" label="$2" text="$3"
+  log "▶ $label"
+  local url; url=$(node -e 'console.log("shortcuts://run-shortcut?name="+encodeURIComponent(process.argv[1])+"&input=text&text="+encodeURIComponent(process.argv[2]))' "$name" "$text")
+  open "$url"
+  for i in $(seq 1 8); do
+    sleep 3; snap "$label-$i"; dialogs > "$OUT/dialog-$label-$i.txt"
+    r=$(click_any "Always Allow" "Immer erlauben" "Allow" "Erlauben"); [ -n "$r" ] && log "  $r"
+  done
+}
+
+api() { curl -s -H "authorization: Bearer $TOKEN" "$BASE/api/shortcut/$1"; }
+FAILS=0
+expect() { # expect <Beschreibung> <Befehl…>: Befehl muss gelingen
+  local what="$1"; shift
+  if "$@" >/dev/null 2>&1; then log "  ✅ $what"; else log "  ❌ $what"; FAILS=$((FAILS+1)); fi
+}
+
 # run <Name> <Bezeichnung> [Eingabedatei]: startet, beantwortet Dialoge, sammelt Ausgabe und Fehler
 run() {
   local name="$1" label="$2" input="${3:-}"
@@ -143,33 +203,40 @@ CODE=$(node -e 'console.log(JSON.stringify({kiepe:"setup",url:process.argv[1],to
 curl -s -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{"text":"Milch, Brot, Eier"}' "$BASE/api/shortcut/add" > /dev/null
 log "Server läuft, Token angelegt"
 
-# Versuche (einzelne Fähigkeiten)
+# ---------- 2. Versuch: leere Einrichtungsfrage ----------
+open -a Shortcuts; sleep 6
 source scripts/shortcuts/macos/experiment.sh
 
-# Ordner „Kurzbefehle“ wie auf einem iPhone mit iCloud Drive (auf dem Test-Mac ist niemand bei iCloud angemeldet)
-mkdir -p "$HOME/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents"
-log "Ordner: $(ls -d "$HOME/Library/Mobile Documents/"* 2>/dev/null | tr '\n' ' ')"
-defaults read com.apple.shortcuts > "$OUT/defaults-shortcuts.txt" 2>&1 || true
-
-# ---------- 2. Import ----------
-open -a Shortcuts; sleep 6
+# ---------- 3. Import mit Einrichtungsfrage ----------
 while IFS= read -r name; do
-  log "Import: $name"
-  open "public/kurzbefehle/$name.shortcut"; sleep 5
-  r=$(add_shortcut click); log "  $r"; sleep 4
-  if ! shortcuts list 2>/dev/null | grep -qx "$name"; then r=$(add_shortcut return); log "  $r"; sleep 4; fi
-  shortcuts list 2>/dev/null | grep -qx "$name" && log "  ✓ in der Bibliothek" || log "  ✗ nicht importiert"
-  snap "import-$(echo "$name" | tr ' ' '-')"
-  dialogs > "$OUT/dialog-import-$(echo "$name" | tr ' ' '-').txt"
+  install_shortcut "public/kurzbefehle/$name.shortcut" "$name" "$CODE"
 done < <(node -pe 'require("./public/kurzbefehle/manifest.json").shortcuts.map(s=>s.name).join("\n")')
-snap import
 shortcuts list > "$OUT/list.txt" 2>&1; log "Bibliothek: $(tr '\n' '|' < "$OUT/list.txt")"
 
-# ---------- 3. Ausführen ----------
-echo -n "$CODE" | pbcopy
-run "Was gibt es heute" "1-einrichten-zwischenablage"
-log "Verbindungsdatei: $(find "$HOME/Library" -name 'kiepe-verbindung.txt' 2>/dev/null | head -3 | tr '\n' ' ')"
-run "Was gibt es heute" "2-was-gibt-es-heute"
-run "Ich gehe einkaufen" "3-ich-gehe-einkaufen"
-find "$HOME/Library" -maxdepth 6 -iname '*kiepe*' 2>/dev/null > "$OUT/kiepe-dateien.txt"
-log "Fertig"
+# ---------- 4. Ausführen und auf dem Server nachsehen ----------
+printf 'Butter und Käse' > /tmp/einkauf.txt
+run_cli "Auf die Einkaufsliste" "einkaufsliste" /tmp/einkauf.txt
+expect "Butter steht auf der Liste" sh -c "curl -s -H 'authorization: Bearer $TOKEN' '$BASE/api/shortcut/list' | grep -q Butter"
+
+run_cli "Was gibt es heute" "heute"
+expect "„Was gibt es heute“ endet ohne Fehler" test ! -s "$OUT/run-heute.err"
+
+run_cli "Ich gehe einkaufen" "einkaufen"
+expect "„Ich gehe einkaufen“ endet ohne Fehler" test ! -s "$OUT/run-einkaufen.err"
+
+run_text "Kiepe" "teilen-text" "Zucker, Mehl"
+expect "Teilen an Kiepe: Zucker steht auf der Liste" sh -c "curl -s -H 'authorization: Bearer $TOKEN' '$BASE/api/shortcut/list' | grep -q Zucker"
+
+printf 'Linsensuppe\n\nZutaten\n200 g rote Linsen\n1 Zwiebel\n2 Karotten\n\nZubereitung\n1. Zwiebel und Karotten klein schneiden und in Öl andünsten.\n2. Linsen und Brühe dazugeben und 20 Minuten köcheln lassen.\n' > /tmp/rezept.txt
+run_text "Rezept an Kiepe" "rezept" "$(cat /tmp/rezept.txt)"
+expect "Rezept „Linsensuppe“ ist in Kiepe" sh -c "curl -s -H 'authorization: Bearer $TOKEN' '$BASE/api/shortcut/recipes?q=Linsen' | grep -q Linsensuppe"
+
+printf 'LIDL\nBananen 1,99 A\nMilch 1,19 A\nSUMME 3,18\n05.12.2026\n' > /tmp/bon.txt
+cupsfilter /tmp/bon.txt > /tmp/bon.pdf 2>/dev/null
+run_cli "Bon an Kiepe" "bon" /tmp/bon.pdf
+expect "„Bon an Kiepe“ endet ohne Fehler" test ! -s "$OUT/run-bon.err"
+
+run_cli "Kiepe" "kiepe-menue"
+snap ende
+log "Fertig: $FAILS Prüfungen fehlgeschlagen"
+exit $FAILS

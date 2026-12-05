@@ -74,6 +74,17 @@ export class Shortcut {
     this.n = 0;
     this.opts = opts;
     this.usesInput = false;
+    this.questions = [];
+  }
+  /**
+   * Text, den die Kurzbefehle-App beim Hinzufügen einmal abfragt („Kurzbefehl einrichten“) und dann fest im
+   * Kurzbefehl behält (WFWorkflowImportQuestions). Ergebnis: Verweis auf den Text.
+   */
+  question(prompt, name = 'Text') {
+    const index = this.actions.length;
+    const ref = this.text('', name);
+    this.questions.push({ ActionIndex: index, Category: 'Parameter', ParameterKey: 'WFTextActionText', Text: prompt, DefaultValue: '' });
+    return ref;
   }
   uuid(salt = '') {
     const h = createHash('sha1').update(`${this.name}\u0000${this.n++}\u0000${salt}`).digest('hex').toUpperCase();
@@ -187,7 +198,7 @@ export class Shortcut {
       WFWorkflowMinimumClientVersionString: '900',
       WFWorkflowClientVersion: '2106.0.3',
       WFWorkflowIcon: { WFWorkflowIconStartColor: o.color ?? 4292093695, WFWorkflowIconGlyphNumber: o.glyph ?? 59828 },
-      WFWorkflowImportQuestions: [],
+      WFWorkflowImportQuestions: this.questions,
       WFWorkflowTypes: o.types ?? [],
       WFQuickActionSurfaces: [],
       WFWorkflowInputContentItemClasses: o.inputs ?? [],

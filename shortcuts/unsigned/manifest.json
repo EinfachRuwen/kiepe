@@ -4,32 +4,32 @@
     {
       "name": "Kiepe",
       "file": "Kiepe.shortcut",
-      "actions": 356
+      "actions": 302
     },
     {
       "name": "Auf die Einkaufsliste",
       "file": "Auf die Einkaufsliste.shortcut",
-      "actions": 53
+      "actions": 24
     },
     {
       "name": "Rezept an Kiepe",
       "file": "Rezept an Kiepe.shortcut",
-      "actions": 160
+      "actions": 131
     },
     {
       "name": "Bon an Kiepe",
       "file": "Bon an Kiepe.shortcut",
-      "actions": 111
+      "actions": 82
     },
     {
       "name": "Was gibt es heute",
       "file": "Was gibt es heute.shortcut",
-      "actions": 47
+      "actions": 18
     },
     {
       "name": "Ich gehe einkaufen",
       "file": "Ich gehe einkaufen.shortcut",
-      "actions": 44
+      "actions": 15
     }
   ]
 }

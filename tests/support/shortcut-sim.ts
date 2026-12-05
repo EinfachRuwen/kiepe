@@ -19,6 +19,20 @@ const OBJ = '￼';
 const short = (a: Action) => a.WFWorkflowActionIdentifier.replace(/^is\.workflow\.actions\./, '');
 const b64 = (bytes: Uint8Array) => { let s = ''; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); };
 
+/**
+ * Kurzbefehl „hinzufügen“ wie die Kurzbefehle-App: Antworten auf die Einrichtungsfragen (WFWorkflowImportQuestions)
+ * werden in die jeweilige Aktion geschrieben. Ergebnis: die Aktionen des eingerichteten Kurzbefehls.
+ */
+export function install(plist: { WFWorkflowActions: Action[]; WFWorkflowImportQuestions: Array<{ ActionIndex: number; ParameterKey: string }> }, answers: string[]): Action[] {
+  const actions: Action[] = JSON.parse(JSON.stringify(plist.WFWorkflowActions));
+  plist.WFWorkflowImportQuestions.forEach((q, i) => {
+    const a = actions[q.ActionIndex];
+    if (!a || !(q.ParameterKey in a.WFWorkflowActionParameters)) throw new Error(`Einrichtungsfrage ${i} zeigt ins Leere`);
+    a.WFWorkflowActionParameters[q.ParameterKey] = answers[i] ?? '';
+  });
+  return actions;
+}
+
 /** Parameter, ohne die eine Aktion nicht läuft (so wie die Kurzbefehle-App sie selbst immer schreibt). */
 export const REQUIRED: Record<string, string[]> = {
   'documentpicker.open': ['WFFile', 'WFGetFilePath'],
@@ -39,7 +53,8 @@ export function missingParams(a: Action): string[] {
   if (id === 'choosefrommenu' && p.WFControlFlowMode === 1) need.push('WFMenuItemTitle');
   if (id === 'documentpicker.save' && p.WFAskWhereToSave !== false) return ['WFAskWhereToSave: false'];
   if (id === 'documentpicker.open' && p.WFShowFilePicker !== false) return ['WFShowFilePicker: false'];
-  return need.filter((k) => p[k] === undefined || p[k] === null || p[k] === '');
+  // leere Text-Aktion ist erlaubt (die Einrichtungsfrage füllt sie beim Hinzufügen; ohne Antwort bleibt sie leer)
+  return need.filter((k) => p[k] === undefined || p[k] === null || (p[k] === '' && !(id === 'gettext' && k === 'WFTextActionText')));
 }
 
 export async function runShortcut(actions: Action[], env: SimEnv, input?: SimInput): Promise<SimResult> {
