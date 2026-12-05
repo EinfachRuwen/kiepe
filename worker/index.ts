@@ -14,7 +14,7 @@ import { invitationRoutes } from './routes/invitations';
 import { listRoutes } from './routes/lists';
 import { adminRoutes } from './routes/admin';
 import { quickAddRoutes } from './routes/quickadd';
-import { shortcutRoutes } from './routes/shortcut';
+import { shortcutFile, shortcutRoutes } from './routes/shortcut';
 import { recipeRoutes, publicRecipe } from './routes/recipes';
 import { extraRoutes, mealPlanIcs } from './routes/extras';
 import { formatMinutes, makeAheadStep } from '../shared/recipe/steps';
@@ -101,6 +101,7 @@ app.post('/share', async (c) => {
   return c.redirect(file && typeof file !== 'string' ? '/bons' : `/share?${q}`, 303);
 });
 app.get('/api/icons/:id', (c) => iconResponse(c.env, c.req.param('id')));
+app.get('/api/shortcut/file/:name', shortcutFile);
 
 // Öffentliche Rezept-Links: ohne Anmeldung lesbar
 app.get('/api/public/recipes/:token', async (c) => {

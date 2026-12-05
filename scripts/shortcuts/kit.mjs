@@ -22,6 +22,8 @@ export class Ref {
   key(k) { return new Ref(this.base, [...this.aggr, { Type: 'WFDictionaryValueVariableAggrandizement', DictionaryKey: k }]); }
   /** als bestimmter Typ (z. B. WFStringContentItem für Text). */
   as(cls) { return new Ref(this.base, [...this.aggr, { Type: 'WFCoercionVariableAggrandizement', CoercionItemClass: cls }]); }
+  /** Eigenschaft eines Inhalts (z. B. 'Name' eines Kontakts). */
+  prop(name) { return new Ref(this.base, [...this.aggr, { Type: 'WFPropertyVariableAggrandizement', PropertyName: name }]); }
   value() { return this.aggr.length ? { ...this.base, Aggrandizements: this.aggr } : { ...this.base }; }
 }
 
@@ -66,6 +68,8 @@ export function dict(obj) {
 
 /** Bedingungen der Aktion „Wenn“ (Zahlen wie in der Kurzbefehle-App). */
 export const COND = { is: 4, isNot: 5, beginsWith: 8, contains: 99, any: 100, empty: 101 };
+/** Bedingungen, die mit Text vergleichen */
+export const TEXT_CONDS = [4, 5, 8, 99];
 
 export class Shortcut {
   constructor(name, opts = {}) {
@@ -74,6 +78,17 @@ export class Shortcut {
     this.n = 0;
     this.opts = opts;
     this.usesInput = false;
+    this.questions = [];
+  }
+  /**
+   * Text, den die Kurzbefehle-App beim Hinzufügen einmal abfragt („Kurzbefehl einrichten“) und dann fest im
+   * Kurzbefehl behält (WFWorkflowImportQuestions). Ergebnis: Verweis auf den Text.
+   */
+  question(prompt, name = 'Text') {
+    const index = this.actions.length;
+    const ref = this.text('', name);
+    this.questions.push({ ActionIndex: index, Category: 'Parameter', ParameterKey: 'WFTextActionText', Text: prompt, DefaultValue: '' });
+    return ref;
   }
   uuid(salt = '') {
     const h = createHash('sha1').update(`${this.name}\u0000${this.n++}\u0000${salt}`).digest('hex').toUpperCase();
@@ -101,6 +116,8 @@ export class Shortcut {
   /** Text in eine Variable schreiben (über eine Text-Aktion). */
   setText(name, ...parts) { return this.set(name, this.text(parts)); }
   stop() { this.act('exit'); }
+  /** Wert aus einem Wörterbuch mit berechnetem Schlüssel („Wörterbuchwert abrufen“). */
+  getValue(dictRef, ...key) { return this.act('getvalueforkey', { WFInput: attachment(dictRef), WFGetDictionaryValueType: 'Value', WFDictionaryKey: txt(...key) }, 'Dictionary Value'); }
   dictionary(ref) { return this.act('detect.dictionary', { WFInput: attachment(ref) }, 'Dictionary'); }
   typeOf(ref) { return this.act('getitemtype', { WFInput: attachment(ref) }, 'Type'); }
   urls(ref) { return this.act('detect.link', { WFInput: txt(ref) }, 'URLs'); }
@@ -123,16 +140,26 @@ export class Shortcut {
   setClipboard(ref) { this.act('setclipboard', { WFInput: attachment(ref), WFLocalOnly: true }); }
 
   // ---------- Dateien (Ordner „Kurzbefehle“ in iCloud Drive bzw. auf dem Gerät) ----------
-  // „Datei sichern“ braucht seit iOS 14 den Ordner als Parameter, sonst bricht der Kurzbefehl mit „Wähle einen Wert
-  // für jeden Parameter in dieser Aktion“ ab. „Datei abrufen“ liest ohne Angabe aus dem Ordner „Kurzbefehle“
-  // (so schreibt es die Kurzbefehle-App selbst). Ordner wie von der App geschrieben, ohne die gerätespezifischen
-  // Kennungen (fileProviderDomainID, crossDeviceItemID): Der Typ „Shortcuts“ wird auf jedem Gerät aufgelöst.
-  getFile(path) { return this.act('documentpicker.open', { WFGetFilePath: tokenString(path), WFFileErrorIfNotFound: false, WFShowFilePicker: false }, 'File'); }
+  // Beide Aktionen brauchen den Ordner als Parameter (WFFile bzw. WFFolder). Fehlt er, bricht der Kurzbefehl ab:
+  // auf dem iPhone mit „Wähle einen Wert für jeden Parameter in dieser Aktion“, auf dem Mac mit „the selected
+  // location doesn't exist“ (beides auf echten Geräten gesehen). Ordner wie von der App geschrieben, ohne die
+  // gerätespezifischen Kennungen (fileProviderDomainID, crossDeviceItemID).
+  getFile(path) { return this.act('documentpicker.open', { WFFile: SHORTCUTS_FOLDER, WFGetFilePath: tokenString(path), WFFileErrorIfNotFound: false, WFShowFilePicker: false }, 'File'); }
   saveFile(ref, path) { this.act('documentpicker.save', { WFFolder: SHORTCUTS_FOLDER, WFInput: attachment(ref), WFAskWhereToSave: false, WFFileDestinationPath: tokenString(path), WFSaveFileOverwrite: true }, 'Saved File'); }
 
   // ---------- Ein- und Ausgabe ----------
   ask(prompt, { def, type = 'Text' } = {}) {
     return this.act('ask', { WFAskActionPrompt: txt(...[].concat(prompt)), WFInputType: type, ...(def !== undefined ? { WFAskActionDefaultAnswer: txt(...[].concat(def)) } : {}), WFAllowsMultilineText: false }, 'Provided Input');
+  }
+  /** Einem Inhalt einen Namen (mit Endung) geben, z. B. Text → „Kiepe.vcf“. */
+  setName(ref, name) { return this.act('setitemname', { WFInput: attachment(ref), WFName: txt(...[].concat(name)), WFDontIncludeFileExtension: false }, 'Renamed Item'); }
+  /**
+   * Auswahl aus Karten: vCard-Text → „Kiepe.vcf“ → als Kontakte wählen (Symbol, Titel, Unterzeile).
+   * Ergebnis: gewählte Karte(n); als Text (.as(TEXT)) ist das ihr Name.
+   */
+  chooseCards(vcardRef, prompt, multiple = false) {
+    const f = this.setName(this.text([vcardRef], 'Karten'), 'Kiepe.vcf');
+    return this.chooseList(f.as(CLS.contact), prompt, multiple);
   }
   chooseList(ref, prompt, multiple = false) {
     return this.act('choosefromlist', { WFInput: attachment(ref), WFChooseFromListActionPrompt: txt(...[].concat(prompt)), WFChooseFromListActionSelectMultiple: multiple, ...(multiple ? { WFChooseFromListActionSelectAll: false } : {}) }, 'Chosen Item');
@@ -159,6 +186,11 @@ export class Shortcut {
   // ---------- Ablauf ----------
   /** Wenn ref <cond> [wert] … sonst … */
   if(ref, cond, value, then, otherwise) {
+    // Textvergleich auf einem nachgeschlagenen Wörterbuchwert: die App kennt dessen Typ nicht und verlangt dann ein
+    // anderes Vergleichsfeld („Wähle einen Wert für jeden Parameter“, auf dem Mac nachgestellt) → erst in Text umwandeln
+    if (TEXT_CONDS.includes(COND[cond]) && ref.base.Type === 'ActionOutput' && ref.base.OutputName === 'Dictionary Value' && !ref.aggr.length) ref = ref.as(CLS.text);
+    // dasselbe für Schlüssel einer Antwort (antwort.key('state')): Wert erst über eine Text-Aktion als Text holen
+    if (TEXT_CONDS.includes(COND[cond]) && ref.aggr.some((a) => a.Type === 'WFDictionaryValueVariableAggrandizement')) ref = this.text([ref]);
     const g = this.uuid('if');
     const start = { GroupingIdentifier: g, WFControlFlowMode: 0, WFCondition: COND[cond], WFInput: { Type: 'Variable', Variable: attachment(ref) } };
     if (value !== undefined && value !== null) start.WFConditionalActionString = txt(...[].concat(value));
@@ -187,7 +219,7 @@ export class Shortcut {
       WFWorkflowMinimumClientVersionString: '900',
       WFWorkflowClientVersion: '2106.0.3',
       WFWorkflowIcon: { WFWorkflowIconStartColor: o.color ?? 4292093695, WFWorkflowIconGlyphNumber: o.glyph ?? 59828 },
-      WFWorkflowImportQuestions: [],
+      WFWorkflowImportQuestions: this.questions,
       WFWorkflowTypes: o.types ?? [],
       WFQuickActionSurfaces: [],
       WFWorkflowInputContentItemClasses: o.inputs ?? [],
@@ -222,4 +254,4 @@ export const toPlist = (obj) => `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTY
 export const COLOR = { red: 4282601983, orange: 4271458815, yellow: 4274264319, green: 4292093695, teal: 431817727, lightblue: 1440408063, blue: 463140863, violet: 2071128575, pink: 3980825855, gray: 3031607807 };
 export const GLYPH = { cart: 59828, utensils: 59863, list: 59445, book: 59465, document: 59726, euro: 59448, walking: 59812, sun: 59845, check: 59690, text: 61465 };
 /** Eingabetypen fürs Teilen-Menü */
-export const CLS = { url: 'WFURLContentItem', text: 'WFStringContentItem', rich: 'WFRichTextContentItem', web: 'WFSafariWebPageContentItem', pdf: 'WFPDFContentItem', image: 'WFImageContentItem', file: 'WFGenericFileContentItem', article: 'WFArticleContentItem' };
+export const CLS = { contact: 'WFContactContentItem', url: 'WFURLContentItem', text: 'WFStringContentItem', rich: 'WFRichTextContentItem', web: 'WFSafariWebPageContentItem', pdf: 'WFPDFContentItem', image: 'WFImageContentItem', file: 'WFGenericFileContentItem', article: 'WFArticleContentItem' };

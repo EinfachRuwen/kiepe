@@ -1,0 +1,25 @@
+# Echter Testlauf der fertigen Kurzbefehle auf einem Mac: Kiepe lokal starten, die signierten Kurzbefehle in
+# die Kurzbefehle-App importieren und ausführen (scripts/shortcuts/macos/e2e.sh). Protokoll und Bildschirmfotos
+# landen als Artefakt „kurzbefehle-macos“. Details: docs/KURZBEFEHLE.md → „Auf dem Mac prüfen“
+name: Kurzbefehle prüfen (macOS)
+# Nur von Hand starten (Actions → „Kurzbefehle prüfen (macOS)“ → Run workflow): Mac-Minuten sind teuer
+# (etwa 10× Linux). Ein voller Lauf dauert rund 12 Minuten.
+on:
+  workflow_dispatch:
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Kurzbefehle auf dem Mac ausführen
+        run: scripts/shortcuts/macos/e2e.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kurzbefehle-macos
+          path: out

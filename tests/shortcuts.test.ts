@@ -17,9 +17,9 @@ const KNOWN = new Set([
   'comment', 'gettext', 'setvariable', 'exit', 'detect.dictionary', 'getitemtype', 'detect.link', 'text.combine', 'text.replace', 'urlencode',
   'base64encode', 'gettextfrompdf', 'image.resize', 'image.convert', 'takephoto', 'format.date', 'getclipboard', 'setclipboard',
   'documentpicker.open', 'documentpicker.save', 'ask', 'choosefromlist', 'alert', 'notification', 'showresult', 'speaktext', 'openurl', 'share',
-  'downloadurl', 'conditional', 'choosefrommenu',
+  'downloadurl', 'conditional', 'choosefrommenu', 'setitemname', 'getvalueforkey',
 ]);
-const ROUTES = new Set(['hello', 'lists', 'add', 'list', 'check', 'notify', 'today', 'week', 'recipes', 'recipe', 'share']);
+const ROUTES = new Set(['hello', 'lists', 'add', 'list', 'check', 'notify', 'today', 'week', 'recipes', 'recipe', 'share', 'menu']);
 
 /** Alle Verweise (attachments, WFInput-Variablen) in einem Parameterbaum. */
 function refs(x: any, out: any[] = []): any[] {
@@ -51,15 +51,11 @@ describe.each(all.map((sc) => [sc.name, sc] as const))('Kurzbefehl „%s“', (_
     for (const [i, a] of acts.entries()) expect(missingParams(a), `${short(a)} #${i}`).toEqual([]);
   });
 
-  it('speichert die Verbindung im Ordner „Kurzbefehle“', () => {
-    const files = acts.filter((a) => short(a) === 'documentpicker.save');
-    expect(files.length).toBeGreaterThan(0);
-    for (const a of files) {
-      const p = a.WFWorkflowActionParameters;
-      const folder = p.WFFolder;
-      expect(folder.fileLocation).toMatchObject({ WFFileLocationType: 'Shortcuts', relativeSubpath: '' });
-      expect(folder).toMatchObject({ filename: 'Documents', displayName: 'Shortcuts' });
-    }
+  it('braucht keine Dateien, Ordner oder iCloud: der Code kommt aus der Einrichtungsfrage', () => {
+    expect(acts.filter((a) => short(a).startsWith('documentpicker'))).toEqual([]);
+    const q = sc.plist().WFWorkflowImportQuestions;
+    expect(q).toHaveLength(1);
+    expect(acts[q[0].ActionIndex].WFWorkflowActionParameters).toHaveProperty(q[0].ParameterKey, '');
   });
 
   it('schließt jeden Wenn- und Menü-Block und hat passende Menüeinträge', () => {
@@ -81,6 +77,19 @@ describe.each(all.map((sc) => [sc.name, sc] as const))('Kurzbefehl „%s“', (_
       }
     }
     expect(stack).toEqual([]);
+  });
+
+  it('wählt nie in einem „Sonst“-Zweig (Vorsicht nach Mac-Fehler: erst einfachen Fall erledigen und enden)', () => {
+    const stack: boolean[] = [];
+    for (const [i, a] of acts.entries()) {
+      const p = a.WFWorkflowActionParameters;
+      if (short(a) === 'conditional') {
+        if (p.WFControlFlowMode === 0) stack.push(false);
+        if (p.WFControlFlowMode === 1) stack[stack.length - 1] = true;
+        if (p.WFControlFlowMode === 2) stack.pop();
+      }
+      if (short(a) === 'choosefromlist') expect(stack.includes(true), `Auswahl #${i} im Sonst-Zweig`).toBe(false);
+    }
   });
 
   it('verweist nur auf Ergebnisse, die vorher entstehen, und auf gesetzte Variablen', () => {
@@ -143,7 +152,8 @@ describe.each(all.map((sc) => [sc.name, sc] as const))('Kurzbefehl „%s“', (_
 describe('Kurzbefehle insgesamt', () => {
   it('haben eindeutige Namen und die Version passt zur Schnittstelle', async () => {
     expect(new Set(all.map((s) => s.name)).size).toBe(all.length);
-    const { SHORTCUT_VERSION } = await import('../shared/shortcut');
+    const { SHORTCUT_VERSION, SHORTCUT_FILES } = await import('../shared/shortcut');
+    expect([...SHORTCUT_FILES]).toEqual(all.map((s) => s.name));
     expect(defs.VERSION).toBe(SHORTCUT_VERSION);
   });
 
@@ -156,6 +166,15 @@ describe('Kurzbefehle insgesamt', () => {
       expect(s.source, `${s.name} neu signieren`).toBe(await sha(unsigned));
       const file = await readFile(new URL(`../public/kurzbefehle/${encodeURIComponent(s.file)}`, import.meta.url));
       expect(new TextDecoder('latin1').decode(file.subarray(0, 4))).toBe('AEA1');
+    }
+  });
+
+  it('Mac-Skripte laufen auch mit der alten Bash 3.2 von macOS', async () => {
+    // Bash 3.2 liest „$name“ samt folgendem Nicht-ASCII-Zeichen als Variablennamen („step“: unbound variable)
+    for (const f of ['e2e.sh', 'experiment.sh']) {
+      const src = new TextDecoder().decode(await readFile(new URL(`../scripts/shortcuts/macos/${f}`, import.meta.url)));
+      const bad = src.split('\n').flatMap((l, i) => (/\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7F]/.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : []));
+      expect(bad, 'Variablen vor Umlauten/Anführungszeichen in ${…} setzen').toEqual([]);
     }
   });
 });

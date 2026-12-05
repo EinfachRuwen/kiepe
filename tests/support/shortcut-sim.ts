@@ -13,15 +13,29 @@ export interface SimEnv {
   answers?: Array<string | string[]>;
   photo?: Uint8Array;
 }
-export interface SimResult { shown: Array<{ kind: string; text: string; title?: string }>; opened: string[]; requests: Array<{ method: string; url: string; body?: any }>; shared: string[] }
+export interface SimResult { shown: Array<{ kind: string; text: string; title?: string }>; opened: string[]; requests: Array<{ method: string; url: string; body?: any }>; shared: string[]; /** gezeigte Auswahllisten (Karten mit Unterzeile) */ lists: Array<{ prompt: string; items: Array<{ name: string; sub?: string; photo?: boolean }> }> }
 
 const OBJ = '￼';
 const short = (a: Action) => a.WFWorkflowActionIdentifier.replace(/^is\.workflow\.actions\./, '');
 const b64 = (bytes: Uint8Array) => { let s = ''; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); };
 
+/**
+ * Kurzbefehl „hinzufügen“ wie die Kurzbefehle-App: Antworten auf die Einrichtungsfragen (WFWorkflowImportQuestions)
+ * werden in die jeweilige Aktion geschrieben. Ergebnis: die Aktionen des eingerichteten Kurzbefehls.
+ */
+export function install(plist: { WFWorkflowActions: Action[]; WFWorkflowImportQuestions: Array<{ ActionIndex: number; ParameterKey: string }> }, answers: string[]): Action[] {
+  const actions: Action[] = JSON.parse(JSON.stringify(plist.WFWorkflowActions));
+  plist.WFWorkflowImportQuestions.forEach((q, i) => {
+    const a = actions[q.ActionIndex];
+    if (!a || !(q.ParameterKey in a.WFWorkflowActionParameters)) throw new Error(`Einrichtungsfrage ${i} zeigt ins Leere`);
+    a.WFWorkflowActionParameters[q.ParameterKey] = answers[i] ?? '';
+  });
+  return actions;
+}
+
 /** Parameter, ohne die eine Aktion nicht läuft (so wie die Kurzbefehle-App sie selbst immer schreibt). */
 export const REQUIRED: Record<string, string[]> = {
-  'documentpicker.open': ['WFGetFilePath'],
+  'documentpicker.open': ['WFFile', 'WFGetFilePath'],
   'documentpicker.save': ['WFFolder', 'WFInput', 'WFFileDestinationPath'],
   setvariable: ['WFVariableName', 'WFInput'], gettext: ['WFTextActionText'], 'detect.dictionary': ['WFInput'], getitemtype: ['WFInput'],
   'detect.link': ['WFInput'], 'text.combine': ['text'], 'text.replace': ['WFInput', 'WFReplaceTextFind'], urlencode: ['WFInput'],
@@ -29,23 +43,51 @@ export const REQUIRED: Record<string, string[]> = {
   'format.date': ['WFDate'], setclipboard: ['WFInput'], choosefromlist: ['WFInput'], alert: ['WFAlertActionMessage'],
   notification: ['WFNotificationActionBody'], showresult: ['Text'], speaktext: ['WFText'], openurl: ['WFInput'], share: ['WFInput'],
   downloadurl: ['WFURL', 'WFHTTPMethod'], ask: ['WFAskActionPrompt'],
+  setitemname: ['WFInput', 'WFName'], getvalueforkey: ['WFInput', 'WFDictionaryKey'],
 };
+
+/** Eine Karte aus „Kiepe.vcf“ (so wie die Kurzbefehle-App sie als Kontakt zeigt). */
+export interface SimCard { __contact: string; sub: string; photo: boolean }
+const unescape = (s: string) => s.replace(/\\([\\,;])/g, '$1');
+/** vCard-Text → Karten (wie „Als Kontakte“). Wirft bei kaputten Karten, wie die App sie nicht anzeigen würde. */
+export function parseCards(text: string): SimCard[] {
+  const blocks = text.split(/^BEGIN:VCARD$/m).slice(1);
+  if (!blocks.length) throw new Error('Keine Karten im vCard-Text');
+  return blocks.map((b) => {
+    if (!/^END:VCARD$/m.test(b)) throw new Error('Karte ohne END:VCARD');
+    const field = (k: string) => b.match(new RegExp(`^${k}(?:;[^:\\n]*)?:(.*)$`, 'm'))?.[1];
+    const n = field('N');
+    const fn = field('FN');
+    if (n === undefined || fn === undefined) throw new Error(`Karte ohne N/FN: ${b.slice(0, 80)}`);
+    const name = unescape(fn);
+    if (unescape(n.replace(/;;;;$/, '')) !== name) throw new Error(`N und FN passen nicht: ${n} / ${fn}`);
+    return { __contact: name, sub: unescape((field('ORG') ?? '').replace(/;$/, '')), photo: /^PHOTO;ENCODING=b/m.test(b) };
+  });
+}
 export function missingParams(a: Action): string[] {
   const id = short(a);
   const p = a.WFWorkflowActionParameters;
   const need = [...(REQUIRED[id] ?? [])];
-  if (id === 'conditional' && p.WFControlFlowMode === 0) need.push('WFInput', 'WFCondition', ...([4, 5, 8, 99].includes(p.WFCondition) ? ['WFConditionalActionString'] : []));
+  if (id === 'conditional' && p.WFControlFlowMode === 0) {
+    need.push('WFInput', 'WFCondition', ...([4, 5, 8, 99].includes(p.WFCondition) ? ['WFConditionalActionString'] : []));
+    // Textvergleich auf rohem „Wörterbuchwert“: auf dem Mac nachgestellt → „Wähle einen Wert für jeden Parameter“
+    const r = p.WFInput?.Variable?.Value;
+    if ([4, 5, 8, 99].includes(p.WFCondition) && r?.Type === 'ActionOutput' && r.OutputName === 'Dictionary Value' && !r.Aggrandizements?.length) return ['WFInput: Wörterbuchwert erst in Text umwandeln'];
+    // ebenso ein Schlüssel einer Antwort (Wörterbuchwert über Variable): auf dem Mac „Wähle einen Wert…“ vor jeder Anzeige
+    if ([4, 5, 8, 99].includes(p.WFCondition) && r?.Aggrandizements?.some((x: any) => x.Type === 'WFDictionaryValueVariableAggrandizement')) return ['WFInput: Wörterbuchwert erst als Text holen'];
+  }
   if (id === 'choosefrommenu' && p.WFControlFlowMode === 0) need.push('WFMenuItems');
   if (id === 'choosefrommenu' && p.WFControlFlowMode === 1) need.push('WFMenuItemTitle');
   if (id === 'documentpicker.save' && p.WFAskWhereToSave !== false) return ['WFAskWhereToSave: false'];
   if (id === 'documentpicker.open' && p.WFShowFilePicker !== false) return ['WFShowFilePicker: false'];
-  return need.filter((k) => p[k] === undefined || p[k] === null || p[k] === '');
+  // leere Text-Aktion ist erlaubt (die Einrichtungsfrage füllt sie beim Hinzufügen; ohne Antwort bleibt sie leer)
+  return need.filter((k) => p[k] === undefined || p[k] === null || (p[k] === '' && !(id === 'gettext' && k === 'WFTextActionText')));
 }
 
 export async function runShortcut(actions: Action[], env: SimEnv, input?: SimInput): Promise<SimResult> {
   const out = new Map<string, unknown>();
   const vars = new Map<string, unknown>();
-  const res: SimResult = { shown: [], opened: [], requests: [], shared: [] };
+  const res: SimResult = { shown: [], opened: [], requests: [], shared: [], lists: [] };
   const answers = [...(env.answers ?? [])];
   const next = (what: string) => {
     if (!answers.length) throw new Error(`Keine Antwort mehr für: ${what}`);
@@ -70,6 +112,12 @@ export async function runShortcut(actions: Action[], env: SimEnv, input?: SimInp
     else throw new Error(`unbekannter Verweis ${r.Type}`);
     for (const ag of r.Aggrandizements ?? []) {
       if (ag.Type === 'WFDictionaryValueVariableAggrandizement') val = val && typeof val === 'object' ? (val as any)[ag.DictionaryKey] : undefined;
+      else if (ag.Type === 'WFCoercionVariableAggrandizement' && ag.CoercionItemClass === 'WFContactContentItem') {
+        if (!val || !(val as any).__named?.endsWith('.vcf')) throw new Error('Als Kontakte nur aus einer .vcf-Datei');
+        val = parseCards(asText((val as any).value));
+      } else if (ag.Type === 'WFCoercionVariableAggrandizement' && ag.CoercionItemClass === 'WFStringContentItem') val = asText(val);
+      else if (ag.Type === 'WFPropertyVariableAggrandizement' && ag.PropertyName === 'Name') val = Array.isArray(val) ? val.map((x: any) => x?.__contact ?? x?.__named ?? '') : (val as any)?.__contact ?? (val as any)?.__named ?? '';
+      else throw new Error(`Umwandlung ${ag.Type} kann der Simulator nicht`);
     }
     return val;
   };
@@ -77,6 +125,8 @@ export async function runShortcut(actions: Action[], env: SimEnv, input?: SimInp
     if (val === null || val === undefined) return '';
     if (Array.isArray(val)) return val.map(asText).join('\n');
     if (val instanceof Date) return val.toISOString();
+    if (typeof val === 'object' && (val as any).__contact !== undefined) return (val as any).__contact;
+    if (typeof val === 'object' && (val as any).__named !== undefined) return asText((val as any).value);
     if (typeof val === 'object') return (val as any).__file ? ((val as any).__file.text ?? '') : JSON.stringify(val);
     return String(val);
   };
@@ -137,11 +187,22 @@ export async function runShortcut(actions: Action[], env: SimEnv, input?: SimInp
       case 'choosefromlist': {
         const list = value(p.WFInput);
         if (!Array.isArray(list) || !list.length) throw new Error(`Auswahlliste leer: ${text(p.WFChooseFromListActionPrompt)}`);
-        const ans = next(`Auswahl „${text(p.WFChooseFromListActionPrompt)}“`);
-        for (const x of [].concat(ans as any)) if (!list.includes(x)) throw new Error(`„${x}“ steht nicht zur Auswahl: ${list.join(', ')}`);
-        result = p.WFChooseFromListActionSelectMultiple ? [].concat(ans as any) : ans;
+        const prompt = text(p.WFChooseFromListActionPrompt);
+        const names = list.map(asText);
+        res.lists.push({ prompt, items: list.map((x: any) => (x?.__contact !== undefined ? { name: x.__contact, sub: x.sub, photo: x.photo } : { name: asText(x) })) });
+        const ans = next(`Auswahl „${prompt}“ (${names.join(' | ')})`);
+        const pickOne = (x: string) => {
+          let k = names.indexOf(x);
+          if (k < 0) { const ks = names.flatMap((n, j) => (n.includes(x) ? [j] : [])); if (ks.length === 1) k = ks[0]; }
+          if (k < 0) throw new Error(`„${x}“ steht nicht zur Auswahl: ${names.join(', ')}`);
+          return list[k];
+        };
+        const picked = [].concat(ans as any).map(pickOne);
+        result = p.WFChooseFromListActionSelectMultiple ? picked : picked[0];
         break;
       }
+      case 'setitemname': result = { __named: text(p.WFName), value: value(p.WFInput) }; break;
+      case 'getvalueforkey': { const d = value(p.WFInput) as any; result = d && typeof d === 'object' ? d[text(p.WFDictionaryKey)] : undefined; break; }
       case 'alert': res.shown.push({ kind: 'alert', text: text(p.WFAlertActionMessage), title: text(p.WFAlertActionTitle) }); break;
       case 'notification': res.shown.push({ kind: 'notification', text: text(p.WFNotificationActionBody) }); break;
       case 'showresult': res.shown.push({ kind: 'result', text: text(p.Text) }); break;

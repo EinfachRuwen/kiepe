@@ -141,7 +141,7 @@ Clients mit eingebauter Remote-MCP-Unterstützung (z. B. Claude Code: `claude mc
 
 ### Fertige Kurzbefehle (iPhone, iPad, Mac)
 
-Kiepe bringt sechs fertige, signierte Kurzbefehle mit – damit fühlt sich Kiepe auf dem iPhone an wie eine App, ohne eine zu sein. In Kiepe **`/kurzbefehle`** öffnen (auch über Einstellungen → Integrationen → Siri & Kurzbefehle), **„Kiepe“ laden**, **Verbinden** tippen, fertig. Adresse und Token muss man nirgends abtippen.
+Kiepe bringt sechs fertige, signierte Kurzbefehle mit – damit fühlt sich Kiepe auf dem iPhone an wie eine App, ohne eine zu sein. In Kiepe **`/kurzbefehle`** öffnen (auch über Einstellungen → Integrationen → Siri & Kurzbefehle), **„Kiepe-Code kopieren“** und **„Kiepe“ laden** tippen, beim Hinzufügen den Code einfügen, fertig. Adresse und Token muss man nirgends abtippen.
 
 | Kurzbefehl | Was er kann |
 | --- | --- |

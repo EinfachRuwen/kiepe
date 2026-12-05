@@ -3,6 +3,7 @@
  * Die Kurzbefehle selbst bleiben schlank (siehe scripts/build-shortcuts.mjs); was geteilt wurde und was daraus
  * werden soll, entscheidet Kiepe hier. Ohne Datenbank, damit es sich gut testen lässt.
  */
+import { SHORTCUT_ICONS, type ShortcutIcon } from './shortcut-icons';
 import { parseRecipeText } from './recipe/textimport';
 import { parseReceiptText } from './receipt-text';
 
@@ -144,4 +145,42 @@ export function setupCode(url: string, token: string): string {
 }
 
 /** Version der Kurzbefehle; steigt, wenn sich die Dateien ändern (Kiepe meldet dann „Update verfügbar“). */
-export const SHORTCUT_VERSION = 1;
+export const SHORTCUT_VERSION = 2;
+/** Die fertigen Kurzbefehle (Dateien public/kurzbefehle/<Name>.shortcut, geladen über /api/shortcut/file/<Name>). */
+export const SHORTCUT_FILES = ['Kiepe', 'Auf die Einkaufsliste', 'Rezept an Kiepe', 'Bon an Kiepe', 'Was gibt es heute', 'Ich gehe einkaufen'] as const;
+export const shortcutFileUrl = (name: string) => `/api/shortcut/file/${encodeURIComponent(name)}`;
+
+// ---------- Karten-Menüs (vCards) ----------
+// Die Kurzbefehle zeigen Auswahllisten als „Kontakte“: jede Wahl ist eine Karte mit Symbol, Titel und Unterzeile.
+// Kiepe liefert die Karten als vCard-Text; der Kurzbefehl nennt ihn „Kiepe.vcf“ und lässt daraus wählen. Die
+// gewählte Karte liest er über ihren Namen zurück (bei Menüs über `keys`: Name → fester Schlüssel).
+
+export interface Card {
+  /** fester Schlüssel für Menüs (der Kurzbefehl verzweigt danach); Namen dürfen sich ändern und übersetzt sein */
+  key?: string;
+  name: string;
+  sub?: string;
+  icon?: ShortcutIcon;
+}
+
+/** Text für vCard-Felder: Zeilenumbrüche raus, \ , ; maskiert (RFC 2426). */
+const vtext = (s: string) => s.replace(/\s*[\r\n]+\s*/g, ' ').trim().replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;');
+
+/** Karten als vCard-Text (eine Karte je Wahl, Reihenfolge bleibt). */
+export function vcards(cards: Card[]): string {
+  return cards.map((c) => [
+    'BEGIN:VCARD', 'VERSION:3.0',
+    `N;CHARSET=utf-8:${vtext(c.name)};;;;`,
+    `FN;CHARSET=utf-8:${vtext(c.name)}`,
+    ...(c.sub ? [`ORG;CHARSET=utf-8:${vtext(c.sub)};`] : []),
+    ...(c.icon ? [`PHOTO;ENCODING=b;TYPE=PNG:${SHORTCUT_ICONS[c.icon]}`] : []),
+    'END:VCARD',
+  ].join('\n')).join('\n');
+}
+
+/** Karten-Menü für den Kurzbefehl: Überschrift, Karten, Name → Schlüssel. Namen müssen eindeutig sein. */
+export function cardMenu(title: string, cards: Card[]) {
+  const names = uniqueLabels(cards.map((c) => c.name.replace(/\s+/g, ' ').trim()));
+  const named = cards.map((c, i) => ({ ...c, name: names[i] }));
+  return { title, cards: vcards(named), names, keys: Object.fromEntries(named.filter((c) => c.key).map((c) => [c.name, c.key!])) };
+}
