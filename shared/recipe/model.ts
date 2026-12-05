@@ -49,12 +49,23 @@ export function emptyImport(): ImportedRecipe {
   return { ...emptyRecipe(), images: [], folders: [], tagColors: {}, sourceUid: null, warnings: [] };
 }
 
-const decodeEntities = (s: string): string => s
-  .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
-  .replace(/&frac12;/gi, '½').replace(/&frac14;/gi, '¼').replace(/&frac34;/gi, '¾').replace(/&deg;/gi, '°').replace(/&ndash;/gi, '–').replace(/&mdash;/gi, '—')
-  .replace(/&hellip;/gi, '…').replace(/&(?:bdquo|ldquo|rdquo);/gi, '"').replace(/&(?:lsquo|rsquo|sbquo);/gi, "'")
-  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Math.min(parseInt(n, 10), 0x10ffff)))
-  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(Math.min(parseInt(n, 16), 0x10ffff)));
+// Benannte Entities: alle aus Latin-1 (Umlaute, Akzente, ß …) und die üblichen Satzzeichen
+const LATIN1 = 'nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml'.split(' ');
+const ENTITIES: Record<string, string> = {
+  ...Object.fromEntries(LATIN1.map((n, i) => [n, String.fromCharCode(160 + i)])),
+  nbsp: ' ', amp: '&', quot: '"', apos: "'", lt: '<', gt: '>',
+  ndash: '–', mdash: '—', hellip: '…', bull: '•', euro: '€', trade: '™', minus: '−', thinsp: ' ', ensp: ' ', emsp: ' ', zwnj: '', zwj: '', shy: '',
+  bdquo: '"', ldquo: '"', rdquo: '"', lsquo: "'", rsquo: "'", sbquo: "'", laquo: '«', raquo: '»', lsaquo: '‹', rsaquo: '›',
+  frac13: '⅓', frac23: '⅔', frac15: '⅕', frac18: '⅛', frac38: '⅜', frac58: '⅝', frac78: '⅞', OElig: 'Œ', oelig: 'œ', Scaron: 'Š', scaron: 'š', Yuml: 'Ÿ',
+};
+/** HTML-Entities auflösen (eine Ebene; benannte, dezimale und hexadezimale). Unbekannte bleiben stehen. */
+const decodeEntities = (s: string): string => s.replace(/&(#\d{1,7}|#x[0-9a-f]{1,6}|[a-z][a-z0-9]{1,8});/gi, (m, e: string) => {
+  if (e[0] === '#') {
+    const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+  }
+  return ENTITIES[e] ?? ENTITIES[e.toLowerCase()] ?? m;
+});
 export { decodeEntities };
 
 /** Text bereinigen: HTML-Reste und Entities entfernen, Leerraum zusammenfassen. */

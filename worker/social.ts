@@ -5,9 +5,10 @@
 import type { Env } from './env';
 import { HttpError } from './util';
 import { assertPublicUrl, fetchImage, FETCH_HEADERS } from './net';
-import { importRecipe } from './recipes';
+import { importRecipe, loadPage, recipeFromPage } from './recipes';
+import { finishPage, pageText } from '../shared/recipe/html';
 import { verifyAiRecipe } from '../shared/recipe/verify';
-import { hasAI, socialRecipeAi, type Meter } from './ai';
+import { hasAI, socialRecipeAi, webRecipeAi, type Meter } from './ai';
 import { aiBudgetLeft } from './aiusage';
 import { PLATFORM_NAMES, detectPlatform, finishSocial, instagramShortcode, mergeOembed, parseSocialPage, recipeFromPost, recipeQuality, youtubeId, type Platform, type SocialPost } from '../shared/recipe/social';
 import type { ImportedRecipe } from '../shared/recipe/model';
@@ -129,7 +130,7 @@ export async function importAny(env: Env, url: string, meter: Meter, opt: Import
   assertPublicUrl(url);
   const resolved = await resolveShort(url);
   const platform = detectPlatform(resolved);
-  if (!platform) return importRecipe(resolved, opt.html);
+  if (!platform) return importWebsite(env, resolved, meter, opt);
 
   const post = await fetchPost(platform, resolved, opt.html);
   if (!post.caption.trim() && !post.links.length && !post.images.length) {
@@ -168,6 +169,42 @@ export async function importAny(env: Env, url: string, meter: Meter, opt: Import
   } else if (opt.ai !== 'off' && hasAI(env)) local.warnings.push('ai_budget');
   if (q === 0) local.warnings.push('no_recipe_in_caption');
   return local;
+}
+
+/**
+ * Normale Webseite: schema.org/Microdata zuerst (genau und kostenlos). Hat die Seite keine Rezeptdaten, ordnet Workers AI
+ * den Seitentext; ein Prüfschritt verwirft alles, was nicht wörtlich auf der Seite steht. Ohne KI bleibt der Text-Leser.
+ */
+async function importWebsite(env: Env, url: string, meter: Meter, opt: ImportOptions): Promise<ImportedRecipe> {
+  const page = await loadPage(url, opt.html);
+  let found: ReturnType<typeof recipeFromPage> | null = null;
+  let failure: unknown = null;
+  try { found = recipeFromPage(page, url); } catch (e) { failure = e; }
+  const structured = found && found.via !== 'text' && recipeQuality(found.recipe) >= 2;
+  const unreachable = failure instanceof HttpError && failure.code !== 'no_recipe';
+  if (structured || unreachable || opt.ai === 'off' || !hasAI(env)) { if (found) return found.recipe; throw failure; }
+  const text = pageText(page.html);
+  if (text.length < 120) { if (found) return found.recipe; throw failure; }
+  if (!(await aiBudgetLeft(env))) {
+    if (found) { found.recipe.warnings.push('ai_budget'); return found.recipe; }
+    throw failure;
+  }
+  try {
+    const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(page.html)?.[1]?.trim();
+    const ai = await webRecipeAi(env, { text, title }, meter);
+    // Vergleich nur mit einem echten Leser-Ergebnis (ohne Rezept hätte der Leser bloß Seitenreste gefunden)
+    const reader = found?.recipe ?? { ingredients: [], steps: [] };
+    const verdict = verifyAiRecipe(ai, text, reader);
+    if (!verdict.ok) console.warn('KI-Ergebnis (Webseite) verworfen:', verdict.problems.slice(0, 5).join(' | '));
+    else if (recipeQuality(ai) >= 2 && recipeQuality(ai) >= recipeQuality(reader)) {
+      const r = finishPage(ai, page.html, page.url, 'ai');
+      r.sourceUrl = assertPublicUrl(url).toString();
+      r.images = r.images.filter((x) => /^https?:/.test(x)).slice(0, 6);
+      return r;
+    }
+  } catch { /* KI-Fehler: Ergebnis ohne KI */ }
+  if (found) return found.recipe;
+  throw failure;
 }
 
 /** Link-Sammler, Shops, Musik und Plattformen sind keine Rezeptseiten. */
