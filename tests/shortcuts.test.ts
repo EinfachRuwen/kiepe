@@ -143,7 +143,8 @@ describe.each(all.map((sc) => [sc.name, sc] as const))('Kurzbefehl „%s“', (_
 describe('Kurzbefehle insgesamt', () => {
   it('haben eindeutige Namen und die Version passt zur Schnittstelle', async () => {
     expect(new Set(all.map((s) => s.name)).size).toBe(all.length);
-    const { SHORTCUT_VERSION } = await import('../shared/shortcut');
+    const { SHORTCUT_VERSION, SHORTCUT_FILES } = await import('../shared/shortcut');
+    expect([...SHORTCUT_FILES]).toEqual(all.map((s) => s.name));
     expect(defs.VERSION).toBe(SHORTCUT_VERSION);
   });
 

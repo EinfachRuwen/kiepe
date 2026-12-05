@@ -29,7 +29,7 @@ import { matchQuery, score, sortRecipes } from '../../shared/recipe/search';
 import { formatMinutes } from '../../shared/recipe/steps';
 import { resolveListRef } from '../../shared/quickadd';
 import { todayText } from '../../shared/today';
-import { SHORTCUT_VERSION, addDays, dayOr, detectShare, firstUrl, imageMime, itemLabel, sniffFile, splitChoices, uniqueLabels, weekText, type ShareAs } from '../../shared/shortcut';
+import { SHORTCUT_FILES, SHORTCUT_VERSION, addDays, dayOr, detectShare, firstUrl, imageMime, itemLabel, sniffFile, splitChoices, uniqueLabels, weekText, type ShareAs } from '../../shared/shortcut';
 import pkg from '../../package.json';
 
 export const shortcutRoutes = new Hono<AppEnv>();
@@ -313,3 +313,25 @@ shortcutRoutes.post('/share', async (c) => {
     }
   }
 });
+
+/**
+ * Download eines fertigen Kurzbefehls, ohne Anmeldung (die Dateien sind für alle gleich und enthalten nichts
+ * Persönliches). Über /api statt direkt /kurzbefehle/…: Den Pfad beantwortet immer der Worker selbst, weder der
+ * Service Worker der App noch die SPA-Rückfallseite können eine HTML-Seite unterschieben.
+ */
+export async function shortcutFile(c: Context<AppEnv>) {
+  const name = c.req.param('name') ?? '';
+  if (!(SHORTCUT_FILES as readonly string[]).includes(name)) throw new HttpError(404, 'not_found', 'Diesen Kurzbefehl gibt es nicht.');
+  const res = await c.env.ASSETS.fetch(new Request(new URL(`/kurzbefehle/${encodeURIComponent(name)}.shortcut`, c.req.url)));
+  const body = res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+  // signierte Kurzbefehle beginnen mit „AEA1“; alles andere (z. B. die Startseite als Rückfall) nie ausliefern
+  if (!body || body.length < 4 || String.fromCharCode(...body.subarray(0, 4)) !== 'AEA1') throw new HttpError(404, 'not_found', 'Der Kurzbefehl fehlt auf dem Server.');
+  return new Response(body, {
+    headers: {
+      'content-type': 'application/octet-stream',
+      'content-disposition': `attachment; filename="${name}.shortcut"; filename*=UTF-8''${encodeURIComponent(name)}.shortcut`,
+      'cache-control': 'no-cache',
+      'x-content-type-options': 'nosniff',
+    },
+  });
+}

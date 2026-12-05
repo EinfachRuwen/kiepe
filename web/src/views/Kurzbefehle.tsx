@@ -7,7 +7,7 @@ import { post } from '../api';
 import { getLang } from '../i18n';
 import { errorToast, toast } from '../store';
 import { Button, Glyph, copyText } from '../ui';
-import { setupCode } from '../../../shared/shortcut';
+import { setupCode, shortcutFileUrl } from '../../../shared/shortcut';
 
 const L = (de: string, en: string) => (getLang() === 'en' ? en : de);
 export const SHORTCUTS_PATH = '/kurzbefehle';
@@ -27,7 +27,7 @@ const MORE: Sc[] = [
   { name: 'Ich gehe einkaufen', icon: 'store', what: ['Sagt den anderen auf der Liste Bescheid und zeigt, was noch fehlt.', 'Lets the others on the list know and shows what is still missing.'], say: ['„Ich gehe einkaufen“', '“Ich gehe einkaufen”'], how: ['Passt als Automation „Wenn ich beim Supermarkt ankomme“.', 'Works well as an “When I arrive at the supermarket” automation.'] },
 ];
 const NAMES = [MAIN, ...MORE].map((s) => s.name);
-const fileUrl = (name: string) => `${SHORTCUTS_PATH}/${encodeURIComponent(name)}.shortcut`;
+const fileUrl = shortcutFileUrl;
 /** Als App auf dem Home-Bildschirm lädt iOS nichts herunter: dann in Safari öffnen (target=_blank). */
 const standalone = () => (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches;
 const dl = (name: string) => ({ href: fileUrl(name), download: `${name}.shortcut`, ...(standalone() ? { target: '_blank', rel: 'noopener' } : {}) });

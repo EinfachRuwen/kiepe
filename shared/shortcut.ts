@@ -145,3 +145,6 @@ export function setupCode(url: string, token: string): string {
 
 /** Version der Kurzbefehle; steigt, wenn sich die Dateien ändern (Kiepe meldet dann „Update verfügbar“). */
 export const SHORTCUT_VERSION = 1;
+/** Die fertigen Kurzbefehle (Dateien public/kurzbefehle/<Name>.shortcut, geladen über /api/shortcut/file/<Name>). */
+export const SHORTCUT_FILES = ['Kiepe', 'Auf die Einkaufsliste', 'Rezept an Kiepe', 'Bon an Kiepe', 'Was gibt es heute', 'Ich gehe einkaufen'] as const;
+export const shortcutFileUrl = (name: string) => `/api/shortcut/file/${encodeURIComponent(name)}`;

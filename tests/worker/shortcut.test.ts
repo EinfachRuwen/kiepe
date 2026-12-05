@@ -5,6 +5,7 @@ import { createList, listDetail } from '../../worker/lists';
 import { sha256 } from '../../worker/util';
 import { detectShare, firstUrl, looksLikeRecipe, looksLikeReceipt, setupCode, sniffFile, splitChoices, uniqueLabels, weekText } from '../../shared/shortcut';
 import worker from '../../worker/index';
+import { readFile } from 'node:fs/promises';
 
 const user = { id: 'u1', email: 'a@example.org', name: 'Ada', role: 'admin', lang: 'de', theme: 'system', email_verified: 1, notify_push: 0, notify_digest: 0, default_list_id: null, created_at: 0 } as const;
 const ctx = { waitUntil: () => undefined, passThroughOnException: () => undefined } as any;
@@ -137,5 +138,35 @@ describe.skipIf(!hasSqlite)('Kurzbefehle: /api/shortcut', () => {
     expect(r.message).toBeTruthy();
     const anon = await worker.fetch(new Request('https://kiepe.example/api/shortcut/hello'), env, ctx);
     expect(anon.status).toBe(401);
+  });
+});
+
+describe.skipIf(!hasSqlite)('Kurzbefehle: Download', () => {
+  // ASSETS wie auf Cloudflare: Dateien aus public/, sonst (SPA-Rückfall) die Startseite als HTML
+  const assets = {
+    fetch: async (req: Request) => {
+      const path = decodeURIComponent(new URL(req.url).pathname);
+      try { return new Response(await readFile(new URL(`../../public${path}`, import.meta.url) as any)); } catch { return new Response('<!doctype html><html></html>', { headers: { 'content-type': 'text/html' } }); }
+    },
+  };
+  let env: any;
+  beforeEach(async () => { ({ env } = createEnv()); await migrate(env.DB); env.ASSETS = assets; });
+  const get = (path: string) => worker.fetch(new Request(`https://kiepe.example${path}`), env, ctx);
+
+  it('liefert jeden Kurzbefehl ohne Anmeldung als Download aus', async () => {
+    const { SHORTCUT_FILES, shortcutFileUrl } = await import('../../shared/shortcut');
+    for (const name of SHORTCUT_FILES) {
+      const r = await get(shortcutFileUrl(name));
+      expect(r.status, name).toBe(200);
+      expect(r.headers.get('content-type')).toBe('application/octet-stream');
+      expect(r.headers.get('content-disposition')).toContain(`filename="${name}.shortcut"`);
+      expect(new TextDecoder().decode(new Uint8Array(await r.arrayBuffer()).subarray(0, 4))).toBe('AEA1');
+    }
+  });
+
+  it('gibt nie eine HTML-Seite als Kurzbefehl aus', async () => {
+    expect((await get('/api/shortcut/file/Unbekannt')).status).toBe(404);
+    env.ASSETS = { fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) };
+    expect((await get('/api/shortcut/file/Kiepe')).status).toBe(404);
   });
 });
