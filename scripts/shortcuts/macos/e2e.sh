@@ -109,6 +109,24 @@ end run
 AS
 }
 
+# run <Name> <Bezeichnung> [Eingabedatei]: startet, beantwortet Dialoge, sammelt Ausgabe und Fehler
+run() {
+  local name="$1" label="$2" input="${3:-}"
+  log "▶ $label"
+  if [ -n "$input" ]; then shortcuts run "$name" -i "$input" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" & else shortcuts run "$name" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" & fi
+  local pid=$!
+  for i in $(seq 1 15); do
+    sleep 3
+    kill -0 $pid 2>/dev/null || break
+    snap "$label-$i"
+    dialogs > "$OUT/dialog-$label-$i.txt"
+    r=$(click_any "Always Allow" "Immer erlauben" "Allow" "Erlauben" "OK" "Done" "Fertig"); [ -n "$r" ] && log "  $r"
+  done
+  if kill -0 $pid 2>/dev/null; then log "  hängt noch, abgebrochen"; snap "$label-haengt"; dialogs > "$OUT/dialog-$label-haengt.txt"; kill $pid; fi
+  wait $pid; local st=$?
+  log "  Ende mit Status $st; Ausgabe: $(head -c 300 "$OUT/run-$label.out" | tr '\n' ' ') Fehler: $(head -c 500 "$OUT/run-$label.err" | tr '\n' ' ')"
+}
+
 # ---------- 1. Kiepe-Server ----------
 log "Kiepe bauen und starten"
 npm ci --no-audit --no-fund >/dev/null 2>&1 && npm run build >/dev/null 2>&1 || { log "Build fehlgeschlagen"; exit 1; }
@@ -124,6 +142,9 @@ TOKEN=$(curl -s -b /tmp/jar -H "x-csrf-token: $CSRF" -H 'content-type: applicati
 CODE=$(node -e 'console.log(JSON.stringify({kiepe:"setup",url:process.argv[1],token:process.argv[2]}))' "$BASE" "$TOKEN")
 curl -s -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{"text":"Milch, Brot, Eier"}' "$BASE/api/shortcut/add" > /dev/null
 log "Server läuft, Token angelegt"
+
+# Versuche (einzelne Fähigkeiten)
+source scripts/shortcuts/macos/experiment.sh
 
 # Ordner „Kurzbefehle“ wie auf einem iPhone mit iCloud Drive (auf dem Test-Mac ist niemand bei iCloud angemeldet)
 mkdir -p "$HOME/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents"
@@ -145,24 +166,6 @@ snap import
 shortcuts list > "$OUT/list.txt" 2>&1; log "Bibliothek: $(tr '\n' '|' < "$OUT/list.txt")"
 
 # ---------- 3. Ausführen ----------
-# run <Name> <Bezeichnung> [Eingabedatei]: startet, beantwortet Dialoge, sammelt Ausgabe und Fehler
-run() {
-  local name="$1" label="$2" input="${3:-}"
-  log "▶ $label"
-  if [ -n "$input" ]; then shortcuts run "$name" -i "$input" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" & else shortcuts run "$name" > "$OUT/run-$label.out" 2> "$OUT/run-$label.err" & fi
-  local pid=$!
-  for i in $(seq 1 15); do
-    sleep 3
-    kill -0 $pid 2>/dev/null || break
-    snap "$label-$i"
-    dialogs > "$OUT/dialog-$label-$i.txt"
-    r=$(click_any "Always Allow" "Immer erlauben" "Allow" "Erlauben" "OK" "Done" "Fertig"); [ -n "$r" ] && log "  $r"
-  done
-  if kill -0 $pid 2>/dev/null; then log "  hängt noch, abgebrochen"; snap "$label-haengt"; dialogs > "$OUT/dialog-$label-haengt.txt"; kill $pid; fi
-  wait $pid; local st=$?
-  log "  Ende mit Status $st; Ausgabe: $(head -c 300 "$OUT/run-$label.out" | tr '\n' ' ') Fehler: $(head -c 500 "$OUT/run-$label.err" | tr '\n' ' ')"
-}
-
 echo -n "$CODE" | pbcopy
 run "Was gibt es heute" "1-einrichten-zwischenablage"
 log "Verbindungsdatei: $(find "$HOME/Library" -name 'kiepe-verbindung.txt' 2>/dev/null | head -3 | tr '\n' ' ')"
