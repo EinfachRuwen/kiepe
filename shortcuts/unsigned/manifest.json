@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "shortcuts": [
+    {
+      "name": "Kiepe",
+      "file": "Kiepe.shortcut",
+      "actions": 356
+    },
+    {
+      "name": "Auf die Einkaufsliste",
+      "file": "Auf die Einkaufsliste.shortcut",
+      "actions": 53
+    },
+    {
+      "name": "Rezept an Kiepe",
+      "file": "Rezept an Kiepe.shortcut",
+      "actions": 160
+    },
+    {
+      "name": "Bon an Kiepe",
+      "file": "Bon an Kiepe.shortcut",
+      "actions": 111
+    },
+    {
+      "name": "Was gibt es heute",
+      "file": "Was gibt es heute.shortcut",
+      "actions": 47
+    },
+    {
+      "name": "Ich gehe einkaufen",
+      "file": "Ich gehe einkaufen.shortcut",
+      "actions": 44
+    }
+  ]
+}

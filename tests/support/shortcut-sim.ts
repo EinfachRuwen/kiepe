@@ -1,0 +1,165 @@
+// Ein kleiner Nachbau der Kurzbefehle-App für Tests: führt die Aktionen eines erzeugten Kurzbefehls
+// (scripts/shortcuts/definitions.mjs) der Reihe nach aus. Webabfragen gehen an den echten Worker, Antworten auf
+// Fragen und Menüs kommen aus einem Drehbuch. So lassen sich ganze Abläufe (Einrichten, Teilen, Liste, Rezepte)
+// prüfen, ohne iPhone.
+type Action = { WFWorkflowActionIdentifier: string; WFWorkflowActionParameters: Record<string, any> };
+
+export interface SimInput { type: 'Text' | 'URL' | 'PDF' | 'Image' | 'Safari web page'; text?: string; bytes?: Uint8Array; pdfText?: string }
+export interface SimEnv {
+  fetch: (req: Request) => Promise<Response>;
+  files: Map<string, string>;
+  clipboard?: string;
+  /** Antworten für Fragen, Menüs und Auswahllisten, in Reihenfolge */
+  answers?: Array<string | string[]>;
+  photo?: Uint8Array;
+}
+export interface SimResult { shown: Array<{ kind: string; text: string; title?: string }>; opened: string[]; requests: Array<{ method: string; url: string; body?: any }>; shared: string[] }
+
+const OBJ = '￼';
+const short = (a: Action) => a.WFWorkflowActionIdentifier.replace(/^is\.workflow\.actions\./, '');
+const b64 = (bytes: Uint8Array) => { let s = ''; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); };
+
+export async function runShortcut(actions: Action[], env: SimEnv, input?: SimInput): Promise<SimResult> {
+  const out = new Map<string, unknown>();
+  const vars = new Map<string, unknown>();
+  const res: SimResult = { shown: [], opened: [], requests: [], shared: [] };
+  const answers = [...(env.answers ?? [])];
+  const next = (what: string) => {
+    if (!answers.length) throw new Error(`Keine Antwort mehr für: ${what}`);
+    return answers.shift()!;
+  };
+
+  // Blöcke: Anfang → Mitte(n) → Ende
+  const groups = new Map<string, number[]>();
+  actions.forEach((a, i) => {
+    const g = a.WFWorkflowActionParameters.GroupingIdentifier;
+    if (g) groups.set(g, [...(groups.get(g) ?? []), i]);
+  });
+
+  const inputValue = () => input ? (input.type === 'PDF' || input.type === 'Image' ? { __file: input } : input.text ?? '') : null;
+  const deref = (r: any): unknown => {
+    let val: any;
+    if (r.Type === 'ActionOutput') { if (!out.has(r.OutputUUID)) throw new Error(`Ergebnis fehlt: ${r.OutputName}`); val = out.get(r.OutputUUID); }
+    else if (r.Type === 'Variable') val = vars.get(r.VariableName);
+    else if (r.Type === 'ExtensionInput') val = inputValue();
+    else if (r.Type === 'Clipboard') val = env.clipboard ?? '';
+    else if (r.Type === 'CurrentDate') val = new Date('2026-12-07T10:00:00Z');
+    else throw new Error(`unbekannter Verweis ${r.Type}`);
+    for (const ag of r.Aggrandizements ?? []) {
+      if (ag.Type === 'WFDictionaryValueVariableAggrandizement') val = val && typeof val === 'object' ? (val as any)[ag.DictionaryKey] : undefined;
+    }
+    return val;
+  };
+  const asText = (val: unknown): string => {
+    if (val === null || val === undefined) return '';
+    if (Array.isArray(val)) return val.map(asText).join('\n');
+    if (val instanceof Date) return val.toISOString();
+    if (typeof val === 'object') return (val as any).__file ? ((val as any).__file.text ?? '') : JSON.stringify(val);
+    return String(val);
+  };
+  const text = (p: any): string => {
+    if (p === undefined || p === null) return '';
+    if (typeof p === 'string') return p;
+    if (p.WFSerializationType === 'WFTextTokenAttachment') return asText(deref(p.Value));
+    if (p.WFSerializationType === 'WFTextTokenString') {
+      const s: string = p.Value.string;
+      const at = p.Value.attachmentsByRange ?? {};
+      let o = '';
+      for (let i = 0; i < s.length; i++) o += s[i] === OBJ ? asText(deref(at[`{${i}, 1}`])) : s[i];
+      return o;
+    }
+    throw new Error(`Text nicht lesbar: ${JSON.stringify(p).slice(0, 100)}`);
+  };
+  const value = (p: any): unknown => p?.WFSerializationType === 'WFTextTokenAttachment' ? deref(p.Value) : text(p);
+  const dict = (p: any) => Object.fromEntries((p?.Value?.WFDictionaryFieldValueItems ?? []).map((it: any) => [it.WFKey.Value.string, it.WFItemType === 4 ? it.WFValue.Value : text(it.WFValue)]));
+  const hasValue = (val: unknown) => !(val === null || val === undefined || val === '' || (Array.isArray(val) && !val.length));
+
+  let i = 0;
+  let steps = 0;
+  const jumpToEnd = (g: string) => { const idx = groups.get(g)!; i = idx[idx.length - 1]; };
+  while (i < actions.length) {
+    if (++steps > 5000) throw new Error('Endlosschleife?');
+    const a = actions[i];
+    const p = a.WFWorkflowActionParameters;
+    const id = short(a);
+    let result: unknown;
+    switch (id) {
+      case 'comment': break;
+      case 'documentpicker.open': result = env.files.get(p.WFGetFilePath) ?? null; break;
+      case 'documentpicker.save': env.files.set(p.WFFileDestinationPath, asText(value(p.WFInput))); result = p.WFFileDestinationPath; break;
+      case 'detect.dictionary': {
+        const val = value(p.WFInput);
+        if (val && typeof val === 'object' && !(val as any).__file) result = val;
+        else { try { result = JSON.parse(asText(val)); } catch { result = {}; } }
+        break;
+      }
+      case 'setvariable': vars.set(p.WFVariableName, value(p.WFInput)); break;
+      case 'gettext': result = text(p.WFTextActionText); break;
+      case 'getitemtype': { const val = value(p.WFInput) as any; result = val?.__file ? val.__file.type : input && val === inputValue() ? input.type : 'Text'; break; }
+      case 'detect.link': result = [...text(p.WFInput).matchAll(/https?:\/\/\S+/g)].map((m) => m[0]); break;
+      case 'text.combine': { const val = value(p.text); result = Array.isArray(val) ? val.map(asText).join('\n') : asText(val); break; }
+      case 'text.replace': result = text(p.WFInput).replace(new RegExp(p.WFReplaceTextFind, p.WFReplaceTextCaseSensitive ? 'g' : 'gi'), p.WFReplaceTextReplace ?? ''); break;
+      case 'urlencode': result = encodeURIComponent(text(p.WFInput)); break;
+      case 'base64encode': { const val = value(p.WFInput) as any; result = val?.__file ? b64(val.__file.bytes) : val?.__photo ? b64(val.__photo) : btoa(unescape(encodeURIComponent(asText(val)))); break; }
+      case 'gettextfrompdf': { const val = value(p.WFInput) as any; result = val?.__file?.pdfText ?? ''; break; }
+      case 'image.resize': case 'image.convert': result = value(p.WFImage ?? p.WFInput); break;
+      case 'takephoto': result = { __photo: env.photo ?? new Uint8Array([0xff, 0xd8, 0xff, 0xe0]) }; break;
+      case 'format.date': result = '2026-12-07'; break;
+      case 'getclipboard': result = env.clipboard ?? ''; break;
+      case 'setclipboard': env.clipboard = asText(value(p.WFInput)); break;
+      case 'ask': { const ans = next(`Frage „${text(p.WFAskActionPrompt)}“`); result = ans; break; }
+      case 'choosefromlist': {
+        const list = value(p.WFInput);
+        if (!Array.isArray(list) || !list.length) throw new Error(`Auswahlliste leer: ${text(p.WFChooseFromListActionPrompt)}`);
+        const ans = next(`Auswahl „${text(p.WFChooseFromListActionPrompt)}“`);
+        for (const x of [].concat(ans as any)) if (!list.includes(x)) throw new Error(`„${x}“ steht nicht zur Auswahl: ${list.join(', ')}`);
+        result = p.WFChooseFromListActionSelectMultiple ? [].concat(ans as any) : ans;
+        break;
+      }
+      case 'alert': res.shown.push({ kind: 'alert', text: text(p.WFAlertActionMessage), title: text(p.WFAlertActionTitle) }); break;
+      case 'notification': res.shown.push({ kind: 'notification', text: text(p.WFNotificationActionBody) }); break;
+      case 'showresult': res.shown.push({ kind: 'result', text: text(p.Text) }); break;
+      case 'speaktext': res.shown.push({ kind: 'speak', text: text(p.WFText) }); break;
+      case 'openurl': res.opened.push(text(p.WFInput)); break;
+      case 'share': res.shared.push(asText(value(p.WFInput))); break;
+      case 'exit': return res;
+      case 'downloadurl': {
+        const url = text(p.WFURL);
+        const headers = dict(p.WFHTTPHeaders);
+        let body: any;
+        if (p.WFHTTPBodyType === 'JSON') { body = dict(p.WFJSONValues); headers['content-type'] = 'application/json'; }
+        res.requests.push({ method: p.WFHTTPMethod, url, body });
+        const r = await env.fetch(new Request(url, { method: p.WFHTTPMethod, headers, body: body ? JSON.stringify(body) : undefined }));
+        const t = await r.text();
+        try { result = JSON.parse(t); } catch { result = t; }
+        break;
+      }
+      case 'conditional': {
+        if (p.WFControlFlowMode === 0) {
+          const val = deref(p.WFInput.Variable.Value);
+          const s = asText(val).toLowerCase();
+          const cmp = p.WFConditionalActionString !== undefined ? text(p.WFConditionalActionString).toLowerCase() : '';
+          const ok = p.WFCondition === 100 ? hasValue(val) : p.WFCondition === 101 ? !hasValue(val) : p.WFCondition === 99 ? s.includes(cmp) : p.WFCondition === 4 ? s === cmp : p.WFCondition === 5 ? s !== cmp : p.WFCondition === 8 ? s.startsWith(cmp) : (() => { throw new Error(`Bedingung ${p.WFCondition}`); })();
+          if (!ok) {
+            const idx = groups.get(p.GroupingIdentifier)!;
+            i = idx.length === 3 ? idx[1] : idx[idx.length - 1]; // zum „Sonst“ bzw. Ende
+          }
+        } else if (p.WFControlFlowMode === 1) jumpToEnd(p.GroupingIdentifier); // Ende des Dann-Teils
+        break;
+      }
+      case 'choosefrommenu': {
+        if (p.WFControlFlowMode === 0) {
+          const ans = next(`Menü „${text(p.WFMenuPrompt)}“ (${p.WFMenuItems.join(' | ')})`) as string;
+          const hit = (p.WFMenuItems as string[]).find((x) => x === ans || x.includes(ans));
+          if (!hit) throw new Error(`Menüpunkt „${ans}“ fehlt: ${p.WFMenuItems.join(' | ')}`);
+          i = groups.get(p.GroupingIdentifier)!.find((k) => actions[k].WFWorkflowActionParameters.WFMenuItemTitle === hit)!;
+        } else if (p.WFControlFlowMode === 1) jumpToEnd(p.GroupingIdentifier); // nächster Fall: Menü zu Ende
+        break;
+      }
+      default: throw new Error(`Aktion ${id} kann der Simulator nicht`);
+    }
+    if (p.UUID) out.set(p.UUID, result);
+    i++;
+  }
+  return res;
+}

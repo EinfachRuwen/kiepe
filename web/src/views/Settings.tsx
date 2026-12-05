@@ -354,6 +354,11 @@ function SiriShortcuts() {
   return (
     <section>
       <details class="fold"><summary><h2><span class="sec-ico"><Glyph name="mic" size={18} /></span><span>{t('siri.title')}</span></h2><Glyph name="chevron" size={18} /></summary>
+      <a class="sc-promo" href="/kurzbefehle">
+        <span class="sc-ico"><Glyph name="sparkles" size={20} /></span>
+        <span class="grow"><strong>{getLang() === 'en' ? 'Ready-made shortcuts' : 'Fertige Kurzbefehle'}</strong><small>{getLang() === 'en' ? 'Kiepe like an app on iPhone: Siri, share sheet, list, recipes, receipts – download and connect with one tap.' : 'Kiepe wie eine App auf dem iPhone: Siri, Teilen-Menü, Liste, Rezepte, Bons – laden und mit einem Tipp verbinden.'}</small></span>
+        <Glyph name="chevron" size={18} />
+      </a>
       <p class="hint">{t('siri.hint')}</p>
       <Field label={t('siri.list')}>
         <select class="input" value={list.id} onChange={(e) => setListId((e.target as HTMLSelectElement).value)}>
