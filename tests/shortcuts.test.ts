@@ -51,12 +51,12 @@ describe.each(all.map((sc) => [sc.name, sc] as const))('Kurzbefehl „%s“', (_
     for (const [i, a] of acts.entries()) expect(missingParams(a), `${short(a)} #${i}`).toEqual([]);
   });
 
-  it('speichert die Verbindung im Ordner „Kurzbefehle“', () => {
-    const files = acts.filter((a) => short(a) === 'documentpicker.save');
+  it('liest und speichert die Verbindung im Ordner „Kurzbefehle“', () => {
+    const files = acts.filter((a) => short(a).startsWith('documentpicker'));
     expect(files.length).toBeGreaterThan(0);
     for (const a of files) {
       const p = a.WFWorkflowActionParameters;
-      const folder = p.WFFolder;
+      const folder = p.WFFile ?? p.WFFolder;
       expect(folder.fileLocation).toMatchObject({ WFFileLocationType: 'Shortcuts', relativeSubpath: '' });
       expect(folder).toMatchObject({ filename: 'Documents', displayName: 'Shortcuts' });
     }

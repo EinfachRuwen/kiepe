@@ -123,11 +123,11 @@ export class Shortcut {
   setClipboard(ref) { this.act('setclipboard', { WFInput: attachment(ref), WFLocalOnly: true }); }
 
   // ---------- Dateien (Ordner „Kurzbefehle“ in iCloud Drive bzw. auf dem Gerät) ----------
-  // „Datei sichern“ braucht seit iOS 14 den Ordner als Parameter, sonst bricht der Kurzbefehl mit „Wähle einen Wert
-  // für jeden Parameter in dieser Aktion“ ab. „Datei abrufen“ liest ohne Angabe aus dem Ordner „Kurzbefehle“
-  // (so schreibt es die Kurzbefehle-App selbst). Ordner wie von der App geschrieben, ohne die gerätespezifischen
-  // Kennungen (fileProviderDomainID, crossDeviceItemID): Der Typ „Shortcuts“ wird auf jedem Gerät aufgelöst.
-  getFile(path) { return this.act('documentpicker.open', { WFGetFilePath: tokenString(path), WFFileErrorIfNotFound: false, WFShowFilePicker: false }, 'File'); }
+  // Beide Aktionen brauchen den Ordner als Parameter (WFFile bzw. WFFolder). Fehlt er, bricht der Kurzbefehl ab:
+  // auf dem iPhone mit „Wähle einen Wert für jeden Parameter in dieser Aktion“, auf dem Mac mit „the selected
+  // location doesn't exist“ (beides auf echten Geräten gesehen). Ordner wie von der App geschrieben, ohne die
+  // gerätespezifischen Kennungen (fileProviderDomainID, crossDeviceItemID).
+  getFile(path) { return this.act('documentpicker.open', { WFFile: SHORTCUTS_FOLDER, WFGetFilePath: tokenString(path), WFFileErrorIfNotFound: false, WFShowFilePicker: false }, 'File'); }
   saveFile(ref, path) { this.act('documentpicker.save', { WFFolder: SHORTCUTS_FOLDER, WFInput: attachment(ref), WFAskWhereToSave: false, WFFileDestinationPath: tokenString(path), WFSaveFileOverwrite: true }, 'Saved File'); }
 
   // ---------- Ein- und Ausgabe ----------

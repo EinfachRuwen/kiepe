@@ -125,6 +125,11 @@ CODE=$(node -e 'console.log(JSON.stringify({kiepe:"setup",url:process.argv[1],to
 curl -s -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{"text":"Milch, Brot, Eier"}' "$BASE/api/shortcut/add" > /dev/null
 log "Server läuft, Token angelegt"
 
+# Ordner „Kurzbefehle“ wie auf einem iPhone mit iCloud Drive (auf dem Test-Mac ist niemand bei iCloud angemeldet)
+mkdir -p "$HOME/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents"
+log "Ordner: $(ls -d "$HOME/Library/Mobile Documents/"* 2>/dev/null | tr '\n' ' ')"
+defaults read com.apple.shortcuts > "$OUT/defaults-shortcuts.txt" 2>&1 || true
+
 # ---------- 2. Import ----------
 open -a Shortcuts; sleep 6
 while IFS= read -r name; do
@@ -163,4 +168,5 @@ run "Was gibt es heute" "1-einrichten-zwischenablage"
 log "Verbindungsdatei: $(find "$HOME/Library" -name 'kiepe-verbindung.txt' 2>/dev/null | head -3 | tr '\n' ' ')"
 run "Was gibt es heute" "2-was-gibt-es-heute"
 run "Ich gehe einkaufen" "3-ich-gehe-einkaufen"
+find "$HOME/Library" -maxdepth 6 -iname '*kiepe*' 2>/dev/null > "$OUT/kiepe-dateien.txt"
 log "Fertig"

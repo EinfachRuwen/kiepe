@@ -45,6 +45,22 @@
 			<string>is.workflow.actions.documentpicker.open</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
+				<key>WFFile</key>
+				<dict>
+					<key>fileLocation</key>
+					<dict>
+						<key>WFFileLocationType</key>
+						<string>Shortcuts</string>
+						<key>relativeSubpath</key>
+						<string></string>
+						<key>appContainerBundleIdentifier</key>
+						<string>com.apple.shortcuts</string>
+					</dict>
+					<key>filename</key>
+					<string>Documents</string>
+					<key>displayName</key>
+					<string>Shortcuts</string>
+				</dict>
 				<key>WFGetFilePath</key>
 				<dict>
 					<key>Value</key>

@@ -21,7 +21,7 @@ const b64 = (bytes: Uint8Array) => { let s = ''; bytes.forEach((b) => { s += Str
 
 /** Parameter, ohne die eine Aktion nicht läuft (so wie die Kurzbefehle-App sie selbst immer schreibt). */
 export const REQUIRED: Record<string, string[]> = {
-  'documentpicker.open': ['WFGetFilePath'],
+  'documentpicker.open': ['WFFile', 'WFGetFilePath'],
   'documentpicker.save': ['WFFolder', 'WFInput', 'WFFileDestinationPath'],
   setvariable: ['WFVariableName', 'WFInput'], gettext: ['WFTextActionText'], 'detect.dictionary': ['WFInput'], getitemtype: ['WFInput'],
   'detect.link': ['WFInput'], 'text.combine': ['text'], 'text.replace': ['WFInput', 'WFReplaceTextFind'], urlencode: ['WFInput'],
