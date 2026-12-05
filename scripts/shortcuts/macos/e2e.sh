@@ -414,7 +414,7 @@ run_steps() {
       r=$(choose_menu "${args[@]}"); [ -n "$r" ] && break
     done
     snap "$label-schritt$k"
-    log "  Schritt $k („$step“): ${r:-nicht gefunden}"
+    log "  Schritt $k („${step}“): ${r:-nicht gefunden}"
   done
   watch_run $pid "$label"
   wait $pid; local st=$?

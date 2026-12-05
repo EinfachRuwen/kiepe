@@ -36,18 +36,23 @@ Widerrufen: Einstellungen → API-Tokens → „Kurzbefehle (iPhone)“. Neu ver
 | **Was gibt es heute** | sagt, was heute auf dem Essensplan steht | Siri, HomePod, Automation um 17 Uhr |
 | **Ich gehe einkaufen** | sagt den anderen Bescheid und zeigt, was noch fehlt | Automation „Ankommen am Supermarkt“ |
 
-Das Menü von **Kiepe**:
+Das Menü von **Kiepe** besteht aus **Karten**: jede mit Symbol, Titel und einer Zeile mit dem aktuellen Stand.
 
-- ➕ **Etwas auf die Liste** – Freitext wie „2 kg Äpfel, Milch und Brot“; Mengen, Einheiten und Listen
-  („… auf die Drogerie-Liste“) erkennt Kiepe wie in der App.
-- 🛒 **Einkaufsliste** – zeigt die offenen Artikel (bei mehreren Listen erst die Auswahl); was man antippt, wird
-  abgehakt.
-- 🍽️ **Heute** – was heute gekocht wird, mit Zeit und Portionen; „Rezept öffnen“ springt in Kiepe.
-- 📅 **Essensplan** – die nächsten sieben Tage auf einen Blick.
-- 📖 **Rezepte** – suchen, dann anzeigen, Zutaten auf die Liste, heute/morgen kochen, „heute gekocht“, teilen
-  oder in Kiepe öffnen.
-- 🔗 **Rezept aus der Zwischenablage**, 📷 **Kassenbon fotografieren**, 📣 **Einkauf melden** (ich gehe
-  einkaufen, erledigt, fehlt noch was?, eigene Nachricht), ↗︎ **Kiepe öffnen**, ⚙️ **Verbindung**.
+- **Auf die Liste** – Freitext wie „2 kg Äpfel, Milch und Brot“; Mengen, Einheiten und Listen („… auf die
+  Drogerie-Liste“) erkennt Kiepe wie in der App.
+- **Einkaufsliste** – „7 offen · Einkauf“. Zeigt die offenen Artikel als Karten (Menge darunter, bei mehreren
+  Listen erst die Auswahl); was man ankreuzt, wird abgehakt.
+- **Heute** – „Linsensuppe · 30 Min“. Danach: Rezept öffnen, Zutaten auf die Liste, als gekocht vermerken. Ist
+  nichts geplant: „Rezept aussuchen“.
+- **Essensplan** – „3 von 7 Tagen geplant“, die nächsten sieben Tage auf einen Blick.
+- **Rezepte** – suchen, als Karten wählen (Zeit, Portionen), dann anzeigen, Zutaten auf die Liste, heute/morgen
+  kochen, „heute gekocht“, teilen oder in Kiepe öffnen.
+- **Rezept aus der Zwischenablage**, **Kassenbon fotografieren**, **Einkauf melden** (ich gehe einkaufen,
+  erledigt, fehlt noch was?, eigene Nachricht), **Kiepe öffnen**, **Verbindung**.
+- **Neue Kurzbefehle** – erscheint oben, wenn es eine neuere Fassung gibt; ein Tipp öffnet `/kurzbefehle`.
+
+Karten, Texte und Reihenfolge kommen von Kiepe selbst. Verbesserungen am Menü kommen deshalb meist ohne
+Neuladen der Kurzbefehle an.
 
 ### Erkennung beim Teilen
 
@@ -135,6 +140,15 @@ schreibt die Antwort in die Aktion. Danach liest der Kurzbefehl `url` und `token
 keine Datei mehr (`Datei abrufen`/`Datei sichern`): diese Aktionen scheitern ohne iCloud Drive oder fertig
 gewählten Ordner mit „Wähle einen Wert für jeden Parameter“ bzw. „selected location doesn't exist“.
 
+### Karten-Menüs (vCards)
+
+Auswahllisten zeigen die Kurzbefehle als „Kontakte“: Kiepe liefert vCard-Text (`shared/shortcut.ts` → `vcards`,
+`cardMenu`), der Kurzbefehl nennt ihn „Kiepe.vcf“ und lässt daraus wählen (`kit.mjs` → `chooseCards`). Jede Karte
+hat Name (`N`/`FN`), Unterzeile (`ORG`) und Symbol (`PHOTO`, PNG aus `shared/shortcut-icons.ts`, erzeugt mit
+`node scripts/shortcuts/icons.mjs` aus den Kiepe-Symbolen). Die Wahl kommt als Kontaktname zurück. Bei Menüs schlägt
+der Kurzbefehl damit in `keys` den festen Schlüssel nach (`Wörterbuchwert abrufen`) und verzweigt danach. So
+dürfen Namen übersetzt sein und sich ändern. Komma, Semikolon und Backslash werden nach RFC 2426 maskiert.
+
 ### Auf dem Mac prüfen
 
 Der Workflow **„Kurzbefehle prüfen (macOS)“** läuft bei jeder Änderung an den Kurzbefehlen (oder von Hand über
@@ -148,7 +162,11 @@ Der Workflow **„Kurzbefehle prüfen (macOS)“** läuft bei jeder Änderung an
 4. prüft zusätzlich, dass eine leer beantwortete Einrichtungsfrage ohne Fehler läuft.
 
 Protokoll (`log.txt`, ✅/❌ je Prüfung), Fenstertexte und Bildschirmfotos jedes Schritts liegen im Artefakt
-`kurzbefehle-macos` des Laufs.
+`kurzbefehle-macos` des Laufs. Ein Lauf dauert etwa 12 Minuten.
+
+Neue Technik zuerst klein ausprobieren: Versuchs-Kurzbefehle in `scripts/shortcuts/macos/experiment.mjs` und
+`experiment.sh` eintragen und die leere Datei `scripts/shortcuts/macos/nur-versuch` anlegen. Dann läuft auf dem
+Mac nur der Versuch (rund 4 Minuten). Danach die Datei wieder löschen.
 
 ### Schnittstelle `/api/shortcut/*`
 
@@ -159,14 +177,15 @@ Fehler kommen wie überall als `{ "error", "message" }`.
 | Aufruf | Zweck |
 | --- | --- |
 | `GET hello` | Verbindung prüfen: Name, Instanz, Version, darf schreiben, Listen |
-| `GET lists` | Listen zur Auswahl (`multi`: `yes`/`no`, `names`, `defaultList`) |
+| `GET menu?name=main\|today\|recipe\|saved\|notify\|photo\|connection` | Karten-Menü: `title`, `cards` (vCards), `names`, `keys` (Name → fester Schlüssel); `v=` Version des Kurzbefehls, `day=`, `recipe=`, `q=` |
+| `GET lists` | Listen zur Auswahl (`multi`: `yes`/`no`, `names`, `defaultList`, `cards`) |
 | `POST add` `{ text, list? }` | Freitext auf die Liste (wie `/api/add`) |
-| `GET list?list=` | offene Artikel (`labels`, `text`, `count`, `state`: `ok`/`empty`) |
+| `GET list?list=` | offene Artikel (`labels`, `names`, `cards`, `title`, `text`, `count`, `state`: `ok`/`empty`) |
 | `POST check` `{ list?, items \| all }` | abhaken (Zeilen aus `labels`, als Text mit Zeilenumbrüchen oder Liste) |
 | `POST notify` `{ type: going \| done \| add_request \| message, message?, list? }` | allen auf der Liste Bescheid sagen |
 | `GET today?day=JJJJ-MM-TT` | was heute gekocht wird (`text`, `open`) |
 | `GET week?from=JJJJ-MM-TT` | sieben Tage Essensplan als Text |
-| `GET recipes?q=` | Rezepte suchen (`labels`) |
+| `GET recipes?q=` | Rezepte suchen (`labels`, `cards`) |
 | `POST recipe` `{ recipe, action: show \| list \| today \| tomorrow \| cooked \| share \| open, day?, list?, servings? }` | etwas mit einem Rezept tun (`recipe`: Eintrag aus `labels` oder ID) |
 | `POST share` `{ text?, url?, file? (Base64), pdfText?, as: auto \| recipe \| receipt \| items, list? }` | Geteiltes einordnen und speichern (`kind`: `recipe`, `receipt`, `items`) |
 

@@ -155,4 +155,13 @@ describe('Kurzbefehle insgesamt', () => {
       expect(new TextDecoder('latin1').decode(file.subarray(0, 4))).toBe('AEA1');
     }
   });
+
+  it('Mac-Skripte laufen auch mit der alten Bash 3.2 von macOS', async () => {
+    // Bash 3.2 liest „$name“ samt folgendem Nicht-ASCII-Zeichen als Variablennamen („step“: unbound variable)
+    for (const f of ['e2e.sh', 'experiment.sh']) {
+      const src = new TextDecoder().decode(await readFile(new URL(`../scripts/shortcuts/macos/${f}`, import.meta.url)));
+      const bad = src.split('\n').flatMap((l, i) => (/\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7F]/.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : []));
+      expect(bad, 'Variablen vor Umlauten/Anführungszeichen in ${…} setzen').toEqual([]);
+    }
+  });
 });
