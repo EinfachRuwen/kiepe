@@ -9,6 +9,5 @@ while IFS= read -r name; do
   head -c 4 "$EXP/$name.shortcut" | grep -q AEA1 || { log "  ✗ nicht signiert"; continue; }
   install_shortcut "$EXP/$name.shortcut" "$name" ""
 done < $EXP.names
-run_steps "Test Wert" "versuch-wert"
-run_steps "Test Wahl" "versuch-wahl" "Heute"
-run_steps "Test Wenn" "versuch-wenn" "Heute"
+run_steps "Test Roh" "versuch-roh" "Heute"
+run_steps "Test Text" "versuch-text" "Heute"

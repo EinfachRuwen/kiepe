@@ -16,14 +16,12 @@ const make = (name, body) => {
   writeFileSync(`${dir}/${name}.plist`, toPlist({ ...sc.plist(), WFWorkflowOutputContentItemClasses: ['WFStringContentItem'] }));
   console.log(name);
 };
-make('Test Wert', (sc, d) => out(sc, 'Wert=[', sc.getValue(d.key('keys'), 'Heute'), ']'));
-make('Test Wahl', (sc, d) => {
-  const c = sc.chooseCards(d.key('cards'), 'Kiepe');
-  out(sc, 'Wahl=[', sc.getValue(d.key('keys'), c.as(CLS.text)), ']');
-});
-make('Test Wenn', (sc, d) => {
-  const c = sc.chooseCards(d.key('cards'), 'Kiepe');
-  sc.setText('Ergebnis', 'nein');
-  sc.if(c.as(CLS.text), 'is', [d.key('labels').key('today')], () => sc.setText('Ergebnis', 'ja'));
-  out(sc, 'Wenn=[', c.as(CLS.text), ' → ', v('Ergebnis'), ']');
-});
+for (const [name, coerce] of [['Test Roh', false], ['Test Text', true]]) {
+  make(name, (sc, d) => {
+    const c = sc.chooseCards(d.key('cards'), 'Kiepe');
+    const k = sc.getValue(d.key('keys'), c.as(CLS.text));
+    sc.setText('Ergebnis', 'nein');
+    sc.if(coerce ? k.as(CLS.text) : k, 'is', 'today', () => sc.setText('Ergebnis', 'ja'));
+    out(sc, name, '=[', v('Ergebnis'), ']');
+  });
+}
