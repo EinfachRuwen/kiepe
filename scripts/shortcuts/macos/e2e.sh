@@ -12,32 +12,32 @@ log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/log.txt"; }
 # Alle sichtbaren Fenster mit Texten und Knöpfen (für das Protokoll)
 dialogs() {
   osascript <<'AS' 2>&1
+on txt(e, k)
+  try
+    if k is "name" then return (name of e) as text
+    if k is "value" then return (value of e) as text
+    if k is "description" then return (description of e) as text
+  end try
+  return ""
+end txt
 set out to ""
 tell application "System Events"
   repeat with p in (every process whose background only is false)
     try
       repeat with w in (every window of p)
-        set out to out & "▶ " & (name of p) & " – " & (name of w as text) & linefeed
+        set out to out & "▶ " & (name of p) & " – " & my txt(w, "name") & linefeed
+        set es to {}
         try
-          repeat with e in (entire contents of w)
-            try
-              set r to role of e
-              if r is in {"AXStaticText", "AXButton", "AXTextField", "AXTextArea", "AXHeading"} then
-                set t to ""
-                try
-                  set t to (value of e) as text
-                end try
-                if t is "" or t is "missing value" then try
-                  set t to (title of e) as text
-                end try
-                if t is "" or t is "missing value" then try
-                  set t to (description of e) as text
-                end try
-                set out to out & "   " & r & ": " & t & linefeed
-              end if
-            end try
-          end repeat
+          set es to entire contents of w
         end try
+        repeat with e in es
+          try
+            set r to role of e
+            if r is in {"AXStaticText", "AXButton", "AXTextField", "AXTextArea", "AXHeading", "AXMenuItem", "AXCell"} then
+              set out to out & "   " & r & ": " & my txt(e, "name") & " | " & my txt(e, "value") & " | " & my txt(e, "description") & linefeed
+            end if
+          end try
+        end repeat
       end repeat
     end try
   end repeat
@@ -91,15 +91,15 @@ add_shortcut() {
 tell application "System Events" to tell process "Shortcuts"
   set frontmost to true
   set w to front window
-  set {wx, wy} to position of w
+  set {ox, oy} to position of w
   set out to ""
   repeat with e in (entire contents of w)
     try
       if role of e is "AXButton" then
-        set {bx, by} to position of e
-        set {bw, bh} to size of e
-        set out to out & ((bx - wx) as text) & "," & ((by - wy) as text) & " " & (bw as text) & "x" & (bh as text) & "; "
-        if (by - wy) > 80 and (by - wy) < 220 and (bx - wx) > 150 and bw > 70 and bw < 260 then
+        set {ex, ey} to position of e
+        set {ew, eh} to size of e
+        set out to out & ((ex - ox) as text) & "," & ((ey - oy) as text) & " " & (ew as text) & "x" & (eh as text) & "; "
+        if (ey - oy) > 80 and (ey - oy) < 220 and (ex - ox) > 150 and ew > 70 and ew < 260 then
           click e
           return "Add Shortcut geklickt (" & out & ")"
         end if
