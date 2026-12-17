@@ -8,6 +8,7 @@ import { hasData, isOnboarded, markOnboarded, needsOnboarding } from './lib/hint
 import { t } from './i18n';
 import { match, navigate, onLink, usePath } from './router';
 import { startServiceWorkerUpdates } from './lib/swupdate';
+import { pinViewport } from './lib/viewport';
 import { Button, Field, Glyph, Icon, Segmented, Sheet, Spinner, Toasts } from './ui';
 import { ListView } from './views/ListView';
 import { Login, Register, Reset, Setup, safeNext } from './views/Auth';
@@ -349,6 +350,7 @@ function Root() {
 
 applyDesign();
 applyA11y();
+pinViewport();
 void boot();
 render(<Root />, document.getElementById('app')!);
 

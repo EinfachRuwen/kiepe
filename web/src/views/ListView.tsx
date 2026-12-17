@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { scrollByY } from '../lib/viewport';
 import { applyQty, hasOpt, hasQty, splitSpec, suggestSpecs, toggleOpt } from '../../../shared/specs';
 import { categoryHue } from '../designs';
 import { recipesOfSpec } from '../../../shared/recipe/combine';
@@ -684,8 +685,8 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
     onPointerMove: (e) => {
       const d = dragRef.current;
       if (!d) return;
-      if (e.clientY < 80) window.scrollBy(0, -14);
-      else if (e.clientY > window.innerHeight - 80) window.scrollBy(0, 14);
+      if (e.clientY < 80) scrollByY(-14);
+      else if (e.clientY > window.innerHeight - 80) scrollByY(14);
       const over = (document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-item-id]') as HTMLElement | null)?.dataset.itemId;
       if (!over || over === d.id || !d.order.includes(over)) return;
       setDragBoth({ ...d, order: moveId(d.order, d.id, d.order.indexOf(over)) });

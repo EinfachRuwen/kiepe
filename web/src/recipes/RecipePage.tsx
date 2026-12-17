@@ -1,4 +1,5 @@
 // Rezeptseite: Skalieren (Portionen, Faktor, nach Zutat), Einheiten umrechnen, Zutaten abhaken, Schritte mit Timern.
+import { scrollToTop } from '../lib/viewport';
 import { ExtLinkButtons } from '../views/Extensions';
 import { useIngredientImage, IngImg } from '../lib/ingimg';
 import { sessionGet, sessionRemove, sessionSet } from '../lib/storage';
@@ -58,7 +59,7 @@ export function RecipePage({ id }: { id: string }) {
       }).catch((e) => { setFailed(true); errorToast(e); });
       return;
     }
-    void load(); rememberViewed(id); window.scrollTo(0, 0);
+    void load(); rememberViewed(id); scrollToTop();
   }, [id]);
   if (!r) return <div class="page">{failed ? <div class="r-none"><p>{rt('recipe.notFound')}</p><a href="/recipes">{rt('recipe.backToLib')}</a></div> : <Spinner />}</div>;
   return <RecipeView r={r} detail={detail} reload={load} />;
