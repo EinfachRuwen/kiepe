@@ -116,6 +116,14 @@ img { max-width: 100%; }
 
 /* ---------- Grundgerüst ---------- */
 .app { min-height: 100dvh; }
+/* Handy/Tablet: Nur <main> scrollt, das Dokument steht. Sonst lässt iOS (installierte Web-App) die festen Leisten
+   nach dem Scrollen oder der Tastatur mitten im Bild hängen. Wächter dazu: lib/viewport.ts */
+@media (max-width: 1023.98px) {
+  html:has(body .app > .content), body:has(.app > .content) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body:has(.app > .content) > #app, body:has(.app > .content) > #app > div { height: 100%; }
+  .app:has(> .content) { height: 100%; min-height: 0; }
+  .app > .content { height: 100%; overflow-y: auto; overflow-x: clip; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+}
 .content { padding: var(--s3) 20px calc(var(--nav-h) + var(--s6) + env(safe-area-inset-bottom)); max-width: 1440px; }
 @media (min-width: 720px) { .content { padding-inline: var(--s6); } }
 .sidebar { display: none; }

@@ -1,4 +1,5 @@
 import { STORE_TEMPLATES, templateForName, templateOrder } from '../../../shared/storeTemplates';
+import { scrollToTop } from '../lib/viewport';
 import { useEffect, useState } from 'preact/hooks';
 import { safeGet, safeSet } from '../lib/storage';
 import { applyUser, categoryName, errorToast, getState, addPosFor, iconStyle, logout, setAddPos, setIconStyle, setState, toast, useStore, type AddPos, type IconStyle } from '../store';
@@ -24,8 +25,8 @@ export function Settings() {
   const [open, setOpen] = useState<string | null>(fromHash);
   useEffect(() => { const f = () => setOpen(fromHash()); window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
   const show = (id: string) => open === id;
-  const pick = (id: string) => { history.pushState(null, '', '#' + id); setOpen(id); window.scrollTo({ top: 0 }); };
-  const back = () => { if (location.hash) history.back(); else setOpen(null); window.scrollTo({ top: 0 }); };
+  const pick = (id: string) => { history.pushState(null, '', '#' + id); setOpen(id); scrollToTop(); };
+  const back = () => { if (location.hash) history.back(); else setOpen(null); scrollToTop(); };
   const me = useStore((s) => s.me)!;
   const [start, setStartPref] = useState<'today' | 'list'>(safeGet('kiepe.start') === 'list' ? 'list' : 'today');
   const instance = useStore((s) => s.instance);

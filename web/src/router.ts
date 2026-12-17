@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { scrollToTop } from './lib/viewport';
 
 const subs = new Set<() => void>();
 
@@ -21,7 +22,7 @@ export function navigate(path: string, replace = false) {
   const update = () => {
     history[replace ? 'replaceState' : 'pushState'](null, '', path);
     subs.forEach((s) => s());
-    window.scrollTo(0, 0);
+    scrollToTop();
   };
   const doc = document as VTDoc;
   if (!doc.startViewTransition || reducedMotion()) { update(); return; }
