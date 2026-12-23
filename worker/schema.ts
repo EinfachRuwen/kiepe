@@ -16,6 +16,7 @@ import m0015 from '../migrations/0015_einstieg_erneut.sql';
 import m0016 from '../migrations/0016_erweiterungen.sql';
 import m0017 from '../migrations/0017_einkaeufe.sql';
 import m0018 from '../migrations/0018_artikel_und_produkte.sql';
+import m0019 from '../migrations/0019_app_anmeldung.sql';
 
 /**
  * Selbst-Migration: Kiepe legt sein Schema beim ersten Aufruf selbst an bzw. zieht neue Migrationen nach,
@@ -144,6 +145,11 @@ export const MIGRATIONS: Migration[] = [
     name: '0018_artikel_und_produkte.sql',
     sql: m0018,
     applied: async (db) => (await tableSql(db, 'product_aliases')) !== null && /\bnet_cents\b/.test((await tableSql(db, 'receipt_lines')) ?? '') && /\bproduct_id\b/.test((await tableSql(db, 'purchases')) ?? '') && /\bproduct_id\b/.test((await tableSql(db, 'prices')) ?? '') && (await indexExists(db, 'idx_articles_owner_norm', 'idx_products_article', 'idx_purchases_product', 'idx_prices_product', 'idx_receipt_lines_product')),
+  },
+  {
+    name: '0019_app_anmeldung.sql',
+    sql: m0019,
+    applied: async (db) => (await tableSql(db, 'oauth_codes')) !== null && (await tableSql(db, 'app_logins')) !== null && (await tableSql(db, 'app_inbox')) !== null && (await indexExists(db, 'idx_app_logins_refresh', 'idx_app_inbox_time')),
   },
 ];
 

@@ -10,7 +10,7 @@ import { createIcon, deleteIcon, listIcons } from '../icons';
 import { previewReset, resetIcons, restoreIcons } from '../iconreset';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
-import { auth, destroySession, PASSWORD_MIN, requireScope } from '../auth';
+import { auth, destroySession, PASSWORD_MIN, requireScope, isPersonal } from '../auth';
 import { audit, rateLimit } from '../db';
 import { hashPassword, verifyPassword } from '../crypto';
 import { HttpError, clientIp, now, randomId, sha256 } from '../util';
@@ -63,13 +63,14 @@ meRoutes.patch('/me', async (c) => {
 
 meRoutes.post('/me/password', async (c) => {
   const a = auth(c);
-  if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Nur in der App möglich');
+  if (!isPersonal(a)) throw new HttpError(403, 'session_only', 'Nur in der App möglich');
   const b = await parseBody(c, z.object({ current: z.string().max(200), next: z.string().min(PASSWORD_MIN).max(200) }));
   const row = await c.env.DB.prepare('SELECT password_hash FROM users WHERE id = ?').bind(a.user.id).first<{ password_hash: string }>();
   if (!row || !(await verifyPassword(b.current, row.password_hash))) throw new HttpError(400, 'wrong_password', 'Das aktuelle Passwort stimmt nicht');
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(await hashPassword(b.next), a.user.id),
     c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?').bind(a.user.id, a.sessionId ?? ''),
+    c.env.DB.prepare('DELETE FROM app_logins WHERE user_id = ? AND id != ?').bind(a.user.id, a.loginId ?? ''),
   ]);
   await audit(c.env, a.user.id, 'password_changed', a.user.id, undefined, clientIp(c.req.raw));
   return c.json({ ok: true });
@@ -78,7 +79,7 @@ meRoutes.post('/me/password', async (c) => {
 /** Nur in der App (Browser-Sitzung), nicht mit API-Tokens: Sitzungen, Push-Geräte, Bestätigungs-Mails. */
 function sessionOnly(c: Parameters<typeof auth>[0]) {
   const a = auth(c);
-  if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Nur in der App möglich');
+  if (!isPersonal(a)) throw new HttpError(403, 'session_only', 'Nur in der App möglich');
   return a;
 }
 
@@ -98,7 +99,10 @@ meRoutes.get('/me/sessions', async (c) => {
 meRoutes.post('/me/logout-others', async (c) => {
   // mit einem Token aufgerufen, wäre sessionId leer und es würden ALLE Sitzungen beendet
   const a = sessionOnly(c);
-  await c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?').bind(a.user.id, a.sessionId ?? '').run();
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?').bind(a.user.id, a.sessionId ?? ''),
+    c.env.DB.prepare('DELETE FROM app_logins WHERE user_id = ? AND id != ?').bind(a.user.id, a.loginId ?? ''),
+  ]);
   return c.json({ ok: true });
 });
 
@@ -161,7 +165,7 @@ meRoutes.post('/me/import', async (c) => {
 /** Konto löschen (mit Passwortbestätigung). Listen, die anderen gehören, bleiben erhalten. */
 meRoutes.post('/me/delete', async (c) => {
   const a = auth(c);
-  if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Nur in der App möglich');
+  if (!isPersonal(a)) throw new HttpError(403, 'session_only', 'Nur in der App möglich');
   const b = await parseBody(c, z.object({ password: z.string().max(200) }));
   const row = await c.env.DB.prepare('SELECT password_hash, role FROM users WHERE id = ?').bind(a.user.id).first<{ password_hash: string; role: string }>();
   if (!row || !(await verifyPassword(b.password, row.password_hash))) throw new HttpError(400, 'wrong_password', 'Das Passwort stimmt nicht');
@@ -340,7 +344,7 @@ meRoutes.post('/icons', async (c) => {
   await rateLimit(c.env, `icon:${a.user.id}`, 60, 3600e3);
   const b = await parseBody(c, z.object({ label: z.string().trim().min(1).max(60), forName: z.string().trim().max(120).nullish(), svg: z.string().max(60000).optional(), base64: z.string().max(260000).optional(), mime: z.string().max(40).optional(), ai: z.boolean().optional() }));
   const { ai, ...icon } = b;
-  return c.json(await createIcon(c.env, a.user.id, { ...icon, source: ai ? 'ai' : a.via === 'session' ? 'app' : 'api' }), 201);
+  return c.json(await createIcon(c.env, a.user.id, { ...icon, source: ai ? 'ai' : isPersonal(a) ? 'app' : 'api' }), 201);
 });
 meRoutes.delete('/icons/:id', async (c) => { await deleteIcon(c.env, requireScope(c, 'write').user.id, c.req.param('id')); return c.json({ ok: true }); });
 // Icons zurücksetzen: Vorschau, Ausführen (liefert die Sicherung für Rückgängig), Wiederherstellen
@@ -369,13 +373,13 @@ meRoutes.get('/stats', async (c) => {
 // ---------- API-Tokens ----------
 meRoutes.get('/tokens', async (c) => {
   const a = auth(c);
-  if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Nur in der App möglich');
+  if (!isPersonal(a)) throw new HttpError(403, 'session_only', 'Nur in der App möglich');
   const { results } = await c.env.DB.prepare('SELECT id, name, prefix, scopes, created_at, last_used_at, expires_at, revoked FROM api_tokens WHERE user_id = ? AND extension_id IS NULL ORDER BY created_at DESC').bind(a.user.id).all();
   return c.json({ tokens: results });
 });
 meRoutes.post('/tokens', async (c) => {
   const a = auth(c);
-  if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Nur in der App möglich');
+  if (!isPersonal(a)) throw new HttpError(403, 'session_only', 'Nur in der App möglich');
   const b = await parseBody(c, z.object({ name: z.string().trim().min(1).max(60), scopes: z.array(z.enum(['read', 'write'])).min(1), days: z.number().int().min(1).max(3650).nullable().optional() }));
   const token = `kp_${randomId(36)}`;
   const id = randomId();
@@ -386,7 +390,7 @@ meRoutes.post('/tokens', async (c) => {
 });
 meRoutes.delete('/tokens/:id', async (c) => {
   const a = auth(c);
-  if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Nur in der App möglich');
+  if (!isPersonal(a)) throw new HttpError(403, 'session_only', 'Nur in der App möglich');
   await c.env.DB.prepare('UPDATE api_tokens SET revoked = 1 WHERE id = ? AND user_id = ?').bind(c.req.param('id'), a.user.id).run();
   await audit(c.env, a.user.id, 'token_revoked', c.req.param('id'));
   return c.json({ ok: true });

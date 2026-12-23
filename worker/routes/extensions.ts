@@ -3,7 +3,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv, Env } from '../env';
-import { auth } from '../auth';
+import { auth, isPersonal } from '../auth';
 import { audit, rateLimit } from '../db';
 import { HttpError, baseUrl, clientIp, now, randomId, sha256 } from '../util';
 import { parseBody } from '../validate';
@@ -24,7 +24,7 @@ interface ExtRow {
 
 function sessionOnly(c: Parameters<typeof auth>[0]) {
   const a = auth(c);
-  if (a.via !== 'session') throw new HttpError(403, 'session_only', 'Erweiterungen lassen sich nur in der App verwalten');
+  if (!isPersonal(a)) throw new HttpError(403, 'session_only', 'Erweiterungen lassen sich nur in der App verwalten');
   return a;
 }
 

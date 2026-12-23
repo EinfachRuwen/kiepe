@@ -127,7 +127,11 @@ const CATEGORY: Record<string, SpecSuggestions> = {
 };
 const FALLBACK: SpecSuggestions = { qty: PCS.concat(['1 Packung', '500 g', '1 kg']), opts: BASE };
 
-function uniq(a: string[]): string[] { return [...new Set(a)]; }
+/** Doppelte weglassen, auch bei anderer Großschreibung („bio“ und „Bio“); die erste Schreibweise bleibt. */
+function uniq(a: string[]): string[] {
+  const seen = new Set<string>();
+  return a.filter((x) => { const k = x.toLowerCase(); return !seen.has(k) && !!seen.add(k); });
+}
 
 /** Vorschläge für einen Artikel (Name + Bereich). Ergebnis ist nie leer. */
 export function suggestSpecs(name: string, category?: string | null): SpecSuggestions {

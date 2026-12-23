@@ -47,6 +47,7 @@ import { safeGet, safeSet } from './lib/storage';
 import { patch, post } from './api';
 import { EXT_DOCS_PATH, ExtensionDocs } from './views/Extensions';
 import { SHORTCUTS_PATH, Kurzbefehle } from './views/Kurzbefehle';
+import { APP_AUTHORIZE_PATH, Authorize } from './views/AppLogin';
 
 function NewListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
@@ -244,6 +245,8 @@ function App() {
   // Schon angemeldet (z. B. gerade eben): zum gemerkten Ziel weiter statt auf die Startseite.
   // Früher landete man hier immer auf "/" und verlor dabei die Einladung, von der man kam.
   if (path === '/login' || path === '/register') { navigate(path === '/login' ? safeNext(new URLSearchParams(location.search).get('next')) : '/', true); return null; }
+  // Kiepe-App möchte sich anmelden: eigene Seite ohne Navigation
+  if (path === APP_AUTHORIZE_PATH) return <Authorize />;
   // Teilen-Ziel der installierten App: Links werden zum Rezept-Import, Text zur Liste
   if (path === '/share') {
     const p = new URLSearchParams(location.search);

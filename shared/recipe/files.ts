@@ -2,12 +2,12 @@
  * Dateien einlesen (Browser, beim Testen auch Node): ZIP-Archive, .crumb, .paprikarecipe(s), .melarecipe(s), JSON, Markdown, Text, HTML.
  * Liefert die gefundenen Rezepte samt Bildern (als data:-URL) – hochgeladen wird später.
  */
-import { gunzip, isGzip, isZip, listZip, readEntry } from './zip';
+import { gunzip, inMemory, isGzip, isZip, listZip, readEntry, type Sliceable } from './zip';
 import { recipesFromJson, recipesFromText } from './formats';
 import { parseRecipePage } from './html';
 import type { ImportedRecipe } from './model';
 
-export interface FileLike { name: string; size: number; slice: Blob['slice']; arrayBuffer: () => Promise<ArrayBuffer>; stream?: Blob['stream'] }
+export type FileLike = Sliceable & { name: string };
 export interface FileImportResult { recipes: ImportedRecipe[]; skipped: string[] }
 
 const TEXTY = /\.(crumb|json|melarecipe|md|markdown|txt|text|html?|jsonld)$/i;
@@ -17,7 +17,7 @@ function decode(b: Uint8Array): string {
 }
 
 async function fromBytes(name: string, b: Uint8Array, out: FileImportResult, depth: number, progress?: (n: number) => void): Promise<void> {
-  if (isZip(b)) { await fromZip(new Blob([b as unknown as ArrayBuffer]), out, depth + 1, progress); return; }
+  if (isZip(b)) { await fromZip(inMemory(b), out, depth + 1, progress); return; }
   if (isGzip(b)) { await fromBytes(name.replace(/\.gz$/i, ''), await gunzip(b), out, depth + 1, progress); return; }
   const text = decode(b);
   let found: ImportedRecipe[] = [];
@@ -28,7 +28,7 @@ async function fromBytes(name: string, b: Uint8Array, out: FileImportResult, dep
   if (found.length) { out.recipes.push(...found); progress?.(out.recipes.length); } else out.skipped.push(name);
 }
 
-async function fromZip(blob: Blob, out: FileImportResult, depth: number, progress?: (n: number) => void): Promise<void> {
+async function fromZip(blob: Sliceable, out: FileImportResult, depth: number, progress?: (n: number) => void): Promise<void> {
   if (depth > 3) return;
   const entries = await listZip(blob);
   for (const e of entries) {
@@ -45,7 +45,7 @@ export async function importFiles(files: FileLike[], progress?: (n: number) => v
   for (const f of files) {
     try {
       const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
-      if (isZip(head)) await fromZip(f as unknown as Blob, out, 0, progress);
+      if (isZip(head)) await fromZip(f, out, 0, progress);
       else await fromBytes(f.name, new Uint8Array(await f.arrayBuffer()), out, 0, progress);
     } catch {
       out.skipped.push(f.name);

@@ -1,0 +1,1 @@
+declare module 'upng-js' { const UPNG: { decode(b: ArrayBuffer): any; toRGBA8(img: any): ArrayBuffer[]; encode(bufs: ArrayBuffer[], w: number, h: number, colors: number): ArrayBuffer }; export default UPNG; }

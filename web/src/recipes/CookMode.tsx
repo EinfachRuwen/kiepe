@@ -17,6 +17,7 @@ import { formatIngredient, parseIngredient, type Ingredient } from '../../../sha
 import { findTimers, stepIngredientIndexes, structureSteps, timerLabel, type StepItem } from '../../../shared/recipe/steps';
 import { startTimer, unlockAudio } from './timers';
 import { TimerDock } from './TimerDock';
+import { voiceCommand, type Cmd } from './voiceCommand';
 
 type PublicRecipe = Omit<Recipe, 'id' | 'cookbookId'> & { id?: string };
 
@@ -242,17 +243,6 @@ function useWakeLock(on: boolean) {
 
 // ---------- Sprachsteuerung ----------
 const hasSpeechRecognition = () => typeof window !== 'undefined' && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
-type Cmd = 'next' | 'back' | 'timer' | 'repeat' | 'ingredients' | 'stop';
-export function voiceCommand(text: string): Cmd | null {
-  const t = text.toLowerCase();
-  if (/\b(weiter|nächste[rs]?|vor|next|forward|okay weiter)\b/.test(t)) return 'next';
-  if (/\b(zurück|vorherige[rs]?|back|previous)\b/.test(t)) return 'back';
-  if (/\b(timer|wecker|uhr stellen|start timer)\b/.test(t)) return 'timer';
-  if (/\b(wiederhol|nochmal|vorlesen|lies|repeat|read)\w*/.test(t)) return 'repeat';
-  if (/\b(zutaten|ingredients)\b/.test(t)) return 'ingredients';
-  if (/\b(stopp|stop|aus|ende|beenden)\b/.test(t)) return 'stop';
-  return null;
-}
 function useVoice(on: boolean, onCmd: (c: Cmd) => void, onFail: () => void) {
   const cb = useRef(onCmd);
   cb.current = onCmd;

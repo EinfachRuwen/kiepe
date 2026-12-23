@@ -2,6 +2,13 @@
 import { safeGet, safeSet } from './storage';
 import { moveId } from './reorder';
 
+/** Reihenfolge der Bereiche: die des Ladens (gelernt oder eigene), sonst die der Liste; nicht genannte folgen. */
+export function orderFor(detail: { list: { sectionOrder: string[]; store: { sectionOrder: string[] } | null } }, categories: { id: string }[]): string[] {
+  const own = detail.list.store?.sectionOrder?.length ? detail.list.store.sectionOrder : detail.list.sectionOrder;
+  const rest = categories.map((c) => c.id).filter((c) => !own.includes(c));
+  return [...new Set([...own, ...rest, 'other'])];
+}
+
 /** Gangnummern fortlaufend über die angezeigten Gänge (1, 2, 3 …). Lücken entstehen nur, wenn man leere Gänge mitzählt. */
 export function numberAisles<T extends { id: string }>(groups: T[]): Array<T & { n: number }> {
   return groups.map((g, i) => ({ ...g, n: i + 1 }));

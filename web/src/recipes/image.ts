@@ -44,3 +44,11 @@ export async function prepareImage(src: Blob, maxEdge = MAX_EDGE): Promise<Blob 
   if ('close' in bmp) bmp.close();
   return null;
 }
+
+/** Wie prepareImage, aber auch für data:-URLs und fremde Adressen (die holt der Server, sonst sperrt der Browser). */
+export async function prepareSource(src: Blob | string): Promise<Blob | null> {
+  if (typeof src !== 'string') return prepareImage(src);
+  if (src.startsWith('data:')) return prepareImage(await (await fetch(src)).blob());
+  const r = await fetch(`/api/recipes/image-proxy?url=${encodeURIComponent(src)}`, { credentials: 'same-origin' });
+  return r.ok ? prepareImage(await r.blob()) : null;
+}

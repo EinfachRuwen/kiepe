@@ -17,6 +17,7 @@ import { AiImageButton } from './AiImageButton';
 import { previewIconReset, runIconReset, type IconPreview } from '../lib/iconreset';
 import { APP_VERSION } from '../version';
 import { ExtensionsSection } from './Extensions';
+import { AppDevices } from './AppLogin';
 
 const GROUPS: [string, string, string][] = [['general', 'gear', 'group.general'], ['notify', 'bell', 'group.notify'], ['lists', 'list', 'group.lists'], ['integr', 'key', 'group.integr'], ['extensions', 'link', 'group.extensions'], ['account', 'shield', 'group.account']];
 
@@ -95,6 +96,7 @@ export function Settings() {
         <Learned />
       </div>
       <div class={'set-group-body lay-a'} id="grp-integr" hidden={!show('integr')}><h2 class="set-group-h">{t('group.integr')}</h2>
+        <AppDevices />
         <ApiTokens />
         <SiriShortcuts />
       </div>

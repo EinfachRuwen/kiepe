@@ -33,6 +33,8 @@ publicRoutes.get('/instance', async (c) => {
     vapidPublicKey: (await getVapidKeys(c.env)).publicKey,
     legal: publicLegal(s),
     version: pkg.version,
+    /** Kiepe-App: Anmeldung per OAuth wird unterstützt (Version der Schnittstelle) */
+    appLogin: 1,
   });
 });
 
@@ -202,6 +204,7 @@ publicRoutes.post('/auth/reset', async (c) => {
     c.env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(await hashPassword(body.password), row.user_id),
     c.env.DB.prepare('UPDATE email_tokens SET used = 1 WHERE token_hash = ?').bind(row.token_hash),
     c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(row.user_id),
+    c.env.DB.prepare('DELETE FROM app_logins WHERE user_id = ?').bind(row.user_id),
   ]);
   await audit(c.env, row.user_id, 'password_reset', row.user_id, undefined, clientIp(c.req.raw));
   const csrf = await createSession(c, row.user_id);

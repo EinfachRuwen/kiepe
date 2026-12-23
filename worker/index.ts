@@ -33,6 +33,7 @@ import { bumpLibraryRev, mayChangeLibrary } from './etag';
 import { blockedAt, budgetsFrom, guardDb, guardError, guardOf } from './d1guard';
 import { kindOfException, normalizePath, recordError } from './errors';
 import { dailyMaintenance } from './maintenance';
+import { oauthRoutes, oauthTokenRoutes } from './routes/oauth';
 import { extensionExchange, extensionRoutes } from './routes/extensions';
 import { withRequestContext } from './extensions';
 
@@ -166,6 +167,8 @@ app.get('/api/mealplan/calendar.ics', async (c) => {
 app.route('/api/guest', guestRoutes);
 // Erweiterung tauscht ihren Verbinden-Code gegen Token und Webhook-Schlüssel (ohne Sitzung)
 app.route('/api', extensionExchange);
+// Kiepe-App: Tokens holen und erneuern (ohne Sitzung)
+app.route('/api', oauthTokenRoutes);
 app.use('/api/*', authenticate);
 app.route('/api', publicRoutes);
 app.route('/api', meRoutes);
@@ -177,6 +180,7 @@ app.route('/api', invitationRoutes);
 app.route('/api', recipeRoutes);
 app.route('/api', extraRoutes);
 app.route('/api', extensionRoutes);
+app.route('/api', oauthRoutes);
 app.route('/api/lists', listRoutes);
 app.route('/api', quickAddRoutes);
 app.route('/api/shortcut', shortcutRoutes);
@@ -193,6 +197,9 @@ async function daily(env: Env) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(t),
     env.DB.prepare('DELETE FROM rate_limits WHERE reset_at < ?').bind(t),
+    env.DB.prepare('DELETE FROM oauth_codes WHERE expires_at < ?').bind(t - 864e5),
+    env.DB.prepare('DELETE FROM app_logins WHERE expires_at < ?').bind(t),
+    env.DB.prepare('DELETE FROM app_inbox WHERE created_at < ?').bind(t - 7 * 864e5),
     env.DB.prepare('DELETE FROM email_tokens WHERE expires_at < ?').bind(t),
     env.DB.prepare('DELETE FROM idempotency_keys WHERE created_at < ?').bind(t - 7 * 864e5),
     env.DB.prepare('DELETE FROM guest_links WHERE (revoked = 1 OR (expires_at IS NOT NULL AND expires_at < ?)) AND created_at < ?').bind(t - 30 * 864e5, t - 30 * 864e5),

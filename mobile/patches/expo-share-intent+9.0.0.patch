@@ -1,0 +1,44 @@
+diff --git a/node_modules/expo-share-intent/ios/ExpoShareIntentModule.swift b/node_modules/expo-share-intent/ios/ExpoShareIntentModule.swift
+index e52b6d0..dcdd8ae 100644
+--- a/node_modules/expo-share-intent/ios/ExpoShareIntentModule.swift
++++ b/node_modules/expo-share-intent/ios/ExpoShareIntentModule.swift
+@@ -173,6 +173,10 @@ public class ExpoShareIntentModule: Module {
+                         "appGroupIdentifier is nil `\(String(describing: appGroupIdentifier))`"
+                 ])
+         }
++        // SideStore und AltStore benennen App-Gruppen beim Signieren um
++        if let name = appGroupIdentifier, let signed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] {
++            return signed.first { $0 == name || $0.hasPrefix(name + ".") } ?? name
++        }
+         return appGroupIdentifier
+     }
+ 
+diff --git a/node_modules/expo-share-intent/plugin/build/ios/ShareExtensionViewController.swift b/node_modules/expo-share-intent/plugin/build/ios/ShareExtensionViewController.swift
+index f1f4b72..4c96c9f 100644
+--- a/node_modules/expo-share-intent/plugin/build/ios/ShareExtensionViewController.swift
++++ b/node_modules/expo-share-intent/plugin/build/ios/ShareExtensionViewController.swift
+@@ -10,7 +10,12 @@ import Social
+ import UIKit
+ 
+ class ShareViewController: UIViewController {
+-  let hostAppGroupIdentifier: String = "<GROUPIDENTIFIER>"
++  // SideStore und AltStore benennen App-Gruppen beim Signieren um und hinterlegen die neuen Namen in ALTAppGroups
++  let hostAppGroupIdentifier: String = {
++    let name = "<GROUPIDENTIFIER>"
++    let signed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
++    return signed.first { $0 == name || $0.hasPrefix(name + ".") } ?? name
++  }()
+   let shareProtocol: String = "<SCHEME>"
+   let sharedKey: String = "<SCHEME>ShareKey"
+   let hideView: Bool = <HIDEVIEW>
+@@ -44,6 +49,10 @@ class ShareViewController: UIViewController {
+   }
+ 
+   private func handleViewLoad() {
++    guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: hostAppGroupIdentifier) != nil else {
++      dismissWithError(message: "App-Gruppe fehlt. Installiere Kiepe mit Erweiterungen neu.")
++      return
++    }
+     Task {
+       guard let extensionContext = self.extensionContext,
+         let content = extensionContext.inputItems.first as? NSExtensionItem,
