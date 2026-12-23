@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 case "$PWD" in *" "*) echo "Der Pfad enthält Leerzeichen, damit kommt der iOS-Bau nicht zurecht. Bitte das Projekt woanders ablegen."; exit 1;; esac
 export KIEPE_BUILD="${KIEPE_BUILD:-$(date +%y%m%d%H)}" LANG=en_US.UTF-8 EXPO_NO_TELEMETRY=1
 [ -d ios ] && [ -z "${CLEAN:-}" ] || npx expo prebuild -p ios --no-install --clean
+# Sonst liegen die fertigen Bild-Bibliotheken beim zweiten Bau in der langsamen Entwicklungsfassung in der App
+export EXPO_PRECOMPILED_FLAVOR=release
 (cd ios && pod install)
 DATA="${DERIVED_DATA:-$PWD/ios/build}"
 xcodebuild -workspace ios/Kiepe.xcworkspace -scheme Kiepe -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
