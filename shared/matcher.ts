@@ -118,7 +118,8 @@ export class Matcher {
       for (const e of this.entries) {
         const t = e.folded;
         if (t.length > qf.length && t.startsWith(qf)) {
-          offer(e.item, 0.55 + 0.35 * (qf.length / t.length) + (e.primary ? 0.03 : 0), 'prefix');
+          // Der Name des Artikels schlägt ein Synonym: „karto“ meint Kartoffeln, nicht den Karton
+          offer(e.item, Math.min(0.89, 0.55 + 0.35 * (qf.length / t.length) + (e.primary ? 0.12 : 0)), 'prefix');
         } else if (qf.length > t.length && t.length >= 3 && qf.endsWith(t)) {
           offer(e.item, 0.5 + 0.38 * (t.length / qf.length) + (e.primary ? 0.02 : 0), 'compound');
         } else if (qf.length > t.length + 1 && t.length >= 4 && qf.endsWith(stem(t).replace(/ /g, '')) && stem(t).length >= 4) {

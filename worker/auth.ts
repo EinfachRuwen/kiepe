@@ -3,6 +3,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import type { AppEnv, AuthInfo, Env, SessionUser } from './env';
 import { HttpError, now, randomId, sha256, timingSafeEqual } from './util';
 import type { Actor } from './lists';
+import { resolveAppToken } from './oauth';
 import { checkExtensionAccess, extensionsAllowed, setActingExtension } from './extensions';
 
 export const SESSION_COOKIE = 'kiepe_session';
@@ -50,7 +51,8 @@ export async function resolveToken(env: Env, raw: string): Promise<AuthInfo | nu
 export const authenticate: MiddlewareHandler<AppEnv> = async (c, next) => {
   const authz = c.req.header('authorization');
   if (authz?.toLowerCase().startsWith('bearer ')) {
-    const info = await resolveToken(c.env, authz.slice(7).trim());
+    const raw = authz.slice(7).trim();
+    const info = raw.startsWith('ka_') ? await resolveAppToken(c.env, raw, USER_COLS) : await resolveToken(c.env, raw);
     if (!info) throw new HttpError(401, 'invalid_token', 'Ungültiges oder abgelaufenes Token');
     checkExtensionAccess(info, c.req.method, c.req.path);
     setActingExtension(info.extension?.id);
@@ -95,6 +97,9 @@ export function idempotencyKey(c: Context<AppEnv>): string | undefined {
   return k && k.length <= 100 && /^[\x21-\x7e]+$/.test(k) ? k : undefined;
 }
 
+/** Die Person selbst, im Browser oder in der Kiepe-App. Zugangstokens und Erweiterungen zählen nicht dazu. */
+export const isPersonal = (a: AuthInfo): boolean => a.via === 'session' || a.via === 'app';
+
 export function requireScope(c: Context<AppEnv>, scope: 'read' | 'write' | 'admin'): AuthInfo {
   const a = auth(c);
   if (!a.scopes.includes(scope)) throw new HttpError(403, 'scope', `Token fehlt der Bereich „${scope}“`);
@@ -103,7 +108,8 @@ export function requireScope(c: Context<AppEnv>, scope: 'read' | 'write' | 'admi
 
 export function requireAdmin(c: Context<AppEnv>): AuthInfo {
   const a = auth(c);
-  if (a.user.role !== 'admin' || a.via !== 'session') throw new HttpError(403, 'admin_only', 'Nur für Admins');
+  // Die App braucht dafür den Bereich „admin“, den man beim Anmelden ausdrücklich freigibt
+  if (a.user.role !== 'admin' || !isPersonal(a) || !a.scopes.includes('admin')) throw new HttpError(403, 'admin_only', 'Nur für Admins');
   return a;
 }
 

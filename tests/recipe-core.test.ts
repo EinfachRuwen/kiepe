@@ -285,3 +285,15 @@ describe('Einkaufsliste: Angaben zusammenführen', () => {
     expect(recipesOfSpec('700 g · für Pizza, Kuchen')).toEqual(['Pizza', 'Kuchen']);
   });
 });
+
+describe('Text-Import: Portionen ohne Überschrift', () => {
+  const rest = '\n\nZutaten:\n250 g Mehl\n3 Eier\n\nZubereitung:\n1. Verrühren.\n2. Ausbacken.';
+  it.each([['4 Portionen', 4], ['Für 2-3 Personen', 2], ['Serves 6 people', 6], ['1 Portion', 1]])('%s', (line, n) => {
+    const r = parseRecipeText(`Pfannkuchen\n${line}${rest}`);
+    expect(r).toMatchObject({ title: 'Pfannkuchen', servings: n, ingredients: ['250 g Mehl', '3 Eier'] });
+    expect(r.steps).toHaveLength(2);
+  });
+  it('auch unter der Überschrift „Zutaten“', () => {
+    expect(parseRecipeText('Suppe\nZutaten\n4 Portionen\n1 kg Kartoffeln\nZubereitung\nKochen.')).toMatchObject({ servings: 4, ingredients: ['1 kg Kartoffeln'] });
+  });
+});

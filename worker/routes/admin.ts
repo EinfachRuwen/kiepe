@@ -77,7 +77,7 @@ adminRoutes.patch('/users/:id', async (c) => {
   await c.env.DB.prepare('UPDATE users SET name = COALESCE(?, name), role = COALESCE(?, role), disabled = COALESCE(?, disabled) WHERE id = ?')
     .bind(b.name ?? null, b.role ?? null, b.disabled === undefined ? null : +b.disabled, id).run();
   if (b.showIntro !== undefined) await c.env.DB.prepare('UPDATE users SET show_intro = ? WHERE id = ?').bind(+b.showIntro, id).run();
-  if (b.disabled) await c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
+  if (b.disabled) await c.env.DB.batch(['sessions', 'app_logins'].map((tb) => c.env.DB.prepare(`DELETE FROM ${tb} WHERE user_id = ?`).bind(id)));
   await audit(c.env, a.user.id, 'admin_user_updated', id, b, clientIp(c.req.raw));
   return c.json({ ok: true });
 });
@@ -96,7 +96,7 @@ adminRoutes.post('/users/:id/reset-password', async (c) => {
     action: { label: 'Neues Passwort festlegen', url },
     footnote: 'Der Link gilt 24 Stunden.',
   });
-  await c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
+  await c.env.DB.batch(['sessions', 'app_logins'].map((tb) => c.env.DB.prepare(`DELETE FROM ${tb} WHERE user_id = ?`).bind(id)));
   await audit(c.env, a.user.id, 'admin_password_reset', id, undefined, clientIp(c.req.raw));
   return c.json({ mailed: r.sent, url: r.sent ? null : url });
 });

@@ -1,4 +1,5 @@
 import type { Lang } from '../../shared/types';
+import { applyLang } from './lib/platform';
 
 const de = {
   'app.tagline': 'Einkaufslisten für alle, die zusammen einkaufen',
@@ -373,7 +374,7 @@ const en: Record<Key, string> = {
 };
 
 let lang: Lang = 'de';
-export function setLang(l: Lang) { lang = l; document.documentElement.lang = l; }
+export function setLang(l: Lang) { lang = l; applyLang(l); }
 export function getLang(): Lang { return lang; }
 export function t(key: Key, vars?: Record<string, string | number>): string {
   let s: string = (lang === 'en' ? en : de)[key] ?? key;

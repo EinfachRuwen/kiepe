@@ -451,12 +451,13 @@ export async function notifyMembers(env: Env, user: SessionUser, listId: string,
     const tpl = NOTIFY_TEXT[type][lang as 'de' | 'en'];
     const body = tpl.replace('{name}', user.name).replace('{list}', list?.name ?? '').replace('{message}', message ?? '');
     const r = await pushReport(env, ids, { title: list?.name ?? 'Kiepe', body, url: `/lists/${listId}`, tag: `list-${listId}-${type}` });
-    sent += r.sent;
+    sent += r.sent + r.inbox;
     devices += r.devices;
   }
   // reachable: Mitglieder mit mindestens einem Gerät, auf dem Benachrichtigungen an sind
   const reachable = results.length ? ((await env.DB.prepare(
-    `SELECT COUNT(DISTINCT p.user_id) AS n FROM push_subscriptions p JOIN users u ON u.id = p.user_id WHERE p.user_id IN (${results.map(() => '?').join(',')}) AND u.notify_push = 1 AND u.disabled = 0`,
+    `SELECT COUNT(*) AS n FROM users u WHERE u.id IN (${results.map(() => '?').join(',')}) AND u.notify_push = 1 AND u.disabled = 0
+     AND (EXISTS (SELECT 1 FROM push_subscriptions p WHERE p.user_id = u.id) OR EXISTS (SELECT 1 FROM app_logins a WHERE a.user_id = u.id))`,
   ).bind(...results.map((r) => r.id)).first<{ n: number }>())?.n ?? 0) : 0;
   const lang = user.lang === 'en' ? 'en' : 'de';
   const report = { recipients: results.length, reachable, devices, pushed: sent };

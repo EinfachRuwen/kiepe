@@ -58,6 +58,6 @@ export default defineConfig({
   publicDir: '../public',
   plugins: [preact(), versionFile(), serviceWorker()],
   define: { __KIEPE_VERSION__: JSON.stringify(build.version), __KIEPE_COMMIT__: JSON.stringify(build.commit) },
-  build: { outDir: '../dist', emptyOutDir: true, target: 'es2022', sourcemap: false },
+  build: { outDir: '../dist', emptyOutDir: true, target: 'es2022', sourcemap: false, rolldownOptions: { input: { main: 'web/index.html', pdfpage: 'web/pdf.html' } } },
   server: { proxy: { '/api': { target: 'http://localhost:8787', ws: true }, '/mcp': 'http://localhost:8787' } },
 });

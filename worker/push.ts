@@ -3,6 +3,7 @@ import type { Env } from './env';
 import { getSetting, setSetting } from './db';
 import { b64url, fromB64url } from './util';
 import { recordError } from './errors';
+import { toAppInbox } from './oauth';
 
 interface VapidKeys { publicKey: string; privateJwk: JsonWebKey }
 
@@ -123,12 +124,18 @@ export async function sendPush(env: Env, sub: PushSubscriptionRow, message: unkn
   return !(await sendPushDetailed(env, sub, message)).gone;
 }
 
-export interface PushReport { devices: number; sent: number; failed: { status: number; reason: string; service: string }[] }
+/** inbox: Personen, deren Kiepe-App die Mitteilung selbst abholt */
+export interface PushReport { devices: number; sent: number; inbox: number; failed: { status: number; reason: string; service: string }[] }
 
 /** Push an alle Geräte mehrerer Nutzer mit Bericht; abgelaufene Abos werden entfernt. */
 export async function pushReport(env: Env, userIds: string[], message: unknown): Promise<PushReport> {
-  const rep: PushReport = { devices: 0, sent: 0, failed: [] };
+  const rep: PushReport = { devices: 0, sent: 0, inbox: 0, failed: [] };
   if (!userIds.length) return rep;
+  try {
+    rep.inbox = await toAppInbox(env, userIds, message);
+  } catch (e) {
+    await recordError(env, { kind: 'push', code: 'inbox_failed', message: String((e as Error)?.message ?? e), path: 'inbox' });
+  }
   const placeholders = userIds.map(() => '?').join(',');
   const { results } = await env.DB.prepare(
     `SELECT p.id, p.endpoint, p.p256dh, p.auth FROM push_subscriptions p JOIN users u ON u.id = p.user_id WHERE p.user_id IN (${placeholders}) AND u.notify_push = 1 AND u.disabled = 0`,

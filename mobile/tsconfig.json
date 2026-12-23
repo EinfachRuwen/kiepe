@@ -1,0 +1,43 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "types": [
+      "react"
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@shared/*": [
+        "../shared/*"
+      ],
+      "@web/*": [
+        "../web/src/*"
+      ],
+      "preact/hooks": [
+        "./node_modules/@types/react/index.d.ts"
+      ],
+      "preact": [
+        "./src/platform/preact.ts"
+      ],
+      "qrcode-generator": [
+        "./node_modules/qrcode-generator"
+      ],
+      "pdf-lib": [
+        "./node_modules/pdf-lib"
+      ],
+      "@pdf-lib/fontkit": [
+        "./node_modules/@pdf-lib/fontkit"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "app.config.ts"
+  ]
+}

@@ -13,6 +13,7 @@ import { formatIngredient, parseIngredient } from '../../../shared/recipe/ingred
 import { structureSteps, formatMinutes } from '../../../shared/recipe/steps';
 import { NUTRITION_KEYS, hostName, totalTime, type RecipeData } from '../../../shared/recipe/model';
 import { nutritionLabels, scaleFactor } from '../../../shared/recipe/export';
+import { coverJpeg, ingredientPng, pdfFont } from './pdfassets';
 import { composeMise, miseHue, pickMiseIds } from './mise-core';
 import { makeIngredientImageMatcher } from '../../../shared/recipe/ingredient-image';
 import type { UnitSystem } from '../../../shared/recipe/units';
@@ -118,7 +119,7 @@ function safeWidth(face: Face, s: string, size: number): number {
 async function loadFamily(doc: PDFDocument, names: string[], features?: Record<string, boolean>): Promise<Family> {
   const faces: Face[] = [];
   for (const n of names) {
-    const buf = await fetch(`/fonts/pdf/${n}.woff`).then((r) => { if (!r.ok) throw new Error('font'); return r.arrayBuffer(); });
+    const buf = await pdfFont(n);
     const font = await doc.embedFont(buf, { subset: true, features });
     faces.push({ font, cps: new Set(font.getCharacterSet()) });
   }
@@ -208,56 +209,6 @@ function drawLine(page: PDFPage, line: Line, x: number, y: number, size: number,
 const bind = (s: string) => s
   .replace(/\[\[([^\]]+)\]\]/g, '$1')
   .replace(/(\d)[ \t]+(?=(?:Min|min|Minuten|Minute|Std|Stunden?|Sek|Sekunden|g|kg|mg|ml|cl|dl|l|EL|TL|cm|mm|°\s?[CF]|°|Grad|%|Stück|Prisen?|Bund|Dosen?|Päckchen|Pck|oz|lb|cups?|tbsp|tsp|min|hours?|mins?)(?![\p{L}]))/gu, '$1 ');
-
-// ---------- Bilder ----------
-async function fetchBlob(src: string): Promise<Blob | null> {
-  try {
-    const url = src.startsWith('http') ? `/api/recipes/image-proxy?url=${encodeURIComponent(src)}` : src;
-    return await fetch(url, { credentials: 'same-origin' }).then((r) => (r.ok ? r.blob() : null));
-  } catch { return null; }
-}
-/** Bild laden und auf das Seitenformat zuschneiden (JPEG, da pdf-lib kein WebP kann). */
-async function coverJpeg(src: string, w: number, h: number): Promise<Uint8Array | null> {
-  try {
-    const blob = await fetchBlob(src);
-    if (!blob) return null;
-    const bmp = await createImageBitmap(blob);
-    const scale = Math.min(3, 1700 / w); // ~200 dpi, aber nicht größer als nötig
-    const cw = Math.round(w * scale);
-    const ch = Math.round(h * scale);
-    const canvas = document.createElement('canvas');
-    canvas.width = cw;
-    canvas.height = ch;
-    const ctx = canvas.getContext('2d')!;
-    ctx.imageSmoothingQuality = 'high';
-    const s = Math.max(cw / bmp.width, ch / bmp.height);
-    const dw = bmp.width * s;
-    const dh = bmp.height * s;
-    ctx.drawImage(bmp, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-    bmp.close();
-    const out = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.88));
-    return out ? new Uint8Array(await out.arrayBuffer()) : null;
-  } catch { return null; }
-}
-/** Zutatenbild (WebP mit Transparenz) als PNG; pdf-lib kann kein WebP. */
-async function ingredientPng(id: string): Promise<Uint8Array | null> {
-  try {
-    const blob = await fetchBlob(`/ingredients/${id}.webp`);
-    if (!blob) return null;
-    const bmp = await createImageBitmap(blob);
-    const S = 128;
-    const canvas = document.createElement('canvas');
-    canvas.width = S;
-    canvas.height = S;
-    const ctx = canvas.getContext('2d')!;
-    ctx.imageSmoothingQuality = 'high';
-    const s = Math.min(S / bmp.width, S / bmp.height);
-    ctx.drawImage(bmp, (S - bmp.width * s) / 2, (S - bmp.height * s) / 2, bmp.width * s, bmp.height * s);
-    bmp.close();
-    const out = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
-    return out ? new Uint8Array(await out.arrayBuffer()) : null;
-  } catch { return null; }
-}
 
 function drawQr(page: PDFPage, text: string, x: number, y: number, size: number) {
   const qr = qrcode(0, 'M');
@@ -578,6 +529,10 @@ async function fonts(doc: PDFDocument): Promise<Fonts> {
 }
 
 export async function recipePdf(recipes: PdfRecipe[], o: PdfOpts): Promise<Blob> {
+  return new Blob([await recipePdfBytes(recipes, o) as unknown as ArrayBuffer], { type: 'application/pdf' });
+}
+/** Dasselbe ohne Blob: Den kennt die App nicht. */
+export async function recipePdfBytes(recipes: PdfRecipe[], o: PdfOpts): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const f = await fonts(doc);
   const l = L[o.lang];
@@ -645,8 +600,7 @@ export async function recipePdf(recipes: PdfRecipe[], o: PdfOpts): Promise<Blob>
       f.body.draw(p, `${bookTitle}  ·  ${instance}`, M, FOOT_LINE - 17, 7.6, C.ink3);
     });
   }
-  const bytes = await doc.save();
-  return new Blob([bytes as unknown as ArrayBuffer], { type: 'application/pdf' });
+  return doc.save();
 }
 
 /** Titelblatt des Kochbuchs: Fotomosaik, großer Vollkorn-Titel, grüner Akzent. */

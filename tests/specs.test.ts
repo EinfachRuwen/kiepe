@@ -19,4 +19,11 @@ describe('Mengen-Vorschläge', () => {
     expect(applyQty('2 · still', '1 Kasten')).toBe('1 Kasten · still');
     expect(toggleOpt('6 Flaschen · still', 'still')).toBe('6 Flaschen');
   });
+  it('nennt keine Angabe doppelt („bio“ und „Bio“)', () => {
+    for (const [name, cat] of [['Äpfel', 'fruit_veg'], ['Milch', 'dairy'], ['Kaffee', 'beverages']]) {
+      const o = suggestSpecs(name, cat).opts.map((x) => x.toLowerCase());
+      expect(new Set(o).size).toBe(o.length);
+      expect(o).toContain('bio');
+    }
+  });
 });

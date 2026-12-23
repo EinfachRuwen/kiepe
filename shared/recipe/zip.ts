@@ -3,13 +3,19 @@
  * Einträge einzeln per DecompressionStream. So lassen sich auch große Exporte (mehrere hundert MB) lesen, ohne sie ganz
  * in den Speicher zu laden.
  */
+import { inflate } from './inflate';
+
+/** Das bisschen Blob, das hier gebraucht wird: Datei im Browser oder Bytes im Speicher. */
+export interface Sliceable { size: number; slice(start?: number, end?: number): Sliceable; arrayBuffer(): Promise<ArrayBuffer> }
+export const inMemory = (b: Uint8Array): Sliceable => ({ size: b.length, slice: (a = 0, e = b.length) => inMemory(b.subarray(a, e)), arrayBuffer: async () => b.slice().buffer as ArrayBuffer });
+
 export interface ZipEntry { name: string; size: number; compressedSize: number; method: number; offset: number }
 
-async function bytes(blob: Blob, start: number, end: number): Promise<DataView> {
+async function bytes(blob: Sliceable, start: number, end: number): Promise<DataView> {
   return new DataView(await blob.slice(start, end).arrayBuffer());
 }
 
-export async function listZip(blob: Blob): Promise<ZipEntry[]> {
+export async function listZip(blob: Sliceable): Promise<ZipEntry[]> {
   const tailLen = Math.min(blob.size, 65_557);
   const tail = await bytes(blob, blob.size - tailLen, blob.size);
   let eocd = -1;
@@ -69,23 +75,18 @@ function decodeCp437OrUtf8(b: Uint8Array): string {
   try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(b); } catch { return new TextDecoder('latin1').decode(b); }
 }
 
-async function inflate(data: Blob, format: 'deflate-raw' | 'gzip'): Promise<Uint8Array> {
-  const stream = data.stream().pipeThrough(new DecompressionStream(format as any));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-export async function readEntry(blob: Blob, e: ZipEntry): Promise<Uint8Array> {
+export async function readEntry(blob: Sliceable, e: ZipEntry): Promise<Uint8Array> {
   const h = await bytes(blob, e.offset, e.offset + 30);
   if (h.getUint32(0, true) !== 0x04034b50) throw new Error('bad_entry');
   const start = e.offset + 30 + h.getUint16(26, true) + h.getUint16(28, true);
   const data = blob.slice(start, start + e.compressedSize);
   if (e.method === 0) return new Uint8Array(await data.arrayBuffer());
-  if (e.method === 8) return inflate(data, 'deflate-raw');
+  if (e.method === 8) return inflate(new Uint8Array(await data.arrayBuffer()), 'deflate-raw');
   throw new Error('unsupported_compression');
 }
 
 export async function gunzip(data: Uint8Array): Promise<Uint8Array> {
-  return inflate(new Blob([data as unknown as ArrayBuffer]), 'gzip');
+  return inflate(data, 'gzip');
 }
 
 export const isGzip = (b: Uint8Array) => b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;

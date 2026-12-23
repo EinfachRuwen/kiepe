@@ -42,9 +42,12 @@ export interface SessionUser {
 
 export interface AuthInfo {
   user: SessionUser;
-  via: 'session' | 'token';
+  /** session = Browser, app = Kiepe-App (OAuth, worker/oauth.ts), token = persönliches Zugangstoken oder Erweiterung */
+  via: 'session' | 'app' | 'token';
   csrf?: string;
   sessionId?: string;
+  /** Anmeldung der Kiepe-App (Tabelle app_logins) */
+  loginId?: string;
   scopes: string[];
   tokenId?: string;
   /** Token gehört zu einer Erweiterung: nur deren Rechte (siehe worker/extensions.ts) */

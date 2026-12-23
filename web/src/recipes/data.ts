@@ -4,7 +4,7 @@ import { api, get, post } from '../api';
 import type { RecipeData } from '../../../shared/recipe/model';
 import type { FolderRule } from '../../../shared/recipe/search';
 import type { UnitSystem } from '../../../shared/recipe/units';
-import { prepareImage } from './image';
+import { prepareSource } from './image';
 
 export type BookRole = 'owner' | 'editor' | 'viewer';
 export interface Recipe extends RecipeData {
@@ -27,8 +27,8 @@ export async function aiAvailable(): Promise<boolean> {
 }
 
 /** Weiteres Foto (Galerie oder Schritt) verkleinern und hochladen. */
-export async function uploadExtraPhoto(recipeId: string, file: Blob, step?: number): Promise<boolean> {
-  const small = await prepareImage(file);
+export async function uploadExtraPhoto(recipeId: string, file: Blob | string, step?: number): Promise<boolean> {
+  const small = await prepareSource(file);
   if (!small) return false;
   await api('POST', `/api/recipes/${recipeId}/photos${step ? `?step=${step}` : ''}`, small);
   return true;
@@ -77,16 +77,7 @@ export function removeLocal(id: string) {
 
 /** Bild verkleinern und als Rezeptbild speichern. Quelle: Datei, data:-URL oder Adresse (über den Server-Proxy). */
 export async function uploadRecipeImage(recipeId: string, src: Blob | string): Promise<string | null> {
-  let blob: Blob;
-  if (typeof src === 'string') {
-    if (src.startsWith('data:')) blob = await (await fetch(src)).blob();
-    else {
-      const r = await fetch(`/api/recipes/image-proxy?url=${encodeURIComponent(src)}`, { credentials: 'same-origin' });
-      if (!r.ok) return null;
-      blob = await r.blob();
-    }
-  } else blob = src;
-  const small = await prepareImage(blob);
+  const small = await prepareSource(src);
   if (!small) return null;
   const res = await api<{ image: string }>('PUT', `/api/recipes/${recipeId}/image`, small);
   return res.image;

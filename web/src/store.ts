@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api, CLIENT_ID, clearQueue, del, flushQueue, get, getIfChanged, getSaverLevel, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
 import { findOpen, isTemp, itemKey, mergeItems } from './lib/merge';
 import { safeJson, safeRemove, safeSet } from './lib/storage';
+import { applyAccent, applyTheme, clearApiCache, isOnline, isVisible, onConnectivity, onResume, openLive, sessionStore, shareText } from './lib/platform';
 import { bumpSpec, stepSpec } from '../../shared/quantity';
 import { listToText } from './lib/shareText';
 import { UndoStack, diffBefore, type UndoAction, type UndoEntry, type UndoItem } from './lib/undo';
@@ -51,7 +52,7 @@ const cachedLists = safeJson<ListSummary[]>('kiepe.lists', []);
 
 const state: State = {
   ready: false, instance: null, me: null, lists: cachedLists, details: cachedDetails, catalog: builtinCatalog,
-  toasts: [], online: navigator.onLine, queue: queued().length, presence: {}, highlight: null, invitations: [],
+  toasts: [], online: isOnline(), queue: queued().length, presence: {}, highlight: null, invitations: [],
 };
 const subs = new Set<() => void>();
 export function getState() { return state; }
@@ -62,6 +63,7 @@ export function setState(p: Partial<State>) {
   if (p.lists) safeSet('kiepe.lists', JSON.stringify(state.lists));
   subs.forEach((s) => s());
 }
+export function subscribe(f: () => void): () => void { subs.add(f); return () => { subs.delete(f); }; }
 export function useStore<T>(sel: (s: State) => T): T {
   const [, force] = useState(0);
   useEffect(() => { const f = () => force((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
@@ -170,18 +172,36 @@ export async function learn(term: string, data: { catalogId?: string | null; nam
 }
 
 // ---------- Sitzung ----------
-export async function boot() {
-  window.addEventListener('online', () => { setState({ online: true }); void flushQueue().then(refreshAll); });
-  window.addEventListener('offline', () => setState({ online: false }));
+/**
+ * `instant` (App): sofort mit dem letzten Stand auf dem Gerät zeichnen und im Hintergrund abgleichen.
+ * Ist die Kiepe gerade nicht erreichbar, versucht es die App von selbst weiter.
+ */
+export async function boot(o: { instant?: boolean } = {}) {
+  const known = o.instant ? safeJson<User | null>('kiepe.me', null) : null;
+  let done = false;
+  let running: Promise<void> | null = null;
+  const load = () => (running ??= loadAccount(!!known).then((ok) => { done = ok; }).finally(() => { running = null; }));
+  onConnectivity((online) => { setState({ online }); if (online) { void flushQueue().then(refreshAll); resumeLive(); if (known && !done) void load(); } });
   onQueueChange(() => setState({ queue: queued().length }));
-  try {
-    const instance = await get<Instance>('/api/instance');
-    setState({ instance });
-    // Akzentfarbe der Instanz gilt im Kiepe-Design; die anderen Designs bringen ihre eigene mit
-    document.documentElement.style.setProperty('--brand-accent', instance.accent);
-  } catch { /* offline */ }
+  if (known) {
+    const instance = safeJson<Instance | null>('kiepe.instance', null);
+    if (instance) applyAccent(instance.accent);
+    applyUser(known);
+    setState({ me: known, instance, ready: true });
+  }
+  await load();
+  setState({ ready: true });
+  for (let wait = 5000; known && !done; wait = Math.min(wait * 2, 60_000)) {
+    await new Promise((r) => setTimeout(r, wait));
+    if (!done && state.me && isVisible()) { await load(); if (done) void refreshAll(); }
+  }
+}
+/** Instanz, Konto, Listen und Katalog vom Server. false = gerade nicht erreichbar. */
+async function loadAccount(shown: boolean): Promise<boolean> {
+  await refreshInstance();
   try {
     const me = await get<{ user: User; csrf: string }>('/api/me');
+    if (shown && !state.me) return true; // inzwischen abgemeldet
     setCsrf(me.csrf);
     applyUser(me.user);
     setState({ me: me.user });
@@ -189,21 +209,20 @@ export async function boot() {
     await Promise.all([refreshLists(), loadCatalog()]).catch(() => undefined);
     void flushQueue();
     void refreshInvitations();
+    return true;
   } catch (e: any) {
-    if (e?.status === 401) { safeRemove('kiepe.me'); setState({ me: null }); }
-    else {
-      // offline: zuletzt bekannten Nutzer verwenden
-      const u = safeJson<User | null>('kiepe.me', null);
-      if (u) { applyUser(u); setState({ me: u }); }
-    }
+    if (e?.status === 401) { safeRemove('kiepe.me'); setState({ me: null }); return true; }
+    // offline: zuletzt bekannten Nutzer verwenden
+    const u = safeJson<User | null>('kiepe.me', null);
+    if (u) { applyUser(u); setState({ me: u }); }
+    await loadCatalog().catch(() => undefined);
+    return false;
   }
-  setState({ ready: true });
 }
 
 export function applyUser(u: User) {
   setLang(u.lang === 'en' ? 'en' : 'de');
-  const root = document.documentElement;
-  root.dataset.theme = u.theme;
+  applyTheme(u.theme);
 }
 
 export async function afterLogin(csrf: string) {
@@ -221,7 +240,12 @@ export async function afterLogin(csrf: string) {
 
 /** Instanz-Einstellungen neu laden (z. B. nachdem der Admin die Personensuche eingeschaltet hat). */
 export async function refreshInstance() {
-  try { setState({ instance: await get<Instance>('/api/instance') }); } catch { /* offline */ }
+  try {
+    const instance = await get<Instance>('/api/instance');
+    setState({ instance });
+    applyAccent(instance.accent);
+    safeSet('kiepe.instance', JSON.stringify(instance));
+  } catch { /* offline */ }
 }
 
 // ---------- Einladungen ----------
@@ -248,8 +272,7 @@ export async function logout() {
   safeRemove('kiepe.me');
   safeRemove('kiepe.details');
   safeRemove('kiepe.lists');
-  // vom Service Worker zwischengespeicherte API-Antworten gehören dem bisherigen Konto
-  if ('caches' in window) void caches.delete('kiepe-api').catch(() => undefined);
+  clearApiCache();
   setState({ me: null, lists: [], details: {}, invitations: [] });
 }
 
@@ -288,7 +311,7 @@ async function mutation<T>(listId: string, fn: () => Promise<T>, addKeys: string
     const n = (inflight.get(listId) ?? 1) - 1;
     inflight.set(listId, n);
     lastMutation.set(listId, Date.now());
-    if (n === 0 && refreshAgain.delete(listId) && navigator.onLine) void refreshList(listId);
+    if (n === 0 && refreshAgain.delete(listId) && isOnline()) void refreshList(listId);
   }
 }
 
@@ -404,7 +427,7 @@ export async function addItems(listId: string, inputs: AddInput[]): Promise<{ al
   // Idempotenz-Schlüssel: geht die Antwort verloren und die Anfrage wird aus der Warteschlange erneut gesendet,
   // legt der Server trotzdem nichts doppelt an.
   await mutation(listId, () => post(`/api/lists/${listId}/items`, { items: send }, true, { 'idempotency-key': newIdempotencyKey() }), send.map((i) => itemKey(i.name)));
-  if (navigator.onLine) await refreshList(listId);
+  if (isOnline()) await refreshList(listId);
   return { already };
 }
 
@@ -416,13 +439,9 @@ export async function shareListText(d: ListDetail): Promise<void> {
   const own = d.list.store?.sectionOrder?.length ? d.list.store.sectionOrder : d.list.sectionOrder;
   const order = [...own, ...state.catalog.categories.map((c) => c.id).filter((c) => !own.includes(c))];
   const text = listToText(d.items, { title: d.list.name, grouped: d.list.sortMode === 'section', order, categoryName, label: (i) => itemLabel(i as Item), locale: getLang() });
-  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ title: d.list.name, text }); return; } catch (e: any) { if (e?.name === 'AbortError') return; }
-  }
-  const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false);
-  if (copied) toast(t('list.copied'));
-  else if (navigator.share) await navigator.share({ title: d.list.name, text }).catch(() => undefined);
-  else toast(t('common.error'));
+  const how = await shareText(d.list.name, text);
+  if (how === 'copied') toast(t('list.copied'));
+  else if (how === 'failed') toast(t('common.error'));
 }
 
 /** "Menge +1" für einen Artikel, der schon auf der Liste steht. */
@@ -470,7 +489,7 @@ export async function setStatus(listId: string, item: Item, status: 'open' | 'do
   const id = resolveId(listId, item);
   if (!id) return;
   await mutation(listId, () => patch(`/api/lists/${listId}/items/${id}`, { status }, true));
-  if (item.recurDays && navigator.onLine) await refreshList(listId);
+  if (item.recurDays && isOnline()) await refreshList(listId);
 }
 
 export async function updateItem(listId: string, itemId: string, changes: Partial<Item>, opts: RecordOpts = {}) {
@@ -496,7 +515,7 @@ export async function removeItem(listId: string, itemId: string, opts: RecordOpt
 
 // ---------- Rückgängig (mehrstufig, pro Liste und Tab) ----------
 interface RecordOpts { /** false: nicht im Rückgängig-Verlauf ablegen (z. B. beim Rückgängigmachen selbst) */ record?: boolean }
-export const undoStack = new UndoStack(20, (() => { try { return sessionStorage; } catch { return undefined; } })());
+export const undoStack = new UndoStack(20, sessionStore());
 undoStack.onChange(() => setState({}));
 const undoItem = (i: Item): UndoItem => ({ id: i.id, name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec, status: i.status, priceCents: i.priceCents, recurDays: i.recurDays, stock: i.stock });
 export function recordUndo(listId: string, action: UndoAction): UndoEntry { return undoStack.push(listId, action); }
@@ -538,7 +557,7 @@ export async function undo(listId: string, entryId?: string): Promise<UndoEntry 
     await mutation(listId, () => post(`/api/lists/${listId}/items`, {
       items: [{ name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec, priceCents: i.priceCents ?? null, recurDays: i.recurDays ?? null, stock: i.stock ?? null }],
     }, true, { 'idempotency-key': newIdempotencyKey() }), [itemKey(i.name)]);
-    if (navigator.onLine) await refreshList(listId);
+    if (isOnline()) await refreshList(listId);
   } else if (e.kind === 'edit' || e.kind === 'quantity') {
     const cur = findForUndo(listId, e.itemId, e.name);
     if (!cur) throw new Error(t('undo.gone', { name: e.name }));
@@ -546,7 +565,7 @@ export async function undo(listId: string, entryId?: string): Promise<UndoEntry 
   } else if (e.kind === 'bulk') {
     mutateDetail(listId, (d) => ({ ...d, items: d.items.map((i) => (e.ids.includes(i.id) ? { ...i, status: 'open', doneAt: null } : i)) }));
     await mutation(listId, () => post(`/api/lists/${listId}/bulk`, { action: 'reopen_ids', ids: e.ids }, true));
-    if (navigator.onLine) await refreshList(listId);
+    if (isOnline()) await refreshList(listId);
   }
   return e;
 }
@@ -569,7 +588,7 @@ export async function createList(name: string, kind: ListSummary['kind'] = 'shop
 // ---------- Echtzeit ----------
 let ws: WebSocket | null = null;
 let wsList = '';
-let pollTimer: number | undefined;
+let pollTimer: ReturnType<typeof setTimeout> | undefined;
 let retry = 0;
 export function connectLive(listId: string) {
   if (wsList === listId && ws && ws.readyState <= 1) return;
@@ -577,9 +596,8 @@ export function connectLive(listId: string) {
   wsList = listId;
   const open = () => {
     if (wsList !== listId) return;
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     try {
-      ws = new WebSocket(`${proto}://${location.host}/api/lists/${listId}/live`);
+      ws = openLive(`/api/lists/${listId}/live`);
     } catch { startPolling(listId); return; }
     ws.onopen = () => { retry = 0; stopPolling(); lastPong = Date.now(); };
     ws.onmessage = (ev) => {
@@ -619,17 +637,17 @@ function startPolling(listId: string) {
   let quiet = 0;
   const tick = async () => {
     if (!polling) return;
-    if (document.visibilityState === 'visible') quiet = (await refreshList(listId, { poll: true })) === false ? quiet + 1 : 0;
-    if (polling) pollTimer = window.setTimeout(() => void tick(), getSaverLevel() ? 120_000 : quiet >= 6 ? 60_000 : 20_000);
+    if (isVisible()) quiet = (await refreshList(listId, { poll: true })) === false ? quiet + 1 : 0;
+    if (polling) pollTimer = setTimeout(() => void tick(), getSaverLevel() ? 120_000 : quiet >= 6 ? 60_000 : 20_000);
   };
-  pollTimer = window.setTimeout(() => void tick(), 20_000);
+  pollTimer = setTimeout(() => void tick(), 20_000);
 }
 function stopPolling() { polling = false; if (pollTimer) { clearTimeout(pollTimer); pollTimer = undefined; } }
 // Mehrere Änderungsmeldungen kurz hintereinander (z. B. mehrere abgehakte Artikel) laden die Liste nur einmal.
-let refreshTimer: number | undefined;
+let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 function scheduleRefresh(listId: string) {
   if (refreshTimer) return;
-  refreshTimer = window.setTimeout(() => { refreshTimer = undefined; if (wsList === listId) void refreshList(listId); }, 120);
+  refreshTimer = setTimeout(() => { refreshTimer = undefined; if (wsList === listId) void refreshList(listId); }, 120);
 }
 // Herzschlag: Mobile Browser lassen die Verbindung im Hintergrund oft unbemerkt sterben. Kommt auf ein Ping keine Antwort, neu verbinden.
 let lastPong = Date.now();
@@ -640,14 +658,12 @@ setInterval(() => {
 }, 20000);
 // Zurück in die App oder wieder online: sofort nachladen und, falls nötig, neu verbinden.
 function resumeLive() {
-  if (!wsList || document.visibilityState !== 'visible') return;
+  if (!wsList || !isVisible()) return;
   const id = wsList;
   void refreshList(id);
   if (!ws || ws.readyState > 1 || Date.now() - lastPong > 45000) { retry = 0; wsList = ''; connectLive(id); }
 }
-document.addEventListener('visibilitychange', resumeLive);
-window.addEventListener('pageshow', resumeLive);
-window.addEventListener('online', resumeLive);
+onResume(resumeLive);
 
 // ---------- Hinweise ----------
 let toastId = 0;

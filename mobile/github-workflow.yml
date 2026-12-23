@@ -1,0 +1,102 @@
+# Vorlage, hier noch ohne Wirkung: zum Einschalten nach .github/workflows/app.yml kopieren. Sie liegt nicht von selbst dort,
+# weil Kopien von Kiepe sich bei neuen Workflow-Dateien nicht automatisch aktualisieren können.
+# Baut die Kiepe-App: Kiepe.ipa (iPhone/iPad, für SideStore) und Kiepe.apk (Android).
+# Von Hand starten (Actions → „App bauen“) oder ein Tag app-v* pushen. Mit „veroeffentlichen“ bzw. Tag landen beide
+# im Release „app“, aus dem SideStore Updates zieht. Anleitung: docs/APP.md
+name: App bauen
+on:
+  workflow_dispatch:
+    inputs:
+      veroeffentlichen:
+        description: 'Ergebnis in den Release „app“ legen'
+        type: boolean
+        default: false
+  push:
+    tags: ['app-v*']
+  pull_request:
+    paths: ['mobile/**', 'shared/**', 'web/src/**', '.github/workflows/app.yml']
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  EXPO_NO_TELEMETRY: '1'
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    # Zeitstempel statt Laufnummer: Android nimmt nur Updates mit höherer Nummer an, auch nach einem Bau von Hand
+    outputs: { nummer: '${{ steps.nummer.outputs.nummer }}' }
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - id: nummer
+        run: echo "nummer=$(TZ=Europe/Berlin date +%y%m%d%H)" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run check
+      - run: npm test
+      - run: npx expo export --platform ios --platform android --output-dir out/js
+  android:
+    if: github.event_name != 'pull_request'
+    needs: pruefen
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { KIEPE_BUILD: '${{ needs.pruefen.outputs.nummer }}' }
+    outputs: { eigener: '${{ steps.schluessel.outputs.eigener }}' }
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - run: npm ci
+      - name: Eigenen Schlüssel holen
+        id: schluessel
+        env:
+          KEYSTORE: ${{ secrets.KIEPE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.KIEPE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then mkdir -p keys; echo "$KEYSTORE" | base64 -d > keys/kiepe.jks; printf %s "$PASSWORD" > keys/passwort.txt; echo eigener=ja >> "$GITHUB_OUTPUT"
+          else echo "::warning::Kein eigener Schlüssel hinterlegt, die APK trägt den Test-Schlüssel und kommt nicht in den Release (docs/APP.md)"; fi
+      - run: scripts/android.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Kiepe-Android, path: mobile/out/Kiepe.apk, if-no-files-found: error }
+  ios:
+    if: github.event_name != 'pull_request'
+    needs: pruefen
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env: { KIEPE_BUILD: '${{ needs.pruefen.outputs.nummer }}' }
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - run: scripts/ios.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Kiepe-iOS, path: mobile/out/Kiepe.ipa, if-no-files-found: error }
+  release:
+    if: startsWith(github.ref, 'refs/tags/app-v') || inputs.veroeffentlichen
+    needs: [pruefen, android, ios]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    defaults: { run: { working-directory: mobile } }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KIEPE_BUILD: ${{ needs.pruefen.outputs.nummer }}
+      EIGENER: ${{ needs.android.outputs.eigener }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: mobile/out, merge-multiple: true }
+      - run: |
+          node scripts/source.mjs "https://github.com/$GITHUB_REPOSITORY/releases/download/app"
+          cp assets/icon.png out/icon.png
+          # Pre-release: Das neueste „normale“ Release liest Kiepe als eigene Version (worker/version.ts)
+          gh release view app >/dev/null 2>&1 || gh release create app --prerelease --target "$GITHUB_SHA" --title "Kiepe-App" --notes "Immer die neueste Kiepe-App. Einrichten: docs/APP.md"
+          # Mit fremdem Schlüssel ließe sich die APK nicht über eine vorhandene App installieren
+          [ "$EIGENER" = ja ] || rm -f out/Kiepe.apk
+          gh release upload app out/Kiepe.ipa $(ls out/Kiepe.apk 2>/dev/null) out/sidestore.json out/icon.png --clobber

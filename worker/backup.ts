@@ -3,7 +3,7 @@
  *
  * Format: `backups/<Name>.json.gz`, ein gzip-komprimiertes JSON-Dokument
  *   { format: 'kiepe-backup', version: 1, createdAt, tables: { <Tabelle>: { columns: [...], rows: [[...], ...] } } }
- * Gesichert werden alle Tabellen außer sessions, rate_limits, idempotency_keys, ai_usage, errors und d1_migrations,
+ * Gesichert werden alle Tabellen außer sessions, oauth_codes, app_logins, app_inbox, rate_limits, idempotency_keys, ai_usage, errors und d1_migrations,
  * bei settings ohne die Zähler (rev_…, darunter die D1-Tageszähler), bei photos nur die Verweise auf R2-Fotos (r2 = 1, ohne Inhalt).
  * Fotos selbst liegen in R2 (photos/…) und werden nicht kopiert; Fotos mit Inhalt in D1 (r2 = 0) sind nicht Teil der Sicherung.
  *
@@ -21,7 +21,7 @@ const PAGE = 2000;
 /** Hohe Zahl an gebundenen Werten je Anweisung vermeiden (D1: höchstens 100). */
 const MAX_PARAMS = 90;
 
-const SKIP_TABLES = new Set(['sessions', 'rate_limits', 'idempotency_keys', 'ai_usage', 'errors', 'd1_migrations']);
+const SKIP_TABLES = new Set(['sessions', 'oauth_codes', 'app_logins', 'app_inbox', 'rate_limits', 'idempotency_keys', 'ai_usage', 'errors', 'd1_migrations']);
 /** Einschränkung je Tabelle (gleich beim Sichern und beim Vergleichen). */
 const FILTERS: Record<string, string> = { settings: "key NOT LIKE 'rev\\_%' ESCAPE '\\'", photos: 'r2 = 1' };
 /** Beim Wiederherstellen nie Zeilen löschen, nur ergänzen und angleichen (Fotos: sonst gingen Verweise auf vorhandene R2-Bilder verloren; Protokoll: soll nicht „zurückgedreht“ werden). */

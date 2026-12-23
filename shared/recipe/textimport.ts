@@ -19,6 +19,9 @@ function servingsFrom(s: string): number | null {
   return n > 0 && n < 1000 ? n : null;
 }
 
+/** Zeile, die nur die Portionen nennt („4 Portionen“, „Für 2-3 Personen“): sieht sonst aus wie eine Zutat mit Menge. */
+const ONLY_SERVINGS = /^(?:(?:für|for|serves|ergibt|reicht für)\s+)?(\d{1,3})(?:\s*[-–]\s*\d{1,3})?\s*(?:portion(?:en)?|person(?:en|s)?|servings?|people)\s*[.:]?$/i;
+
 function metaLine(r: ImportedRecipe, line: string): boolean {
   const kv = /^\s*(zubereitungszeit|vorbereitungszeit|vorbereitung|arbeitszeit|prep(?:aration)?\s*time|prep|kochzeit|backzeit|garzeit|cook(?:ing)?\s*time|bake time|gesamtzeit|total\s*time|ruhezeit|portionen|personen|servings|serves|yield|quelle|source|url|tags?|kategorien?|categories)\s*:\s*(.+)$/i.exec(line);
   if (!kv) return false;
@@ -88,6 +91,8 @@ export function parseRecipeText(input: string): ImportedRecipe {
     if (plain.length < 40 && H_NOTES.test(plain)) { flushStep(); mode = 'notes'; continue; }
     if (plain.length < 40 && H_NUTRI.test(plain)) { flushStep(); mode = 'nutri'; continue; }
     if (metaLine(r, line.replace(/^[*_-]+\s*/, '').replace(/\*\*/g, ''))) continue;
+    const only = mode === 'head' || mode === 'ingr' ? ONLY_SERVINGS.exec(plain.replace(BULLET, '')) : null;
+    if (only && Number(only[1]) > 0) { r.servings ??= Number(only[1]); continue; }
     if (mode === 'head') {
       if (!r.title && !looksLikeIngredient(line)) { r.title = plain; continue; }
       if (looksLikeIngredient(line)) { mode = 'ingr'; ingr.push(line.replace(BULLET, '')); continue; }

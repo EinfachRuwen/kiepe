@@ -2,7 +2,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
-import { actorFrom, auth, requireScope } from '../auth';
+import { actorFrom, auth, requireScope, isPersonal } from '../auth';
 import { rateLimit, requireListRole } from '../db';
 import { HttpError } from '../util';
 import { parseBody } from '../validate';
@@ -48,7 +48,7 @@ receiptRoutes.post('/lists/:id/receipt/apply', async (c) => {
   }));
   // Original ist hier nur Beigabe: zu groß oder kaputt → Bon trotzdem übernehmen
   const fileId = b.file ? await storePhoto(c.env, a.user.id, decodeDataUrl(b.file), bonMaxBytes(c.env), { pdf: true }).catch(() => null) : null;
-  return c.json(await applyReceipt(c.env, actorFrom(c, a), listId, a.user.id, b.lines, { storeId: b.storeId, date: b.date, fileId, source: a.via === 'session' ? 'scan' : 'api' }));
+  return c.json(await applyReceipt(c.env, actorFrom(c, a), listId, a.user.id, b.lines, { storeId: b.storeId, date: b.date, fileId, source: isPersonal(a) ? 'scan' : 'api' }));
 });
 
 receiptRoutes.get('/prices', async (c) => {
@@ -122,7 +122,7 @@ receiptRoutes.post('/receipts', async (c) => {
   const fileId = bytes ? await storePhoto(c.env, a.user.id, bytes, bonMaxBytes(c.env), { pdf: true }) : null;
   const r = await saveBon(c.env, actorFrom(c, a), a.user.id, b.listId ?? null, lines.map((l) => ({ ...l, check: false })), {
     ...meta, kind: b.kind, storeId: b.storeId, fileId, externalId: b.externalId, returnUntil: b.returnUntil, warrantyUntil: b.warrantyUntil, note: b.note,
-    source: b.source ?? (a.via === 'session' ? 'app' : 'api'),
+    source: b.source ?? (isPersonal(a) ? 'app' : 'api'),
   });
   return c.json({ ...(await receiptDetail(c.env, a.user.id, r.receiptId)), duplicate: !!r.duplicate }, r.duplicate ? 200 : 201);
 });

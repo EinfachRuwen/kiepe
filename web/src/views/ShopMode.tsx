@@ -10,7 +10,7 @@ import { applyStoreAnswers, markAsked, QUESTIONS, sortCardsFor, wasAsked, type C
 import { st } from '../lib/shopText';
 import { dismissHint } from '../lib/hints';
 import { ix } from '../lib/introText';
-import { moveAisle, numberAisles, readAisleNames, writeAisleName } from '../lib/aisles';
+import { orderFor, moveAisle, numberAisles, readAisleNames, writeAisleName } from '../lib/aisles';
 import { createTapGuard, type TapGuard } from '../lib/tapguard';
 import { Hint } from './Hint';
 import { navigate } from '../router';
@@ -24,14 +24,7 @@ interface StoreOpt { id: string; name: string }
 const PREF_GOING = 'kiepe.shop.notifyGoing';
 const goingOn = () => { try { return localStorage.getItem(PREF_GOING) !== '0'; } catch { return true; } };
 
-/** Reihenfolge der Bereiche: die des Ladens (gelernt oder eigene), sonst die der Liste; nicht genannte folgen. */
 const storeIdOf = (d?: ListDetail) => d?.list.store?.id ?? null;
-
-function orderFor(detail: ListDetail, categories: { id: string }[]): string[] {
-  const own = detail.list.store?.sectionOrder?.length ? detail.list.store.sectionOrder : detail.list.sectionOrder;
-  const rest = categories.map((c) => c.id).filter((c) => !own.includes(c));
-  return [...new Set([...own, ...rest, 'other'])];
-}
 
 /** Bildschirm anlassen (Muster wie im Kochmodus) */
 function useWakeLock() {
