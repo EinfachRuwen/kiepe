@@ -88,6 +88,19 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 
 Siehe **[DEPLOY.md](DEPLOY.md)**. Kurzfassung: Knopf oben drücken, Formular ausfüllen, die Adresse öffnen, erstes Konto anlegen (wird Admin).
 
+## Apps für iPhone, iPad und Android
+
+Kiepe gibt es auch als richtige App: mit Widgets, Teilen-Menü, Küchentimern und Einkaufszettel auf dem Sperrbildschirm, auch ohne Netz.
+
+| Gerät | Download | Installieren |
+|---|---|---|
+| iPhone, iPad (ab iOS 17) | [Kiepe.ipa](https://github.com/EinfachRuwen/kiepe/releases/download/app/Kiepe.ipa) | mit SideStore oder AltStore öffnen |
+| Android (ab 7) | [Kiepe.apk](https://github.com/EinfachRuwen/kiepe/releases/download/app/Kiepe.apk) | laden, öffnen, Installation aus dieser Quelle erlauben |
+
+Updates in SideStore: unter **Sources** diese Quelle hinzufügen: `https://github.com/EinfachRuwen/kiepe/releases/download/app/sidestore.json`
+
+**Wichtig:** Die App braucht eine Kiepe mit App-Anmeldung. Die steckt zurzeit im Branch [`native-app`](https://github.com/EinfachRuwen/kiepe/tree/native-app) und noch nicht im Hauptbranch. Mit einer älteren Kiepe sagt die App beim Anmelden, dass sie aktualisiert werden muss. Alles Weitere: [Anleitung zur App](https://github.com/EinfachRuwen/kiepe/blob/native-app/docs/APP.md).
+
 ## Entwicklung
 
 ```bash
@@ -214,6 +227,8 @@ Neue Listen erscheinen automatisch; Artikel aus Home Assistant (z. B. per Sprach
 **Kiepe** is a self-hosted shared shopping list app that runs entirely on Cloudflare (one Worker with static assets, D1, Durable Objects). Deploy it with the button above, open the URL and create the first account, it becomes the admin. Sign-up is closed by default; invite people by link or email.
 
 Highlights: a full recipe manager (import from links, text and other apps' ZIP exports, cookbooks shared with roles, smart folders, scaling by servings or by ingredient, metric/US conversion, a step-by-step cooking mode with tap-to-start timers, read-aloud and voice control, designed PDFs, public links), realtime shared lists, big icon tiles, 1578-item catalog (German/English, about 2000 synonyms), smart input parsing („2 kg apples, 3x milk“), typo tolerance and per-account learning, quantity suggestions when adding items, a quantity stepper on each tile, multi-step undo, recipes with URL import and scaling, meal plan, pantry and templates, loyalty cards with barcodes, Web Push notifications, offline-capable PWA with dark mode, admin area, REST API with personal access tokens and an MCP server at `/mcp`.
+
+**Native apps** for iPhone/iPad (iOS 17+, install [Kiepe.ipa](https://github.com/EinfachRuwen/kiepe/releases/download/app/Kiepe.ipa) with SideStore or AltStore) and Android 7+ ([Kiepe.apk](https://github.com/EinfachRuwen/kiepe/releases/download/app/Kiepe.apk)). They need a Kiepe with app sign-in, which currently lives in the `native-app` branch.
 
 New in this version: quantity and note suggestions for every catalog item, **quick share for a shopping trip** (24-hour guest link with QR code, one tap, revocable), **„Needed again soon“**: Kiepe learns your repurchase rhythm from your own history (weekly, alternating, regular, irregular) and suggests items once it has seen enough, after a learning phase of at least 3 weeks and 3 purchases per item. **Extensions**: upload a manifest (JSON) under Settings → Extensions; each extension gets its own token with fine-grained permissions, signed webhooks, a one-time-code connect flow and links on the recipe page and meal plan (guide: `docs/ERWEITERUNGEN.md`, in German). **Custom icons**: upload a picture (shrunk to 256 px in the browser) or let an AI assistant create icons via MCP (`get_icon_style`, `create_icon`, `list_icons`, `delete_icon`, with strict validation). MCP also exposes statistics and repurchase data (`get_stats`, `get_purchase_history`, `get_repurchase_suggestions`). Grouped settings with sub-pages, light and dark.
 
