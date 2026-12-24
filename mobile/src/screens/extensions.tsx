@@ -6,7 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { errorToast, toast } from '@web/store';
 import { getLang } from '@web/i18n';
 import { PERMISSION_TEXT, fillTemplate, type ExtManifest, type ExtPermission } from '@shared/extensions';
-import { del, get, patch, post } from '@/platform/api';
+import { copyOf, del, get, patch, post } from '@/platform/api';
 import { readBytes } from '@/platform/files';
 import { baseUrl } from '@/platform/session';
 import { MONO } from '@/theme';
@@ -40,7 +40,7 @@ export function ExtensionDocs() {
   );
 }
 export function Extensions() {
-  const [list, setList] = useState<Ext[] | null>(null);
+  const [list, setList] = useState<Ext[] | null>(() => copyOf<{ extensions: Ext[] }>('/api/extensions')?.extensions ?? null);
   const [allowed, setAllowed] = useState(true);
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');

@@ -7,7 +7,7 @@ import { safeGet, safeSet } from '@web/lib/storage';
 import { rt } from '@web/recipes/i18n';
 import { useLibrary } from '@web/recipes/data';
 import { CATEGORIES, DEFAULT_STATE, anyFilter, applyFilters, baseFilter, categoriesOf, isFresh, isSaved, normLink, pruneFeeds, sheetFilterCount, toggleFeed, type DItem, type DState, type Range, type Sort } from '@web/recipes/discover-core';
-import { del, get, post } from '@/platform/api';
+import { copyOf, del, get, post } from '@/platform/api';
 import { Room, useTheme } from '@/theme';
 import { go } from '@/features/nav';
 import { Button, Chip, Col, Field, Glyph, Header, IconButton, Input, Line, Link, Press, Row, Screen, Segmented, Select, Sheet, Spinner, Switch, T, confirm, showDay, useMargin, useWide, isoDay } from '@/ui';
@@ -36,7 +36,7 @@ function Feed_() {
   const m = useMargin();
   const wide = useWide();
   const { c, r: rad } = useTheme();
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<Data | null>(() => copyOf<Data>('/api/recipe-feeds') ?? null);
   const [loading, setLoading] = useState(true);
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState<string | null>(null);

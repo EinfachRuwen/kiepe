@@ -12,3 +12,5 @@ export const newListOpen = signal(false);
 export const todayDirty = signal(0);
 /** Zählt hoch, wenn die Eingabeleiste der Liste den Fokus bekommen soll (Schnellaktion „Artikel hinzufügen“) */
 export const focusAdd = signal(0);
+/** Zuletzt geöffnete Liste (Reiter „Einkauf“), sonst gilt die gespeicherte */
+export const lastList = signal<string | null>(null);

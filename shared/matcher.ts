@@ -37,6 +37,7 @@ export class Matcher {
   private byId = new Map<string, CatalogItem>();
   private learned: Record<string, string>;
   private usage: Record<string, number>;
+  private icons = new Map<string, string | null>();
 
   constructor(items: CatalogItem[], opts: MatcherOptions = {}) {
     this.learned = opts.learned ?? {};
@@ -54,8 +55,8 @@ export class Matcher {
     return new Matcher(c.items, opts);
   }
 
-  setLearned(learned: Record<string, string>): void { this.learned = learned; }
-  setUsage(usage: Record<string, number>): void { this.usage = usage; }
+  setLearned(learned: Record<string, string>): void { this.learned = learned; this.icons.clear(); }
+  setUsage(usage: Record<string, number>): void { this.usage = usage; this.icons.clear(); }
   get(id: string): CatalogItem | undefined { return this.byId.get(id); }
 
   private add(term: string, item: CatalogItem, primary: boolean): void {
@@ -157,8 +158,14 @@ export class Matcher {
 
   /** Bestes Icon für einen freien Artikelnamen (für eigene Artikel). */
   guessIcon(name: string, fallback = 'basket'): string {
-    const r = this.best(name, 0.5);
-    return r ? r.item.i : fallback;
+    // Teuer (unscharfe Suche über den ganzen Katalog) und beim Zeichnen einer Liste ständig gefragt: Ergebnis merken
+    let icon = this.icons.get(name);
+    if (icon === undefined) {
+      icon = this.best(name, 0.5)?.item.i ?? null;
+      if (this.icons.size > 2000) this.icons.clear();
+      this.icons.set(name, icon);
+    }
+    return icon ?? fallback;
   }
 }
 

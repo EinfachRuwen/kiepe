@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -30,6 +30,8 @@ import { localDay } from './today';
 const PREF_GOING = 'kiepe.shop.notifyGoing';
 const goingOn = () => safeGet(PREF_GOING) !== '0';
 
+const collator = new Intl.Collator('de');
+
 export default function Shop({ id }: { id: string }) {
   useKeepAwake();
   return <Room name="shop"><ShopMode listId={id} /></Room>;
@@ -52,6 +54,8 @@ function ShopMode({ listId }: { listId: string }) {
   const undoOf = useRef(new Map<string, string>());
   const trip = useRef(new Set<string>());
   const co = useRef<Checkoff | null>(null);
+  const tapNow = useRef<(i: Item) => void>(() => undefined);
+  const tap = useCallback((i: Item) => tapNow.current(i), []);
   // Knopf auf dem Sperrbildschirm: hakt ab, was dort als Nächstes steht
   const next = useRef<() => void>(() => undefined);
   useEffect(() => onTripCheck(() => next.current()), []);
@@ -81,7 +85,7 @@ function ShopMode({ listId }: { listId: string }) {
     const order = orderFor(detail, categories);
     const by = new Map<string, Item[]>();
     for (const i of items.filter((x) => x.status === 'open' || (x.status === 'done' && waiting.split(',').includes(x.id)))) { const k = order.includes(i.category ?? '') ? i.category! : 'other'; by.set(k, [...(by.get(k) ?? []), i]); }
-    const groups = numberAisles(order.filter((k) => by.has(k)).map((k) => ({ id: k, items: by.get(k)!.sort((a, b) => a.name.localeCompare(b.name, 'de')) })));
+    const groups = numberAisles(order.filter((k) => by.has(k)).map((k) => ({ id: k, items: by.get(k)!.sort((a, b) => collator.compare(a.name, b.name)) })));
     return { groups, items, order };
   }, [detail, categories, today, waiting]);
 
@@ -101,7 +105,7 @@ function ShopMode({ listId }: { listId: string }) {
   const priced = tripItems.some((i) => priceFor(known, i, store));
   const money = (n: number) => formatMoney(n, list.currency, getLang());
 
-  const tap = (i: Item) => {
+  tapNow.current = (i: Item) => {
     if (!canEdit) return;
     if (co.current!.cancel(i.id)) { const e = undoOf.current.get(i.id); undoOf.current.delete(i.id); buzz.tap(); void undo(list.id, e).catch(errorToast); return; }
     if (i.status === 'done') return;
@@ -131,21 +135,8 @@ function ShopMode({ listId }: { listId: string }) {
               <T size="sm" tone="ink2" num>{st('shop.aisle', { n: g.n })}</T><T size="xl" w={500} accessibilityRole="header">{names[g.id] ?? categoryName(g.id)}</T>
             </Press>
             {g.items.map((i) => {
-              const p = splitSpec(i.spec ?? '');
               const pr = priceFor(known, i, store);
-              const done = i.status === 'done';
-              const sub = [...p.rest, ...(pr ? [`${pr.estimated ? '≈ ' : ''}${money(pr.cents)}${pr.product ? ` ${pr.product}` : ''}`] : [])].join(' · ');
-              return (
-                <Animated.View key={i.id} layout={LinearTransition.duration(D3).easing(EASE)} exiting={FadeOut.duration(D2)}>
-                  <Press onPress={() => tap(i)} disabled={!canEdit} accessibilityState={{ checked: done }} accessibilityLabel={[itemLabel(i), i.spec].filter(Boolean).join(', ')}>
-                    <Row gap={16} style={{ minHeight: 76, borderBottomWidth: 1, borderBottomColor: c.rule }}>
-                      <View style={{ opacity: done ? 0.45 : 1 }}><ItemPic item={i} size={56} /></View>
-                      <Col flex><View style={{ alignSelf: 'flex-start', maxWidth: '100%' }}><StrikeText done={done} size="lg" w={500} lines={2} tone={done ? 'ink3' : 'ink'}>{itemLabel(i)}</StrikeText></View>{!!sub && <T size="sm" tone="ink2" num lines={2}>{sub}</T>}</Col>
-                      {!!p.qty && <T size="lg" w={600} num tone={done ? 'ink3' : 'ink'}>{p.qty}</T>}
-                    </Row>
-                  </Press>
-                </Animated.View>
-              );
+              return <ShopRow key={i.id} item={i} canEdit={canEdit} onTap={tap} price={pr ? `${pr.estimated ? '≈ ' : ''}${money(pr.cents)}${pr.product ? ` ${pr.product}` : ''}` : ''} />;
             })}
           </Animated.View>
         ))}
@@ -162,6 +153,25 @@ function ShopMode({ listId }: { listId: string }) {
     </View>
   );
 }
+/** Eine Zeile im Laden. Beim Abhaken zeichnet nur sie neu, nicht der ganze Zettel. */
+const ShopRow = memo(function ShopRow({ item: i, price, canEdit, onTap }: { item: Item; price: string; canEdit: boolean; onTap: (i: Item) => void }) {
+  const { c } = useTheme();
+  useStore((s) => s.catalog);
+  const p = splitSpec(i.spec ?? '');
+  const done = i.status === 'done';
+  const sub = [...p.rest, ...(price ? [price] : [])].join(' · ');
+  return (
+    <Animated.View layout={LinearTransition.duration(D3).easing(EASE)} exiting={FadeOut.duration(D2)}>
+      <Press onPress={() => onTap(i)} disabled={!canEdit} accessibilityState={{ checked: done }} accessibilityLabel={[itemLabel(i), i.spec].filter(Boolean).join(', ')}>
+        <Row gap={16} style={{ minHeight: 76, borderBottomWidth: 1, borderBottomColor: c.rule }}>
+          <View style={{ opacity: done ? 0.45 : 1 }}><ItemPic item={i} size={56} /></View>
+          <Col flex><View style={{ alignSelf: 'flex-start', maxWidth: '100%' }}><StrikeText done={done} size="lg" w={500} lines={2} tone={done ? 'ink3' : 'ink'}>{itemLabel(i)}</StrikeText></View>{!!sub && <T size="sm" tone="ink2" num lines={2}>{sub}</T>}</Col>
+          {!!p.qty && <T size="lg" w={600} num tone={done ? 'ink3' : 'ink'}>{p.qty}</T>}
+        </Row>
+      </Press>
+    </Animated.View>
+  );
+});
 function Head({ title, onTitle, onClose, end }: { title: string; onTitle?: () => void; onClose: () => void; end?: React.ReactNode }) {
   const inset = useSafeAreaInsets();
   const { c } = useTheme();

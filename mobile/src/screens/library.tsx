@@ -1,10 +1,11 @@
 // Rezeptbibliothek als Bücherregal: Suche, Filter als Wörter, das nächste geplante Gericht groß, darunter Cover.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { errorToast, toast, useStore } from '@web/store';
+import { getLang } from '@web/i18n';
 import { rt } from '@web/recipes/i18n';
 import { ix } from '@web/lib/introText';
 import { useIngredientImage } from '@web/lib/ingimg';
@@ -18,7 +19,7 @@ import { parseIngredient } from '@shared/recipe/ingredient';
 import { availability, cmpAvailability, seasonCounts, type Availability } from '@shared/recipe/suggest';
 import { normalize } from '@shared/normalize';
 import { seasonName } from '@shared/seasons';
-import { del, get, post } from '@/platform/api';
+import { del, get, keep, post } from '@/platform/api';
 import { imageSource } from './recipe-image';
 import { Image } from 'expo-image';
 import { Room, useTheme } from '@/theme';
@@ -42,7 +43,7 @@ function useNextPlanned(): Planned | null {
     get<{ entries: Array<{ recipeId: string | null; day: string; slot: string }> }>(`/api/mealplan?from=${from}&to=${isoDay(new Date(Date.now() + 14 * 864e5))}`).then((r) => {
       const rank = (s: string) => (s === 'dinner' ? 0 : s === 'lunch' ? 1 : 2);
       const e = r.entries.filter((x) => x.recipeId && x.day >= from).sort((a, b) => a.day.localeCompare(b.day) || rank(a.slot) - rank(b.slot))[0];
-      setNext(e ? (e as Planned) : null);
+      setNext(keep<Planned | null>(e ? (e as Planned) : null));
     }).catch(() => undefined);
   }, []));
   return next;
@@ -81,7 +82,7 @@ function Shelf() {
   const vegCache = useRef(new Map<string, boolean>());
   const has = useCookHave();
   const idOf = useIngredientId();
-  const details = useStore((s) => s.details);
+  const details = useDeferredValue(useStore((s) => s.details));
   const month = new Date().getMonth() + 1;
   const reset = () => { setQuick('all'); setUses(''); setTags([]); setColl({ kind: 'all' }); };
   useEffect(() => { vegCache.current.clear(); }, [ready]);
@@ -141,7 +142,7 @@ function Shelf() {
     const n = new Map<string, number>();
     for (const r of inBook) for (const id of seasonCounts(r, idOf, month).ids) n.set(id, (n.get(id) ?? 0) + 1);
     return [...n.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3).map(([id]) => seasonName(id));
-  }, [inBook, ready, month]);
+  }, [inBook, ready, month, getLang()]);
   const topTags = useMemo(() => tagCounts(inBook).slice(0, 24), [inBook]);
   const toggle = useCallback((id: string) => { buzz.tap(); setSelect((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; }); }, []);
   const long = useCallback((id: string) => { buzz.firm(); setSelect((s) => new Set(s ?? []).add(id)); }, []);

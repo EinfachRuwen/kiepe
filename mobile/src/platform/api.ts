@@ -164,6 +164,10 @@ async function sendAll(): Promise<number> {
 export function clearQueue() { saveQueue([]); }
 
 export const get = <T = any>(p: string) => api<T>('GET', p);
+/** Letzter Stand vom Gerät, ohne zu warten. Für die erste Anzeige einer Seite; `get` bringt danach den neuen. */
+export const copyOf = <T = any>(p: string): T | undefined => (cacheable(p) ? cacheGet<T>(p) : undefined);
+/** Für setState: Ist die Antwort gleich, bleibt der alte Stand liegen und es wird nichts neu gezeichnet. */
+export const keep = <T>(next: T) => (old: T): T => (JSON.stringify(old) === JSON.stringify(next) ? old : next);
 export async function getIfChanged<T = any>(path: string, etag?: string | null): Promise<{ changed: false } | { changed: true; data: T; etag: string | null }> {
   // Solange eigene Änderungen warten, würde der Server-Stand sie optisch zurückdrehen: erst senden, dann laden
   if (queued().length) { await flushQueue(); if (queued().length) throw new OfflineError(); }

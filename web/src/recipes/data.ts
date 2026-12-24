@@ -47,7 +47,11 @@ function persist() {
 
 export function loadLibrary(force = false): Promise<Library> {
   if (loading && !force) return loading;
-  loading = get<Library>('/api/recipes').then((l) => { lib = l; persist(); emit(); return l; }).finally(() => { loading = null; });
+  loading = get<Library>('/api/recipes').then((l) => {
+    // Unverändert (der Normalfall beim Wechseln der Ansicht): nichts neu sortieren und zeichnen
+    if (lib && JSON.stringify(lib) === JSON.stringify(l)) return lib;
+    lib = l; persist(); emit(); return l;
+  }).finally(() => { loading = null; });
   return loading;
 }
 export function useLibrary(): Library | null {
@@ -64,6 +68,8 @@ export const getLibrary = () => lib;
 /** Lokale Änderung sofort zeigen (optimistisch), der Server folgt. */
 export function patchLocal(id: string, patch: Partial<Recipe>) {
   if (!lib) return;
+  const old = lib.recipes.find((r) => r.id === id);
+  if (!old || (Object.keys(patch) as Array<keyof Recipe>).every((k) => JSON.stringify(old[k]) === JSON.stringify(patch[k]))) return;
   lib = { ...lib, recipes: lib.recipes.map((r) => (r.id === id ? { ...r, ...patch } : r)) };
   persist();
   emit();

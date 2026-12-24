@@ -1,5 +1,13 @@
 // localStorage und sessionStorage für den geteilten Store. Muss vor allem anderen geladen werden (siehe entry.ts).
 import 'expo-sqlite/localStorage/install';
+import { AppState } from 'react-native';
+import { LazyStorage } from './lazy-storage';
+
+const lazy = new LazyStorage(globalThis.localStorage);
+Object.defineProperty(globalThis, 'localStorage', { value: lazy, configurable: true, writable: true });
+/** Alles Gemerkte sofort sichern. Im Hintergrund kann das System die App jederzeit beenden. */
+export const flushStorage = () => lazy.flush();
+AppState.addEventListener('change', (s) => { if (s !== 'active') flushStorage(); });
 
 class MemoryStorage {
   private m = new Map<string, string>();

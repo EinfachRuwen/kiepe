@@ -15,7 +15,7 @@ import { NUTRITION_KEYS, hostName, totalTime } from '@shared/recipe/model';
 import { nutritionLabels } from '@shared/recipe/export';
 import { safeHttpUrl } from '@shared/safe-url';
 import type { UnitSystem } from '@shared/recipe/units';
-import { del, get, patch, post } from '@/platform/api';
+import { copyOf, keep, del, get, patch, post } from '@/platform/api';
 import { Room, useTheme } from '@/theme';
 import { go } from '@/features/nav';
 import { L } from '@/features/text';
@@ -47,9 +47,9 @@ export const Portions = ({ value, onChange }: { value: number; onChange: (n: num
 export default function RecipeScreen({ id, k }: { id: string; k?: string }) {
   const lib = useLibrary();
   const cached = lib?.recipes.find((r) => r.id === id) ?? null;
-  const [detail, setDetail] = useState<RecipeDetail | null>(null);
+  const [detail, setDetail] = useState<RecipeDetail | null>(() => { const d = copyOf<RecipeDetail>(`/api/recipes/${id}`); return d ? { ...d, recipe: cached ?? d.recipe } : null; });
   const [failed, setFailed] = useState(false);
-  const load = () => get<RecipeDetail>(`/api/recipes/${id}`).then((d) => { setDetail(d); patchLocal(id, d.recipe); }).catch((e) => { if (!cached || e?.status === 404) setFailed(true); });
+  const load = () => get<RecipeDetail>(`/api/recipes/${id}`).then((d) => { setDetail(keep<RecipeDetail | null>(d)); patchLocal(id, d.recipe); }).catch((e) => { if (!cached || e?.status === 404) setFailed(true); });
   useEffect(() => {
     setFailed(false);
     if (!k) { void load(); rememberViewed(id); return; }

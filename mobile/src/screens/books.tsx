@@ -4,7 +4,7 @@ import { errorToast, toast, useStore } from '@web/store';
 import { t } from '@web/i18n';
 import { rt } from '@web/recipes/i18n';
 import { loadLibrary, setPrefs, useLibrary, type BookRole } from '@web/recipes/data';
-import { del, get, patch, post } from '@/platform/api';
+import { copyOf, del, get, patch, post } from '@/platform/api';
 import { LIST_COLORS } from '@/theme/palettes';
 import { useTheme } from '@/theme';
 import { go } from '@/features/nav';
@@ -43,7 +43,7 @@ export function BookSheet({ id, onClose }: { id: string | null; onClose: () => v
   const lib = useLibrary();
   const me = useStore((s) => s.me);
   const book = lib?.cookbooks.find((b) => b.id === id);
-  const [data, setData] = useState<Members | null>(null);
+  const [data, setData] = useState<Members | null>(() => copyOf<Members>(`/api/cookbooks/${id}/members`) ?? null);
   const [name, setName] = useState('');
   const [color, setColor] = useState('weide');
   const [url, setUrl] = useState('');

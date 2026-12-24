@@ -88,7 +88,7 @@ export default function Guest({ server, token }: { server: string; token: string
   if (!data) return note ? <Screen><Empty icon="basket" title={L('Gerade nicht erreichbar', 'Not reachable right now')} action={<Button onPress={() => { setNote(''); void load(); }}>{t('common.retry')}</Button>}>{L('Prüf deine Verbindung und versuch es noch einmal.', 'Check your connection and try again.')}</Empty></Screen> : <Screen><Spinner center /></Screen>;
   const can = data.link.permission !== 'read';
   const done = data.items.filter((i) => i.status === 'done').slice(0, 24);
-  const tiles = (items: Item[], state: 'on' | 'done') => <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 }}>{items.map((i) => <Tile key={i.id} item={i} state={state} disabled={!can} onTap={() => toggle(i)} />)}</View>;
+  const tiles = (items: Item[], state: 'on' | 'done') => <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 }}>{items.map((i) => <Tile key={i.id} item={i} state={state} disabled={!can} onTap={toggle} />)}</View>;
   return (
     <Screen max={720} onRefresh={load}>
       <Header title={data.list.name} back="/" sub={[t(`guest.badge.${data.link.permission}` as 'guest.badge.read'), data.link.expiresAt ? t('guest.until', { date: new Date(data.link.expiresAt).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }) }) : ''].filter(Boolean).join(' · ')} actions={<Icon name={data.list.icon} size={32} />} />

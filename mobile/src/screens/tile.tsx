@@ -3,7 +3,8 @@ import { Platform, View, type LayoutRectangle, type TextStyle } from 'react-nati
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { FadeOut, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { itemLabel } from '@web/store';
+import { itemLabel, useStore } from '@web/store';
+import { t } from '@web/i18n';
 import { st } from '@web/lib/shopText';
 import { splitSpec } from '@shared/specs';
 import type { ListLayout } from '@web/lib/prefs';
@@ -32,10 +33,18 @@ function Stroke({ p, i, n, l, color }: { p: { value: number }; i: number; n: num
 
 export type TileState = 'on' | 'off' | 'pantry' | 'done';
 export interface TileItem { icon: string | null; iconManual?: number | boolean | null; name: string; spec?: string; catalogId: string | null; photoId?: string | null }
-interface TileProps { item: TileItem; state: TileState; layout?: ListLayout; onTap: () => void; onEdit?: () => void; disabled?: boolean; extra?: ReactNode; highlight?: boolean; listed?: boolean; swipe?: boolean; grip?: ReactNode; width?: `${number}%`; still?: boolean }
+interface TileProps { item: TileItem; state: TileState; layout?: ListLayout; /** bekommt den Artikel zurück, damit alle Kacheln dieselbe Funktion teilen */ onTap: (i: any) => void; onEdit?: (i: any) => void; disabled?: boolean; stock?: number; highlight?: boolean; listed?: boolean; swipe?: boolean; grip?: ReactNode; width?: `${number}%`; still?: boolean }
 
-export const Tile = memo(function Tile({ item, state, layout = 'raster', onTap, onEdit, disabled, extra, highlight, listed, swipe, grip, width = '33.333%', still }: TileProps) {
+const flat = (a: object, b: object) => { const x = a as Record<string, unknown>, y = b as Record<string, unknown>, k = Object.keys(x); return k.length === Object.keys(y).length && k.every((n) => Object.is(x[n], y[n])); };
+/** Nur neu zeichnen, wenn sich am Artikel oder an der Darstellung etwas geändert hat. */
+const unchanged = (a: TileProps, b: TileProps) => flat({ ...a, item: 0 }, { ...b, item: 0 }) && flat(a.item, b.item);
+
+export const Tile = memo(function Tile({ item, state, layout = 'raster', onTap: tap, onEdit: edit, disabled, stock, highlight, listed, swipe, grip, width = '33.333%', still }: TileProps) {
   const { c, r } = useTheme();
+  useStore((s) => s.catalog); // Sprache und Katalog bestimmen den Namen
+  const onTap = () => tap(item);
+  const onEdit = edit && (() => edit(item));
+  const extra = stock === undefined ? null : <T size="xs" w={stock < 2 ? 500 : 400} tone={stock === 0 ? 'danger' : stock === 1 ? 'accent' : 'ink2'}>{t(`stock.${stock}` as 'stock.0')}</T>;
   const done = state === 'done';
   const label = itemLabel({ catalogId: item.catalogId, name: item.name });
   const rows = layout === 'zeilen';
@@ -77,7 +86,7 @@ export const Tile = memo(function Tile({ item, state, layout = 'raster', onTap, 
       {grip}
     </Animated.View>
   );
-});
+}, unchanged);
 
 /** Wischen: nach rechts abhaken, nach links Details. Erst ab einem Drittel der Breite gilt es. */
 export function SwipeRow({ children, onRight, onLeft }: { children: ReactNode; onRight?: () => void; onLeft?: () => void }) {

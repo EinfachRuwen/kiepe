@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'preact/hooks';
+import { createContext } from 'preact';
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { api, CLIENT_ID, clearQueue, del, flushQueue, get, getIfChanged, getSaverLevel, newIdempotencyKey, onQueueChange, patch, post, queued, setCsrf } from './api';
-import { findOpen, isTemp, itemKey, mergeItems } from './lib/merge';
+import { findOpen, isTemp, itemKey, mergeItems, reuse } from './lib/merge';
 import { safeJson, safeRemove, safeSet } from './lib/storage';
 import { applyAccent, applyTheme, clearApiCache, isOnline, isVisible, onConnectivity, onResume, openLive, sessionStore, shareText } from './lib/platform';
 import { bumpSpec, stepSpec } from '../../shared/quantity';
@@ -54,24 +55,74 @@ const state: State = {
   ready: false, instance: null, me: null, lists: cachedLists, details: cachedDetails, catalog: builtinCatalog,
   toasts: [], online: isOnline(), queue: queued().length, presence: {}, highlight: null, invitations: [],
 };
-const subs = new Set<() => void>();
+const subs = new Set<(wide: boolean) => void>();
 export function getState() { return state; }
+
+/**
+ * Sparsamer Betrieb für die App: Ein Handy rechnet viel langsamer als ein Computer, und dort bleiben alle Reiter
+ * gleichzeitig gezeichnet. Deshalb zeichnet nur neu, wer etwas Geändertes anzeigt, und der Zwischenspeicher wird
+ * gesammelt geschrieben statt bei jedem Tipp. Im Browser bleibt alles wie gehabt.
+ */
+let lean = false;
+export function leanStore() { lean = true; }
+/** Davon hängt fast alles ab (Sprache, Katalog, Rechte): Danach zeichnet jede Komponente neu. */
+const WIDE: ReadonlyArray<keyof State> = ['ready', 'instance', 'me', 'catalog'];
+
+const SAVE_AFTER = 500;
+const unsaved = new Set<'details' | 'lists'>();
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+/** Zwischenspeicher für offline; darf nie die eigentliche Aktion abbrechen (privater Modus in Safari) */
+export function saveNow() {
+  clearTimeout(saveTimer); saveTimer = undefined;
+  for (const k of unsaved) safeSet(`kiepe.${k}`, JSON.stringify(state[k]));
+  unsaved.clear();
+}
+function save(k: 'details' | 'lists') {
+  unsaved.add(k);
+  if (!lean) saveNow(); else saveTimer ??= setTimeout(saveNow, SAVE_AFTER);
+}
+const emit = (wide: boolean) => subs.forEach((s) => s(wide));
+
+/** Ohne Felder (`setState({})`): Etwas außerhalb des Stores hat sich geändert, alle zeichnen neu. */
 export function setState(p: Partial<State>) {
   Object.assign(state, p);
-  // Zwischenspeicher für offline; darf nie die eigentliche Aktion abbrechen (privater Modus in Safari)
-  if (p.details) safeSet('kiepe.details', JSON.stringify(state.details));
-  if (p.lists) safeSet('kiepe.lists', JSON.stringify(state.lists));
-  subs.forEach((s) => s());
+  if (p.details) save('details');
+  if (p.lists) save('lists');
+  const keys = Object.keys(p) as Array<keyof State>;
+  emit(!lean || !keys.length || keys.some((k) => WIDE.includes(k)));
 }
 export function subscribe(f: () => void): () => void { subs.add(f); return () => { subs.delete(f); }; }
+
+/** Verdeckte Bereiche (die anderen Reiter der App) holen Änderungen erst nach, wenn man sie wieder sieht. */
+export interface Gate { active: () => boolean; onActive: (f: () => void) => () => void }
+export const StoreGate = createContext<Gate | null>(null);
+const same = (a: unknown, b: unknown) => Object.is(a, b) || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => Object.is(x, b[i])));
+
 export function useStore<T>(sel: (s: State) => T): T {
+  const gate = useContext(StoreGate);
   const [, force] = useState(0);
-  useEffect(() => { const f = () => force((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
-  return sel(state);
+  const value = sel(state);
+  const shown = useRef({ sel, value });
+  shown.current = { sel, value };
+  useEffect(() => {
+    let missed = false, missedWide = false;
+    const changed = () => { try { return !same(shown.current.sel(state), shown.current.value); } catch { return true; } };
+    const check = (wide: boolean) => {
+      if (gate && !gate.active()) { missed = true; missedWide ||= wide; return; }
+      if (wide || changed()) force((n) => n + 1);
+    };
+    subs.add(check);
+    const off = gate?.onActive(() => { if (!missed) return; const wide = missedWide; missed = missedWide = false; check(wide); });
+    if (lean) check(false); // zwischen Zeichnen und Anmelden geändert
+    return () => { subs.delete(check); off?.(); };
+  }, [gate]);
+  return value;
 }
 
 // ---------- Katalog & Erkennung ----------
 let matcher = new Matcher(builtinCatalog.items);
+/** Die Suche enthält eigene Artikel eines Kontos und darf nicht für ein anderes weiterverwendet werden. */
+let matcherOwn = false;
 let learnedNames: Record<string, { name?: string; icon?: string; category?: string }> = {};
 export const getMatcher = () => matcher;
 export const extraIcons = new Set<string>(iconData.extra);
@@ -120,11 +171,12 @@ async function loadCatalog() {
   let catalog = builtinCatalog;
   try {
     const o = await get('/api/catalog/overrides');
-    catalog = applyOverrides(builtinCatalog, o);
-    setState({ catalog });
+    // Nichts angepasst (der Normalfall): Der eingebaute Katalog samt fertiger Suche gilt weiter
+    if (o.items?.length || o.categories?.length || state.catalog !== builtinCatalog) { catalog = applyOverrides(builtinCatalog, o); setState({ catalog }); }
   } catch { /* offline: eingebauter Katalog */ }
   const baseItems = catalog.items.filter((i) => !i.hidden);
-  matcher = new Matcher(baseItems);
+  if (catalog !== builtinCatalog || baseItems.length !== builtinCatalog.items.length || matcherOwn) matcher = new Matcher(baseItems);
+  matcherOwn = false;
   try {
     const l = await get<{ terms: Array<{ term: string; catalog_id: string | null; name: string | null; icon: string | null; category: string | null }>; own?: Array<{ name: string; icon: string | null; category: string | null; n: number }>; usage: Record<string, number> }>('/api/learned');
     const learned: Record<string, string> = {};
@@ -145,10 +197,11 @@ async function loadCatalog() {
     };
     for (const r of Object.values(learnedNames)) if (r.name) add(r.name, r.icon, r.category);
     for (const r of l.own ?? []) add(r.name, r.icon, r.category);
-    if (ownItems.length) matcher = new Matcher([...baseItems, ...ownItems]);
+    if (ownItems.length) { matcher = new Matcher([...baseItems, ...ownItems]); matcherOwn = true; }
     matcher.setLearned(learned);
     matcher.setUsage(l.usage);
   } catch { /* egal */ }
+  if (lean) setState({}); // Namen und Symbole können sich geändert haben
 }
 /** Eigene Artikel haben eine Pseudo-ID und werden nie als Katalogartikel gespeichert. */
 export const OWN_PREFIX = 'own:';
@@ -160,6 +213,7 @@ export function rememberOwn(name: string, icon: string, category: string) {
   const hit = matcher.best(name, 0.99);
   if (hit && normalize(hit.item.de) === n) return;
   const items = [...(matcher as any).byId.values()] as CatalogItem[];
+  matcherOwn = true;
   matcher = new Matcher([...items, { id: OWN_PREFIX + n, de: name, en: name, c: category || 'other', i: icon || 'basket', s: [], custom: true }]);
 }
 export function learnedCustom(term: string) { return learnedNames[normalize(term)]; }
@@ -269,17 +323,19 @@ export async function logout() {
   disconnectLive();
   clearQueue();
   undoStack.clear();
+  setState({ me: null, lists: [], details: {}, invitations: [] });
+  saveNow();
   safeRemove('kiepe.me');
   safeRemove('kiepe.details');
   safeRemove('kiepe.lists');
   clearApiCache();
-  setState({ me: null, lists: [], details: {}, invitations: [] });
 }
 
 // ---------- Listen ----------
 export async function refreshLists() {
   const r = await get<{ lists: ListSummary[] }>('/api/lists');
-  setState({ lists: r.lists });
+  const lists = reuse(state.lists, r.lists);
+  if (lists !== state.lists) setState({ lists });
 }
 // ---------- Abgleich: laufende Änderungen und veraltete Antworten ----------
 const inflight = new Map<string, number>();
@@ -327,7 +383,7 @@ export async function refreshList(id: string, opts: { poll?: boolean } = {}): Pr
   latestRefresh.set(id, seq);
   const started = Date.now();
   try {
-    const known = listEtags.get(id);
+    const known = state.details[id] ? listEtags.get(id) : undefined;
     const res = await getIfChanged<ListDetail>(`/api/lists/${id}`, opts.poll && known && started - known.at < FULL_REFRESH_MS ? known.etag : undefined);
     if (!res.changed) return false;
     const d = res.data;
@@ -335,14 +391,21 @@ export async function refreshList(id: string, opts: { poll?: boolean } = {}): Pr
     if (latestRefresh.get(id) !== seq) return undefined;
     if ((inflight.get(id) ?? 0) > 0 || (lastMutation.get(id) ?? 0) > started) { refreshAgain.add(id); if (!inflight.get(id)) { refreshAgain.delete(id); void refreshList(id); } return undefined; }
     if (res.etag) listEtags.set(id, { etag: res.etag, at: started }); else listEtags.delete(id);
-    const merged: ListDetail = { ...d, items: mergeItems(d.items, state.details[id]?.items, pendingKeys(id)) };
-    setState({ details: { ...state.details, [id]: merged } });
-    setState({ lists: state.lists.map((l) => (l.id === id ? { ...l, ...merged.list, openCount: openCount(merged) } : l)) });
+    // Unverändertes behält seine Identität, damit nur wirklich Geändertes neu gezeichnet wird
+    const merged = reuseDetail(state.details[id], { ...d, items: mergeItems(d.items, state.details[id]?.items, pendingKeys(id)) });
+    const lists = reuse(state.lists, state.lists.map((l) => (l.id === id ? { ...l, ...merged.list, openCount: openCount(merged) } : l)));
+    if (merged !== state.details[id] || lists !== state.lists) setState({ details: { ...state.details, [id]: merged }, lists });
     return true;
   } catch (e: any) {
     if (e?.status === 404) { listEtags.delete(id); const { [id]: _x, ...rest } = state.details; setState({ details: rest }); await refreshLists().catch(() => undefined); }
     return undefined;
   }
+}
+function reuseDetail(old: ListDetail | undefined, next: ListDetail): ListDetail {
+  if (!old) return next;
+  const items = reuse(old.items, next.items), members = reuse(old.members, next.members);
+  const list = JSON.stringify(old.list) === JSON.stringify(next.list) ? old.list : next.list;
+  return items === old.items && members === old.members && list === old.list ? old : { ...next, list, items, members };
 }
 async function refreshAll() {
   await refreshLists().catch(() => undefined);
@@ -373,8 +436,7 @@ function mutateDetail(listId: string, fn: (d: ListDetail) => ListDetail) {
   const d = state.details[listId];
   if (!d) return;
   const next = fn(d);
-  setState({ details: { ...state.details, [listId]: next } });
-  setState({ lists: state.lists.map((l) => (l.id === listId ? { ...l, openCount: openCount(next) } : l)) });
+  setState({ details: { ...state.details, [listId]: next }, lists: state.lists.map((l) => (l.id === listId ? { ...l, openCount: openCount(next) } : l)) });
 }
 
 export interface AddInput { name: string; catalogId?: string | null; icon?: string | null; category?: string | null; spec?: string }
@@ -516,7 +578,7 @@ export async function removeItem(listId: string, itemId: string, opts: RecordOpt
 // ---------- Rückgängig (mehrstufig, pro Liste und Tab) ----------
 interface RecordOpts { /** false: nicht im Rückgängig-Verlauf ablegen (z. B. beim Rückgängigmachen selbst) */ record?: boolean }
 export const undoStack = new UndoStack(20, sessionStore());
-undoStack.onChange(() => setState({}));
+undoStack.onChange(() => emit(!lean));
 const undoItem = (i: Item): UndoItem => ({ id: i.id, name: i.name, catalogId: i.catalogId, icon: i.icon, category: i.category, spec: i.spec, status: i.status, priceCents: i.priceCents, recurDays: i.recurDays, stock: i.stock });
 export function recordUndo(listId: string, action: UndoAction): UndoEntry { return undoStack.push(listId, action); }
 export const undoCount = (listId: string) => undoStack.size(listId);

@@ -5,7 +5,7 @@ import { errorToast, toast } from '@web/store';
 import { getLang } from '@web/i18n';
 import { tx, type ArticlesKey as K } from '@web/lib/articlesText';
 import { formatMoney } from '@/platform/device';
-import { del, get, patch, post } from '@/platform/api';
+import { copyOf, del, get, patch, post } from '@/platform/api';
 import { Button, Check, Chip, Col, Field, Glyph, Header, Input, ItemPic, Line, Link, Row, Screen, SectionTitle, Sheet, Spinner, T, buzz, confirm } from '@/ui';
 
 const money = (c: number | null | undefined) => (c == null ? '' : formatMoney(c, 'EUR', getLang()));
@@ -14,8 +14,8 @@ interface Prod { id: string; name: string; store: string | null; source: string 
 interface Article { id: string; name: string; catalogId: string | null; icon: string | null; aliases: string[]; products: Prod[]; purchases: number }
 
 export default function Articles() {
-  const [inbox, setInbox] = useState<Inbox[] | null>(null);
-  const [arts, setArts] = useState<Article[] | null>(null);
+  const [inbox, setInbox] = useState<Inbox[] | null>(() => copyOf<{ products: Inbox[] }>('/api/articles/inbox')?.products ?? null);
+  const [arts, setArts] = useState<Article[] | null>(() => copyOf<{ articles: Article[] }>('/api/articles')?.articles ?? null);
   const [all, setAll] = useState(false);
   const [rev, setRev] = useState(0);
   const [ask, setAsk] = useState<Inbox[] | null>(null);

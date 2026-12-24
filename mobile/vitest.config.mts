@@ -9,6 +9,7 @@ export default defineConfig({
       { find: 'react-native', replacement: at('tests/fakes/react-native.ts') },
       { find: /^expo-(secure-store|network|crypto|router|location|task-manager|file-system|clipboard)$/, replacement: at('tests/fakes/expo.ts') },
       { find: 'preact/hooks', replacement: at('node_modules/react') },
+      { find: 'preact', replacement: at('src/platform/preact.ts') },
       { find: /^(\.\.?\/)+api$/, replacement: at('src/platform/api.ts') },
       { find: /^(\.\.?\/)+lib\/platform$/, replacement: at('src/platform/platform.ts') },
       { find: '@web', replacement: at('../web/src') },

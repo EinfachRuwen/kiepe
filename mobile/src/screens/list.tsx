@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { FlatList, View, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -20,6 +21,7 @@ import { formatMoney } from '@/platform/device';
 import { useTheme } from '@/theme';
 import { focusAdd, newListOpen } from '@/features/signal';
 import { go } from '@/features/nav';
+import { useStable } from '@/features/stable';
 import { L } from '@/features/text';
 import { Button, Col, Empty, Field, Glyph, Icon, IconButton, Input, ItemPic, Line, Link, Press, Row, Screen, SectionTitle, Segmented, Select, Sheet, Spinner, T, buzz, showDay, useMargin, useWide } from '@/ui';
 import { AddBar, undoAndTell } from './add-bar';
@@ -28,7 +30,7 @@ import { Hint } from './hint';
 import { ItemSheet } from './item-sheet';
 import { ActivitySheet, ListSettings, NotifySheet, QuickShare, ShareList } from './list-sheets';
 import { ReceiptSheet, useAiEnabled } from './receipt';
-import { Tile } from './tile';
+import { Tile, type TileItem } from './tile';
 
 // Vorrat: Tippen zählt den Bestand herunter (voll → genug → wenig → leer → voll)
 const nextStock = (s: number | null) => (s === null ? 2 : s === 0 ? 3 : s - 1);
@@ -60,7 +62,8 @@ export function ListScreen({ id }: { id: string }) {
   const dock = addPosFor(wide ? DESKTOP_MIN : 0) === 'bottom';
   const aiOn = useAiEnabled();
   const { c } = useTheme();
-  useEffect(() => { void refreshList(id); connectLive(id); }, [id]);
+  // Erst wenn die Liste zu sehen ist: Sonst hielten andere dich für anwesend. Unverändertes kostet nur eine kurze Nachfrage.
+  useFocusEffect(useCallback(() => { void refreshList(id, { poll: true }); connectLive(id); }, [id]));
 
   if (!detail) return <Screen tabs onRefresh={() => refreshList(id)}><Spinner center /></Screen>;
   const { list } = detail;
@@ -100,7 +103,7 @@ export function ListScreen({ id }: { id: string }) {
         <OnList detail={detail} onEdit={setEditing} canEdit={canEdit} layout={layout} />
         {shopping && canEdit && <SoonAgain listId={id} openCount={detail.items.length} />}
         {shopping && <Basket detail={detail} onEdit={setEditing} canEdit={canEdit} layout={layout} />}
-        {canEdit && <Catalog listId={id} detail={detail} />}
+        {canEdit && <Catalog listId={id} />}
       </Screen>
       {editing && <ItemSheet key={editing.id} listId={id} item={editing} kind={list.kind} onClose={() => setEditing(null)} />}
       <Sheet open={sheet === 'pick'} onClose={close} title={t('list.pick.title')}>
@@ -145,7 +148,8 @@ function StorePicker({ detail }: { detail: ListDetail }) {
 
 interface Soon { key: string; name: string; reason: string; catalogId?: string | null; product?: string | null }
 /** Nachkauf-Vorschläge: erst nach der Lernphase und nur bei hohem Vertrauen. */
-function SoonAgain({ listId, openCount }: { listId: string; openCount: number }) {
+const SoonAgain = memo(function SoonAgain({ listId, openCount }: { listId: string; openCount: number }) {
+  useStore((s) => s.catalog);
   const [items, setItems] = useState<Soon[]>([]);
   useEffect(() => {
     let live = true;
@@ -160,12 +164,32 @@ function SoonAgain({ listId, openCount }: { listId: string; openCount: number })
       <Link size="sm" style={{ paddingVertical: 10 }} onPress={() => go('/artikel')}>{t('soon.fix')}</Link>
     </Col>
   );
-}
+});
 
 function sectionOrder(detail: ListDetail, categories: { id: string }[]): string[] {
   const own = detail.list.store?.sectionOrder?.length ? detail.list.store.sectionOrder : detail.list.sectionOrder;
   return [...new Set([...own, ...categories.map((c) => c.id).filter((c) => !own.includes(c)), 'other'])];
 }
+
+const collator = new Intl.Collator('de');
+
+interface GroupProps { id: string; label: string; items: Item[]; layout: ListLayout; width: `${number}%`; pantry: boolean; canEdit: boolean; lit: string | null; onTap: (i: Item) => void; onEdit: (i: Item) => void }
+const sameItems = (a: Item[], b: Item[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** Ein Regal mit Überschrift. Ändert sich ein Artikel, zeichnen die anderen Regale nicht mit. */
+const Group = memo(function Group({ id, label, items, layout, width, pantry, canEdit, lit, onTap, onEdit }: GroupProps) {
+  useStore((s) => s.catalog);
+  return (
+    <Col gap={layout === 'zeilen' ? 0 : 8} style={{ marginBottom: 16 }}>
+      {!!id && <SectionTitle n={items.filter((i) => i.status === 'open').length}>{label}</SectionTitle>}
+      <Shelf>
+        {items.map((i) => (
+          <Tile key={i.id} item={i} layout={layout} width={width} highlight={i.id === lit} state={i.status === 'done' ? 'done' : pantry ? 'pantry' : 'on'} disabled={!canEdit} onTap={onTap} onEdit={onEdit}
+            swipe={layout === 'zeilen' && canEdit && !pantry && i.status === 'open'} stock={pantry ? i.stock ?? 2 : undefined} />
+        ))}
+      </Shelf>
+    </Col>
+  );
+}, (a, b) => sameItems(a.items, b.items) && (Object.keys(a) as Array<keyof GroupProps>).every((k) => k === 'items' || Object.is(a[k], b[k])));
 
 function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdit: (i: Item) => void; canEdit: boolean; layout: ListLayout }) {
   const { list } = detail;
@@ -187,9 +211,10 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
   const waiting = new Set(co.current.ids());
   const open = detail.items.filter((i) => (i.status === 'open' && (!i.dueDate || i.dueDate <= today)) || (i.status === 'done' && waiting.has(i.id)));
   const planned = detail.items.filter((i) => i.status === 'open' && i.dueDate && i.dueDate > today);
-  const edit = (i: Item) => { dismissHint('list.longpress'); onEdit(i); };
+  const edit = useStable((x: Item) => { dismissHint('list.longpress'); onEdit(detail.items.find((i) => i.id === x.id) ?? x); });
+  const unplan = useStable((i: Item) => void updateItem(list.id, i.id, { dueDate: null }).catch(errorToast));
 
-  const tap = (i: Item) => {
+  const tap = useStable((i: Item) => {
     if (!canEdit) return;
     if (list.kind === 'pantry') { buzz.tap(); void updateItem(list.id, i.id, { stock: nextStock(i.stock) }).catch(errorToast); return; }
     if (co.current!.cancel(i.id)) { // zweiter Tipp innerhalb der Frist nimmt es zurück
@@ -208,15 +233,15 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
     if (entry) undoOf.current.set(i.id, entry.id);
     setState({ toasts: [] });
     toast(`${i.name} ✓`, { label: t('undo.button'), run: () => { co.current!.cancel(i.id); undoOf.current.delete(i.id); void undoAndTell(list.id, entry?.id); } });
-  };
+  });
 
   const groups = useMemo(() => {
     const sorted = [...open];
-    const byName = (a: Item, b: Item) => a.name.localeCompare(b.name, 'de');
+    const byName = (a: Item, b: Item) => collator.compare(a.name, b.name);
     if (list.sortMode === 'recipe') {
       const by = new Map<string, Item[]>();
       for (const i of sorted.sort(byName)) { const r = recipesOfSpec(i.spec ?? '')[0] ?? ''; by.set(r, [...(by.get(r) ?? []), i]); }
-      return [...by.keys()].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b, 'de'))).map((r) => ({ id: `r:${r}`, label: r || t('sort.noRecipe'), items: by.get(r)! }));
+      return [...by.keys()].sort((a, b) => (!a ? 1 : !b ? -1 : collator.compare(a, b))).map((r) => ({ id: `r:${r}`, label: r || t('sort.noRecipe'), items: by.get(r)! }));
     }
     if (list.sortMode !== 'section') {
       sorted.sort(list.sortMode === 'alpha' ? byName : list.sortMode === 'manual' ? (a, b) => a.position - b.position : (a, b) => b.updatedAt - a.updatedAt);
@@ -226,10 +251,10 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
     const by = new Map<string, Item[]>();
     for (const i of sorted) { const k = order.includes(i.category ?? '') ? i.category! : 'other'; by.set(k, [...(by.get(k) ?? []), i]); }
     return order.filter((k) => by.has(k)).map((k) => ({ id: k, label: categoryName(k), items: by.get(k)!.sort(byName) }));
-  }, [detail, categories, [...waiting].join()]);
+  }, [detail, categories, [...waiting].join(), getLang()]);
 
   const openItems = open.filter((i) => i.status === 'open');
-  const sum = sumPrices(known, openItems, list.store?.name);
+  const sum = useMemo(() => sumPrices(known, openItems, list.store?.name), [known, detail]);
   const shoppingLists = lists.filter((l) => l.kind === 'shopping');
   const low = open.filter((i) => i.stock === 0 || i.stock === 1);
   const manual = list.sortMode === 'manual' && canEdit && open.length > 1;
@@ -244,18 +269,8 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
         <Empty photo="bread" title={ix('empty.basket.h')} action={canEdit && <Button variant="primary" onPress={() => clearDoneWithUndo(list.id, ix('empty.basket.done'), t('undo.button'))}>{ix('empty.basket.act')}</Button>}>{ix('empty.basket.b')}</Empty>
       ) : (
         <Empty photo="apple" title={ix('empty.list.h')} action={canEdit && <Button variant="primary" icon="plus" onPress={() => focusAdd.set(focusAdd.get() + 1)}>{ix('empty.list.act')}</Button>}>{ix('empty.list.b')}</Empty>
-      )) : manual ? <ManualRows items={groups[0].items} render={(i, grip) => <Tile still item={i} layout="zeilen" grip={grip} state={i.status === 'done' ? 'done' : 'on'} onTap={() => tap(i)} onEdit={() => edit(i)} />} onOrder={(ids) => void reorderItems(list.id, ids).catch(errorToast)} />
-        : groups.map((g) => (
-          <Col key={g.id} gap={layout === 'zeilen' ? 0 : 8} style={{ marginBottom: 16 }}>
-            {!!g.id && <SectionTitle n={g.items.filter((i) => i.status === 'open').length}>{g.label}</SectionTitle>}
-            <Shelf>
-              {g.items.map((i) => (
-                <Tile key={i.id} item={i} layout={layout} width={width} highlight={i.id === lit} state={i.status === 'done' ? 'done' : list.kind === 'pantry' ? 'pantry' : 'on'} disabled={!canEdit} onTap={() => tap(i)} onEdit={() => edit(i)}
-                  swipe={layout === 'zeilen' && canEdit && list.kind !== 'pantry' && i.status === 'open'} extra={list.kind === 'pantry' ? <Stock n={i.stock ?? 2} /> : undefined} />
-              ))}
-            </Shelf>
-          </Col>
-        ))}
+      )) : manual ? <ManualRows items={groups[0].items} render={(i, grip) => <Tile still item={i} layout="zeilen" grip={grip} state={i.status === 'done' ? 'done' : 'on'} onTap={tap} onEdit={edit} />} onOrder={(ids) => void reorderItems(list.id, ids).catch(errorToast)} />
+        : groups.map((g) => <Group key={g.id} id={g.id} label={g.label} items={g.items} layout={layout} width={width} pantry={list.kind === 'pantry'} canEdit={canEdit} lit={g.items.some((i) => i.id === lit) ? lit : null} onTap={tap} onEdit={edit} />)}
       {list.kind === 'pantry' && low.length > 0 && shoppingLists.length > 0 && (
         <Button variant="primary" icon="plus" onPress={async () => {
           const target = shoppingLists[0];
@@ -265,7 +280,7 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
       {planned.length > 0 && (
         <Col gap={8}>
           <SectionTitle n={planned.length}>{t('list.planned')}</SectionTitle>
-          <Shelf>{planned.map((i) => <Tile key={i.id} item={{ ...i, spec: showDay(i.dueDate!.slice(0, 10), { day: 'numeric', month: 'short' }) }} layout={layout} width={width} state="off" disabled={!canEdit} onTap={() => void updateItem(list.id, i.id, { dueDate: null }).catch(errorToast)} onEdit={() => edit(i)} />)}</Shelf>
+          <Shelf>{planned.map((i) => <Tile key={i.id} item={{ ...i, spec: showDay(i.dueDate!.slice(0, 10), { day: 'numeric', month: 'short' }) }} layout={layout} width={width} state="off" disabled={!canEdit} onTap={unplan} onEdit={edit} />)}</Shelf>
         </Col>
       )}
       {list.kind === 'shopping' && openItems.length > 0 && canEdit && (
@@ -288,7 +303,6 @@ function OnList({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdi
     </Col>
   );
 }
-function Stock({ n }: { n: number }) { return <T size="xs" w={n < 2 ? 500 : 400} tone={n === 0 ? 'danger' : n === 1 ? 'accent' : 'ink2'}>{t(`stock.${n}` as 'stock.0')}</T>; }
 
 /** Eigene Reihenfolge: am Griff ziehen; die Linie zeigt, wo der Artikel landet. */
 const ROW = 57;
@@ -344,33 +358,37 @@ function TemplateBar({ detail }: { detail: ListDetail }) {
 function Basket({ detail, onEdit, canEdit, layout }: { detail: ListDetail; onEdit: (i: Item) => void; canEdit: boolean; layout: ListLayout }) {
   const [open, setOpen] = useState(false);
   const width = useColumns();
+  const back = useStable((i: Item) => { buzz.tap(); void setStatus(detail.list.id, i, 'open').catch(errorToast); });
+  const edit = useStable(onEdit);
   const done = detail.items.filter((i) => i.status === 'done').sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)).slice(0, 36);
   if (!done.length) return null;
   return (
     <Col gap={8} style={{ marginBottom: 24 }}>
       <SectionTitle n={done.length} open={open} onToggle={() => setOpen(!open)}>{t('list.basket')}</SectionTitle>
-      {open && <Shelf>{done.map((i) => <Tile key={i.id} item={i} layout={layout} width={width} state="done" disabled={!canEdit} onTap={() => { buzz.tap(); void setStatus(detail.list.id, i, 'open').catch(errorToast); }} onEdit={() => onEdit(i)} />)}</Shelf>}
+      {open && <Shelf>{done.map((i) => <Tile key={i.id} item={i} layout={layout} width={width} state="done" disabled={!canEdit} onTap={back} onEdit={edit} />)}</Shelf>}
     </Col>
   );
 }
 
 /** Katalog: Bereiche als Zeilen; ein Bereich öffnet sich als Blatt mit allen Artikeln. */
-function Catalog({ listId, detail }: { listId: string; detail: ListDetail }) {
+const NONE: Item[] = [];
+const Catalog = memo(function Catalog({ listId }: { listId: string }) {
   const catalog = useStore((s) => s.catalog);
   const [cat, setCat] = useState<string | null>(null);
   const [shown, setShown] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const items = useStore((s) => (cat ? s.details[listId]?.items : undefined)) ?? NONE;
   const { height, width: w } = useWindowDimensions();
   const visible = useMemo(() => catalog.items.filter((i) => !i.hidden), [catalog]);
   const count = useMemo(() => { const m = new Map<string, number>(); for (const i of visible) m.set(i.c, (m.get(i.c) ?? 0) + 1); return m; }, [visible]);
-  const onList = new Set(detail.items.filter((i) => i.status === 'open').map((i) => normalize(i.name)));
+  const onList = useMemo(() => new Set(items.filter((i) => i.status === 'open').map((i) => normalize(i.name))), [items]);
   const data = useMemo(() => (q.trim() ? getMatcher().search(q, 60).map((r) => r.item).filter((i) => i.c === shown) : visible.filter((i) => i.c === shown)), [q, shown, visible]);
-  const add = (it: CatalogItem) => {
+  const add = useStable(({ it }: { it: CatalogItem }) => {
     buzz.light();
-    const ex = detail.items.find((i) => normalize(i.name) === normalize(it.de) && i.status === 'open');
+    const ex = items.find((i) => normalize(i.name) === normalize(it.de) && i.status === 'open');
     if (ex) { void setStatus(listId, ex, 'done').catch(errorToast); return; }
     void addItems(listId, [{ name: it.de, catalogId: it.id, icon: it.i, category: it.c, spec: '' }]).catch(errorToast);
-  };
+  });
   const cats = catalog.categories.filter((c) => count.get(c.id));
   const cols = w < 720 ? 3 : 4;
   const cur = cats.find((c) => c.id === shown);
@@ -382,14 +400,14 @@ function Catalog({ listId, detail }: { listId: string; detail: ListDetail }) {
       <Sheet open={!!cat} onClose={() => setCat(null)} title={cur ? label(cur) : ''} plain full>
         <View style={{ height: height * 0.8 }}>
           <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 }}><Input value={q} onChangeText={setQ} placeholder={t('common.search')} autoCorrect={false} clearButtonMode="while-editing" /></View>
-          <FlatList data={data} numColumns={cols} keyExtractor={(i) => i.id} keyboardShouldPersistTaps="handled" initialNumToRender={18} windowSize={7} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 }} extraData={detail}
-            renderItem={({ item: it }) => <Tile still item={{ icon: it.i, name: it.de, catalogId: it.id }} width={`${Math.floor(1e5 / cols) / 1000}%`} state="off" listed={onList.has(normalize(it.de))} onTap={() => add(it)} />}
+          <FlatList data={data} numColumns={cols} keyExtractor={(i) => i.id} keyboardShouldPersistTaps="handled" initialNumToRender={18} windowSize={7} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 }} extraData={onList}
+            renderItem={({ item: it }) => <Tile still item={{ icon: it.i, name: it.de, catalogId: it.id, it } as TileItem} width={`${Math.floor(1e5 / cols) / 1000}%`} state="off" listed={onList.has(normalize(it.de))} onTap={add} />}
             ListEmptyComponent={<T tone="ink2" center style={{ padding: 24 }}>{t('list.noResults', { q })}</T>} />
         </View>
       </Sheet>
     </Col>
   );
-}
+});
 
 /** Archivierte Listen: zurückholen mit einem Tipp. */
 function Archived() {

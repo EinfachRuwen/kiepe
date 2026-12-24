@@ -1,5 +1,5 @@
 // Wochenzettel: sieben Tage, Vorschläge für freie Tage (ohne KI), Verschieben per langem Druck, Zutaten der Woche auf die Liste.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import Animated, { FadeInLeft, FadeInRight, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -14,7 +14,7 @@ import { suggestForDays, weekIngredientCount } from '@shared/recipe/suggest';
 import { matchQuery, sortRecipes } from '@shared/recipe/search';
 import { totalTime } from '@shared/recipe/model';
 import { normalize } from '@shared/normalize';
-import { ApiError, del, get, patch, post } from '@/platform/api';
+import { ApiError, copyOf, del, get, keep, patch, post } from '@/platform/api';
 import { D2, D3, EASE, useTheme } from '@/theme';
 import { go } from '@/features/nav';
 import { todayDirty } from '@/features/signal';
@@ -36,16 +36,20 @@ function shortPrep(step: string): string {
   return one.length > 56 ? `${one.slice(0, 55).replace(/\s+\S*$/, '')}…` : one;
 }
 
+/** Diese Woche, wie sie zuletzt auf dem Gerät war (sonst null) */
+const lastWeek = (d: Date) => copyOf<{ entries: Entry[] }>(`/api/mealplan?from=${isoDay(d)}&to=${isoDay(plus(d, 6))}`)?.entries ?? null;
+
 export default function Plan() {
   const lib = useLibrary();
   const all = useStore((s) => s.lists);
   const lists = useMemo(() => all.filter((l) => l.kind === 'shopping' && l.role !== 'viewer'), [all]);
   const me = useStore((s) => s.me);
-  const details = useStore((s) => s.details);
+  // Vorschläge dürfen einen Moment später kommen als der Wechsel hierher
+  const details = useDeferredValue(useStore((s) => s.details));
   const inPantry = usePantry();
   const [start, setStart] = useState(monday());
   const [dir, setDir] = useState(0);
-  const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [entries, setEntries] = useState<Entry[] | null>(() => lastWeek(monday()));
   const [adding, setAdding] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'' | 'list' | 'cal' | 'menu' | 'ai'>('');
   const [entry, setEntry] = useState<{ e: Entry; days: boolean } | null>(null);
@@ -57,10 +61,10 @@ export default function Plan() {
   const [from, to] = [days[0], days[6]];
   const wanted = useRef(from);
   wanted.current = from;
-  const load = () => get<{ entries: Entry[] }>(`/api/mealplan?from=${from}&to=${to}`).then((r) => { if (wanted.current === from) setEntries(r.entries); }).catch(errorToast);
+  const load = () => get<{ entries: Entry[] }>(`/api/mealplan?from=${from}&to=${to}`).then((r) => { if (wanted.current === from) setEntries(keep<Entry[] | null>(r.entries)); }).catch(errorToast);
   const changed = () => { todayDirty.set(todayDirty.get() + 1); return load(); };
   useFocusEffect(useCallback(() => { void load(); }, [from]));
-  const shift = (n: number) => { buzz.tap(); setDir(n); setEntries(null); setStart((s) => plus(s, n * 7)); };
+  const shift = (n: number) => { buzz.tap(); setDir(n); const next = plus(start, n * 7); setEntries(lastWeek(next)); setStart(next); };
   const today = isoDay(new Date());
   const thisWeek = isoDay(monday());
   const byId = useMemo(() => new Map((lib?.recipes ?? []).map((r) => [r.id, r])), [lib]);
@@ -118,7 +122,7 @@ export default function Plan() {
           <Line lead="sparkles" title={rt('plan.suggest')} disabled={!lib?.recipes.length} onPress={() => { close(); void fill(); }} />
           {ai && <Line lead="sparkles" title={rt('week.menu')} disabled={!lib?.recipes.length} onPress={() => setSheet('ai')} />}
           <Line lead="calendar" title={rt('plan.calendar')} onPress={() => setSheet('cal')} />
-          {from !== thisWeek && <Line lead="back" title={rt('plan.thisWeek')} onPress={() => { close(); setDir(from > thisWeek ? -1 : 1); setEntries(null); setStart(monday()); }} />}
+          {from !== thisWeek && <Line lead="back" title={rt('plan.thisWeek')} onPress={() => { close(); setDir(from > thisWeek ? -1 : 1); setEntries(lastWeek(monday())); setStart(monday()); }} />}
           <ExtLinks place="mealplan" vars={{ week: from, from, to }} onOpen={close} />
         </Col>
       </Sheet>

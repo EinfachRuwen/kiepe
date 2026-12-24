@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { errorToast, refreshLists, toast, useStore } from '@web/store';
 import { t } from '@web/i18n';
 import { loadLibrary } from '@web/recipes/data';
-import { del, get, post } from '@/platform/api';
+import { copyOf, del, get, post } from '@/platform/api';
 import { go } from '@/features/nav';
 import { Avatar, Button, Col, Empty, Header, IconButton, Input, Line, Screen, SectionTitle, Spinner, T, buzz, confirm } from '@/ui';
 import { LinkBox } from './code';
@@ -13,7 +13,7 @@ interface H { id: string; name: string; ownerId: string; isOwner: boolean; membe
 
 export function Household() {
   const me = useStore((s) => s.me);
-  const [h, setH] = useState<H | null | undefined>(undefined);
+  const [h, setH] = useState<H | null | undefined>(() => copyOf<{ household: H | null }>('/api/household')?.household);
   const [name, setName] = useState('');
   const [link, setLink] = useState<string | null>(null);
   const load = () => get<{ household: H | null }>('/api/household').then((r) => setH(r.household)).catch((e) => { errorToast(e); setH((x) => x ?? null); });

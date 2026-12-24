@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { AppState, View } from 'react-native';
-import { addItems, createList, entryToInput, errorToast, getMatcher, getState, refreshInvitations, refreshList, removeItem, toast, useStore, type AddInput } from '@web/store';
+import { addItems, createList, entryToInput, errorToast, getMatcher, getState, refreshInvitations, refreshList, removeItem, subscribe, toast, useStore, type AddInput } from '@web/store';
 import { getLang, t } from '@web/i18n';
 import { rt } from '@web/recipes/i18n';
 import { useLibrary, type Recipe } from '@web/recipes/data';
@@ -53,7 +54,8 @@ function useToday() {
       const res = await getIfChanged<TodayData>(`/api/today?day=${day}`, c && c.day === day ? c.etag : undefined);
       const next: Cache = res.changed ? { at: Date.now(), day, etag: res.etag, data: res.data } : { ...c!, at: Date.now() };
       safeSet(KEY, JSON.stringify(next));
-      setCache(next); setOffline(false);
+      if (res.changed || !c || c.day !== day) setCache(next); else latest.current = next;
+      setOffline(false);
     } catch { setOffline(true); } finally { busy.current = false; }
   };
   useEffect(() => {
@@ -61,8 +63,14 @@ function useToday() {
     const a = AppState.addEventListener('change', (s) => { if (s === 'active') void load(); });
     const off = onConnectivity((on: boolean) => { if (on) void load(); });
     const dirty = todayDirty.sub(() => { setTimeout(() => void load(true), 400); });
-    return () => { a.remove(); off(); dirty(); };
+    // Hat sich die Liste geändert, gleich neu holen: Dann stimmt der Satz schon, wenn man herwechselt
+    const open = () => { const id = latest.current?.data.list?.id; return id && getState().lists.find((l) => l.id === id)?.openCount; };
+    let last = open(), wait: ReturnType<typeof setTimeout> | undefined;
+    const list = subscribe(() => { const n = open(); if (n === last) return; last = n; clearTimeout(wait); wait = setTimeout(() => void load(true), 900); });
+    return () => { a.remove(); off(); dirty(); list(); clearTimeout(wait); };
   }, []);
+  // Beim Herwechseln kurz nachfragen; unverändert kostet das fast nichts
+  useFocusEffect(useCallback(() => { void load(true); }, []));
   // War die Kiepe nicht erreichbar, von selbst weiter versuchen
   useEffect(() => {
     if (!offline) return;

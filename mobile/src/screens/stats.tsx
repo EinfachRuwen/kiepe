@@ -5,7 +5,7 @@ import { categoryName, errorToast, toast } from '@web/store';
 import { getLang } from '@web/i18n';
 import { st, type StatsKey as K } from '@web/lib/statsText';
 import { formatMoney } from '@/platform/device';
-import { del, get } from '@/platform/api';
+import { copyOf, del, get } from '@/platform/api';
 import { useTheme } from '@/theme';
 import { go } from '@/features/nav';
 import { Col, Empty, Header, Line, Link, Press, Row, Screen, SectionTitle, Segmented, Spinner, T, buzz, confirm, showDay, useWide } from '@/ui';
@@ -71,7 +71,7 @@ export default function Stats() {
   const [rev, setRev] = useState(0);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    let live = true; setS(null); setFailed(false);
+    let live = true; setS(copyOf(`/api/stats?days=${days}`) ?? null); setFailed(false);
     get(`/api/stats?days=${days}`).then((x) => { if (live) setS(x); }).catch((e) => { if (live) { setFailed(true); errorToast(e); } });
     return () => { live = false; };
   }, [days, rev]);

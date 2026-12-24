@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { errorToast } from '@web/store';
 import { t } from '@web/i18n';
 import { renderCode } from '@web/lib/barcode';
-import { del, get, post } from '@/platform/api';
+import { copyOf, del, get, post } from '@/platform/api';
 import { useTheme } from '@/theme';
 import { ScanSheet } from '@/features/scan';
 import { L } from '@/features/text';
@@ -20,7 +20,7 @@ const inkOn = (hex: string) => { const n = parseInt(hex.slice(1), 16); const f =
 export default function Cards({ open }: { open?: string }) {
   const wide = useWide();
   const { r } = useTheme();
-  const [cards, setCards] = useState<Card[] | null>(null);
+  const [cards, setCards] = useState<Card[] | null>(() => copyOf<{ cards: Card[] }>('/api/cards')?.cards ?? null);
   const [show, setShow] = useState<Card | null>(null);
   const [add, setAdd] = useState(false);
   const load = () => get<{ cards: Card[] }>('/api/cards').then((x) => { setCards(x.cards); return x.cards; }).catch((e) => { errorToast(e); return [] as Card[]; });

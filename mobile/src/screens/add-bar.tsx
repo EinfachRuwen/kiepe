@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView } from 'react-native';
 import { addItems, bumpQuantity, categoryName, entryToInput, errorToast, getMatcher, itemLabel, learn, realCatalogId, rememberOwn, toast, undo, undoLabel, updateItem, useStore, type AddInput } from '@web/store';
 import { getLang, t } from '@web/i18n';
@@ -27,7 +27,8 @@ export async function addAndNotify(listId: string, inputs: AddInput[]) {
   } else if (already.length > 1) toast(t('add.alreadyMany', { n: already.length }));
 }
 
-export function AddBar({ listId, top }: { listId: string; top?: boolean }) {
+export const AddBar = memo(function AddBar({ listId, top }: { listId: string; top?: boolean }) {
+  useStore((s) => s.catalog);
   const [text, setText] = useState('');
   const [paste, setPaste] = useState(false);
   const [scan, setScan] = useState(false);
@@ -110,7 +111,7 @@ export function AddBar({ listId, top }: { listId: string; top?: boolean }) {
       }} />}
     </>
   );
-}
+});
 /** Direkt nach dem Hinzufügen: Menge und Sorte mit einem Tipp, das Feld bleibt für den nächsten Artikel bereit. */
 function QuickSpec({ listId, name, category, onDone }: { listId: string; name: string; category: string; onDone: () => void }) {
   const item = useStore((s) => s.details[listId]?.items.find((i) => normalize(i.name) === normalize(name) && i.status === 'open'));

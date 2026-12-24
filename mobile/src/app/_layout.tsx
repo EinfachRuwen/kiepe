@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
@@ -8,10 +9,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { getLocales } from 'expo-localization';
-import { boot, refreshInvitations, setState, useStore } from '@web/store';
+import { boot, leanStore, refreshInvitations, saveNow, setState, useStore } from '@web/store';
 import { setLang, t } from '@web/i18n';
 import { safeGet } from '@web/lib/storage';
 import { onResume } from '@/platform/platform';
+import { flushStorage } from '@/platform/storage';
 import { onSessionLost } from '@/platform/session';
 import { FONTS, useTheme } from '@/theme';
 import { Button, Col, SheetHost, T, Toasts } from '@/ui';
@@ -25,7 +27,9 @@ import { PdfHost } from '@/features/pdf';
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // Vor der Anmeldung in der Sprache des Handys, danach gilt die Einstellung des Kontos
 if (!safeGet('kiepe.me')) setLang(getLocales()[0]?.languageCode === 'de' ? 'de' : 'en');
+leanStore();
 const booting = boot({ instant: true });
+AppState.addEventListener('change', (s) => { if (s !== 'active') { saveNow(); flushStorage(); } });
 
 /** Fehler beim Zeichnen: statt eines Absturzes ein Hinweis mit Ausweg. */
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {

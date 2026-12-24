@@ -8,7 +8,7 @@ import { getLang } from '@web/i18n';
 import { bt } from '@web/lib/bonsText';
 import { formatMoney } from '@/platform/device';
 import { parseReceiptText, type ParsedReceipt } from '@shared/receipt-text';
-import { api, del, download, get, patch, post, remote } from '@/platform/api';
+import { copyOf, api, del, download, get, patch, post, remote } from '@/platform/api';
 import { readBytes, toDataUrl, type Upload } from '@/platform/files';
 import { prepareImage } from '@/platform/image';
 import { useTheme } from '@/theme';
@@ -149,6 +149,7 @@ export default function Bons({ open: first }: { open?: string }) {
   const [src, setSrc] = useState(false);
   const [zipping, setZipping] = useState(false);
   const url = (o: number) => `/api/receipts?limit=${PAGE}&offset=${o}${q.trim() ? `&q=${encodeURIComponent(q.trim())}` : ''}${filter !== 'all' ? `&kind=${filter}` : ''}`;
+  useEffect(() => { const c = copyOf<{ receipts: Bon[] }>(url(0)); if (c) setList((l) => l ?? c.receipts); }, []);
   const load = (o = 0) => get<{ receipts: Bon[] }>(url(o)).then((r) => { setList((l) => (o ? [...(l ?? []), ...r.receipts] : r.receipts)); setMore(r.receipts.length === PAGE); }).catch(errorToast);
   useEffect(() => { const x = setTimeout(() => void load(), q ? 250 : 0); return () => clearTimeout(x); }, [q, filter, rev]);
   const groups = useMemo(() => { const g: Array<[string, Bon[]]> = []; for (const b of list ?? []) { const m = b.date.slice(0, 7); if (g.at(-1)?.[0] === m) g.at(-1)![1].push(b); else g.push([m, [b]]); } return g; }, [list]);

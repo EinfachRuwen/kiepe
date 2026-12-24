@@ -37,6 +37,13 @@ export function mergeItems<T extends MergeItem>(server: T[], local: T[] | undefi
   return out.sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
 }
 
+/** Neue Liste mit den alten Objekten, wo sich nichts geändert hat; ist alles gleich, die alte Liste selbst. */
+export function reuse<T extends { id: string }>(old: T[], next: T[]): T[] {
+  const byId = new Map(old.map((x) => [x.id, x]));
+  const out = next.map((x) => { const o = byId.get(x.id); return o && JSON.stringify(o) === JSON.stringify(x) ? o : x; });
+  return out.length === old.length && out.every((x, i) => x === old[i]) ? old : out;
+}
+
 /** Prüft, ob ein Artikel gleichen Namens schon offen auf der Liste steht. */
 export function findOpen<T extends MergeItem>(items: T[], name: string, today = new Date().toISOString().slice(0, 10)): T | undefined {
   const k = itemKey(name);
