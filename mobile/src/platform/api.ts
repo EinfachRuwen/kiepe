@@ -95,8 +95,10 @@ async function raw(method: string, path: string, body?: unknown, extra: Record<s
   }
 }
 
-async function handle<T>(r: Response): Promise<T> {
-  const data = r.status === 204 || r.status === 202 ? {} : await r.json().catch(() => ({}));
+async function handle<T>(r: Response, read = false): Promise<T> {
+  // Beim Laden zählt nur eine vollständige Antwort: Bricht sie mittendrin ab, ist das wie „offline“. Als leerer Stand
+  // gespeichert, ließe sie die App bei jedem Start abstürzen.
+  const data = r.status === 204 || r.status === 202 ? {} : await r.json().catch((e) => { if (read && r.ok) throw new OfflineError(e); return {}; });
   if (!r.ok) throw new ApiError(r.status, (data as any).error ?? 'error', (data as any).message ?? `Fehler ${r.status}`);
   return data as T;
 }
@@ -109,7 +111,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   if (opts.queue && method !== 'GET' && queued().length) { enqueue(method, path, body, opts.headers); void flushQueue(); return {} as T; }
   const load = async () => {
     const state = writes;
-    const data = await handle<T>(await raw(method, path, body, opts.headers, opts.queue ? QUEUE_TIMEOUT : undefined));
+    const data = await handle<T>(await raw(method, path, body, opts.headers, opts.queue ? QUEUE_TIMEOUT : undefined), method === 'GET');
     if (method === 'GET' && cacheable(path)) { cacheSet(path, data); readAt.set(path, state); }
     return data;
   };
@@ -173,7 +175,7 @@ export async function getIfChanged<T = any>(path: string, etag?: string | null):
   if (queued().length) { await flushQueue(); if (queued().length) throw new OfflineError(); }
   const r = await raw('GET', path, undefined, etag ? { 'if-none-match': etag } : {});
   if (r.status === 304) return { changed: false };
-  return { changed: true, data: await handle<T>(r), etag: r.headers.get('etag') };
+  return { changed: true, data: await handle<T>(r, true), etag: r.headers.get('etag') };
 }
 export const post = <T = any>(p: string, b?: unknown, queue = false, headers?: Record<string, string>) => api<T>('POST', p, b ?? {}, { queue, headers });
 export const patch = <T = any>(p: string, b: unknown, queue = false) => api<T>('PATCH', p, b, { queue });

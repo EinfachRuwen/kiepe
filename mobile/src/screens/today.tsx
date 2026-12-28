@@ -37,7 +37,7 @@ interface Cache { at: number; day: string; etag: string | null; data: TodayData 
 const KEY = 'kiepe.today';
 /** Datum des Geräts, nicht UTC (sonst wäre es abends schon „morgen“) */
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const readCache = (): Cache | null => { try { const c = JSON.parse(safeGet(KEY) ?? 'null') as Cache | null; return c?.data ? c : null; } catch { return null; } };
+const readCache = (): Cache | null => { try { const c = JSON.parse(safeGet(KEY) ?? 'null') as Cache | null; return Array.isArray(c?.data?.note) ? c : null; } catch { return null; } }; // unvollständig gespeichert: verwerfen statt abstürzen
 
 function useToday() {
   const [cache, setCache] = useState(readCache);

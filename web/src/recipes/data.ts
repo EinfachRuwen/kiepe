@@ -35,7 +35,9 @@ export async function uploadExtraPhoto(recipeId: string, file: Blob | string, st
 }
 
 const KEY = 'kiepe.recipes';
-let lib: Library | null = (() => { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; } })();
+/** Unvollständig gespeicherte Bibliothek verwerfen statt abstürzen, der Server liefert sie neu. */
+const whole = (l: Library | null) => (l && [l.cookbooks, l.recipes, l.folders, l.tagColors].every(Array.isArray) ? l : null);
+let lib: Library | null = (() => { try { return whole(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return null; } })();
 const subs = new Set<() => void>();
 let loading: Promise<Library> | null = null;
 

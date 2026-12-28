@@ -12,7 +12,7 @@ const saveIndex = () => { timer ??= setTimeout(() => { timer = undefined; safeSe
 
 export function cacheGet<T>(path: string): T | undefined {
   const raw = safeGet(PRE + path);
-  if (raw === null) return undefined;
+  if (raw === null || raw === '{}') return undefined; // „{}“: Rest einer abgebrochenen Antwort
   try { return JSON.parse(raw) as T; } catch { return undefined; }
 }
 export function cacheSet(path: string, data: unknown) {

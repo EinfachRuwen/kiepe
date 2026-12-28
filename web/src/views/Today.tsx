@@ -42,7 +42,7 @@ export function localDay(d = new Date()): string {
 }
 
 function readCache(): Cache | null {
-  try { const c = JSON.parse(safeGet(KEY) ?? 'null') as Cache | null; return c && c.data ? c : null; } catch { return null; }
+  try { const c = JSON.parse(safeGet(KEY) ?? 'null') as Cache | null; return c && Array.isArray(c.data?.note) ? c : null; } catch { return null; } // unvollständig gespeichert: verwerfen statt abstürzen
 }
 
 function useToday() {

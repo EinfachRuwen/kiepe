@@ -64,8 +64,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Stufe des Server-Sparmodus aus der letzten Antwort (Hintergrund-Abgleich fragt dann seltener). */
 export const getSaverLevel = () => saverLevel;
 
-async function handle<T>(r: Response): Promise<T> {
-  const data = r.status === 204 || r.status === 202 ? {} : await r.json().catch(() => ({}));
+async function handle<T>(r: Response, read = false): Promise<T> {
+  // Beim Laden zählt nur eine vollständige Antwort: Bricht sie mittendrin ab, ist das wie „offline“. Als leerer Stand
+  // gespeichert, ließe sie die App bei jedem Start abstürzen.
+  const data = r.status === 204 || r.status === 202 ? {} : await r.json().catch((e) => { if (read && r.ok) throw e; return {}; });
   if (!r.ok) throw new ApiError(r.status, (data as any).error ?? 'error', (data as any).message ?? `Fehler ${r.status}`);
   return data as T;
 }
@@ -73,7 +75,7 @@ async function handle<T>(r: Response): Promise<T> {
 export async function api<T = any>(method: string, path: string, body?: unknown, opts: { queue?: boolean; headers?: Record<string, string> } = {}): Promise<T> {
   try {
     const r = await raw(method, path, body, opts.headers);
-    return await handle<T>(r);
+    return await handle<T>(r, method === 'GET');
   } catch (e) {
     // Netzwerkfehler bei Änderungen: in die Warteschlange, später senden
     if (!(e instanceof ApiError) && opts.queue && method !== 'GET') {
@@ -134,7 +136,7 @@ export const get = <T = any>(p: string) => api<T>('GET', p);
 export async function getIfChanged<T = any>(path: string, etag?: string | null): Promise<{ changed: false } | { changed: true; data: T; etag: string | null }> {
   const r = await raw('GET', path, undefined, etag ? { 'if-none-match': etag } : {});
   if (r.status === 304) return { changed: false };
-  const data = await handle<T>(r);
+  const data = await handle<T>(r, true);
   return { changed: true, data, etag: r.headers.get('etag') };
 }
 export const post = <T = any>(p: string, b?: unknown, queue = false, headers?: Record<string, string>) => api<T>('POST', p, b ?? {}, { queue, headers });
