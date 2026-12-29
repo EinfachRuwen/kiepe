@@ -6,8 +6,13 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/EinfachRuwen/kiepe)
 
-**Kiepe** (die Kiepe: der geflochtene Rückentragekorb) ist eine selbst gehostete App für gemeinsame Einkaufslisten.
-Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durable Objects) und lässt sich mit einem Klick installieren.
+**Kiepe ist eine gemeinsame Einkaufsliste mit Kochbuch und Wochenplan.** Du planst das Essen und Kiepe zählt gleiche Zutaten zusammen. Was schon im Vorrat steht, lässt du beim Übertragen auf die Liste einfach weg.
+
+Braucht ihr für zwei Rezepte 400 g und 800 g Kartoffeln, steht auf dem Einkaufszettel **1,2 kg Kartoffeln**. Wer gerade im Laden ist, kann die Liste per QR-Code öffnen und Artikel ohne Konto abhaken. Die anderen sehen die Änderungen sofort.
+
+[Selbst hosten](DEPLOY.md) · [Apps für iPhone, iPad und Android](docs/APP.md) · [Home Assistant](#home-assistant) · [English](#english)
+
+Eine *Kiepe* ist ein geflochtener Korb, den man auf dem Rücken trägt.
 
 | Liste (hell) | Liste (dunkel) | Vorschläge beim Tippen |
 |---|---|---|
@@ -87,7 +92,11 @@ Sie läuft komplett auf Cloudflare (ein Worker mit statischen Assets, D1, Durabl
 
 ## Installation
 
-Siehe **[DEPLOY.md](DEPLOY.md)**. Kurzfassung: Knopf oben drücken, Formular ausfüllen, die Adresse öffnen, erstes Konto anlegen (wird Admin).
+1. Öffne **Deploy to Cloudflare** oben auf dieser Seite. Du brauchst ein eigenes Cloudflare-Konto. Die [Installationsanleitung](DEPLOY.md) erklärt die Felder und die Einrichtung per Kommandozeile.
+2. Öffne nach dem Deployment die Adresse deines Workers und erstelle gleich das erste Konto. Es erhält die Admin-Rechte.
+3. Lege eine Liste an. Lade deinen Haushalt dauerhaft ein oder wähle **Für Einkauf teilen**, um für 24 Stunden einen Gastlink zu erstellen.
+
+Die Web-App und die API laufen in einem Cloudflare Worker. D1 speichert die Daten, Durable Objects synchronisieren die Listen. Die [mobilen Apps](docs/APP.md) verbinden sich mit deiner eigenen Installation und benötigen mindestens Kiepe 1.2.0.
 
 ## Apps für iPhone, iPad und Android
 
@@ -104,15 +113,20 @@ Die App braucht Kiepe ab Version 1.2.0. Mit einer älteren sagt sie beim Anmelde
 
 ## Entwicklung
 
+Für Workers AI meldest du dich mit `npx wrangler login` an. Wenn du ohne Cloudflare-Anmeldung arbeitest, kommentiere den Block `ai` in `wrangler.jsonc` vorübergehend aus.
+
+Starte zuerst den Worker im Projektverzeichnis.
+
 ```bash
-npm install
+npm ci
 npm run db:migrate:local
-npm run build && npx wrangler dev   # http://localhost:8787 (Workers AI braucht dafür `wrangler login`;
-                                     # ohne Anmeldung den Block "ai" in wrangler.jsonc vorübergehend auskommentieren)
-npm run dev                          # Vite mit Hot Reload (Proxy auf wrangler dev)
-npm test                             # Parser-, Erkennungs-, Nachkauf-, Icon- und weitere Tests
-npm run typecheck
+npm run preview
 ```
+
+Öffne [localhost:8787](http://localhost:8787). `npm run preview` baut das Frontend und startet Wrangler. Lass diesen Prozess laufen. Für Änderungen am Frontend startest du in einem **zweiten Terminal** im selben Verzeichnis `npm run dev` und öffnest die von Vite angezeigte Adresse.
+
+Mit `npm test` führst du die Tests aus. `npm run check` prüft zusätzlich die Typen und baut die App.
+
 Katalog ändern: `data/catalog.txt` bearbeiten, dann `npm run catalog:build && npm run icons:build`.
 
 ## KI-Assistenten (MCP)
